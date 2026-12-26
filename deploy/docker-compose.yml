@@ -59,6 +59,10 @@ services:
       GARMIN_PUSH: ${GARMIN_PUSH:-nasucho}
       GARMIN_DEVICE_ID: ${GARMIN_DEVICE_ID:-}
       SHEET_RACES: ${SHEET_RACES:-ne}
+      # mapy v detailu aktivity: osm, nebo seznam (Mapy.com, klíč MAPY_API_KEY)
+      MAP_PROVIDER: ${MAP_PROVIDER:-osm}
+      MAPY_API_KEY: ${MAPY_API_KEY:-}
+      MAPY_MAPSET: ${MAPY_MAPSET:-outdoor}
       TZ: ${TZ:-Europe/Prague}
     volumes:
       - ${RUNLAB_DATA_DIR:?nastav RUNLAB_DATA_DIR (složka pro data runlabu)}:/data

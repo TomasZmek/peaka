@@ -31,6 +31,9 @@ Soubory: `docker-compose.yml` (neměnit) a `.env.example` (vzor nastavení).
 | `GARMIN_PUSH` | `nasucho` | tréninky z plánu do hodinek: `vypnuto`, `nasucho` (jen ukáže, co by poslal), `zapisovat` |
 | `GARMIN_DEVICE_ID` | (prázdné) | hodinky pro odeslání; prázdné = jediné nebo hlavní zařízení v Garminu |
 | `SHEET_RACES` | `ne` | `ano` = závody i z listu Poznámky v tabulce; jinak jen z Garmin Connect |
+| `MAP_PROVIDER` | `osm` | mapy trasy: `osm`, nebo `seznam` (Mapy.com) |
+| `MAPY_API_KEY` | (prázdné) | API klíč Mapy.com pro `MAP_PROVIDER=seznam` (jen v `.env`, nikam necommitovat) |
+| `MAPY_MAPSET` | `outdoor` | sada Mapy.com: `outdoor`, `basic`, `winter`, `aerial` |
 
 ### Přechod z n8n na odesílání z runlabu (#106)
 1. Nech `GARMIN_PUSH=nasucho` a v Moduly → joby spusť „Tréninky z plánu do hodinek“. Zpráva jobu i detail
