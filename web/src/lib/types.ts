@@ -90,7 +90,8 @@ export type Streams = {
   lon: (number | null)[];
 };
 
-export type MapInfo = { tiles: string; attribution: string; max_zoom: number };
+/** `logo`: povinné logo poskytovatele v rohu mapy (Mapy.com, #58). */
+export type MapInfo = { tiles: string; attribution: string; max_zoom: number; logo?: { src: string; href: string; alt: string } };
 
 export type ActivityDetail = {
   activity: Record<string, string | number | null> & { id: string; name: string; type: string; group: string; start: string };
