@@ -186,7 +186,9 @@ Celá aplikace je za přihlášením (docs/BLUEPRINT.md kap. 6), veřejné jsou 
 |---|---|---|
 | `RUNLAB_DATA` | `./data` (v kontejneru `/data`) | složka s Parquet soubory |
 | `GARMIN_URL` | `http://garmin-connect:8000` | adresa Garmin mostu (lze změnit i na stránce Moduly) |
-| `MAP_PROVIDER` | `osm` | mapové podklady modulu activity-map (zatím jen `osm`) |
+| `MAP_PROVIDER` | `osm` | mapové podklady modulu activity-map: `osm`, nebo `seznam` (Mapy.com, potřebuje `MAPY_API_KEY`) |
+| `MAPY_API_KEY` | (prázdné) | API klíč Mapy.com (developer.mapy.com); tajná hodnota, jen přes env. Dlaždice jdou přes runlab, prohlížeč klíč nevidí a na disk se neukládají |
+| `MAPY_MAPSET` | `outdoor` | mapová sada Mapy.com: `outdoor` (turistická), `basic`, `winter`, `aerial` (letecká) |
 | `MAP_TILE_URL` | `https://tile.openstreetmap.org/{z}/{x}/{y}.png` | adresa dlaždic OSM, např. vlastní dlaždicový server |
 | `GARMIN_API_KEY` | (povinné) | sdílený klíč mostu, aspoň 32 znaků, v `.env` |
 | `BIND` | `0.0.0.0:8080` | kde web poslouchá |

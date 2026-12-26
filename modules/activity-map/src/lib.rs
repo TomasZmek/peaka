@@ -1,7 +1,8 @@
 //! Modul `activity-map`: mapa trasy v detailu aktivity (#55).
 //!
-//! Poskytovatel podkladů se volí v nastavení (`provider`): zatím `osm` (výchozí), Mapy.com (#58)
-//! a Google (#59) přijdou. Mapu kreslí přibalený Leaflet, dlaždice OSM stahuje runlab sám
+//! Poskytovatel podkladů se volí v nastavení (`provider`): `osm` (výchozí), `seznam` = Mapy.com (#58);
+//! Google (#59) přijde. Dlaždice Mapy.com runlab jen přeposílá (API klíč zůstává na serveru) a na disk je
+//! neukládá, mezipaměť má jen prohlížeč; na mapě je logo a autorství Mapy.com. Mapu kreslí přibalený Leaflet, dlaždice OSM stahuje runlab sám
 //! (`/m/activity-map/dlazdice/{z}/{x}/{y}`) a drží je v mezipaměti na disku, takže prohlížeč
 //! s OSM nemluví a opakované zobrazení nic neposílá ven. Pravidla OSM pro dlaždice:
 //! User-Agent s odkazem na projekt, nejvýš 2 souběžná stahování, mezipaměť (zde 30 dní), autorství.
@@ -28,6 +29,10 @@ use tokio::sync::Semaphore;
 
 pub const ID: &str = "activity-map";
 pub const OSM_TILES: &str = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+/// REST API Mapy.com: dlaždice podle mapové sady (`{set}`), klíč v parametru `apikey`.
+pub const MAPY_BASE: &str = "https://api.mapy.com";
+pub const MAPY_SETS: &[&str] = &["outdoor", "basic", "winter", "aerial"];
+const MAPY_LOGO: &str = "/img/api/logo.svg";
 const USER_AGENT: &str = concat!("runlab/", env!("CARGO_PKG_VERSION"), " (self-hosted; +https://github.com/tomaszmek/runlab)");
 /// Jak dlouho je dlaždice v mezipaměti čerstvá (OSM chce aspoň 7 dní).
 const FRESH: Duration = Duration::from_secs(30 * 24 * 3600);
@@ -40,13 +45,13 @@ const MAX_POINTS: usize = 1500;
 static MANIFEST: Manifest = Manifest {
     id: ID,
     name: "Mapa trasy",
-    description: "Mapa trasy v detailu aktivity. Podklady z OpenStreetMap stahuje runlab a ukládá do mezipaměti; prohlížeč s OSM nemluví.",
+    description: "Mapa trasy v detailu aktivity. Podklady OpenStreetMap (runlab je stahuje a drží v mezipaměti) nebo Mapy.com (přes runlab, s API klíčem); prohlížeč s cizím serverem nemluví.",
     version: 1,
     capabilities: &[Capability::View],
     config: &[
         ConfigField {
             key: "provider",
-            label: "Mapové podklady (osm; seznam a google připravujeme)",
+            label: "Mapové podklady (osm, seznam = Mapy.com; google připravujeme)",
             env: "MAP_PROVIDER",
             secret: false,
             required: true,
@@ -59,6 +64,22 @@ static MANIFEST: Manifest = Manifest {
             secret: false,
             required: true,
             default: Some(OSM_TILES),
+        },
+        ConfigField {
+            key: "mapy_key",
+            label: "API klíč Mapy.com (pro podklady seznam)",
+            env: "MAPY_API_KEY",
+            secret: true,
+            required: false,
+            default: None,
+        },
+        ConfigField {
+            key: "mapy_set",
+            label: "Mapová sada Mapy.com (outdoor, basic, winter, aerial)",
+            env: "MAPY_MAPSET",
+            secret: false,
+            required: false,
+            default: Some("outdoor"),
         },
     ],
     permissions: &["activity-map:read"],
@@ -152,6 +173,29 @@ pub async fn tile(http: &reqwest::Client, gate: &Semaphore, cache: &Path, url: &
     }
 }
 
+/// Adresa dlaždice Mapy.com (s klíčem; nikdy ji nevypisovat do chyb ani logu).
+pub fn mapy_url(base: &str, set: &str, key: &str, z: u32, x: u32, y: u32) -> String {
+    format!("{base}/v1/maptiles/{set}/256/{z}/{x}/{y}?apikey={key}")
+}
+
+/// Obrázek ze serveru dlaždic (bez mezipaměti na disku): data a typ. Chyba neobsahuje adresu (je v ní klíč).
+pub async fn fetch_image(http: &reqwest::Client, gate: &Semaphore, src: &str) -> Result<(Vec<u8>, String)> {
+    let _permit = gate.acquire().await?;
+    let r = http.get(src).send().await.map_err(|e| anyhow::anyhow!("server map neodpověděl{}", if e.is_timeout() { " včas" } else { "" }))?;
+    if !r.status().is_success() {
+        bail!("server map vrátil {}", r.status());
+    }
+    let ct = r.headers().get(header::CONTENT_TYPE).and_then(|v| v.to_str().ok()).unwrap_or("").to_string();
+    if !ct.starts_with("image/") {
+        bail!("server map nevrátil obrázek");
+    }
+    let b = r.bytes().await.map_err(|_| anyhow::anyhow!("přenos dlaždice se přerušil"))?;
+    if b.len() > MAX_TILE_BYTES {
+        bail!("dlaždice je moc velká");
+    }
+    Ok((b.to_vec(), ct))
+}
+
 /// Body trasy z časové řady: platné souřadnice (bez 0,0), zúžené na nejvýš `MAX_POINTS`.
 pub fn route(lat: &[Option<f64>], lon: &[Option<f64>]) -> Vec<(f64, f64)> {
     let pts: Vec<(f64, f64)> = lat
@@ -176,11 +220,39 @@ struct Ctx {
     rt: Arc<Runtime>,
     http: reqwest::Client,
     gate: Arc<Semaphore>,
+    mapy_base: String,
+}
+
+/// Logo Mapy.com (povinné u jejich podkladů) přes runlab, ať prohlížeč nemluví s cizím serverem.
+/// Logo se nemění, drží se v mezipaměti na disku.
+async fn logo_route(State(c): State<Ctx>) -> Response {
+    let path = c.rt.store.dir().join("cache").join(ID).join("mapy-logo.svg");
+    let svg = |b: Vec<u8>| ([(header::CONTENT_TYPE, "image/svg+xml"), (header::CACHE_CONTROL, "private, max-age=604800")], b).into_response();
+    if let Ok(b) = std::fs::read(&path) {
+        return svg(b);
+    }
+    match fetch_image(&c.http, &c.gate, &format!("{}{MAPY_LOGO}", c.mapy_base)).await {
+        Ok((b, _)) => {
+            if let Some(dir) = path.parent() {
+                let _ = std::fs::create_dir_all(dir).and_then(|_| std::fs::write(&path, &b));
+            }
+            svg(b)
+        }
+        Err(e) => (StatusCode::BAD_GATEWAY, format!("logo Mapy.com se nepodařilo načíst: {e:#}")).into_response(),
+    }
 }
 
 async fn tile_route(State(c): State<Ctx>, UrlPath((z, x, y)): UrlPath<(u32, u32, u32)>) -> Response {
     if !valid_tile(z, x, y) {
         return (StatusCode::NOT_FOUND, "neplatná dlaždice").into_response();
+    }
+    let cfg = c.rt.config(ID);
+    if cfg.get("provider") == Some("seznam") {
+        let (set, key) = (cfg.get("mapy_set").unwrap_or("outdoor"), cfg.get("mapy_key").unwrap_or(""));
+        return match fetch_image(&c.http, &c.gate, &mapy_url(&c.mapy_base, set, key, z, x, y)).await {
+            Ok((b, ct)) => ([(header::CONTENT_TYPE, ct), (header::CACHE_CONTROL, "private, max-age=86400".to_string())], b).into_response(),
+            Err(e) => (StatusCode::BAD_GATEWAY, format!("dlaždici Mapy.com se nepodařilo načíst: {e:#}")).into_response(),
+        };
     }
     let url = c.rt.config(ID).get("tile_url").unwrap_or(OSM_TILES).to_string();
     let cache = c.rt.store.dir().join("cache").join(ID);
@@ -198,7 +270,16 @@ impl Module for ActivityMap {
     fn check(&self, cfg: &ModuleConfig) -> Result<()> {
         match cfg.get("provider").unwrap_or("osm") {
             "osm" => {}
-            "seznam" => bail!("podklady Mapy.com (seznam) ještě nejsou hotové (#58)"),
+            "seznam" => {
+                if cfg.get("mapy_key").is_none_or(|k| k.trim().is_empty()) {
+                    bail!("podklady Mapy.com potřebují API klíč (MAPY_API_KEY)");
+                }
+                let set = cfg.get("mapy_set").unwrap_or("outdoor");
+                if !MAPY_SETS.contains(&set) {
+                    bail!("neznámá mapová sada Mapy.com {set} ({})", MAPY_SETS.join(", "));
+                }
+                return Ok(());
+            }
             "google" => bail!("podklady Google ještě nejsou hotové (#59)"),
             p => bail!("neznámý poskytovatel map {p} (osm, seznam, google)"),
         }
@@ -206,10 +287,11 @@ impl Module for ActivityMap {
     }
 
     fn router(&self, rt: Arc<Runtime>) -> Option<Router> {
-        let ctx = Ctx { rt, http: self.http.clone(), gate: self.gate.clone() };
+        let ctx = Ctx { rt, http: self.http.clone(), gate: self.gate.clone(), mapy_base: MAPY_BASE.to_string() };
         Some(
             Router::new()
                 .route("/dlazdice/{z}/{x}/{y}", get(tile_route))
+                .route("/logo", get(logo_route))
                 .with_state(ctx),
         )
     }
@@ -221,9 +303,19 @@ impl Module for ActivityMap {
         if route(&col_f64(&st, "lat"), &col_f64(&st, "lon")).len() < 2 {
             return None;
         }
-        let url = rt.config(ID).get("tile_url").unwrap_or(OSM_TILES).to_string();
+        let cfg = rt.config(ID);
+        let tiles = format!("/m/{ID}/dlazdice/{{z}}/{{x}}/{{y}}");
+        if cfg.get("provider") == Some("seznam") {
+            return Some(serde_json::json!({
+                "tiles": tiles,
+                "attribution": "<a href=\"https://mapy.com/\" target=\"_blank\" rel=\"noopener\">© Seznam.cz a.s. a další</a>",
+                "max_zoom": MAX_ZOOM,
+                "logo": { "src": format!("/m/{ID}/logo"), "href": "https://mapy.com/", "alt": "Mapy.com" },
+            }));
+        }
+        let url = cfg.get("tile_url").unwrap_or(OSM_TILES).to_string();
         let attribution = if url == OSM_TILES { "© přispěvatelé OpenStreetMap" } else { "mapové podklady: vlastní server" };
-        Some(serde_json::json!({ "tiles": format!("/m/{ID}/dlazdice/{{z}}/{{x}}/{{y}}"), "attribution": attribution, "max_zoom": MAX_ZOOM }))
+        Some(serde_json::json!({ "tiles": tiles, "attribution": attribution, "max_zoom": MAX_ZOOM }))
     }
 
 }
@@ -259,7 +351,15 @@ mod tests {
             ModuleConfig::resolve(&MANIFEST, Some(&stored), &|_| None)
         };
         assert!(m.check(&cfg("osm")).is_ok());
-        assert!(m.check(&cfg("seznam")).unwrap_err().to_string().contains("#58"));
+        assert!(m.check(&cfg("seznam")).unwrap_err().to_string().contains("API klíč"));
+        let seznam = |set: &str| {
+            let stored = std::collections::BTreeMap::from([("provider".to_string(), "seznam".to_string()), ("mapy_set".to_string(), set.to_string())]);
+            // tajný klíč jen z env, nikdy z uloženého nastavení
+            ModuleConfig::resolve(&MANIFEST, Some(&stored), &|k| (k == "MAPY_API_KEY").then(|| "klic-test".to_string()))
+        };
+        assert!(m.check(&seznam("outdoor")).is_ok());
+        assert!(m.check(&seznam("aerial")).is_ok());
+        assert!(m.check(&seznam("letecka")).is_err());
         assert!(m.check(&cfg("google")).unwrap_err().to_string().contains("#59"));
         assert!(m.check(&cfg("bing")).is_err());
     }
@@ -317,6 +417,30 @@ mod tests {
         let _ = std::fs::remove_dir_all(&cache);
     }
 
+    #[tokio::test]
+    async fn dlazdice_mapy_com() {
+        let app = Router::new().route(
+            "/v1/maptiles/{set}/256/{z}/{x}/{y}",
+            get(|UrlPath((set, z, _, _)): UrlPath<(String, u32, u32, u32)>, axum::extract::Query(q): axum::extract::Query<std::collections::HashMap<String, String>>| async move {
+                if q.get("apikey").map(String::as_str) != Some("tajny-klic") {
+                    return (StatusCode::UNAUTHORIZED, [(header::CONTENT_TYPE, "text/plain")], b"no".to_vec());
+                }
+                let ct = if set == "aerial" { "image/jpeg" } else { "image/png" };
+                (StatusCode::OK, [(header::CONTENT_TYPE, ct)], format!("{set}-{z}").into_bytes())
+            }),
+        );
+        let l = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let base = format!("http://{}", l.local_addr().unwrap());
+        tokio::spawn(async move { axum::serve(l, app).await.unwrap() });
+        let m = ActivityMap::new().unwrap();
+        let (b, ct) = fetch_image(&m.http, &m.gate, &mapy_url(&base, "aerial", "tajny-klic", 5, 1, 2)).await.unwrap();
+        assert_eq!((b.as_slice(), ct.as_str()), (b"aerial-5".as_slice(), "image/jpeg"));
+        let e = fetch_image(&m.http, &m.gate, &mapy_url(&base, "outdoor", "spatny-klic", 5, 1, 2)).await.unwrap_err().to_string();
+        assert!(e.contains("401") && !e.contains("spatny-klic"), "chyba nesmí prozradit klíč: {e}");
+        let e = fetch_image(&m.http, &m.gate, &mapy_url("http://127.0.0.1:1", "outdoor", "tajny-klic", 5, 1, 2)).await.unwrap_err().to_string();
+        assert!(!e.contains("tajny-klic"), "{e}");
+    }
+
     #[test]
     fn data_mapy_z_casove_rady() {
         use polars::prelude::*;
@@ -333,6 +457,20 @@ mod tests {
         let v = m.activity_data(&rt, id).expect("trasa má dva body");
         assert!(v.get("tiles").is_some(), "{v}");
         assert!(m.activity_data(&rt, "garmin-bridge:neni").is_none());
+        assert!(v.get("logo").is_none(), "OSM bez loga");
+        // Mapy.com: logo a autorství, klíč se do stránky nedostane
+        drop(rt);
+        let store = Store::open(&d).unwrap();
+        let env = |k: &str| match k {
+            "MAP_PROVIDER" => Some("seznam".to_string()),
+            "MAPY_API_KEY" => Some("tajny-klic".to_string()),
+            _ => None,
+        };
+        let rt = Runtime::with_env(store, vec![Arc::new(ActivityMap::new().unwrap())], Box::new(env)).unwrap();
+        let v = m.activity_data(&rt, id).unwrap();
+        assert_eq!(v["logo"]["src"], "/m/activity-map/logo");
+        assert!(v["attribution"].as_str().unwrap().contains("Seznam.cz"));
+        assert!(!v.to_string().contains("tajny-klic"));
         let _ = std::fs::remove_dir_all(&d);
     }
 }
