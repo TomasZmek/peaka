@@ -764,6 +764,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4bdf85a5bc8b49a7a104626cda0d7687a65acf630529b5486b88f92a0d1160c1"
 
 [[package]]
+name = "fitparser"
+version = "0.12.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0501374d4c289511f6c5f567acddc56f1e1ebe6208e5fe315295447006c73947"
+dependencies = [
+ "chrono",
+ "nom",
+ "serde",
+]
+
+[[package]]
 name = "flate2"
 version = "1.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2670,6 +2681,7 @@ dependencies = [
  "runlab-mod-activity-map",
  "runlab-mod-body",
  "runlab-mod-costs",
+ "runlab-mod-fit-import",
  "runlab-mod-garmin-bridge",
  "runlab-mod-plan-parser",
  "runlab-mod-progress",
@@ -2747,6 +2759,23 @@ dependencies = [
  "runlab-core",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "runlab-mod-fit-import"
+version = "0.13.0"
+dependencies = [
+ "anyhow",
+ "axum",
+ "chrono",
+ "fitparser",
+ "polars",
+ "quick-xml",
+ "runlab-core",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tokio",
 ]
 
 [[package]]
