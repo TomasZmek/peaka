@@ -764,6 +764,17 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4bdf85a5bc8b49a7a104626cda0d7687a65acf630529b5486b88f92a0d1160c1"
 
 [[package]]
+name = "fitparser"
+version = "0.12.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0501374d4c289511f6c5f567acddc56f1e1ebe6208e5fe315295447006c73947"
+dependencies = [
+ "chrono",
+ "nom",
+ "serde",
+]
+
+[[package]]
 name = "flate2"
 version = "1.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2661,7 +2672,7 @@ dependencies = [
 
 [[package]]
 name = "runlab-app"
-version = "0.13.0"
+version = "0.14.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -2670,6 +2681,7 @@ dependencies = [
  "runlab-mod-activity-map",
  "runlab-mod-body",
  "runlab-mod-costs",
+ "runlab-mod-fit-import",
  "runlab-mod-garmin-bridge",
  "runlab-mod-plan-parser",
  "runlab-mod-progress",
@@ -2685,7 +2697,7 @@ dependencies = [
 
 [[package]]
 name = "runlab-core"
-version = "0.13.0"
+version = "0.14.0"
 dependencies = [
  "anyhow",
  "argon2",
@@ -2708,7 +2720,7 @@ dependencies = [
 
 [[package]]
 name = "runlab-mod-activity-map"
-version = "0.13.0"
+version = "0.14.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -2722,7 +2734,7 @@ dependencies = [
 
 [[package]]
 name = "runlab-mod-body"
-version = "0.13.0"
+version = "0.14.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -2738,7 +2750,7 @@ dependencies = [
 
 [[package]]
 name = "runlab-mod-costs"
-version = "0.13.0"
+version = "0.14.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -2750,8 +2762,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "runlab-mod-fit-import"
+version = "0.14.0"
+dependencies = [
+ "anyhow",
+ "axum",
+ "chrono",
+ "fitparser",
+ "polars",
+ "quick-xml",
+ "runlab-core",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tokio",
+]
+
+[[package]]
 name = "runlab-mod-garmin-bridge"
-version = "0.13.0"
+version = "0.14.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -2765,7 +2794,7 @@ dependencies = [
 
 [[package]]
 name = "runlab-mod-plan-parser"
-version = "0.13.0"
+version = "0.14.0"
 dependencies = [
  "anyhow",
  "chrono",
@@ -2777,7 +2806,7 @@ dependencies = [
 
 [[package]]
 name = "runlab-mod-progress"
-version = "0.13.0"
+version = "0.14.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -2790,7 +2819,7 @@ dependencies = [
 
 [[package]]
 name = "runlab-mod-race-prep"
-version = "0.13.0"
+version = "0.14.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -2803,7 +2832,7 @@ dependencies = [
 
 [[package]]
 name = "runlab-mod-readiness"
-version = "0.13.0"
+version = "0.14.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -2816,7 +2845,7 @@ dependencies = [
 
 [[package]]
 name = "runlab-mod-sheet"
-version = "0.13.0"
+version = "0.14.0"
 dependencies = [
  "anyhow",
  "axum",

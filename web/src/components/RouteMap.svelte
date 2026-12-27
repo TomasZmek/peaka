@@ -24,6 +24,21 @@
     const accent = css.getPropertyValue('--accent').trim() || '#ea580c';
     map = L.map(el, { scrollWheelZoom: false, attributionControl: true, zoomSnap: 0.25 });
     L.tileLayer(info.tiles, { maxZoom: info.max_zoom, attribution: info.attribution }).addTo(map);
+    if (info.logo) {
+      const logo = info.logo;
+      const ctl = new L.Control({ position: 'bottomleft' });
+      ctl.onAdd = () => {
+        const a = L.DomUtil.create('a', 'map-logo');
+        a.href = logo.href;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        const img = L.DomUtil.create('img', '', a);
+        img.src = logo.src;
+        img.alt = logo.alt;
+        return a;
+      };
+      ctl.addTo(map);
+    }
     // podklad pod čarou, ať je vidět na každé mapě
     L.polyline(pts, { color: '#fff', weight: 7, opacity: 0.9 }).addTo(map);
     const line = L.polyline(pts, { color: accent, weight: 4 }).addTo(map);
@@ -66,6 +81,11 @@
     overflow: hidden;
     background: var(--line-soft);
     z-index: 0;
+  }
+  .map :global(.map-logo img) {
+    display: block;
+    height: 24px;
+    width: auto;
   }
   :global(:root[data-theme='dark']) .map :global(.leaflet-tile-pane) {
     filter: brightness(0.75) contrast(1.1) saturate(0.6);
