@@ -207,6 +207,12 @@ pub struct Data {
     pub months: Vec<Month>,
 }
 
+/// VO2max od `from`, nejvýš jedna hodnota za den (poslední běh dne), vzestupně podle data (#173).
+pub fn vo2_daily(runs: &[Run], from: NaiveDate) -> Vec<(String, f64)> {
+    let days: BTreeMap<NaiveDate, f64> = runs.iter().filter(|r| r.date >= from).filter_map(|r| Some((r.date, r.vo2max?))).collect();
+    days.into_iter().map(|(d, v)| (d.to_string(), v)).collect()
+}
+
 pub fn data(rt: &Runtime, today: NaiveDate) -> Result<Data> {
     let runs = runs(rt)?;
     let h = profile_history(rt);
@@ -243,7 +249,7 @@ pub fn data(rt: &Runtime, today: NaiveDate) -> Result<Data> {
         predictions,
         vo2max: vo2_at(&runs, today),
         vo2max_3m: vo2_at(&runs, ago),
-        vo2_history: runs.iter().filter(|r| r.date >= year_ago).filter_map(|r| Some((r.date.to_string(), r.vo2max?))).collect(),
+        vo2_history: vo2_daily(&runs, year_ago),
         aerobic_band: tl.aerobic(&today.to_string()),
         band_changed,
         long_km: LONG_KM,
@@ -346,6 +352,18 @@ mod tests {
         assert_eq!(vo2_at(&runs, d(2026, 3, 31)), Some(52.0));
         assert_eq!(vo2_at(&runs, d(2025, 12, 31)), None);
         assert_eq!(pace_str(349.3), "5:49");
+    }
+
+    #[test]
+    fn vo2max_jednou_za_den() {
+        let runs = vec![
+            run(d(2026, 6, 19), 5.0, 330.0, None, Some(43.0)),
+            run(d(2026, 6, 20), 5.0, 330.0, None, Some(44.0)),
+            run(d(2026, 6, 20), 8.0, 330.0, None, Some(45.0)),
+            run(d(2026, 6, 21), 5.0, 330.0, None, None),
+        ];
+        assert_eq!(vo2_daily(&runs, d(2026, 6, 1)), [("2026-06-19".to_string(), 43.0), ("2026-06-20".to_string(), 45.0)]);
+        assert_eq!(vo2_daily(&runs, d(2026, 6, 20)).len(), 1);
     }
 
     #[test]
