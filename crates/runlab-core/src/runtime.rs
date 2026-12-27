@@ -34,6 +34,8 @@ type EnvFn = Box<dyn Fn(&str) -> Option<String> + Send + Sync>;
 
 pub struct Runtime {
     pub store: Store,
+    /// Osobní tajné hodnoty uživatelů (`auth/secrets.json`).
+    pub secrets: crate::secrets::Secrets,
     modules: Vec<Arc<dyn Module>>,
     settings: RwLock<Settings>,
     state: RwLock<HashMap<&'static str, ModuleState>>,
@@ -69,7 +71,9 @@ impl Runtime {
                 .entry(mf.id.to_string())
                 .or_insert_with(|| ModuleSettings { enabled: mf.default_enabled, ..Default::default() });
         }
+        let secrets = crate::secrets::Secrets::new(&store.dir().join("auth"));
         let rt = Arc::new(Runtime {
+            secrets,
             store,
             modules,
             settings: RwLock::new(settings),

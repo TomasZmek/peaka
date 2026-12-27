@@ -235,9 +235,44 @@ impl Workout {
     }
 }
 
+/// Který řádek `workouts` platí pro položku plánu, když ji převedlo víc převodníků (#30).
+/// Pořadí: převedený lokálním parserem, převedený jinak (AI), ke kontrole z jiného převodníku
+/// (poslední pokus), ke kontrole z parseru. Vrací indexy vybraných řádků, jeden na položku plánu.
+pub fn chosen_rows(plan_ids: &[String], sources: &[String], statuses: &[String]) -> Vec<usize> {
+    let rank = |i: usize| match (statuses[i] == "ok", sources[i] == "plan-parser") {
+        (true, true) => 3,
+        (true, false) => 2,
+        (false, false) => 1,
+        (false, true) => 0,
+    };
+    let mut best: std::collections::HashMap<&str, usize> = std::collections::HashMap::new();
+    for (i, plan) in plan_ids.iter().enumerate() {
+        if plan.is_empty() {
+            continue;
+        }
+        let e = best.entry(plan.as_str()).or_insert(i);
+        if rank(i) >= rank(*e) {
+            *e = i;
+        }
+    }
+    let mut out: Vec<usize> = best.into_values().collect();
+    out.sort_unstable();
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn vyber_prevodniku() {
+        let v = |a: &[&str]| a.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        let plan = v(&["a", "a", "b", "b", "c", "", "d", "d"]);
+        let src = v(&["plan-parser", "plan-ai", "plan-parser", "plan-ai", "plan-parser", "plan-ai", "plan-parser", "plan-ai"]);
+        let st = v(&["review", "ok", "ok", "ok", "review", "ok", "review", "review"]);
+        // a: AI převedla, co parser ne; b: parser má přednost; c: jen parser; prázdná položka nic; d: poslední pokus AI
+        assert_eq!(chosen_rows(&plan, &src, &st), [1, 2, 4, 7]);
+    }
 
     #[test]
     fn nahled_a_json() {

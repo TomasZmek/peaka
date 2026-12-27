@@ -48,6 +48,8 @@ pub enum Event {
     ActivitiesImported { source: String, count: usize },
     HealthUpdated { source: String, count: usize },
     PlanChanged { source: String },
+    /// Převodník plánu (`source` = id modulu) zapsal nové tréninky do `workouts`.
+    WorkoutsConverted { source: String },
     WorkoutStatusChanged { workout_id: String },
 }
 
