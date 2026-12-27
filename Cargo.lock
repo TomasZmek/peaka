@@ -2672,7 +2672,7 @@ dependencies = [
 
 [[package]]
 name = "runlab-app"
-version = "0.14.2"
+version = "0.15.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -2683,6 +2683,7 @@ dependencies = [
  "runlab-mod-costs",
  "runlab-mod-fit-import",
  "runlab-mod-garmin-bridge",
+ "runlab-mod-plan-ai",
  "runlab-mod-plan-parser",
  "runlab-mod-progress",
  "runlab-mod-race-prep",
@@ -2697,7 +2698,7 @@ dependencies = [
 
 [[package]]
 name = "runlab-core"
-version = "0.14.2"
+version = "0.15.0"
 dependencies = [
  "anyhow",
  "argon2",
@@ -2720,7 +2721,7 @@ dependencies = [
 
 [[package]]
 name = "runlab-mod-activity-map"
-version = "0.14.2"
+version = "0.15.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -2734,7 +2735,7 @@ dependencies = [
 
 [[package]]
 name = "runlab-mod-body"
-version = "0.14.2"
+version = "0.15.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -2750,7 +2751,7 @@ dependencies = [
 
 [[package]]
 name = "runlab-mod-costs"
-version = "0.14.2"
+version = "0.15.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -2763,7 +2764,7 @@ dependencies = [
 
 [[package]]
 name = "runlab-mod-fit-import"
-version = "0.14.2"
+version = "0.15.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -2780,7 +2781,7 @@ dependencies = [
 
 [[package]]
 name = "runlab-mod-garmin-bridge"
-version = "0.14.2"
+version = "0.15.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -2793,8 +2794,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "runlab-mod-plan-ai"
+version = "0.15.0"
+dependencies = [
+ "anyhow",
+ "axum",
+ "chrono",
+ "polars",
+ "regex",
+ "reqwest",
+ "runlab-core",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
 name = "runlab-mod-plan-parser"
-version = "0.14.2"
+version = "0.15.0"
 dependencies = [
  "anyhow",
  "chrono",
@@ -2806,7 +2823,7 @@ dependencies = [
 
 [[package]]
 name = "runlab-mod-progress"
-version = "0.14.2"
+version = "0.15.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -2819,7 +2836,7 @@ dependencies = [
 
 [[package]]
 name = "runlab-mod-race-prep"
-version = "0.14.2"
+version = "0.15.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -2832,7 +2849,7 @@ dependencies = [
 
 [[package]]
 name = "runlab-mod-readiness"
-version = "0.14.2"
+version = "0.15.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -2845,7 +2862,7 @@ dependencies = [
 
 [[package]]
 name = "runlab-mod-sheet"
-version = "0.14.2"
+version = "0.15.0"
 dependencies = [
  "anyhow",
  "axum",

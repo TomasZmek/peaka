@@ -76,3 +76,4 @@ export async function logout() {
   await post('/odhlasit');
   location.href = '/login?next=' + encodeURIComponent('/app/');
 }
+export const put = <T>(url: string, body?: unknown) => request<T>('PUT', url, body);

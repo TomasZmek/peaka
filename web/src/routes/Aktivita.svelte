@@ -4,7 +4,7 @@
   import { km, pace, duration, num, clock } from '../lib/format';
   import { icons, label } from '../lib/activity';
   import type { ActivityDetail } from '../lib/types';
-  import { findIntervals, sheetText } from '../lib/intervals';
+  import { findIntervals, sheetText, runSheet } from '../lib/intervals';
   import RouteMap from '../components/RouteMap.svelte';
   import StreamCharts from '../components/StreamCharts.svelte';
 
@@ -73,12 +73,16 @@
   const iv = $derived(run && d ? findIntervals(d.laps) : null);
   const ivText = $derived(iv ? sheetText(iv) : '');
   const ivHasCadence = $derived(!!iv?.groups.some((g) => g.laps.some((l) => l.cadence != null)));
+  // ostatní běhy (#180): souhrn, u strukturovaného běhu i části podle hodinek
+  const runText = $derived(
+    a?.group === 'beh' && d && !iv ? runSheet(d.laps, { distance_m: n('distance_m'), duration_s: n('duration_s'), avg_hr: n('avg_hr') }) : '',
+  );
   let copied = $state(false);
   let ivArea = $state<HTMLTextAreaElement | null>(null);
-  async function copyIntervals() {
+  async function copySheet(text: string) {
     try {
       // schránka jde jen přes https nebo localhost; na NASu po http zbývá označit text a execCommand
-      if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(ivText);
+      if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(text);
       else {
         ivArea?.select();
         if (!document.execCommand('copy')) throw new Error('kopírování nejde');
@@ -174,7 +178,17 @@
       <div class="sheet">
         <span class="label">Zápis do tabulky</span>
         <textarea bind:this={ivArea} readonly rows={ivText.split('\n').length} value={ivText} aria-label="Zápis intervalů do tabulky"></textarea>
-        <button class="btn sm" onclick={copyIntervals}>{copied ? 'Zkopírováno' : 'Kopírovat'}</button>
+        <button class="btn sm" onclick={() => copySheet(ivText)}>{copied ? 'Zkopírováno' : 'Kopírovat'}</button>
+      </div>
+    </section>
+  {/if}
+
+  {#if runText}
+    <section class="card intervals">
+      <div class="sheet">
+        <span class="label">Zápis do tabulky</span>
+        <textarea bind:this={ivArea} readonly rows={runText.split('\n').length} value={runText} aria-label="Zápis běhu do tabulky"></textarea>
+        <button class="btn sm" onclick={() => copySheet(runText)}>{copied ? 'Zkopírováno' : 'Kopírovat'}</button>
       </div>
     </section>
   {/if}

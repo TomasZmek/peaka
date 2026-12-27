@@ -19,6 +19,7 @@ pub mod module;
 pub mod overview;
 pub mod runtime;
 pub mod schema;
+pub mod secrets;
 pub mod settings;
 pub mod store;
 pub mod totp;

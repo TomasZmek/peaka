@@ -62,6 +62,7 @@ const PORTED: &[(&str, &str)] = &[
     ("/m/sheet", "/app/m/sheet"),
     ("/m/body", "/app/m/body"),
     ("/m/fit-import", "/app/m/fit-import"),
+    ("/m/plan-ai", "/app/m/plan-ai"),
 ];
 
 /// Menu podle zapnutých modulů a oprávnění, rozdělené do skupin Trénink, Analýza a Správa.
