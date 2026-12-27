@@ -8,7 +8,8 @@ RUN npm ci --no-audit --no-fund
 COPY web ./
 RUN npm run check && npm run build
 
-FROM rust:1-slim AS build
+# Stejný Debian jako běhový obraz (bookworm): binárka nesmí chtít novější glibc, než obraz má (#168).
+FROM rust:1-slim-bookworm AS build
 WORKDIR /src
 COPY Cargo.toml Cargo.lock ./
 COPY crates ./crates
@@ -21,6 +22,10 @@ LABEL org.opencontainers.image.source=https://github.com/TomasZmek/runlab \
 # tesseract-ocr: import protokolu složení těla z obrázku (modul body, #112)
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates tzdata tesseract-ocr && rm -rf /var/lib/apt/lists/*
 COPY --from=build /src/target/release/runlab /usr/local/bin/runlab
+# pojistka (#168): build selže, když binárka potřebuje novější glibc než běhový obraz
+RUN need=$(grep -ao 'GLIBC_2\.[0-9]*' /usr/local/bin/runlab | sort -uV | tail -1 | cut -d_ -f2); \
+    have=$(getconf GNU_LIBC_VERSION | cut -d' ' -f2); \
+    [ "$(printf '%s\n%s\n' "$need" "$have" | sort -V | tail -1)" = "$have" ] || { echo "runlab chce glibc $need, obraz má $have" >&2; exit 1; }
 COPY --from=web /web/dist /usr/share/runlab/web
 ENV RUNLAB_DATA=/data GARMIN_URL=http://garmin-connect:8000 BIND=0.0.0.0:8080 RUNLAB_WEB=/usr/share/runlab/web
 EXPOSE 8080
