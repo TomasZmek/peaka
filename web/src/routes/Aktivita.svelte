@@ -73,7 +73,7 @@
   const iv = $derived(run && d ? findIntervals(d.laps) : null);
   const ivText = $derived(iv ? sheetText(iv) : '');
   const ivHasCadence = $derived(!!iv?.groups.some((g) => g.laps.some((l) => l.cadence != null)));
-  // ostatní běhy (#180): souhrn, části podle hodinek nebo poloviny a mezičasy
+  // ostatní běhy (#180): souhrn, části podle hodinek nebo poloviny
   const runText = $derived(
     a?.group === 'beh' && d && !iv ? runSheet(d.laps, { distance_m: n('distance_m'), duration_s: n('duration_s'), avg_hr: n('avg_hr') }) : '',
   );

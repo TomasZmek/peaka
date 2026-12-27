@@ -112,7 +112,7 @@ const PART: Record<string, string> = {
   RECOVERY: 'meziklus',
   REST: 'pauza',
 };
-/** Kratší kola (dobíhající zbytek, omylem stisknuté Lap) se do mezičasů nepíšou. */
+/** Kratší kola (dobíhající zbytek, omylem stisknuté Lap) se při rozhodování o polovinách nepočítají. */
 const MIN_SPLIT = 200;
 
 type Sum = { dist: number; time: number; speed: number | null; hr: number | null };
@@ -143,7 +143,7 @@ export type RunTotals = { distance_m: number | null; duration_s: number | null; 
 
 /**
  * Zápis do tabulky pro běh bez intervalů (dlouhý, volný, tempový): souhrn, pak části podle hodinek
- * (rozklus, úsek, výklus…), nebo u běhu bez struktury poloviny a mezičasy po kolech.
+ * (rozklus, úsek, výklus…), nebo u běhu bez struktury první a druhá polovina.
  */
 export function runSheet(laps: Lap[], total: RunTotals): string {
   const lines: string[] = [];
@@ -187,7 +187,6 @@ export function runSheet(laps: Lap[], total: RunTotals): string {
       }
       if (first.length && second.length) lines.push(`1. polovina ${sumText(sum(first))}, 2. polovina ${sumText(sum(second))}`);
     }
-    if (splits.length >= 2) lines.push(`po kolech: ${splits.map(lapText).join(' - ')}`);
   }
   return lines.join('\n');
 }
