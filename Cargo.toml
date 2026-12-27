@@ -17,6 +17,7 @@ runlab-mod-race-prep = { path = "modules/race-prep" }
 runlab-mod-costs = { path = "modules/costs" }
 runlab-mod-body = { path = "modules/body" }
 runlab-mod-fit-import = { path = "modules/fit-import" }
+runlab-mod-plan-ai = { path = "modules/plan-ai" }
 runlab-mod-plan-parser = { path = "modules/plan-parser" }
 axum = "0.8"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "sync", "fs"] }

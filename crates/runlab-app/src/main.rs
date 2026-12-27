@@ -48,6 +48,8 @@ fn modules() -> Result<Vec<Arc<dyn Module>>> {
     m.push(Arc::new(runlab_mod_plan_parser::PlanParser));
     #[cfg(feature = "mod-fit-import")]
     m.push(Arc::new(runlab_mod_fit_import::FitImport));
+    #[cfg(feature = "mod-plan-ai")]
+    m.push(Arc::new(runlab_mod_plan_ai::PlanAi::default()));
     Ok(m)
 }
 

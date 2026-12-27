@@ -218,7 +218,7 @@ se stejnými schopnostmi, zbytek aplikace se nemění.
 | `sheet` | PlanSource | Google tabulka (přes n8n push, později přímo Google API) | hotové (#19) |
 | `fit-import` | ActivitySource | nahraný FIT/GPX soubor | import souboru bez Garminu (#31) |
 | `plan-parser` | PlanTransformer | – (deterministický parser zkratek) | převod a náhled v kalendáři (#29), odeslání do hodinek přes most (#106) |
-| `plan-ai` | PlanTransformer | OpenAI / Anthropic / lokální model | později (dnes dělá n8n) |
+| `plan-ai` | PlanTransformer | OpenAI (klíč zadaný uživatelem ve webu) | převod běhů, které parser nepřevedl (#30); další poskytovatelé později |
 | `notion-mirror` | Mirror | Notion API | jen pokud bude Notion jako doplněk |
 | `race-prep` | View | – (races, plan, activities, profile) | hotové (#23) |
 | `progress` | View | – (activities, profile, predikce) | hotové (#24) |

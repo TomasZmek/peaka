@@ -23,6 +23,7 @@
   import Tabulka from './routes/m/Tabulka.svelte';
   import Telo from './routes/m/Telo.svelte';
   import ImportSouboru from './routes/m/ImportSouboru.svelte';
+  import PlanAi from './routes/m/PlanAi.svelte';
   import type { Component } from 'svelte';
 
   const ready = Promise.all([loadMe(), get<NavItem[]>('/api/v1/nav')]);
@@ -48,6 +49,7 @@
     ['/m/sheet', Tabulka],
     ['/m/body', Telo],
     ['/m/fit-import', ImportSouboru],
+    ['/m/plan-ai', PlanAi],
   ];
   const current = $derived.by((): { page: Component<any>; params: Record<string, string> } => {
     for (const [pattern, page] of pages) {

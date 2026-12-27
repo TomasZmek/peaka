@@ -230,11 +230,21 @@ async fn sync_push(rt: Arc<Runtime>, sc: Garmin, mode: String, device: Option<i6
         return Ok(JobOutcome { records: 0, message: "žádné převedené tréninky".into() });
     };
     let tl = Timeline::load(&rt);
-    let (pid, name, steps, status, reason, phash) =
-        (col_str(&wdf, "plan_entry_id"), col_str(&wdf, "name"), col_str(&wdf, "steps_json"), col_str(&wdf, "status"), col_str(&wdf, "reason"), col_str(&wdf, "plan_hash"));
+    let (wid, pid, name, steps, status, reason, phash) = (
+        col_str(&wdf, "id"),
+        col_str(&wdf, "plan_entry_id"),
+        col_str(&wdf, "name"),
+        col_str(&wdf, "steps_json"),
+        col_str(&wdf, "status"),
+        col_str(&wdf, "reason"),
+        col_str(&wdf, "plan_hash"),
+    );
     let (mut ready, mut review) = (vec![], vec![]);
-    for i in 0..wdf.height() {
+    // Trénink, podle kterého se položka plánu odeslala (lokální parser, nebo AI, #30).
+    let mut wids: HashMap<String, String> = HashMap::new();
+    for i in runlab_core::workout::chosen_rows(&pid, &col_str(&wdf, "source"), &status) {
         let Some(p) = plans.get(&pid[i]) else { continue };
+        wids.insert(pid[i].clone(), wid[i].clone());
         if status[i] != "ok" {
             review.push((p.date.clone(), reason[i].clone()));
             continue;
@@ -269,7 +279,7 @@ async fn sync_push(rt: Arc<Runtime>, sc: Garmin, mode: String, device: Option<i6
     let now = Local::now().format("%Y-%m-%dT%H:%M:%S").to_string();
     let (mut rows, mut n_create, mut n_update, mut n_same, mut n_fail) = (vec![], 0, 0, 0, 0);
     for (p, a) in ready.iter().zip(&actions) {
-        let wid = runlab_core::schema::record_id("plan-parser", &p.plan_id);
+        let wid = wids.get(&p.plan_id).cloned().unwrap_or_else(|| runlab_core::schema::record_id("plan-parser", &p.plan_id));
         let (state, ext, err): (&str, Option<String>, Option<String>) = match a {
             push::Action::Skip(r) if r == "beze změny" => {
                 n_same += 1;

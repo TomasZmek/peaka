@@ -92,6 +92,7 @@ pub fn convert(rt: &Runtime, from: NaiveDate) -> Result<(usize, usize)> {
 async fn job(rt: Arc<Runtime>) -> Result<JobOutcome> {
     let from = Local::now().date_naive() - Duration::days(BACK_DAYS);
     let (ok, review) = convert(&rt, from)?;
+    rt.publish(Event::WorkoutsConverted { source: ID.into() });
     Ok(JobOutcome { records: (ok + review) as i64, message: format!("převedeno {ok}, ke kontrole {review}") })
 }
 

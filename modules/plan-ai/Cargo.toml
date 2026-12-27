@@ -1,0 +1,17 @@
+[package]
+name = "runlab-mod-plan-ai"
+description = "Modul: převod zápisů trenérky, které lokální parser nepřevedl, přes OpenAI (vynucené JSON schéma) s klíčem zadaným uživatelem."
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+runlab-core.workspace = true
+axum.workspace = true
+chrono.workspace = true
+anyhow.workspace = true
+polars.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+reqwest.workspace = true
+regex.workspace = true

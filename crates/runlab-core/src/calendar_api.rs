@@ -118,10 +118,7 @@ pub(crate) fn load_workouts(rt: &Runtime, easy: f64) -> Result<HashMap<String, W
     let (id, plan, name, steps, status, reason) =
         (col_str(&df, "id"), col_str(&df, "plan_entry_id"), col_str(&df, "name"), col_str(&df, "steps_json"), col_str(&df, "status"), col_str(&df, "reason"));
     let mut out = HashMap::new();
-    for i in 0..df.height() {
-        if plan[i].is_empty() {
-            continue;
-        }
+    for i in crate::workout::chosen_rows(&plan, &col_str(&df, "source"), &status) {
         let w = serde_json::from_str::<Vec<crate::workout::Step>>(&steps[i])
             .ok()
             .map(|steps| crate::workout::Workout { name: name[i].clone(), steps });
