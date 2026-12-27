@@ -100,3 +100,94 @@ export function sheetText(iv: Intervals): string {
     })
     .join('\n');
 }
+
+// ---------- ostatní běhy (#180) ----------
+
+/** Názvy částí strukturovaného běhu podle typu kola z hodinek. */
+const PART: Record<string, string> = {
+  WARMUP: 'rozklus',
+  COOLDOWN: 'výklus',
+  INTERVAL: 'úsek',
+  ACTIVE: 'běh',
+  RECOVERY: 'meziklus',
+  REST: 'pauza',
+};
+/** Kratší kola (dobíhající zbytek, omylem stisknuté Lap) se do mezičasů nepíšou. */
+const MIN_SPLIT = 200;
+
+type Sum = { dist: number; time: number; speed: number | null; hr: number | null };
+
+/** Součet kol: tempo z celkové vzdálenosti a času, tep vážený časem. */
+function sum(laps: Lap[]): Sum {
+  const dist = laps.reduce((s, l) => s + (l.distance_m ?? 0), 0);
+  const time = laps.reduce((s, l) => s + (l.duration_s ?? 0), 0);
+  const withHr = laps.filter((l) => l.avg_hr != null && l.duration_s);
+  const hrTime = withHr.reduce((s, l) => s + l.duration_s!, 0);
+  const hr = hrTime > 0 ? withHr.reduce((s, l) => s + l.avg_hr! * l.duration_s!, 0) / hrTime : null;
+  return { dist, time, speed: dist > 0 && time > 0 ? dist / time : null, hr };
+}
+
+function sumText(s: Sum): string {
+  return s.hr != null ? `${pace(s.speed)} (TF ${Math.round(s.hr)})` : pace(s.speed);
+}
+
+function clockShort(sec: number): string {
+  const s = Math.round(sec);
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const ss = String(s % 60).padStart(2, '0');
+  return h ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
+}
+
+export type RunTotals = { distance_m: number | null; duration_s: number | null; avg_hr: number | null };
+
+/**
+ * Zápis do tabulky pro běh bez intervalů (dlouhý, volný, tempový): souhrn, pak části podle hodinek
+ * (rozklus, úsek, výklus…), nebo u běhu bez struktury poloviny a mezičasy po kolech.
+ */
+export function runSheet(laps: Lap[], total: RunTotals): string {
+  const lines: string[] = [];
+  const all = sum(laps);
+  const dist = total.distance_m ?? all.dist;
+  const time = total.duration_s ?? all.time;
+  const hr = total.avg_hr ?? all.hr;
+  if (dist > 0 && time > 0) {
+    const s: Sum = { dist, time, speed: dist / time, hr };
+    lines.push(`${num(dist / 1000, dist >= 10000 ? 1 : 2)} km, ${clockShort(time)} ~ ${sumText(s)}`);
+  }
+  const kinds = new Set(laps.map((l) => l.intensity).filter(Boolean));
+  if (kinds.size > 1) {
+    // části po sobě jdoucích kol stejného typu
+    const parts: { kind: string; laps: Lap[] }[] = [];
+    for (const l of laps) {
+      const k = l.intensity ?? 'ACTIVE';
+      if (parts.length && parts[parts.length - 1].kind === k) parts[parts.length - 1].laps.push(l);
+      else parts.push({ kind: k, laps: [l] });
+    }
+    for (const p of parts) {
+      const s = sum(p.laps);
+      const name = PART[p.kind] ?? p.kind.toLowerCase();
+      if (p.kind === 'REST' || s.dist < 50) {
+        lines.push(`${name} ${clockShort(s.time)}`);
+      } else {
+        lines.push(`${name} ${distLabel(s.dist)}: ${sumText(s)}`);
+      }
+    }
+  } else {
+    const splits = laps.filter((l) => (l.distance_m ?? 0) >= MIN_SPLIT);
+    if (splits.length >= 4) {
+      // poloviny po celých kolech podle vzdálenosti (je vidět stoupání tepu)
+      let acc = 0;
+      const half = all.dist / 2;
+      const first: Lap[] = [];
+      const second: Lap[] = [];
+      for (const l of laps) {
+        (acc + (l.distance_m ?? 0) / 2 <= half ? first : second).push(l);
+        acc += l.distance_m ?? 0;
+      }
+      if (first.length && second.length) lines.push(`1. polovina ${sumText(sum(first))}, 2. polovina ${sumText(sum(second))}`);
+    }
+    if (splits.length >= 2) lines.push(`po kolech: ${splits.map(lapText).join(' - ')}`);
+  }
+  return lines.join('\n');
+}

@@ -157,6 +157,9 @@ def bb(start: str, end: str | None = None):
 def splits(aid: int):
     rnd = random.Random(aid)
     kind = aid % 3
+    if kind == 0 and aid % 2:  # tempový běh podle tréninku: rozklus, jeden úsek, výklus
+        return {"lapDTOs": [lap(rnd, 0, 2000.0, rnd.uniform(2.4, 2.6), "WARMUP"), lap(rnd, 1, 6000.0, rnd.uniform(2.95, 3.1), "INTERVAL"),
+                            lap(rnd, 2, 1000.0, rnd.uniform(2.3, 2.5), "COOLDOWN")]}
     if kind == 0:  # volný běh: kola po kilometru bez struktury
         return {"lapDTOs": [lap(rnd, i, 1000.0, rnd.uniform(2.9, 3.5), "ACTIVE") for i in range(rnd.choice([6, 8, 10]))]}
     # intervaly 6x1 km s pauzou, před nimi 2 rovinky; u kind 2 bez typu úseku (starší kola, odhad podle tempa)
