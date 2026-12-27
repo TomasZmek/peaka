@@ -112,8 +112,6 @@ const PART: Record<string, string> = {
   RECOVERY: 'meziklus',
   REST: 'pauza',
 };
-/** Kratší kola (dobíhající zbytek, omylem stisknuté Lap) se při rozhodování o polovinách nepočítají. */
-const MIN_SPLIT = 200;
 
 type Sum = { dist: number; time: number; speed: number | null; hr: number | null };
 
@@ -143,7 +141,7 @@ export type RunTotals = { distance_m: number | null; duration_s: number | null; 
 
 /**
  * Zápis do tabulky pro běh bez intervalů (dlouhý, volný, tempový): souhrn, pak části podle hodinek
- * (rozklus, úsek, výklus…), nebo u běhu bez struktury první a druhá polovina.
+ * (rozklus, úsek, výklus…); běh bez struktury (dlouhý, volný) jen jedním řádkem jako celek.
  */
 export function runSheet(laps: Lap[], total: RunTotals): string {
   const lines: string[] = [];
@@ -172,20 +170,6 @@ export function runSheet(laps: Lap[], total: RunTotals): string {
       } else {
         lines.push(`${name} ${distLabel(s.dist)}: ${sumText(s)}`);
       }
-    }
-  } else {
-    const splits = laps.filter((l) => (l.distance_m ?? 0) >= MIN_SPLIT);
-    if (splits.length >= 4) {
-      // poloviny po celých kolech podle vzdálenosti (je vidět stoupání tepu)
-      let acc = 0;
-      const half = all.dist / 2;
-      const first: Lap[] = [];
-      const second: Lap[] = [];
-      for (const l of laps) {
-        (acc + (l.distance_m ?? 0) / 2 <= half ? first : second).push(l);
-        acc += l.distance_m ?? 0;
-      }
-      if (first.length && second.length) lines.push(`1. polovina ${sumText(sum(first))}, 2. polovina ${sumText(sum(second))}`);
     }
   }
   return lines.join('\n');
