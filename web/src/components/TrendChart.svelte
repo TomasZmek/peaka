@@ -90,7 +90,7 @@
         <text class="axis" x={PAD.left - 6} y={py(g) + 4} text-anchor="end">{fmt(g)}</text>
       {/each}
       {#if kind === 'bar'}
-        {#each points as p, i (p.x)}
+        {#each points as p, i (i)}
           {#if p.y != null && p.y > 0}
             <rect x={px(i) - barW / 2} y={py(p.y)} width={barW} height={Math.max(0, py(range.lo) - py(p.y))} rx="2" fill={color} opacity={hover == null || hover === i ? 1 : 0.45} />
           {/if}
@@ -98,12 +98,12 @@
       {:else}
         <path d={path} fill="none" stroke={color} stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
         {#if points.length <= 40}
-          {#each points as p, i (p.x)}
+          {#each points as p, i (i)}
             {#if p.y != null}<circle cx={px(i)} cy={py(p.y)} r="2.5" fill={color} />{/if}
           {/each}
         {/if}
       {/if}
-      {#each points as p, i (p.x)}
+      {#each points as p, i (i)}
         {#if i % every === 0}
           <text class="axis" x={px(i)} y={height - 6} text-anchor="middle">{xfmt(p.x)}</text>
         {/if}
