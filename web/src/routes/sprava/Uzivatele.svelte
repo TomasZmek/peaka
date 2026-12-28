@@ -1,8 +1,8 @@
 <script lang="ts">
   import { get, post } from '../../lib/api';
 
-  type User = { name: string; role: string; role_label: string; active: boolean; locked: boolean; totp: boolean; me: boolean };
-  type Data = { users: User[]; roles: { id: string; label: string }[]; min_password: number };
+  type User = { name: string; role: string; role_label: string; active: boolean; locked: boolean; totp: boolean; me: boolean; athlete: number };
+  type Data = { users: User[]; roles: { id: string; label: string }[]; min_password: number; athletes: number[] };
 
   let data = $state<Data | null>(null);
   let error = $state('');
@@ -27,15 +27,17 @@
     }
   }
 
-  let f = $state({ name: '', role: 'viewer', password: '' });
+  let f = $state<{ name: string; role: string; password: string; athlete: string }>({ name: '', role: 'viewer', password: '', athlete: '1' });
+  const athleteLabel = (a: number) => `sportovec ${a}`;
+  const athleteBody = (v: string) => ({ athlete: v === 'new' ? 'new' : Number(v) });
   async function create(e: SubmitEvent) {
     e.preventDefault();
     msg = null;
     busy = true;
     try {
-      await post('/api/v1/uzivatele', f);
+      await post('/api/v1/uzivatele', { ...f, ...athleteBody(f.athlete) });
       msg = { text: `Uživatel ${f.name.trim()} vytvořen.`, ok: true };
-      f = { name: '', role: f.role, password: '' };
+      f = { name: '', role: f.role, password: '', athlete: f.athlete };
       await load();
     } catch (err) {
       msg = { text: (err as Error).message, ok: false };
@@ -47,7 +49,8 @@
 </script>
 
 <h1>Uživatelé</h1>
-<p class="muted lead">Kdo se smí přihlásit a co smí. Role: správce = vše; sportovec = vlastní data a synchronizace; trenér = čtení a zápis do plánu; jen čtení = prohlížení.</p>
+<p class="muted lead">Kdo se smí přihlásit a co smí. Role: správce = vše; sportovec = vlastní data a synchronizace; trenér = čtení a zápis do plánu; jen čtení = prohlížení.
+  Každý účet vidí data jednoho sportovce: každý sportovec má vlastní aktivity, plán, nastavení modulů a Garmin.</p>
 
 {#if msg}
   <div class={['card', 'msgbox', msg.ok ? 'msg-ok' : 'msg-err']} role="status">
@@ -66,7 +69,7 @@
   <section class="card">
     <div class="scroll-x">
       <table class="tbl">
-        <thead><tr><th>Jméno</th><th>Role</th><th>Stav</th><th>2FA</th><th></th></tr></thead>
+        <thead><tr><th>Jméno</th><th>Role</th><th>Data sportovce</th><th>Stav</th><th>2FA</th><th></th></tr></thead>
         <tbody>
           {#each data.users as u (u.name)}
             <tr>
@@ -74,6 +77,22 @@
               <td>
                 <select class="input sm" value={u.role} disabled={busy || u.me} aria-label="Role uživatele {u.name}" onchange={(e) => act(u, 'role', { role: e.currentTarget.value })}>
                   {#each data.roles as r (r.id)}<option value={r.id}>{r.label}</option>{/each}
+                </select>
+              </td>
+              <td>
+                <select
+                  class="input sm"
+                  value={String(u.athlete)}
+                  disabled={busy}
+                  aria-label="Sportovec uživatele {u.name}"
+                  onchange={(e) => {
+                    const v = e.currentTarget.value;
+                    const what = v === 'new' ? 'nového (prázdného) sportovce' : athleteLabel(Number(v));
+                    act(u, 'sportovec', athleteBody(v), `Uživatel ${u.name} bude vidět data: ${what}. Pokračovat?`);
+                  }}
+                >
+                  {#each data.athletes as a (a)}<option value={String(a)}>{athleteLabel(a)}</option>{/each}
+                  <option value="new">nový sportovec</option>
                 </select>
               </td>
               <td><span class={['st', { bad: !u.active || u.locked }]}>{stav(u)}</span></td>
@@ -102,6 +121,12 @@
       <label class="f">Jméno (malá písmena)<input class="input" bind:value={f.name} autocomplete="off" required /></label>
       <label class="f">Role
         <select class="input" bind:value={f.role}>{#each data.roles as r (r.id)}<option value={r.id}>{r.label}</option>{/each}</select>
+      </label>
+      <label class="f">Data sportovce
+        <select class="input" bind:value={f.athlete}>
+          {#each data.athletes as a (a)}<option value={String(a)}>{athleteLabel(a)}</option>{/each}
+          <option value="new">nový sportovec</option>
+        </select>
       </label>
       <label class="f">Heslo (aspoň {data.min_password} znaků)<input class="input" type="password" autocomplete="new-password" minlength={data.min_password} bind:value={f.password} required /></label>
       <button class="btn btn-primary" disabled={busy}>Vytvořit</button>

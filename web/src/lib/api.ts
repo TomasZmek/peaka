@@ -1,6 +1,6 @@
 // Volání JSON API jádra. Relace je v cookie; zápisy nesou hlavičku X-CSRF-Token.
 
-export type Me = { name: string; role: string; csrf: string; can: { sync: boolean; users: boolean; tokens: boolean } };
+export type Me = { name: string; role: string; csrf: string; can: { sync: boolean; users: boolean; tokens: boolean }; athlete: number };
 export type NavItem = { label: string; href: string; group: 'trenink' | 'analyza' | 'sprava'; legacy: boolean };
 
 let csrf = '';

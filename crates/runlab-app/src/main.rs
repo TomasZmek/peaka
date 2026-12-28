@@ -159,39 +159,143 @@ fn web_dir(env: &HashMap<String, String>) -> PathBuf {
     PathBuf::from(env.get("RUNLAB_WEB").cloned().unwrap_or_else(|| "web/dist".into()))
 }
 
+/// Sportovci a jejich runtime (#185). Sportovec 1 má data v kořeni `data/` (jako dřív),
+/// další v `data/athletes/<id>/`. Každý má vlastní úložiště, nastavení modulů a joby.
+struct Athletes {
+    data: PathBuf,
+    web: PathBuf,
+    auth: Arc<runlab_core::auth::Auth>,
+    open: std::sync::Mutex<HashMap<i64, Router>>,
+}
+
+impl Athletes {
+    fn dir(&self, id: i64) -> PathBuf {
+        if id == 1 {
+            self.data.clone()
+        } else {
+            self.data.join("athletes").join(id.to_string())
+        }
+    }
+
+    /// Router sportovce; při prvním použití otevře jeho úložiště a spustí joby.
+    fn router(&self, id: i64) -> Result<Router> {
+        if let Some(r) = self.open.lock().unwrap().get(&id) {
+            return Ok(r.clone());
+        }
+        anyhow::ensure!(self.auth.athletes().contains(&id), "sportovec {id} neexistuje");
+        // Jen sportovec 1 přebírá konfiguraci modulů z prostředí (Garmin most, klíče k mapám…);
+        // ostatní by jinak stahovali cizí data. Vlastní nastavení dostanou v dalším kroku (#178).
+        let env: runlab_core::runtime::EnvFn =
+            if id == 1 { Box::new(|k| std::env::var(k).ok()) } else { Box::new(|_| None) };
+        let rt = Runtime::for_athlete(Store::open(self.dir(id))?, modules()?, env, id, &self.data.join("auth"))?;
+        let auth = self.auth.clone();
+        rt.set_user_athlete(Box::new(move |u| auth.athlete_of(u)));
+        for m in rt.modules() {
+            let mid = m.manifest().id;
+            if let runlab_core::runtime::ModuleState::Error(e) = rt.state(mid) {
+                tracing::warn!("sportovec {id}: modul {mid} je zapnutý, ale nefunguje: {e}");
+            }
+        }
+        // plánovač jobů modulů (synchronizace apod.) a doručování událostí
+        runlab_core::jobs::start(&rt);
+        let app = Arc::new(App { rt: rt.clone() });
+        let router = Router::new()
+            .route("/api/volume", get(api_volume))
+            .with_state(app)
+            .merge(rt.router())
+            // webová aplikace pod /app a její JSON API (#75); staré adresy stránek do ní přesměrují (#81)
+            .merge(runlab_core::api::router(rt.clone(), self.web.clone()))
+            .layer(axum::middleware::from_fn(runlab_core::api::legacy_redirect));
+        let mut open = self.open.lock().unwrap();
+        Ok(open.entry(id).or_insert(router).clone())
+    }
+}
+
+/// Požadavek přihlášeného uživatele jde na data jeho sportovce.
+async fn dispatch(State(athletes): State<Arc<Athletes>>, req: axum::extract::Request) -> axum::response::Response {
+    use axum::response::IntoResponse;
+    use tower::ServiceExt;
+    let id = runlab_core::auth::current().map(|u| u.athlete).unwrap_or(1);
+    match athletes.router(id) {
+        Ok(r) => r.oneshot(req).await.into_response(),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, format!("{e:#}")).into_response(),
+    }
+}
+
+/// Celá aplikace: sportovci, jejich joby a přihlášení.
+fn app(data: &std::path::Path, web: PathBuf, auth: Arc<runlab_core::auth::Auth>) -> Result<Router> {
+    let athletes = Arc::new(Athletes { data: data.to_path_buf(), web, auth: auth.clone(), open: Default::default() });
+    // joby všech sportovců běží od startu, ne až po prvním přihlášení
+    for id in auth.athletes() {
+        let _ = athletes.router(id)?;
+    }
+    let router = Router::new().route("/health", get(|| async { "ok" })).fallback(dispatch).with_state(athletes);
+    // celá aplikace za přihlášením (jen /health, /login a /prvni-spusteni jsou veřejné)
+    Ok(runlab_core::auth::protect(auth, router))
+}
+
 #[tokio::main]
 async fn serve() -> Result<()> {
     tracing_subscriber::fmt::init();
     let env: HashMap<String, String> = std::env::vars().collect();
     let data = data_dir();
-    let app = Arc::new(App { rt: Runtime::new(Store::open(&data)?, modules()?)? });
     let auth = runlab_core::auth::Auth::open(&data.join("auth"))?;
     if let Some(code) = auth.setup_code() {
         tracing::warn!("první spuštění: na /prvni-spusteni vytvoř správce, jednorázový kód: {code}");
     }
-    for m in app.rt.modules() {
-        let id = m.manifest().id;
-        if let runlab_core::runtime::ModuleState::Error(e) = app.rt.state(id) {
-            tracing::warn!("modul {id} je zapnutý, ale nefunguje: {e}");
-        }
-    }
-
-    // plánovač jobů modulů (synchronizace apod.) a doručování událostí
-    runlab_core::jobs::start(&app.rt);
-
-    let router = Router::new()
-        .route("/api/volume", get(api_volume))
-        .route("/health", get(|| async { "ok" }))
-        .with_state(app.clone())
-        .merge(app.rt.router())
-        // webová aplikace pod /app a její JSON API (#75); staré adresy stránek do ní přesměrují (#81)
-        .merge(runlab_core::api::router(app.rt.clone(), web_dir(&env)))
-        .layer(axum::middleware::from_fn(runlab_core::api::legacy_redirect));
-    // celá aplikace za přihlášením (jen /health, /login a /prvni-spusteni jsou veřejné)
-    let router = runlab_core::auth::protect(auth, router);
+    let router = app(&data, web_dir(&env), auth)?;
     let addr = env.get("BIND").cloned().unwrap_or_else(|| "0.0.0.0:8080".into());
     tracing::info!("poslouchám na {addr}");
     let listener = tokio::net::TcpListener::bind(addr).await?;
     axum::serve(listener, router.into_make_service_with_connect_info::<std::net::SocketAddr>()).await?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use axum::body::Body;
+    use runlab_core::auth::{Auth, Role};
+    use tower::ServiceExt;
+
+    async fn call(app: &Router, method: &str, path: &str, token: &str, body: Option<serde_json::Value>) -> (StatusCode, serde_json::Value) {
+        let mut req = axum::http::Request::builder().method(method).uri(path).header("authorization", format!("Bearer {token}"));
+        if body.is_some() {
+            req = req.header("content-type", "application/json");
+        }
+        let req = req.body(body.map(|b| Body::from(b.to_string())).unwrap_or_default()).unwrap();
+        let r = app.clone().oneshot(req).await.unwrap();
+        let st = r.status();
+        let bytes = axum::body::to_bytes(r.into_body(), 1 << 20).await.unwrap();
+        (st, serde_json::from_slice(&bytes).unwrap_or(serde_json::Value::Null))
+    }
+
+    #[tokio::test]
+    async fn data_sportovcu_oddelena() {
+        let dir = std::env::temp_dir().join(format!("runlab-athletes-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let auth = Auth::open(&dir.join("auth")).unwrap();
+        auth.create_user("tomas", "dlouhe-heslo-1", Role::Admin).unwrap();
+        auth.create_user_for("petr", "dlouhe-heslo-2", Role::Athlete, 2).unwrap();
+        let (_, t1) = auth.create_token("tomas", "test", vec!["*".into()], None).unwrap();
+        let (_, t2) = auth.create_token("petr", "test", vec!["activities:*".into()], None).unwrap();
+        let app = app(&dir, dir.join("web"), auth.clone()).unwrap();
+        assert!(dir.join("athletes/2").is_dir(), "další sportovec má vlastní adresář");
+
+        let act = serde_json::json!({"date": "2030-01-05", "type": "running", "distance_km": "10", "duration": "55:00", "name": "Syntetický běh"});
+        assert_eq!(call(&app, "POST", "/api/v1/aktivity", &t2, Some(act)).await.0, StatusCode::CREATED);
+        let (st, mine) = call(&app, "GET", "/api/v1/aktivity", &t2, None).await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(mine["items"].as_array().unwrap().len(), 1);
+        let (_, other) = call(&app, "GET", "/api/v1/aktivity", &t1, None).await;
+        assert_eq!(other["items"].as_array().unwrap().len(), 0, "sportovec 1 nevidí aktivity sportovce 2");
+        let (_, me) = call(&app, "GET", "/api/v1/me", &t2, None).await;
+        assert_eq!(me["athlete"], 2);
+
+        // přeřazení účtu: další požadavek jde na data sportovce 1
+        auth.set_athlete("petr", 1).unwrap();
+        let (_, now) = call(&app, "GET", "/api/v1/aktivity", &t2, None).await;
+        assert_eq!(now["items"].as_array().unwrap().len(), 0);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 }

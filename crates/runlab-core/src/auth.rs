@@ -141,12 +141,14 @@ pub struct CurrentUser {
     /// Přístup API tokenem: jeho rozsah oprávnění a název (relace z prohlížeče = `None`).
     pub token: Option<(String, Vec<String>)>,
     pub ip: String,
+    /// Sportovec, jehož data uživatel vidí (u tokenu sportovec vlastníka).
+    pub athlete: i64,
     pub(crate) audit: Option<Arc<AuditLog>>,
 }
 
 impl CurrentUser {
-    fn new(name: String, role: Role, csrf: String) -> Self {
-        CurrentUser { name, role, csrf, token: None, ip: String::new(), audit: None }
+    fn new(name: String, role: Role, csrf: String, athlete: i64) -> Self {
+        CurrentUser { name, role, csrf, token: None, ip: String::new(), athlete, audit: None }
     }
 
     /// Oprávnění: role uživatele, u tokenu navíc jeho rozsah.
@@ -227,6 +229,13 @@ pub struct User {
     /// Otisky nepoužitých záložních kódů.
     #[serde(default)]
     backup: Vec<String>,
+    /// Sportovec, jehož data uživatel vidí (#185); starší účty patří sportovci 1.
+    #[serde(default = "first_athlete")]
+    pub athlete: i64,
+}
+
+fn first_athlete() -> i64 {
+    1
 }
 
 impl User {
@@ -479,7 +488,7 @@ impl Auth {
                 Ok(())
             });
         }
-        let mut u = CurrentUser::new(owner.name, owner.role, String::new());
+        let mut u = CurrentUser::new(owner.name, owner.role, String::new(), owner.athlete);
         u.token = Some((tok.name, tok.scope));
         Some(u)
     }
@@ -515,6 +524,14 @@ impl Auth {
     }
 
     pub fn create_user(&self, name: &str, password: &str, role: Role) -> Result<()> {
+        self.create_user_for(name, password, role, 1)
+    }
+
+    /// Nový účet přiřazený sportovci `athlete` (#185).
+    pub fn create_user_for(&self, name: &str, password: &str, role: Role, athlete: i64) -> Result<()> {
+        if athlete < 1 {
+            bail!("neplatný sportovec {athlete}");
+        }
         check_name(name)?;
         check_password(password)?;
         let hash = hash_password(password)?;
@@ -534,9 +551,36 @@ impl Auth {
                 totp_pending: None,
                 totp_last: 0,
                 backup: vec![],
+                athlete,
             });
             Ok(())
         })
+    }
+
+    /// Přiřadí uživatele sportovci (#185). Relace zůstávají, další požadavek už jde na data nového sportovce.
+    pub fn set_athlete(&self, name: &str, athlete: i64) -> Result<()> {
+        if athlete < 1 {
+            bail!("neplatný sportovec {athlete}");
+        }
+        self.users.update(|users| {
+            let u = users.iter_mut().find(|u| u.name == name).ok_or_else(|| anyhow!("neznámý uživatel {name}"))?;
+            u.athlete = athlete;
+            Ok(())
+        })
+    }
+
+    /// Sportovci, kteří existují: 1 a každý, ke kterému je přiřazený nějaký účet. Seřazení.
+    pub fn athletes(&self) -> Vec<i64> {
+        let mut v: Vec<i64> = self.users.load().unwrap_or_default().iter().map(|u| u.athlete).collect();
+        v.push(1);
+        v.sort_unstable();
+        v.dedup();
+        v
+    }
+
+    /// Sportovec uživatele `name` (i zablokovaného); `None` = neznámý účet.
+    pub fn athlete_of(&self, name: &str) -> Option<i64> {
+        self.users.load().ok()?.into_iter().find(|u| u.name == name).map(|u| u.athlete)
     }
 
     /// Změna role nebo stavu; v systému musí vždy zůstat aspoň jeden aktivní správce.
@@ -804,7 +848,7 @@ impl Auth {
             return None;
         }
         let u = self.users.load().ok()?.into_iter().find(|u| u.name == s.user && u.active)?;
-        Some(CurrentUser::new(u.name, u.role, s.csrf))
+        Some(CurrentUser::new(u.name, u.role, s.csrf, u.athlete))
     }
 }
 
@@ -1246,6 +1290,28 @@ mod tests {
         assert!(a.update_user("admin", Some(Role::Viewer), None).is_err());
         a.update_user("divak", None, Some(false)).unwrap();
         assert_eq!(a.login("divak", &pw, "3.3.3.3"), Err(LoginError::Blocked));
+    }
+
+    #[test]
+    fn prirazeni_sportovci() {
+        let dir = TempDir::new("auth-athlete");
+        let a = Auth::open(&dir.0.join("auth")).unwrap();
+        a.create_user("admin", "dlouhe-heslo-1", Role::Admin).unwrap();
+        assert_eq!(a.athletes(), vec![1]);
+        a.create_user_for("petr", "dlouhe-heslo-2", Role::Athlete, 3).unwrap();
+        assert!(a.create_user_for("nula", "dlouhe-heslo-3", Role::Athlete, 0).is_err());
+        assert_eq!(a.athletes(), vec![1, 3]);
+        let t = a.login("petr", "dlouhe-heslo-2", "1.1.1.1").unwrap();
+        assert_eq!(a.session(&t).unwrap().athlete, 3);
+        a.set_athlete("petr", 1).unwrap();
+        assert_eq!(a.session(&t).unwrap().athlete, 1, "relace hned vidí nového sportovce");
+        assert_eq!(a.athletes(), vec![1]);
+        assert_eq!(a.athlete_of("admin"), Some(1));
+        assert_eq!(a.athlete_of("nikdo"), None);
+        // starší users.json bez pole athlete patří sportovci 1
+        let raw = std::fs::read_to_string(dir.0.join("auth/users.json")).unwrap().replace("\"athlete\": 1", "\"x\": 0").replace("\"athlete\":1", "\"x\":0");
+        std::fs::write(dir.0.join("auth/users.json"), raw).unwrap();
+        assert_eq!(a.athlete_of("petr"), Some(1));
     }
 
     #[test]
