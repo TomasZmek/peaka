@@ -166,6 +166,10 @@ Celá aplikace je za přihlášením (docs/BLUEPRINT.md kap. 6), veřejné jsou 
   vlastníka. Konfiguraci z proměnných prostředí (`GARMIN_URL`, klíče…) dostává jen sportovec 1, Garmin dalších
   sportovců se zadá ve webu na stránce Moduly (adresa a API klíč mostu, tajné položky se ukládají do
   `<data sportovce>/module-secrets/secrets.json` s právy 0600), návod na druhý most je v `deploy/README.md`. Účty, relace, tokeny, osobní klíče a audit jsou společné v `data/auth/`.
+- **Trenér a sportovci (#189):** trenér vyhledá sportovce podle jména účtu a pošle žádost o spolupráci, nebo naopak
+  sportovec trenéra (stránka Účet). Platí až po schválení druhou stranou a kterákoli strana ji může ukončit.
+  Trenér pak přepíná mezi svými sportovci v menu a u každého smí jen to, co dovoluje role trenér. Vazby jsou
+  v `data/auth/links.json`, každá změna v auditu.
 - **Relace:** na serveru (`data/auth/`, přežije restart), cookie `HttpOnly`, `SameSite=Strict`,
   `Secure` za HTTPS proxy (`X-Forwarded-Proto: https`). Formuláře nesou CSRF token (doplní ho jádro samo).
 - **Hesla:** Argon2id, aspoň 10 znaků. Po 5 špatných pokusech je účet na 15 minut zamčený,

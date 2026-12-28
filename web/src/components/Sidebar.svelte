@@ -1,11 +1,27 @@
 <script lang="ts">
   import type { Me, NavItem } from '../lib/api';
-  import { logout } from '../lib/api';
+  import { get, logout, post } from '../lib/api';
   import { link, route } from '../lib/router.svelte';
   import { theme, setMode } from '../lib/theme.svelte';
 
   let { me, nav }: { me: Me; nav: NavItem[] } = $props();
   let open = $state(false);
+
+  // trenér přepíná mezi sportovci, se kterými spolupracuje (#189)
+  type Switch = { athletes: { id: number; label: string }[]; current: number };
+  let sw = $state<Switch | null>(null);
+  $effect(() => {
+    if (me.role === 'trenér') get<Switch>('/api/v1/ucet/spoluprace').then((d) => (sw = d), () => {});
+  });
+  async function pick(e: Event) {
+    const athlete = Number((e.currentTarget as HTMLSelectElement).value);
+    try {
+      await post('/api/v1/ucet/sportovec', { athlete });
+      location.reload();
+    } catch (err) {
+      alert((err as Error).message);
+    }
+  }
 
   const groups = [
     { id: 'trenink', label: 'Trénink' },
@@ -53,6 +69,14 @@
 </header>
 
 <nav id="hlavni-menu" class={{ open }} aria-label="Hlavní menu">
+  {#if sw && sw.athletes.length > 1}
+    <label class="theme athlete">
+      <span class="label">Sportovec</span>
+      <select value={String(sw.current)} onchange={pick} aria-label="Zobrazený sportovec">
+        {#each sw.athletes as a (a.id)}<option value={String(a.id)}>{a.label}</option>{/each}
+      </select>
+    </label>
+  {/if}
   {#each grouped as g (g.id)}
     {#if g.items.length}
       <div class="group">
@@ -161,6 +185,9 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
+  }
+  .athlete {
+    margin-bottom: 12px;
   }
   .theme {
     display: flex;
