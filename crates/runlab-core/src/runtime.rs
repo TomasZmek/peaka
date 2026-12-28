@@ -30,7 +30,7 @@ pub enum ModuleState {
     Error(String),
 }
 
-type EnvFn = Box<dyn Fn(&str) -> Option<String> + Send + Sync>;
+pub type EnvFn = Box<dyn Fn(&str) -> Option<String> + Send + Sync>;
 
 pub struct Runtime {
     pub store: Store,
@@ -43,7 +43,13 @@ pub struct Runtime {
     env: EnvFn,
     scheduler: Scheduler,
     events: tokio::sync::broadcast::Sender<Event>,
+    /// Sportovec, jehož data runtime drží (#185).
+    athlete: i64,
+    /// Sportovec uživatele podle jména (nastaví aplikace z účtů); bez něj platí osobní klíče všech.
+    user_athlete: std::sync::OnceLock<UserAthleteFn>,
 }
+
+pub type UserAthleteFn = Box<dyn Fn(&str) -> Option<i64> + Send + Sync>;
 
 /// Položka menu: (popisek, cesta).
 pub type Nav = Vec<(String, String)>;
@@ -55,6 +61,13 @@ impl Runtime {
     }
 
     pub fn with_env(store: Store, modules: Vec<Arc<dyn Module>>, env: EnvFn) -> Result<Arc<Self>> {
+        let auth_dir = store.dir().join("auth");
+        Self::for_athlete(store, modules, env, 1, &auth_dir)
+    }
+
+    /// Runtime sportovce `athlete` (#185): vlastní úložiště a nastavení; osobní klíče uživatelů
+    /// jsou společné v `auth_dir` (`data/auth`).
+    pub fn for_athlete(store: Store, modules: Vec<Arc<dyn Module>>, env: EnvFn, athlete: i64, auth_dir: &std::path::Path) -> Result<Arc<Self>> {
         let mut ids = std::collections::HashSet::new();
         for m in &modules {
             let id = m.manifest().id;
@@ -71,7 +84,7 @@ impl Runtime {
                 .entry(mf.id.to_string())
                 .or_insert_with(|| ModuleSettings { enabled: mf.default_enabled, ..Default::default() });
         }
-        let secrets = crate::secrets::Secrets::new(&store.dir().join("auth"));
+        let secrets = crate::secrets::Secrets::new(auth_dir);
         let rt = Arc::new(Runtime {
             secrets,
             store,
@@ -82,12 +95,34 @@ impl Runtime {
             env,
             scheduler: Scheduler::default(),
             events: tokio::sync::broadcast::channel(256).0,
+            athlete,
+            user_athlete: std::sync::OnceLock::new(),
         });
         for m in &rt.modules {
             rt.refresh(m.manifest().id);
         }
         rt.save()?;
         Ok(rt)
+    }
+
+    /// Sportovec, jehož data runtime drží.
+    pub fn athlete(&self) -> i64 {
+        self.athlete
+    }
+
+    /// Jak zjistit sportovce uživatele (z účtů); jde nastavit jen jednou.
+    pub fn set_user_athlete(&self, f: UserAthleteFn) {
+        let _ = self.user_athlete.set(f);
+    }
+
+    /// Uživatelé tohoto sportovce, kteří mají uloženou osobní hodnotu `key` (např. klíč k AI).
+    /// Klíč jiného sportovce se nikdy nepoužije pro tato data.
+    pub fn secret_owners(&self, key: &str) -> Result<Vec<String>> {
+        let owners = self.secrets.owners(key)?;
+        Ok(match self.user_athlete.get() {
+            Some(f) => owners.into_iter().filter(|u| f(u) == Some(self.athlete)).collect(),
+            None => owners,
+        })
     }
 
     fn save(&self) -> Result<()> {

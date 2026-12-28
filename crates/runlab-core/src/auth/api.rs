@@ -5,7 +5,7 @@
 //! po vytvoření, a nikdy se nelogují.
 use super::{current, Ctx, Role, MIN_PASSWORD};
 use crate::audit::audit;
-use anyhow::anyhow;
+use anyhow::{anyhow, bail};
 use axum::{
     extract::{Path as UrlPath, State},
     http::StatusCode,
@@ -164,6 +164,8 @@ struct UserItem {
     locked: bool,
     totp: bool,
     me: bool,
+    /// Sportovec, jehož data uživatel vidí (#185).
+    athlete: i64,
 }
 
 #[derive(Serialize)]
@@ -171,6 +173,8 @@ struct Users {
     users: Vec<UserItem>,
     roles: Vec<RoleItem>,
     min_password: usize,
+    /// Existující sportovci (1 a ti s přiřazeným účtem).
+    athletes: Vec<i64>,
 }
 
 fn users_data(cx: &Ctx) -> anyhow::Result<Users> {
@@ -185,10 +189,11 @@ fn users_data(cx: &Ctx) -> anyhow::Result<Users> {
             locked: u.locked(),
             totp: u.has_totp(),
             me: u.name == me,
+            athlete: u.athlete,
             name: u.name,
         })
         .collect();
-    Ok(Users { users, roles: roles(), min_password: MIN_PASSWORD })
+    Ok(Users { users, roles: roles(), min_password: MIN_PASSWORD, athletes: cx.athletes() })
 }
 
 async fn users(State(cx): State<Arc<Ctx>>) -> Response {
@@ -198,12 +203,30 @@ async fn users(State(cx): State<Arc<Ctx>>) -> Response {
     }
 }
 
+/// Sportovec z těla požadavku: číslo existujícího, `"new"` = nový, chybí = 1.
+fn athlete_param(cx: &Ctx, v: &Value) -> anyhow::Result<i64> {
+    match v.get("athlete") {
+        None | Some(Value::Null) => Ok(1),
+        Some(Value::String(x)) if x == "new" => Ok(cx.athletes().last().copied().unwrap_or(1) + 1),
+        Some(x) => {
+            let n = x.as_i64().or_else(|| x.as_str().and_then(|t| t.parse().ok())).ok_or_else(|| anyhow!("neplatný sportovec"))?;
+            if !cx.athletes().contains(&n) {
+                bail!("sportovec {n} neexistuje (nový vytvoříš volbou „nový sportovec“)");
+            }
+            Ok(n)
+        }
+    }
+}
+
 async fn user_create(State(cx): State<Arc<Ctx>>, Json(v): Json<Value>) -> Response {
     let name = s(&v, "name").trim();
-    let res = Role::parse(s(&v, "role")).ok_or_else(|| anyhow!("neznámá role")).and_then(|r| cx.create_user(name, s(&v, "password"), r));
+    let res = athlete_param(&cx, &v).and_then(|a| {
+        let r = Role::parse(s(&v, "role")).ok_or_else(|| anyhow!("neznámá role"))?;
+        cx.create_user_for(name, s(&v, "password"), r, a).map(|_| a)
+    });
     match res {
-        Ok(()) => {
-            audit("uzivatel-vytvoren", &format!("{name} ({})", s(&v, "role")));
+        Ok(a) => {
+            audit("uzivatel-vytvoren", &format!("{name} ({}, sportovec {a})", s(&v, "role")));
             StatusCode::CREATED.into_response()
         }
         Err(e) => bad(e),
@@ -227,6 +250,9 @@ async fn user_action(State(cx): State<Arc<Ctx>>, UrlPath((name, action)): UrlPat
             .ok_or_else(|| anyhow!("neznámá role"))
             .and_then(|r| cx.update_user(&name, Some(r), None))
             .map(|_| (format!("Role uživatele {name} uložena."), None)),
+        "sportovec" => athlete_param(&cx, &v)
+            .and_then(|a| cx.set_athlete(&name, a).map(|_| a))
+            .map(|a| (format!("Uživatel {name} teď vidí data sportovce {a}."), None)),
         "zablokovat" => cx.update_user(&name, None, Some(false)).map(|_| (format!("Uživatel {name} zablokován a odhlášen."), None)),
         "odblokovat" => cx.update_user(&name, None, Some(true)).map(|_| (format!("Uživatel {name} odblokován."), None)),
         "2fa-vypnout" => cx.totp_disable(&name, None).map(|_| (format!("Druhý faktor uživatele {name} vypnut."), None)),
@@ -235,7 +261,11 @@ async fn user_action(State(cx): State<Arc<Ctx>>, UrlPath((name, action)): UrlPat
     };
     match res {
         Ok((message, pw)) => {
-            let detail = if action == "role" { format!("{name} → {}", s(&v, "role")) } else { name.clone() };
+            let detail = match action.as_str() {
+                "role" => format!("{name} → {}", s(&v, "role")),
+                "sportovec" => format!("{name} → {}", v.get("athlete").map(|a| a.to_string()).unwrap_or_default()),
+                _ => name.clone(),
+            };
             audit(&format!("uzivatel-{action}"), &detail);
             Json(json!({ "message": message, "password": pw })).into_response()
         }
