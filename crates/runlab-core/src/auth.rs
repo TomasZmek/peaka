@@ -109,6 +109,7 @@ pub fn required_permission(method: &Method, path: &str) -> Option<String> {
         _ if path == "/ucet" || path.starts_with("/ucet/") || path == "/api/v1/ucet" || path.starts_with("/api/v1/ucet/") => None,
         _ if path.starts_with("/api/v1/uzivatele") || path == "/api/v1/audit" => p("users:manage"),
         _ if path.starts_with("/api/v1/tokeny") => p("tokens:manage"),
+        _ if path.starts_with("/api/v1/moduly/") && path.split('/').nth(5) == Some("nastaveni") && !read => p("modules:config"),
         _ if path.starts_with("/api/v1/moduly") => p(if read { "modules:read" } else { "modules:manage" }),
         _ if path.starts_with("/api/v1/joby") => p(if read { "jobs:read" } else { "jobs:run" }),
         "/moduly" if read => p("modules:read"),
@@ -1234,6 +1235,10 @@ mod tests {
         assert_eq!(g("/api/v1/ucet").as_deref(), None);
         assert_eq!(po("/api/v1/ucet/heslo").as_deref(), None);
         assert_eq!(g("/api/v1/uzivatele").as_deref(), Some("users:manage"));
+        assert_eq!(po("/api/v1/moduly/garmin-bridge/nastaveni").as_deref(), Some("modules:config"));
+        assert_eq!(po("/api/v1/moduly/garmin-bridge/zapnout").as_deref(), Some("modules:manage"));
+        assert!(Role::Athlete.allows("modules:config") && !Role::Athlete.allows("modules:manage"));
+        assert!(!Role::Coach.allows("modules:config") && !Role::Viewer.allows("modules:config"));
         assert_eq!(po("/api/v1/uzivatele/x/heslo").as_deref(), Some("users:manage"));
         assert_eq!(g("/api/v1/audit").as_deref(), Some("users:manage"));
         assert_eq!(g("/api/v1/tokeny").as_deref(), Some("tokens:manage"));

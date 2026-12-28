@@ -75,10 +75,20 @@ pub struct ModuleConfig {
 
 impl ModuleConfig {
     pub fn resolve(manifest: &Manifest, stored: Option<&BTreeMap<String, String>>, env: &dyn Fn(&str) -> Option<String>) -> Self {
+        Self::resolve_with(manifest, stored, env, &|_| None)
+    }
+
+    /// Jako `resolve`, tajné položky navíc z úložiště sportovce (`secret(klíč)`); proměnná prostředí má přednost.
+    pub fn resolve_with(
+        manifest: &Manifest,
+        stored: Option<&BTreeMap<String, String>>,
+        env: &dyn Fn(&str) -> Option<String>,
+        secret: &dyn Fn(&str) -> Option<String>,
+    ) -> Self {
         let mut values = BTreeMap::new();
         for f in manifest.config {
             let v = if f.secret {
-                env(f.env)
+                env(f.env).filter(|v| !v.is_empty()).or_else(|| secret(f.key))
             } else {
                 stored
                     .and_then(|s| s.get(f.key).cloned())

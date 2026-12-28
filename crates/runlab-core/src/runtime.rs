@@ -33,6 +33,8 @@ pub enum ModuleState {
 pub type EnvFn = Box<dyn Fn(&str) -> Option<String> + Send + Sync>;
 
 pub struct Runtime {
+    /// Tajné položky nastavení modulů zadané ve webu (`<data sportovce>/module-secrets/`, 0600); klíč = id modulu.
+    module_secrets: crate::secrets::Secrets,
     pub store: Store,
     /// Osobní tajné hodnoty uživatelů (`auth/secrets.json`).
     pub secrets: crate::secrets::Secrets,
@@ -85,7 +87,9 @@ impl Runtime {
                 .or_insert_with(|| ModuleSettings { enabled: mf.default_enabled, ..Default::default() });
         }
         let secrets = crate::secrets::Secrets::new(auth_dir);
+        let module_secrets = crate::secrets::Secrets::new(&store.dir().join("module-secrets"));
         let rt = Arc::new(Runtime {
+            module_secrets,
             secrets,
             store,
             modules,
@@ -186,7 +190,29 @@ impl Runtime {
     pub fn config(&self, id: &str) -> ModuleConfig {
         let Ok(m) = self.module(id) else { return ModuleConfig::default() };
         let s = self.settings.read().unwrap();
-        ModuleConfig::resolve(m.manifest(), s.modules.get(id).map(|x| &x.config), &*self.env)
+        let secret = |k: &str| self.module_secrets.get(id, k).ok().flatten().filter(|v| !v.is_empty());
+        ModuleConfig::resolve_with(m.manifest(), s.modules.get(id).map(|x| &x.config), &*self.env, &secret)
+    }
+
+    /// Konec tajné hodnoty uložené z webu (`…1234`), pokud je uložená.
+    pub fn config_secret_tail(&self, id: &str, key: &str) -> Option<String> {
+        self.module_secrets.info(id, key).ok().flatten().map(|i| i.tail)
+    }
+
+    /// Má tajná položka hodnotu z proměnné prostředí? (pak má přednost před webem)
+    pub fn config_from_env(&self, id: &str, key: &str) -> bool {
+        let Ok(m) = self.module(id) else { return false };
+        m.manifest().config.iter().find(|f| f.key == key).is_some_and(|f| (self.env)(f.env).is_some_and(|v| !v.is_empty()))
+    }
+
+    /// Smaže tajnou položku uloženou z webu.
+    pub fn clear_config_secret(&self, id: &str, key: &str) -> Result<ModuleState> {
+        let mf = self.module(id)?.manifest();
+        if !mf.config.iter().any(|f| f.key == key && f.secret) {
+            bail!("modul {id} nemá tajné nastavení {key}");
+        }
+        self.module_secrets.remove(id, key)?;
+        Ok(self.refresh(id))
     }
 
     pub fn set_enabled(&self, id: &str, enabled: bool) -> Result<ModuleState> {
@@ -196,20 +222,29 @@ impl Runtime {
         Ok(self.refresh(id))
     }
 
-    /// Uloží netajné položky konfigurace. Tajné nebo neznámé položky odmítne.
+    /// Uloží položky konfigurace. Tajné jdou do úložiště sportovce (prázdná = beze změny), neznámé odmítne.
     pub fn set_config(&self, id: &str, values: &BTreeMap<String, String>) -> Result<ModuleState> {
         let mf = self.module(id)?.manifest();
         for k in values.keys() {
-            match mf.config.iter().find(|f| f.key == k) {
-                None => bail!("modul {id} nemá nastavení {k}"),
-                Some(f) if f.secret => bail!("{k} je tajná hodnota, nastavuje se jen v .env"),
-                _ => {}
+            if !mf.config.iter().any(|f| f.key == k) {
+                bail!("modul {id} nemá nastavení {k}");
             }
+        }
+        let is_secret = |k: &str| mf.config.iter().any(|f| f.key == k && f.secret);
+        for (k, v) in values.iter().filter(|(k, _)| is_secret(k)) {
+            let v = v.trim();
+            if v.is_empty() {
+                continue;
+            }
+            if v.len() > 4096 || v.chars().any(char::is_control) {
+                bail!("{k}: neplatná hodnota");
+            }
+            self.module_secrets.set(id, k, v)?;
         }
         {
             let mut s = self.settings.write().unwrap();
             let cfg = &mut s.modules.entry(id.to_string()).or_default().config;
-            for (k, v) in values {
+            for (k, v) in values.iter().filter(|(k, _)| !is_secret(k)) {
                 if v.trim().is_empty() {
                     cfg.remove(k);
                 } else {
@@ -444,12 +479,10 @@ mod tests {
         let rt = runtime(&dir, Some("tajne"));
         rt.set_config("test", &BTreeMap::from([("url".into(), "http://x".into())])).unwrap();
         rt.set_enabled("test", true).unwrap();
-        let secret = BTreeMap::from([("key".to_string(), "uniklo".to_string())]);
-        assert!(rt.set_config("test", &secret).is_err());
+        assert!(rt.set_config("test", &BTreeMap::from([("neni".to_string(), "x".to_string())])).is_err());
         drop(rt);
-
         let raw = std::fs::read_to_string(dir.0.join("settings.json")).unwrap();
-        assert!(!raw.contains("tajne") && !raw.contains("uniklo"));
+        assert!(!raw.contains("tajne"));
         let rt = runtime(&dir, Some("tajne"));
         assert_eq!(rt.state("test"), ModuleState::Enabled);
         assert_eq!(rt.config("test").get("key"), Some("tajne"));
@@ -458,5 +491,39 @@ mod tests {
         drop(rt);
         let rt = runtime(&dir, None);
         assert!(matches!(rt.state("test"), ModuleState::Error(_)));
+    }
+
+    #[test]
+    fn tajna_hodnota_z_webu() {
+        let dir = TempDir::new("rt-web-secret");
+        let rt = runtime(&dir, None);
+        rt.set_config("test", &BTreeMap::from([("url".into(), "http://x".into())])).unwrap();
+        rt.set_enabled("test", true).unwrap();
+        assert!(matches!(rt.state("test"), ModuleState::Error(_)));
+        let st = rt.set_config("test", &BTreeMap::from([("key".to_string(), "klic-z-webu-1234".to_string())])).unwrap();
+        assert_eq!(st, ModuleState::Enabled);
+        assert_eq!(rt.config("test").get("key"), Some("klic-z-webu-1234"));
+        assert_eq!(rt.config_secret_tail("test", "key").as_deref(), Some("…1234"));
+        assert!(!rt.config_from_env("test", "key"));
+        // prázdná hodnota tajnou položku nemaže
+        rt.set_config("test", &BTreeMap::from([("key".to_string(), String::new())])).unwrap();
+        assert_eq!(rt.config("test").get("key"), Some("klic-z-webu-1234"));
+        let raw = std::fs::read_to_string(dir.0.join("settings.json")).unwrap();
+        assert!(!raw.contains("klic-z-webu"), "tajná hodnota nepatří do settings.json");
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mode = std::fs::metadata(dir.0.join("module-secrets/secrets.json")).unwrap().permissions().mode();
+            assert_eq!(mode & 0o777, 0o600);
+        }
+        drop(rt);
+        // proměnná prostředí má přednost
+        let rt = runtime(&dir, Some("z-env"));
+        assert_eq!(rt.config("test").get("key"), Some("z-env"));
+        assert!(rt.config_from_env("test", "key"));
+        drop(rt);
+        let rt = runtime(&dir, None);
+        assert!(matches!(rt.clear_config_secret("test", "key").unwrap(), ModuleState::Error(_)));
+        assert!(rt.clear_config_secret("test", "url").is_err(), "netajná položka se nemaže touto cestou");
     }
 }
