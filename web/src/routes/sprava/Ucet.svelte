@@ -1,5 +1,6 @@
 <script lang="ts">
   import { get, post } from '../../lib/api';
+  import Spoluprace from '../../components/Spoluprace.svelte';
 
   type Account = {
     name: string;
@@ -110,6 +111,8 @@
     {#if faMsg}<p class={['small', faMsg.ok ? 'msg-ok' : 'msg-err']} role="status">{faMsg.text}</p>{/if}
   </section>
 {/if}
+
+<Spoluprace />
 
 <style>
   h1 {

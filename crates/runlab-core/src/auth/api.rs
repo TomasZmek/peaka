@@ -22,6 +22,11 @@ pub(super) fn router(cx: Arc<Ctx>) -> Router {
         .route("/api/v1/ucet", get(account))
         .route("/api/v1/ucet/heslo", post(password))
         .route("/api/v1/ucet/2fa", post(twofa))
+        .route("/api/v1/ucet/spoluprace", get(links).post(link_request))
+        .route("/api/v1/ucet/spoluprace/{id}/prijmout", post(link_accept))
+        .route("/api/v1/ucet/spoluprace/{id}", axum::routing::delete(link_remove))
+        .route("/api/v1/ucet/hledat", get(link_search))
+        .route("/api/v1/ucet/sportovec", post(select_athlete))
         .route("/api/v1/uzivatele", get(users).post(user_create))
         .route("/api/v1/uzivatele/{name}/{action}", post(user_action))
         .route("/api/v1/tokeny", get(tokens).post(token_create))
@@ -331,4 +336,122 @@ async fn token_revoke(State(cx): State<Arc<Ctx>>, UrlPath(id): UrlPath<String>) 
 
 async fn audit_log(State(cx): State<Arc<Ctx>>) -> Response {
     Json(json!({ "events": cx.audit_log().recent(300) })).into_response()
+}
+
+// ---------- spolupráce trenéra a sportovce (#189) ----------
+
+#[derive(Serialize)]
+struct AthleteItem {
+    id: i64,
+    label: String,
+}
+
+#[derive(Serialize)]
+struct Links {
+    /// coach | athlete | none: kdo s kým může spolupracovat
+    side: &'static str,
+    links: Vec<super::LinkView>,
+    /// trenér: sportovci, mezi kterými přepíná
+    athletes: Vec<AthleteItem>,
+    current: i64,
+}
+
+fn links_data(cx: &Ctx, u: &super::CurrentUser) -> Links {
+    let side = match u.role {
+        Role::Coach => "coach",
+        Role::Athlete | Role::Admin => "athlete",
+        Role::Viewer => "none",
+    };
+    let athletes = if u.role == Role::Coach {
+        cx.coach_athletes(&u.name).into_iter().map(|id| AthleteItem { id, label: cx.athlete_label(id) }).collect()
+    } else {
+        vec![]
+    };
+    Links { side, links: cx.links_for(&u.name), athletes, current: u.athlete }
+}
+
+async fn links(State(cx): State<Arc<Ctx>>) -> Response {
+    match session_user() {
+        Ok(u) => Json(links_data(&cx, &u)).into_response(),
+        Err(r) => r,
+    }
+}
+
+async fn link_request(State(cx): State<Arc<Ctx>>, Json(v): Json<Value>) -> Response {
+    let u = match session_user() {
+        Ok(u) => u,
+        Err(r) => return r,
+    };
+    match cx.link_request(&u.name, s(&v, "name")) {
+        Ok(l) => {
+            audit("spoluprace-zadost", &format!("trenér {} ↔ sportovec {}", l.coach, l.athlete));
+            Json(links_data(&cx, &u)).into_response()
+        }
+        Err(e) => bad(e),
+    }
+}
+
+async fn link_accept(State(cx): State<Arc<Ctx>>, UrlPath(id): UrlPath<String>) -> Response {
+    let u = match session_user() {
+        Ok(u) => u,
+        Err(r) => return r,
+    };
+    match cx.link_accept(&u.name, &id) {
+        Ok(l) => {
+            audit("spoluprace-prijata", &format!("trenér {} ↔ sportovec {}", l.coach, l.athlete));
+            Json(links_data(&cx, &u)).into_response()
+        }
+        Err(e) => bad(e),
+    }
+}
+
+async fn link_remove(State(cx): State<Arc<Ctx>>, UrlPath(id): UrlPath<String>) -> Response {
+    let u = match session_user() {
+        Ok(u) => u,
+        Err(r) => return r,
+    };
+    match cx.link_remove(&u.name, &id) {
+        Ok(l) => {
+            audit("spoluprace-ukoncena", &format!("trenér {} ↔ sportovec {}", l.coach, l.athlete));
+            // trenér, který spolupráci ukončil, se hned vrací na vlastního sportovce
+            let mut u = u;
+            if u.athlete == l.athlete && u.name == l.coach {
+                u.athlete = cx.users().ok().and_then(|v| v.into_iter().find(|x| x.name == u.name)).map(|x| x.athlete).unwrap_or(1);
+            }
+            Json(links_data(&cx, &u)).into_response()
+        }
+        Err(e) => bad(e),
+    }
+}
+
+#[derive(serde::Deserialize)]
+struct SearchQ {
+    q: Option<String>,
+}
+
+async fn link_search(State(cx): State<Arc<Ctx>>, axum::extract::Query(q): axum::extract::Query<SearchQ>) -> Response {
+    let u = match session_user() {
+        Ok(u) => u,
+        Err(r) => return r,
+    };
+    match cx.link_search(&u.name, q.q.as_deref().unwrap_or("")) {
+        Ok(names) => Json(json!({ "names": names })).into_response(),
+        Err(e) => bad(e),
+    }
+}
+
+async fn select_athlete(State(cx): State<Arc<Ctx>>, Json(v): Json<Value>) -> Response {
+    let u = match session_user() {
+        Ok(u) => u,
+        Err(r) => return r,
+    };
+    let Some(a) = v.get("athlete").and_then(Value::as_i64) else { return bad(anyhow!("chybí sportovec")) };
+    match cx.select_athlete(&u.name, a) {
+        Ok(()) => {
+            let mut u = u;
+            u.athlete = a;
+            Json(links_data(&cx, &u)).into_response()
+        }
+        Err(e) => bad(e),
+    }
 }

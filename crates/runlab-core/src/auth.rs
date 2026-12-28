@@ -39,6 +39,8 @@ const MAX_FAILED: u32 = 5;
 const LOCK_SECS: i64 = 15 * 60;
 const IP_MAX_FAILED: u32 = 20;
 mod api;
+mod links;
+pub use links::{Link, LinkView};
 
 const MIN_PASSWORD: usize = 10;
 const MAX_FORM: usize = 1 << 20;
@@ -233,6 +235,9 @@ pub struct User {
     /// Sportovec, jehož data uživatel vidí (#185); starší účty patří sportovci 1.
     #[serde(default = "first_athlete")]
     pub athlete: i64,
+    /// Trenér: sportovec, kterého si zvolil v přepínači (platí, jen dokud spolupráce trvá) (#189).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub selected: Option<i64>,
 }
 
 fn first_athlete() -> i64 {
@@ -401,6 +406,7 @@ pub struct Auth {
     ip_failures: Mutex<HashMap<String, (u32, i64)>>,
     tickets: Mutex<HashMap<String, Ticket>>,
     tokens: JsonFile<Vec<ApiToken>>,
+    links: JsonFile<Vec<Link>>,
     audit: Arc<AuditLog>,
 }
 
@@ -420,6 +426,7 @@ impl Auth {
             ip_failures: Mutex::new(HashMap::new()),
             tickets: Mutex::new(HashMap::new()),
             tokens: JsonFile::new(dir.join("tokens.json")),
+            links: JsonFile::new(dir.join("links.json")),
             audit: AuditLog::new(dir.join("audit.jsonl")),
         }))
     }
@@ -489,7 +496,8 @@ impl Auth {
                 Ok(())
             });
         }
-        let mut u = CurrentUser::new(owner.name, owner.role, String::new(), owner.athlete);
+        let athlete = self.effective_athlete(&owner);
+        let mut u = CurrentUser::new(owner.name, owner.role, String::new(), athlete);
         u.token = Some((tok.name, tok.scope));
         Some(u)
     }
@@ -553,6 +561,7 @@ impl Auth {
                 totp_last: 0,
                 backup: vec![],
                 athlete,
+                selected: None,
             });
             Ok(())
         })
@@ -849,7 +858,8 @@ impl Auth {
             return None;
         }
         let u = self.users.load().ok()?.into_iter().find(|u| u.name == s.user && u.active)?;
-        Some(CurrentUser::new(u.name, u.role, s.csrf, u.athlete))
+        let athlete = self.effective_athlete(&u);
+        Some(CurrentUser::new(u.name, u.role, s.csrf, athlete))
     }
 }
 
