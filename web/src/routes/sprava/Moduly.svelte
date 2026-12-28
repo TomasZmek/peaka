@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { get, post } from '../../lib/api';
+  import { del, get, post } from '../../lib/api';
 
-  type Cfg = { key: string; label: string; env: string; secret: boolean; required: boolean; set: boolean; value: string; fallback: string };
+  type Cfg = { key: string; label: string; env: string; secret: boolean; required: boolean; set: boolean; value: string; fallback: string; tail: string; from_env: boolean };
   type Mod = { id: string; name: string; version: number; description: string; state: 'enabled' | 'disabled' | 'error'; error: string | null; capabilities: string[]; config: Cfg[] };
-  type Data = { modules: Mod[]; trust: string[]; can_manage: boolean };
+  type Data = { modules: Mod[]; trust: string[]; can_manage: boolean; can_config: boolean };
 
   let data = $state<Data | null>(null);
   let error = $state('');
@@ -16,7 +16,8 @@
   function apply(d: Data) {
     data = d;
     trust = [...d.trust];
-    forms = Object.fromEntries(d.modules.map((m) => [m.id, Object.fromEntries(m.config.filter((c) => !c.secret).map((c) => [c.key, c.value]))]));
+    // tajné položky začínají prázdné: prázdná = beze změny, API je nikdy nevrací
+    forms = Object.fromEntries(d.modules.map((m) => [m.id, Object.fromEntries(m.config.map((c) => [c.key, c.secret ? '' : c.value]))]));
   }
   get<Data>('/api/v1/moduly').then(apply, (e) => (error = e.message));
 
@@ -35,6 +36,19 @@
   }
   const toggle = (m: Mod) => act(m.id, `/api/v1/moduly/${m.id}/${m.state === 'disabled' ? 'zapnout' : 'vypnout'}`, undefined, m.state === 'disabled' ? 'Modul zapnut.' : 'Modul vypnut.');
   const saveCfg = (m: Mod, e: SubmitEvent) => (e.preventDefault(), act(m.id, `/api/v1/moduly/${m.id}/nastaveni`, forms[m.id]));
+  async function clearSecret(m: Mod, c: Cfg) {
+    if (!confirm(`Smazat uložený údaj „${c.label}“?`)) return;
+    busy = m.id;
+    msg = null;
+    try {
+      apply(await del<Data>(`/api/v1/moduly/${m.id}/nastaveni/${c.key}`));
+      msg = { id: m.id, text: 'Smazáno.', ok: true };
+    } catch (e) {
+      msg = { id: m.id, text: (e as Error).message, ok: false };
+    } finally {
+      busy = '';
+    }
+  }
   function move(i: number, d: number) {
     const j = i + d;
     if (j < 0 || j >= trust.length) return;
@@ -86,20 +100,36 @@
             {#each m.config as c (c.key)}
               <div class="row">
                 <span class="lbl">{c.label}{#if c.required}<span class="req" title="povinné"> *</span>{/if}</span>
-                {#if c.secret}
+                {#if c.secret && c.from_env}
                   <span>
-                    {#if c.set}<span class="ok">nastaveno</span>{:else}<b class="bad">chybí</b>{/if}
-                    <span class="muted small">tajné, jen v <code>.env</code> jako <code>{c.env}</code></span>
+                    <span class="ok">nastaveno</span>
+                    <span class="muted small">z <code>.env</code> (<code>{c.env}</code>), má přednost před webem</span>
+                  </span>
+                {:else if c.secret}
+                  <span class="field">
+                    <input
+                      type="password"
+                      autocomplete="off"
+                      bind:value={forms[m.id][c.key]}
+                      placeholder={c.tail ? `uloženo ${c.tail}, nový přepíše` : 'nezadáno'}
+                      disabled={!data.can_config}
+                      aria-label={c.label}
+                    />
+                    <span class="muted small">
+                      {#if c.tail}<span class="ok">uloženo {c.tail}</span>{:else}<b class="bad">chybí</b>{/if}
+                      · tajné, web ukáže jen konec; jde zadat i v <code>.env</code> jako <code>{c.env}</code>
+                      {#if c.tail && data.can_config}<button type="button" class="linkbtn" disabled={busy === m.id} onclick={() => clearSecret(m, c)}>smazat</button>{/if}
+                    </span>
                   </span>
                 {:else}
                   <span class="field">
-                    <input bind:value={forms[m.id][c.key]} placeholder={c.fallback} disabled={!data.can_manage} aria-label={c.label} />
+                    <input bind:value={forms[m.id][c.key]} placeholder={c.fallback} disabled={!data.can_config} aria-label={c.label} />
                     <span class="muted small">prázdné = <code>{c.env}</code>{c.fallback ? ` (${c.fallback})` : ''}</span>
                   </span>
                 {/if}
               </div>
             {/each}
-            {#if data.can_manage && m.config.some((c) => !c.secret)}
+            {#if data.can_config && m.config.some((c) => !(c.secret && c.from_env))}
               <div><button class="btn" disabled={busy === m.id}>Uložit nastavení</button></div>
             {/if}
           </form>
@@ -317,5 +347,14 @@
       grid-template-columns: 1fr;
       gap: 4px;
     }
+  }
+  .linkbtn {
+    background: none;
+    border: 0;
+    padding: 0 0 0 6px;
+    color: var(--bad);
+    cursor: pointer;
+    font: inherit;
+    text-decoration: underline;
   }
 </style>

@@ -37,6 +37,7 @@ runlab-mod-plan-parser = { workspace = true, optional = true }
 runlab-mod-fit-import = { workspace = true, optional = true }
 runlab-mod-plan-ai = { workspace = true, optional = true }
 axum.workspace = true
+tower = { version = "0.5", features = ["util"] }
 tokio.workspace = true
 serde.workspace = true
 serde_json.workspace = true

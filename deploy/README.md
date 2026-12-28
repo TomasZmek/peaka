@@ -20,7 +20,7 @@ Soubory: `docker-compose.yml` (neměnit) a `.env.example` (vzor nastavení).
 
 | Proměnná | Příklad | Význam |
 |---|---|---|
-| `RUNLAB_VERSION` | `v0.15.0` | verze obrazů; aktualizace = změnit a znovu nasadit |
+| `RUNLAB_VERSION` | `v0.16.0` | verze obrazů; aktualizace = změnit a znovu nasadit |
 | `GARMIN_API_KEY` | (tajné) | klíč mostu, aspoň 32 znaků, **stejný jako v n8n** |
 | `GARMIN_TOKENS_DIR` | `/volume1/docker/garmin-connect/tokens` | složka s Garmin tokenem |
 | `GARMINTOKENS` | `/data/tokens` | cesta k tokenu v kontejneru, měň jen podle starého kontejneru |
@@ -79,6 +79,41 @@ terminál do kontejneru `garmin-connect` (v Dockhandu Containers → garmin-conn
 ```
 
 pak kontejner restartuj.
+
+## Další sportovec s vlastním účtem Garmin (#178)
+
+Každý účet Garmin má vlastní most (jeden kontejner = jedno přihlášení). Stávající `garmin-connect`
+a n8n zůstávají beze změny, nový most se jen přidá.
+
+1. **Sportovec v runlabu**: správce na stránce Uživatelé založí účet a u „Data sportovce“ zvolí
+   „nový sportovec“ (prázdná data v `data/athletes/<číslo>/`).
+2. **Druhý most**: do `docker-compose.yml` přidej službu (jméno, klíč i složka s tokenem vlastní):
+
+   ```yaml
+     garmin-connect-2:
+       image: ghcr.io/tomaszmek/runlab-garmin:${RUNLAB_VERSION:-v0.16.0}
+       container_name: garmin-connect-2
+       restart: unless-stopped
+       environment:
+         GARMIN_API_KEY: ${GARMIN_API_KEY_2:?nastav GARMIN_API_KEY_2}
+         GARMINTOKENS: /data/tokens
+         TZ: ${TZ:-Europe/Prague}
+       volumes:
+         - ${GARMIN_TOKENS_DIR_2:?nastav GARMIN_TOKENS_DIR_2}:/data/tokens
+       networks: [runlab]
+       security_opt: [no-new-privileges:true]
+       logging: *logs
+   ```
+
+   Do `.env` doplň `GARMIN_API_KEY_2` (nový náhodný klíč, aspoň 32 znaků, např. `openssl rand -hex 24`)
+   a `GARMIN_TOKENS_DIR_2` (prázdná složka na NASu). Klíč neposílej do `runlab`, ten ho dostane ve webu.
+3. **Přihlášení ke Garminu**: jednorázově v terminálu kontejneru `garmin-connect-2`
+   `/runtime/venv/bin/python /app/login.py` (přihlašuje se sám sportovec, heslo se neukládá), pak restart kontejneru.
+4. **Propojení**: sportovec se přihlásí do runlabu, na stránce Moduly u Garmin most vyplní adresu
+   `http://garmin-connect-2:8000` a API klíč mostu (`GARMIN_API_KEY_2`) a uloží; modul se tím rozběhne.
+   Klíč se uloží jen do dat sportovce (`module-secrets/secrets.json`, práva 0600), web ukazuje jen jeho konec.
+
+Proměnné prostředí služby `runlab` (`GARMIN_URL`, `GARMIN_API_KEY`, mapy…) platí jen pro sportovce 1.
 
 ## Aktualizace
 

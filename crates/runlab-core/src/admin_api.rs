@@ -1,7 +1,8 @@
 //! JSON API správy pro webovou aplikaci (#80): moduly, joby a seznam oprávnění pro tokeny (#116).
 //!
 //! Oprávnění jsou stejná jako u starých stránek `/moduly` a `/joby`
-//! (`modules:read` / `modules:manage`, `jobs:read` / `jobs:run`).
+//! (`modules:read` / `modules:manage`, `jobs:read` / `jobs:run`). Nastavení modulů
+//! (adresy, klíče) chce `modules:config`, které má i sportovec pro svá data (#187).
 use crate::{
     audit::audit,
     auth::may,
@@ -27,6 +28,7 @@ pub fn router(rt: Arc<Runtime>) -> Router {
         .route("/api/v1/moduly/{id}/zapnout", post(enable))
         .route("/api/v1/moduly/{id}/vypnout", post(disable))
         .route("/api/v1/moduly/{id}/nastaveni", post(save_config))
+        .route("/api/v1/moduly/{id}/nastaveni/{key}", axum::routing::delete(clear_secret))
         .route("/api/v1/tokeny/opravneni", get(permissions))
         .route("/api/v1/joby", get(jobs_list))
         .route("/api/v1/joby/{module}/{job}", post(run_job))
@@ -50,6 +52,10 @@ pub struct ConfigItem {
     pub value: String,
     /// platná hodnota bez uložené (env / výchozí); u tajných prázdná
     pub fallback: String,
+    /// u tajné hodnoty uložené z webu jen její konec (`…1234`), jinak prázdné
+    pub tail: String,
+    /// tajná hodnota je z proměnné prostředí (má přednost před webem)
+    pub from_env: bool,
 }
 
 #[derive(Serialize, Debug)]
@@ -70,6 +76,8 @@ pub struct Modules {
     pub modules: Vec<ModuleItem>,
     pub trust: Vec<String>,
     pub can_manage: bool,
+    /// smí měnit nastavení modulů svého sportovce (adresy, klíče)
+    pub can_config: bool,
 }
 
 pub fn modules_data(rt: &Runtime) -> Modules {
@@ -97,6 +105,8 @@ pub fn modules_data(rt: &Runtime) -> Modules {
                     set: cfg.is_set(f.key),
                     value: if f.secret { String::new() } else { stored.get(f.key).cloned().unwrap_or_default() },
                     fallback: if f.secret { String::new() } else { cfg.get(f.key).unwrap_or("").to_string() },
+                    tail: if f.secret { rt.config_secret_tail(mf.id, f.key).unwrap_or_default() } else { String::new() },
+                    from_env: f.secret && rt.config_from_env(mf.id, f.key),
                 })
                 .collect();
             ModuleItem {
@@ -111,7 +121,7 @@ pub fn modules_data(rt: &Runtime) -> Modules {
             }
         })
         .collect();
-    Modules { modules, trust: rt.trust(), can_manage: may("modules:manage") }
+    Modules { modules, trust: rt.trust(), can_manage: may("modules:manage"), can_config: may("modules:config") }
 }
 
 async fn modules(State(rt): State<Arc<Runtime>>) -> Json<Modules> {
@@ -143,7 +153,22 @@ async fn disable(State(rt): State<Arc<Runtime>>, UrlPath(id): UrlPath<String>) -
     set_enabled(&rt, &id, false).await
 }
 
-/// Netajná nastavení modulu: `{"klíč": "hodnota"}`; prázdná hodnota = použít env / výchozí.
+/// Smaže tajnou položku uloženou z webu (např. API klíč mostu).
+async fn clear_secret(State(rt): State<Arc<Runtime>>, UrlPath((id, key)): UrlPath<(String, String)>) -> Response {
+    if !known(&rt, &id) {
+        return (StatusCode::NOT_FOUND, Json(json!({ "error": "modul neexistuje" }))).into_response();
+    }
+    match rt.clear_config_secret(&id, &key) {
+        Ok(_) => {
+            audit("modul-klic-smazan", &format!("{id}: {key}"));
+            Json(modules_data(&rt)).into_response()
+        }
+        Err(e) => bad(format!("{e:#}")),
+    }
+}
+
+/// Nastavení modulu: `{"klíč": "hodnota"}`; prázdná netajná hodnota = použít env / výchozí,
+/// prázdná tajná = beze změny.
 async fn save_config(State(rt): State<Arc<Runtime>>, UrlPath(id): UrlPath<String>, Json(v): Json<Value>) -> Response {
     if !known(&rt, &id) {
         return (StatusCode::NOT_FOUND, Json(json!({ "error": "modul neexistuje" }))).into_response();
@@ -275,7 +300,8 @@ const CORE_PERMISSIONS: &[(&str, &str, &str)] = &[
     ("Správa", "jobs:read", "číst joby a jejich běhy"),
     ("Správa", "jobs:run", "spouštět joby (synchronizace)"),
     ("Správa", "modules:read", "číst moduly"),
-    ("Správa", "modules:manage", "zapínat a nastavovat moduly"),
+    ("Správa", "modules:manage", "zapínat moduly a pořadí důvěry zdrojů"),
+    ("Správa", "modules:config", "nastavení modulů (adresy, klíče)"),
     ("Správa", "users:manage", "spravovat uživatele a audit"),
     ("Správa", "tokens:manage", "spravovat API tokeny"),
 ];

@@ -7,7 +7,7 @@
 //! Do modelu jde jen text plánu. Výsledek se zapíše do `workouts` se zdrojem `plan-ai`;
 //! kalendář i odeslání do hodinek ho vezmou místo záznamu „ke kontrole“ od parseru.
 //!
-//! Dokud data nejsou po uživatelích (#178), převádí s klíčem prvního uživatele, který ho zadal.
+//! Převod na pozadí používá klíč prvního uživatele daného sportovce, který ho zadal (#185).
 pub mod openai;
 
 use anyhow::Result;
@@ -209,9 +209,9 @@ pub async fn convert(rt: &Runtime, base: &str, key: &str, from: &str) -> Result<
     Ok(st)
 }
 
-/// Klíč pro běh na pozadí: první uživatel, který ho zadal (do #178).
+/// Klíč pro běh na pozadí: první uživatel tohoto sportovce, který ho zadal.
 fn job_key(rt: &Runtime) -> Result<Option<String>> {
-    for u in rt.secrets.owners(SECRET)? {
+    for u in rt.secret_owners(SECRET)? {
         if let Some(k) = rt.secrets.get(&u, SECRET)? {
             return Ok(Some(k));
         }
@@ -277,7 +277,7 @@ fn build(rt: &Runtime, name: Option<&str>) -> Result<Data> {
         Some(n) => rt.secrets.info(n, SECRET)?,
         None => None,
     };
-    let other_key = rt.secrets.owners(SECRET)?.iter().any(|u| Some(u.as_str()) != name);
+    let other_key = rt.secret_owners(SECRET)?.iter().any(|u| Some(u.as_str()) != name);
     let from = (Local::now().date_naive() - Duration::days(BACK_DAYS)).to_string();
     let mut items = vec![];
     let mut waiting = 0;
