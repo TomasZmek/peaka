@@ -1478,10 +1478,10 @@ msgid "Celkem"
 msgstr "Total"
 
 #: src/routes/m/Naklady.svelte
-msgid "{n} výdaj v jiné měně než Kč není v součtech."
-msgid_plural "{n} výdajů v jiné měně než Kč není v součtech."
-msgstr[0] "{n} expense in a currency other than CZK is not in the totals."
-msgstr[1] "{n} expenses in a currency other than CZK are not in the totals."
+msgid "{n} výdaj v jiné měně než {mena} není v součtech."
+msgid_plural "{n} výdajů v jiné měně než {mena} není v součtech."
+msgstr[0] "{n} expense in a currency other than {mena} is not in the totals."
+msgstr[1] "{n} expenses in a currency other than {mena} are not in the totals."
 
 #: src/routes/m/Naklady.svelte
 msgid "Za tento rok žádné výdaje. Platby přicházejí z tabulky trenérky (modul Tabulka), další jde zapsat níž."
@@ -1492,8 +1492,8 @@ msgid "Ručně zapsané výdaje"
 msgstr "Manual expenses"
 
 #: src/routes/m/Naklady.svelte
-msgid "Částka (Kč)"
-msgstr "Amount (CZK)"
+msgid "Částka ({mena})"
+msgstr "Amount ({mena})"
 
 #: src/routes/m/Naklady.svelte
 msgid "např. boty"
@@ -1502,6 +1502,15 @@ msgstr "e.g. shoes"
 #: src/routes/m/Naklady.svelte
 msgid "Platby z tabulky trenérky se mění jen v tabulce; tady jde mazat jen ručně zapsané výdaje."
 msgstr "Payments from the coach's sheet are changed only in the sheet; only manual expenses can be deleted here."
+
+#: src/routes/m/Naklady.svelte
+msgid "Částky jsou v měně {mena}; změníš ji v nastavení modulu Náklady."
+msgstr "Amounts are in {mena}; change it in the Costs module settings."
+
+#: src/routes/m/Naklady.svelte
+#: src/routes/sprava/Moduly.svelte
+msgid "Moduly"
+msgstr "Modules"
 
 #: src/routes/m/PlanAi.svelte
 msgid "Ověřuji klíč u OpenAI…"
@@ -2164,10 +2173,6 @@ msgstr "disabled"
 #: src/routes/sprava/Moduly.svelte
 msgid "chyba"
 msgstr "error"
-
-#: src/routes/sprava/Moduly.svelte
-msgid "Moduly"
-msgstr "Modules"
 
 #: src/routes/sprava/Moduly.svelte
 msgid "Co Peaka umí navíc. Vypnutý modul nic nedělá a z menu zmizí; data mu zůstanou."

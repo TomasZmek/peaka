@@ -85,3 +85,13 @@ export function monthShort(ym: string): string {
   const d = new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)) - 1, 1);
   return new Intl.DateTimeFormat(locale(), { month: 'short' }).format(d).replace('.', '') + ' ' + ym.slice(2, 4);
 }
+
+/** Částka v dané měně podle jazyka rozhraní: „12 500 Kč“, „€1,250“ (#225). */
+export function money(v: number | null | undefined, currency: string, digits = 0): string {
+  if (v == null || isNaN(v)) return '–';
+  try {
+    return new Intl.NumberFormat(locale(), { style: 'currency', currency, minimumFractionDigits: 0, maximumFractionDigits: digits }).format(v);
+  } catch {
+    return `${num(v, digits)} ${currency}`;
+  }
+}

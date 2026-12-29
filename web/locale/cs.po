@@ -1489,11 +1489,11 @@ msgid "Celkem"
 msgstr ""
 
 #: src/routes/m/Naklady.svelte
-msgid "{n} výdaj v jiné měně než Kč není v součtech."
-msgid_plural "{n} výdajů v jiné měně než Kč není v součtech."
-msgstr[0] "{n} výdaj v jiné měně než Kč není v součtech."
-msgstr[1] "{n} výdaje v jiné měně než Kč nejsou v součtech."
-msgstr[2] "{n} výdajů v jiné měně než Kč není v součtech."
+msgid "{n} výdaj v jiné měně než {mena} není v součtech."
+msgid_plural "{n} výdajů v jiné měně než {mena} není v součtech."
+msgstr[0] "{n} výdaj v jiné měně než {mena} není v součtech."
+msgstr[1] "{n} výdaje v jiné měně než {mena} nejsou v součtech."
+msgstr[2] "{n} výdajů v jiné měně než {mena} není v součtech."
 
 #: src/routes/m/Naklady.svelte
 msgid "Za tento rok žádné výdaje. Platby přicházejí z tabulky trenérky (modul Tabulka), další jde zapsat níž."
@@ -1504,7 +1504,7 @@ msgid "Ručně zapsané výdaje"
 msgstr ""
 
 #: src/routes/m/Naklady.svelte
-msgid "Částka (Kč)"
+msgid "Částka ({mena})"
 msgstr ""
 
 #: src/routes/m/Naklady.svelte
@@ -1513,6 +1513,15 @@ msgstr ""
 
 #: src/routes/m/Naklady.svelte
 msgid "Platby z tabulky trenérky se mění jen v tabulce; tady jde mazat jen ručně zapsané výdaje."
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "Částky jsou v měně {mena}; změníš ji v nastavení modulu Náklady."
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+#: src/routes/sprava/Moduly.svelte
+msgid "Moduly"
 msgstr ""
 
 #: src/routes/m/PlanAi.svelte
@@ -2179,10 +2188,6 @@ msgstr ""
 
 #: src/routes/sprava/Moduly.svelte
 msgid "chyba"
-msgstr ""
-
-#: src/routes/sprava/Moduly.svelte
-msgid "Moduly"
 msgstr ""
 
 #: src/routes/sprava/Moduly.svelte

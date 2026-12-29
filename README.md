@@ -125,6 +125,7 @@ a second athlete): [deploy/README.md](deploy/README.md) (Czech).
 | `SYNC_FROM` | a year ago | how far back the first sync goes |
 | `GARMIN_PUSH` | `nasucho` | workouts to the watch: `vypnuto` (off), `nasucho` (dry run), `zapisovat` (write) |
 | `MAP_PROVIDER` | `osm` | route maps: `osm`, or `seznam` (Mapy.com, needs `MAPY_API_KEY`) |
+| `COSTS_CURRENCY` | `CZK` | currency of the Costs module (ISO 4217 code, e.g. `EUR`); the setting on the Modules page takes precedence |
 | `TZ` | `Europe/Prague` | time zone |
 
 Most module settings can also be changed in the web app (Settings → Modules). Full list:
