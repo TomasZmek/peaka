@@ -28,14 +28,22 @@ async def wrap(request: Request, call_next):
 # MOCK_DEMO=1: ukázková data pro snímky obrazovky (#204): týdenní rytmus, realistické názvy, kolo a posilování.
 # Bez něj názvy se znaky <, > a & (hlídají escapování).
 DEMO = os.environ.get("MOCK_DEMO") == "1"
+# MOCK_LANG=en: anglické názvy ukázkových aktivit a závodů (snímky do anglického README, #221)
+EN = os.environ.get("MOCK_LANG") == "en"
+
+
+def L(cs: str, en: str) -> str:
+    return en if EN else cs
+
+
 DEMO_KIND: dict[int, int] = {}  # id aktivity → druh kol (0 volný běh, 1 intervaly, 3 tempo)
 DEMO_WEEK = {  # den v týdnu → (typ, název, km, rychlost m/s, druh kol)
-    0: ("running", "Volný běh", (8, 10), (2.85, 3.0), 0),
-    1: ("cycling", "Kolo do práce", (14, 18), (6.2, 7.0), 0),
-    2: ("running", "Intervaly 6×1 km", (11, 12), (3.05, 3.2), 1),
-    3: ("strength_training", "Posilování", (0, 0), (0, 0), 0),
-    4: ("running", "Tempový běh", (9, 10), (3.1, 3.25), 3),
-    6: ("running", "Dlouhý běh", (14, 20), (2.75, 2.9), 0),
+    0: ("running", L("Volný běh", "Easy run"), (8, 10), (2.85, 3.0), 0),
+    1: ("cycling", L("Kolo do práce", "Bike commute"), (14, 18), (6.2, 7.0), 0),
+    2: ("running", L("Intervaly 6×1 km", "Intervals 6×1 km"), (11, 12), (3.05, 3.2), 1),
+    3: ("strength_training", L("Posilování", "Strength"), (0, 0), (0, 0), 0),
+    4: ("running", L("Tempový běh", "Tempo run"), (9, 10), (3.1, 3.25), 3),
+    6: ("running", L("Dlouhý běh", "Long run"), (14, 20), (2.75, 2.9), 0),
 }
 
 
@@ -113,7 +121,7 @@ SCHEDULED: list[dict] = []
 @app.get("/calendar")
 def calendar(start: str, end: str):
     # vymyšlené tréninky v kalendáři Garminu: každý druhý den od zítřka, týden dopředu
-    names = ["Rozklus 8 km", "Intervaly 6×800 m", "Tempo 5 km", "Dlouhý běh 16 km"]
+    names = [L("Rozklus 8 km", "Warm-up 8 km"), L("Intervaly 6×800 m", "Intervals 6×800 m"), "Tempo 5 km", L("Dlouhý běh 16 km", "Long run 16 km")]
     today = date.today()
     fake = [{"workoutScheduleId": 9000 + i, "workoutId": 800 + i, "date": str(today + timedelta(days=1 + 2 * i)),
              "workoutName": names[i % len(names)], "sportTypeKey": "running"} for i in range(4)]
@@ -130,11 +138,11 @@ def events(start: str, end: str):
     # vymyšlené závody v kalendáři Garminu (tvar podle /calendar-service/events)
     today = date.today()
     out = [
-        {"id": 31001, "eventName": "Jarní půlmaraton" if DEMO else "Vymyšlený půlmaraton", "date": str(today + timedelta(days=60)), "eventType": "running",
-         "race": True, "location": "Praha",
+        {"id": 31001, "eventName": L("Jarní půlmaraton", "Spring Half Marathon") if DEMO else "Vymyšlený půlmaraton", "date": str(today + timedelta(days=60)), "eventType": "running",
+         "race": True, "location": L("Praha", "Prague"),
          "completionTarget": {"value": 21.0975, "unit": "kilometer", "unitType": "distance"},
          "eventCustomization": {"customGoal": {"value": 6300.0, "unit": "second", "unitType": "time"}, "isPrimaryEvent": True}},
-        {"id": 31002, "eventName": "Zimní desítka" if DEMO else "Vymyšlená desítka", "date": str(today + timedelta(days=20)), "eventType": "running",
+        {"id": 31002, "eventName": L("Zimní desítka", "Winter 10K") if DEMO else "Vymyšlená desítka", "date": str(today + timedelta(days=20)), "eventType": "running",
          "race": True, "completionTarget": {"value": 10000, "unit": "meter", "unitType": "distance"}},
     ]
     return [e for e in out if start <= e["date"] <= end]

@@ -55,7 +55,7 @@
         <div class="title">
           <h2>{r.name}</h2>
           <p class="muted">{longDate(r.date)} · {dist(r.distance_m)} · {ts(r.countdown)}</p>
-          {#if r.note}<p class="note">{r.note}</p>{/if}
+          {#if r.note}<p class="note">{ts(r.note)}</p>{/if}
         </div>
       </div>
       <div class="kpis">

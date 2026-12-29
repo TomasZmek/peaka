@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { locale, t, tc, tn } from '../lib/i18n.svelte';
+  import { locale, t, tc, tn, ts } from '../lib/i18n.svelte';
   import { get, post, del, type NavItem } from '../lib/api';
   import PageLinks from '../components/PageLinks.svelte';
   import { link } from '../lib/router.svelte';
@@ -80,7 +80,7 @@
             <div class="info">
               <h3>{r.name}</h3>
               <p class="muted">{longDate(r.date)} · {dist(r.distance_m)}</p>
-              {#if r.note}<p class="note">{r.note}</p>{/if}
+              {#if r.note}<p class="note">{ts(r.note)}</p>{/if}
             </div>
             <div class="goal">
               {#if r.goal_s}
@@ -130,7 +130,7 @@
                 <td><b>{r.name}</b></td>
                 <td class="num">{dist(r.distance_m)}</td>
                 <td class="num">{r.goal_s ? clock(r.goal_s) : '–'}</td>
-                <td class="muted">{r.note}</td>
+                <td class="muted">{ts(r.note)}</td>
                 <td>{#if data.can_write && r.manual}<button class="link" onclick={() => remove(r)}>{t('Smazat')}</button>{/if}</td>
               </tr>
             {/each}

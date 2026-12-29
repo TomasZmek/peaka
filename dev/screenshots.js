@@ -8,10 +8,11 @@ const OUT = process.env.OUT || 'docs/screenshots';
 const CODE = process.env.SETUP_CODE;
 const SHEET = process.env.SHEET;
 const PW = 'ukazka-heslo-1234';
+const LANG = process.env.LANG_UI || 'cs'; // jazyk rozhraní na snímcích (#221)
 
 (async () => {
   const b = await chromium.launch();
-  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, locale: LANG === 'en' ? 'en-GB' : 'cs-CZ' });
   const p = await ctx.newPage();
   const errors = [];
   p.on('pageerror', (e) => errors.push(e.message));
@@ -27,6 +28,7 @@ const PW = 'ukazka-heslo-1234';
   await p.waitForURL(/\/app/);
   const me = await (await p.request.get(`${URL}/api/v1/me`)).json();
   const api = (method, path, data) => p.request.fetch(`${URL}${path}`, { method, data, headers: { 'X-CSRF-Token': me.csrf } });
+  await api('POST', '/api/v1/ucet/jazyk', { lang: LANG });
 
   // ukázková tabulka trenérky přes API token jako n8n
   const tok = await (await api('POST', '/api/v1/tokeny', { name: 'ukázka', scope: ['sheet:write'] })).json();
@@ -55,7 +57,7 @@ const PW = 'ukazka-heslo-1234';
   await shot('/app/', 'dashboard');
   await shot('/app/aktivity', 'activities');
   const list = await (await p.request.get(`${URL}/api/v1/aktivity?typ=beh`)).json();
-  const run = list.items.find((a) => /Dlouhý/.test(a.name)) || list.items[0];
+  const run = list.items.find((a) => /Dlouhý|Long run/.test(a.name)) || list.items[0];
   if (run) {
     // vyšší okno, ať je celá mapa trasy i s grafy
     await p.setViewportSize({ width: 1440, height: 1240 });

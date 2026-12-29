@@ -180,7 +180,8 @@ async fn sync_races(rt: Arc<Runtime>, sc: Garmin) -> Result<JobOutcome> {
         if let Some(l) = &e.location {
             parts.push(l.clone());
         }
-        parts.join(", ")
+        // „; “: web překládá části zvlášť (ts)
+        parts.join("; ")
     };
     let df = df!(
         "id" => events.iter().map(|e| peaka_core::schema::record_id(SOURCE, &e.id)).collect::<Vec<_>>(),
