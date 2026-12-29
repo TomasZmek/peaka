@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { t } from '../../lib/i18n.svelte';
+  import { t, ts } from '../../lib/i18n.svelte';
   import { get } from '../../lib/api';
   import { num, clock, dm, monthShort } from '../../lib/format';
   import TrendChart from '../../components/TrendChart.svelte';
@@ -32,7 +32,7 @@
   <section class="preds">
     {#each d.predictions as p, i (p.label)}
       <button class={['card', 'pred', { on: pick === i }]} onclick={() => (pick = i)} aria-pressed={pick === i}>
-        <span class="label">{p.label}</span>
+        <span class="label">{ts(p.label)}</span>
         <span class="v">{p.now_s == null ? '–' : clock(p.now_s)}</span>
         {#if delta(p) != null}
           <span class={['chg', delta(p)! <= 0 ? 'ok' : 'bad']}>
@@ -50,7 +50,7 @@
 
   <section class="grid2">
     <div class="card">
-      <h2>{t('Predikce: {zavod}', { zavod: d.predictions[pick].label })}</h2>
+      <h2>{t('Predikce: {zavod}', { zavod: ts(d.predictions[pick].label) })}</h2>
       {#if d.predictions[pick].history.length >= 2}
         <TrendChart label={t('Vývoj predikce')} points={d.predictions[pick].history.map(([x, y]) => ({ x, y }))} fmt={clock} xfmt={dm} invert />
         <p class="muted small">{t('Níž = rychlejší.')}</p>

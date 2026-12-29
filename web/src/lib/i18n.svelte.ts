@@ -91,6 +91,14 @@ export function t(id: string, params?: Record<string, unknown>): string {
   return tc('', id, params);
 }
 
+/**
+ * Text ze serveru (název modulu, položka menu, role…), označený v Rustu `tr!("…")` (#220).
+ * Neznámý text (data, starší server) se vrátí beze změny.
+ */
+export function ts(id: string | null | undefined, params?: Record<string, unknown>): string {
+  return id ? tc('', id, params) : '';
+}
+
 /** Přeložený text v kontextu (stejný český text s jiným významem). */
 export function tc(ctx: string, id: string, params?: Record<string, unknown>): string {
   const s = lookup(ctx, id);

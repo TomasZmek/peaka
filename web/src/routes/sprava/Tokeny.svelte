@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { locale, t } from '../../lib/i18n.svelte';
+  import { locale, t, ts } from '../../lib/i18n.svelte';
   import { get, post, del } from '../../lib/api';
   import SettingsTabs from '../../components/SettingsTabs.svelte';
 
@@ -18,9 +18,25 @@
   const when = (ts: number | null) => (!ts ? '–' : new Date(ts * 1000).toLocaleString(locale(), { day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' }));
   const expired = (tk: Token) => tk.expires != null && tk.expires * 1000 < Date.now();
 
-  type Perm = { group: string; perm: string; label: string; allowed: boolean };
+  type Perm = { group: string; perm: string; label: string; allowed: boolean; module?: string };
   let perms = $state<Perm[]>([]);
   get<{ permissions: Perm[] }>('/api/v1/tokeny-opravneni').then((d) => (perms = d.permissions), (e) => (error = e.message));
+  // oprávnění modulu: skupina a popis podle přeloženého názvu modulu (#220)
+  const groupName = (g: { name: string; items: Perm[] }) => (g.items[0]?.module ? t('Modul {modul}', { modul: ts(g.items[0].module) }) : ts(g.name));
+  function permLabel(p: Perm): string {
+    if (!p.module) return ts(p.label);
+    const modul = ts(p.module);
+    switch (p.perm.split(':').pop()) {
+      case 'read':
+        return t('číst ({modul})', { modul });
+      case 'write':
+        return t('zapisovat ({modul})', { modul });
+      case 'sync':
+        return t('synchronizovat ({modul})', { modul });
+      default:
+        return t('použít ({modul})', { modul });
+    }
+  }
   const groups = $derived([...new Set(perms.map((p) => p.group))].map((g) => ({ name: g, items: perms.filter((p) => p.group === g) })));
 
   // nic předvyplněného: oprávnění se vždy vybírají vědomě (#116)
@@ -117,12 +133,12 @@
         <legend>{t('Oprávnění')} <span class="muted">{t('(vyber, co má token smět; nic není předvyplněné)')}</span></legend>
         {#each groups as g (g.name)}
           <details class="grp" open={!g.name.startsWith('Zápis do tabulek')}>
-            <summary>{g.name} {#if g.items.some((p) => f.picked.includes(p.perm))}<span class="count">{g.items.filter((p) => f.picked.includes(p.perm)).length}</span>{/if}</summary>
+            <summary>{groupName(g)} {#if g.items.some((p) => f.picked.includes(p.perm))}<span class="count">{g.items.filter((p) => f.picked.includes(p.perm)).length}</span>{/if}</summary>
             <div class="perms">
               {#each g.items as p (p.perm)}
                 <label class={['perm', { off: !p.allowed }]} title={p.allowed ? '' : t('tvoje role tohle nesmí, token to nedostane')}>
                   <input type="checkbox" value={p.perm} bind:group={f.picked} disabled={!p.allowed} />
-                  <code>{p.perm}</code> <span class="muted">{p.label}</span>
+                  <code>{p.perm}</code> <span class="muted">{permLabel(p)}</span>
                 </label>
               {/each}
             </div>

@@ -137,6 +137,7 @@ msgid "Cíl"
 msgstr "Finish"
 
 #: src/components/RouteMap.svelte
+#: modules/activity-map/src/lib.rs
 msgid "Mapa trasy"
 msgstr "Route map"
 
@@ -323,6 +324,7 @@ msgid "tep/min"
 msgstr "bpm"
 
 #: src/components/StreamCharts.svelte
+#: modules/body/src/lib.rs
 msgid "Výška"
 msgstr "Elevation"
 
@@ -532,6 +534,7 @@ msgstr "copying is not possible"
 #: src/routes/Aktivita.svelte
 #: src/routes/Aktivity.svelte
 #: src/routes/NovaAktivita.svelte
+#: crates/peaka-core/src/runtime.rs
 msgid "Aktivity"
 msgstr "Activities"
 
@@ -631,6 +634,7 @@ msgstr "anaerobic threshold {tep}"
 #: src/routes/Aktivita.svelte
 #: src/routes/m/Regenerace.svelte
 #: src/routes/m/Vykonnost.svelte
+#: crates/peaka-core/src/runtime.rs
 msgid "Zóny"
 msgstr "Zones"
 
@@ -753,11 +757,13 @@ msgid "nemoc"
 msgstr "illness"
 
 #: src/routes/Kalendar.svelte
+#: modules/costs/src/lib.rs
 msgid "jiné"
 msgstr "other"
 
 #: src/routes/Kalendar.svelte
 #: src/routes/Prehled.svelte
+#: crates/peaka-core/src/runtime.rs
 msgid "Kalendář"
 msgstr "Calendar"
 
@@ -853,6 +859,7 @@ msgid "Plánované km podle převedených tréninků (odhad)"
 msgstr "Planned km from converted workouts (estimate)"
 
 #: src/routes/Kalendar.svelte
+#: crates/peaka-core/src/module.rs
 msgid "plán"
 msgstr "plan"
 
@@ -999,6 +1006,7 @@ msgid "nesplněno"
 msgstr "missed"
 
 #: src/routes/Prehled.svelte
+#: crates/peaka-core/src/runtime.rs
 msgid "Přehled"
 msgstr "Overview"
 
@@ -1071,11 +1079,13 @@ msgstr "HRV (7 days)"
 
 #: src/routes/Prehled.svelte
 #: src/routes/m/Regenerace.svelte
+#: modules/readiness/src/lib.rs
 msgid "Klidový tep"
 msgstr "Resting HR"
 
 #: src/routes/Prehled.svelte
 #: src/routes/m/Regenerace.svelte
+#: modules/readiness/src/lib.rs
 msgid "Spánek"
 msgstr "Sleep"
 
@@ -1174,6 +1184,7 @@ msgstr "Delete race {nazev}?"
 
 #: src/routes/Zavody.svelte
 #: src/routes/m/Priprava.svelte
+#: crates/peaka-core/src/runtime.rs
 msgid "Závody"
 msgstr "Races"
 
@@ -1374,6 +1385,7 @@ msgid "Smazat aktivitu „{nazev}“ z {datum}?"
 msgstr "Delete activity “{nazev}” from {datum}?"
 
 #: src/routes/m/ImportSouboru.svelte
+#: modules/fit-import/src/lib.rs
 msgid "Import souboru"
 msgstr "File import"
 
@@ -1509,6 +1521,7 @@ msgstr "Amounts are in {mena}; change it in the Costs module settings."
 
 #: src/routes/m/Naklady.svelte
 #: src/routes/sprava/Moduly.svelte
+#: crates/peaka-core/src/runtime.rs
 msgid "Moduly"
 msgstr "Modules"
 
@@ -1541,6 +1554,7 @@ msgid "čeká"
 msgstr "waiting"
 
 #: src/routes/m/PlanAi.svelte
+#: modules/plan-ai/src/lib.rs
 msgid "Převod plánu přes AI"
 msgstr "AI plan conversion"
 
@@ -1631,6 +1645,7 @@ msgid "vzdálenost neuvedena"
 msgstr "distance not given"
 
 #: src/routes/m/Priprava.svelte
+#: modules/race-prep/src/lib.rs
 msgid "Příprava na závody"
 msgstr "Race preparation"
 
@@ -1702,6 +1717,7 @@ msgid "Data nejdou načíst: {chyba}"
 msgstr "Could not load data: {chyba}"
 
 #: src/routes/m/Regenerace.svelte
+#: modules/readiness/src/lib.rs
 msgid "Zátěž a regenerace"
 msgstr "Load and recovery"
 
@@ -1796,6 +1812,7 @@ msgstr[0] "{n} day ago"
 msgstr[1] "{n} days ago"
 
 #: src/routes/m/Tabulka.svelte
+#: modules/sheet/src/lib.rs
 msgid "Tabulka trenérky"
 msgstr "Coach's sheet"
 
@@ -1878,6 +1895,7 @@ msgid "Smazat měření z {datum}?"
 msgstr "Delete the measurement from {datum}?"
 
 #: src/routes/m/Telo.svelte
+#: modules/body/src/lib.rs
 msgid "Složení těla"
 msgstr "Body composition"
 
@@ -1938,6 +1956,7 @@ msgid "Měření"
 msgstr "Measurements"
 
 #: src/routes/m/Vykonnost.svelte
+#: modules/progress/src/lib.rs
 msgid "Vývoj výkonnosti"
 msgstr "Performance trend"
 
@@ -2018,6 +2037,7 @@ msgid "aerobní tempo"
 msgstr "aerobic pace"
 
 #: src/routes/sprava/Audit.svelte
+#: crates/peaka-core/src/api.rs
 msgid "Audit"
 msgstr "Audit"
 
@@ -2078,10 +2098,12 @@ msgid "před {h} h"
 msgstr "{h} h ago"
 
 #: src/routes/sprava/Joby.svelte
+#: modules/readiness/src/lib.rs
 msgid "v pořádku"
-msgstr "OK"
+msgstr "fine"
 
 #: src/routes/sprava/Joby.svelte
+#: crates/peaka-core/src/runtime.rs
 msgid "Joby"
 msgstr "Jobs"
 
@@ -2282,6 +2304,26 @@ msgstr "Order saved."
 #: src/routes/sprava/Moduly.svelte
 msgid "Uložit pořadí"
 msgstr "Save order"
+
+#: src/routes/sprava/Tokeny.svelte
+msgid "Modul {modul}"
+msgstr "Module {modul}"
+
+#: src/routes/sprava/Tokeny.svelte
+msgid "číst ({modul})"
+msgstr "read ({modul})"
+
+#: src/routes/sprava/Tokeny.svelte
+msgid "zapisovat ({modul})"
+msgstr "write ({modul})"
+
+#: src/routes/sprava/Tokeny.svelte
+msgid "synchronizovat ({modul})"
+msgstr "sync ({modul})"
+
+#: src/routes/sprava/Tokeny.svelte
+msgid "použít ({modul})"
+msgstr "use ({modul})"
 
 #: src/routes/sprava/Tokeny.svelte
 msgid "Zrušit token {nazev}? Co ho používá, přestane fungovat."
@@ -2517,6 +2559,7 @@ msgid "aktivní"
 msgstr "active"
 
 #: src/routes/sprava/Uzivatele.svelte
+#: crates/peaka-core/src/api.rs
 msgid "Uživatelé"
 msgstr "Users"
 
@@ -2617,6 +2660,410 @@ msgid "Heslo (aspoň {n} znak)"
 msgid_plural "Heslo (aspoň {n} znaků)"
 msgstr[0] "Password (at least {n} character)"
 msgstr[1] "Password (at least {n} characters)"
+
+#: crates/peaka-core/src/admin_api.rs
+msgid "Data"
+msgstr "Data"
+
+#: crates/peaka-core/src/admin_api.rs
+msgid "číst aktivity a přehled"
+msgstr "read activities and the overview"
+
+#: crates/peaka-core/src/admin_api.rs
+msgid "zapisovat a mazat ruční aktivity"
+msgstr "write and delete manual activities"
+
+#: crates/peaka-core/src/admin_api.rs
+msgid "číst denní zdraví (spánek, HRV, klidový tep)"
+msgstr "read daily health (sleep, HRV, resting HR)"
+
+#: crates/peaka-core/src/admin_api.rs
+msgid "číst plán, kalendář, závody a zóny"
+msgstr "read the plan, calendar, races and zones"
+
+#: crates/peaka-core/src/admin_api.rs
+msgid "měnit plán, závody a zóny"
+msgstr "change the plan, races and zones"
+
+#: crates/peaka-core/src/admin_api.rs
+msgid "psát komentáře"
+msgstr "write comments"
+
+#: crates/peaka-core/src/admin_api.rs
+msgid "zapisovat data"
+msgstr "write data"
+
+#: crates/peaka-core/src/admin_api.rs
+msgid "mazat data"
+msgstr "delete data"
+
+#: crates/peaka-core/src/admin_api.rs
+msgid "Správa"
+msgstr "Administration"
+
+#: crates/peaka-core/src/admin_api.rs
+msgid "číst joby a jejich běhy"
+msgstr "read jobs and their runs"
+
+#: crates/peaka-core/src/admin_api.rs
+msgid "spouštět joby (synchronizace)"
+msgstr "run jobs (sync)"
+
+#: crates/peaka-core/src/admin_api.rs
+msgid "číst moduly"
+msgstr "read modules"
+
+#: crates/peaka-core/src/admin_api.rs
+msgid "zapínat moduly a pořadí důvěry zdrojů"
+msgstr "enable modules and set source trust order"
+
+#: crates/peaka-core/src/admin_api.rs
+msgid "nastavení modulů (adresy, klíče)"
+msgstr "module settings (addresses, keys)"
+
+#: crates/peaka-core/src/admin_api.rs
+msgid "spravovat uživatele a audit"
+msgstr "manage users and the audit log"
+
+#: crates/peaka-core/src/admin_api.rs
+msgid "spravovat API tokeny"
+msgstr "manage API tokens"
+
+#: crates/peaka-core/src/admin_api.rs
+msgid "Zápis do tabulek (ingest)"
+msgstr "Writing to tables (ingest)"
+
+#: crates/peaka-core/src/api.rs
+msgid "Tokeny"
+msgstr "Tokens"
+
+#: crates/peaka-core/src/auth.rs
+msgid "správce"
+msgstr "admin"
+
+#: crates/peaka-core/src/auth.rs
+msgid "sportovec"
+msgstr "athlete"
+
+#: crates/peaka-core/src/auth.rs
+msgid "trenér"
+msgstr "coach"
+
+#: crates/peaka-core/src/auth.rs
+msgid "jen čtení"
+msgstr "read only"
+
+#: crates/peaka-core/src/module.rs
+msgid "aktivity"
+msgstr "activities"
+
+#: crates/peaka-core/src/module.rs
+msgid "zdraví"
+msgstr "health"
+
+#: crates/peaka-core/src/module.rs
+msgid "zápis tréninků"
+msgstr "workout export"
+
+#: crates/peaka-core/src/module.rs
+msgid "převod plánu"
+msgstr "plan conversion"
+
+#: crates/peaka-core/src/module.rs
+msgid "zrcadlo"
+msgstr "mirror"
+
+#: crates/peaka-core/src/module.rs
+msgid "pohled"
+msgstr "view"
+
+#: modules/activity-map/src/lib.rs
+msgid "Mapa trasy v detailu aktivity. Podklady OpenStreetMap (Peaka je stahuje a drží v mezipaměti) nebo Mapy.com (přes Peaku, s API klíčem); prohlížeč s cizím serverem nemluví."
+msgstr "Route map in the activity detail. OpenStreetMap tiles (Peaka downloads and caches them) or Mapy.com (through Peaka, with an API key); the browser never talks to a third-party server."
+
+#: modules/activity-map/src/lib.rs
+msgid "Mapové podklady (osm, seznam = Mapy.com; google připravujeme)"
+msgstr "Map tiles (osm, seznam = Mapy.com; google coming)"
+
+#: modules/activity-map/src/lib.rs
+msgid "Adresa dlaždic OSM ({z}/{x}/{y})"
+msgstr "OSM tile URL ({z}/{x}/{y})"
+
+#: modules/activity-map/src/lib.rs
+msgid "API klíč Mapy.com (pro podklady seznam)"
+msgstr "Mapy.com API key (for seznam tiles)"
+
+#: modules/activity-map/src/lib.rs
+msgid "Mapová sada Mapy.com (outdoor, basic, winter, aerial)"
+msgstr "Mapy.com map set (outdoor, basic, winter, aerial)"
+
+#: modules/body/src/lib.rs
+msgid "Měření složení těla (hmotnost, tuk, svalová hmota, viscerální tuk…) s vývojem v čase; ruční zápis nebo import z obrázku protokolu (OCR)."
+msgstr "Body composition measurements (weight, fat, muscle mass, visceral fat…) over time; manual entry or import from a picture of the report (OCR)."
+
+#: modules/body/src/lib.rs
+msgid "Hmotnost"
+msgstr "Weight"
+
+#: modules/body/src/lib.rs
+msgid "Tělesný tuk"
+msgstr "Body fat"
+
+#: modules/body/src/lib.rs
+msgid "Tuk"
+msgstr "Fat"
+
+#: modules/body/src/lib.rs
+msgid "Svalová hmota (SLM)"
+msgstr "Skeletal lean mass (SLM)"
+
+#: modules/body/src/lib.rs
+msgid "Hmota bez tuku (LBM)"
+msgstr "Lean body mass (LBM)"
+
+#: modules/body/src/lib.rs
+msgid "Voda (TBW)"
+msgstr "Water (TBW)"
+
+#: modules/body/src/lib.rs
+msgid "Proteiny"
+msgstr "Protein"
+
+#: modules/body/src/lib.rs
+msgid "Minerály"
+msgstr "Minerals"
+
+#: modules/body/src/lib.rs
+msgid "BMI"
+msgstr "BMI"
+
+#: modules/body/src/lib.rs
+msgid "Viscerální tuk (hladina)"
+msgstr "Visceral fat (level)"
+
+#: modules/body/src/lib.rs
+msgid "Viscerální tuk (plocha)"
+msgstr "Visceral fat (area)"
+
+#: modules/body/src/lib.rs
+msgid "Obvod pasu"
+msgstr "Waist"
+
+#: modules/body/src/lib.rs
+msgid "Poměr pas/boky (WHR)"
+msgstr "Waist-to-hip ratio (WHR)"
+
+#: modules/body/src/lib.rs
+msgid "Bazální metabolismus"
+msgstr "Basal metabolic rate"
+
+#: modules/body/src/lib.rs
+msgid "Celkový denní výdej"
+msgstr "Total daily energy expenditure"
+
+#: modules/body/src/lib.rs
+msgid "Metabolický věk"
+msgstr "Metabolic age"
+
+#: modules/body/src/lib.rs
+msgid "let"
+msgstr "years"
+
+#: modules/body/src/lib.rs
+msgid "Impedance"
+msgstr "Impedance"
+
+#: modules/costs/src/lib.rs
+msgid "Náklady"
+msgstr "Costs"
+
+#: modules/costs/src/lib.rs
+msgid "Náklady na trénink po měsících a za rok (platby z tabulky trenérky a ručně zapsané vybavení, startovné…)."
+msgstr "Training costs by month and year (payments from the coach's sheet and manually entered gear, race fees…)."
+
+#: modules/costs/src/lib.rs
+msgid "Měna (kód ISO 4217, např. CZK, EUR, USD)"
+msgstr "Currency (ISO 4217 code, e.g. CZK, EUR, USD)"
+
+#: modules/costs/src/lib.rs
+msgid "tréninkový plán"
+msgstr "training plan"
+
+#: modules/costs/src/lib.rs
+msgid "osobní tréninky"
+msgstr "personal training"
+
+#: modules/costs/src/lib.rs
+msgid "výživa"
+msgstr "nutrition"
+
+#: modules/costs/src/lib.rs
+msgid "vybavení"
+msgstr "gear"
+
+#: modules/costs/src/lib.rs
+msgid "startovné"
+msgstr "race fees"
+
+#: modules/costs/src/lib.rs
+msgid "cestovné a ubytování"
+msgstr "travel and accommodation"
+
+#: modules/fit-import/src/lib.rs
+msgid "Aktivita ze souboru FIT (z hodinek) nebo GPX (trasa) bez Garmin účtu: souhrn, časová řada a kola."
+msgstr "Activity from a FIT file (from the watch) or GPX (route) without a Garmin account: summary, time series and laps."
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "Garmin (Python most)"
+msgstr "Garmin (Python bridge)"
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "Aktivity, denní zdraví a tréninky v kalendáři z Garmin Connect přes službu garmin-connect (knihovna garminconnect)."
+msgstr "Activities, daily health and calendar workouts from Garmin Connect via the garmin-connect service (garminconnect library)."
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "Adresa mostu"
+msgstr "Bridge URL"
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "API klíč mostu"
+msgstr "Bridge API key"
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "Historie od (RRRR-MM-DD, jen první synchronizace)"
+msgstr "History from (YYYY-MM-DD, first sync only)"
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "Tréninky do hodinek (vypnuto / nasucho / zapisovat)"
+msgstr "Workouts to the watch (off / dry run / write)"
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "Hodinky pro odeslání (deviceId; prázdné = jediné nebo hlavní zařízení)"
+msgstr "Watch to send to (deviceId; empty = the only or primary device)"
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "Aktivity z Garminu"
+msgstr "Activities from Garmin"
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "Denní zdraví z Garminu"
+msgstr "Daily health from Garmin"
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "Kola a časové řady aktivit"
+msgstr "Activity laps and time series"
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "Predikce závodních časů z Garminu"
+msgstr "Race time predictions from Garmin"
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "Tepové zóny z nastavení Garminu"
+msgstr "Heart rate zones from Garmin settings"
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "Tréninky v kalendáři Garminu"
+msgstr "Workouts in the Garmin calendar"
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "Závody z kalendáře Garminu"
+msgstr "Races from the Garmin calendar"
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "Tréninky z plánu do hodinek"
+msgstr "Workouts from the plan to the watch"
+
+#: modules/plan-ai/src/lib.rs
+msgid "Běhy, které lokální převod nezvládne, převede přes OpenAI. Funguje až po zadání vlastního klíče k OpenAI ve webu; do modelu jde jen text plánu."
+msgstr "Converts runs the local conversion can't handle via OpenAI. Works only after you enter your own OpenAI key in the web app; only the plan text is sent to the model."
+
+#: modules/plan-ai/src/lib.rs
+msgid "Model OpenAI"
+msgstr "OpenAI model"
+
+#: modules/plan-ai/src/lib.rs
+msgid "AI převod"
+msgstr "AI conversion"
+
+#: modules/plan-parser/src/lib.rs
+msgid "Převod plánu"
+msgstr "Plan conversion"
+
+#: modules/plan-parser/src/lib.rs
+msgid "Převádí běžecké zápisy trenérky (R2km, 6x1km (@5:45) s p-2min, fartlek…) na tréninky s kroky a tempem, bez AI. Co nejde převést jednoznačně, označí ke kontrole."
+msgstr "Converts the coach's run notation (R2km, 6x1km (@5:45) s p-2min, fartlek…) into workouts with steps and paces, without AI. Anything ambiguous is flagged for review."
+
+#: modules/plan-parser/src/lib.rs
+msgid "Převod plánu na tréninky"
+msgstr "Plan to workouts conversion"
+
+#: modules/progress/src/lib.rs
+msgid "Predikce časů (Garmin a dotazník), VO2max, tempo na stejném tepu, měsíční objem a dlouhé běhy."
+msgstr "Time predictions (Garmin and questionnaire), VO2max, pace at the same heart rate, monthly volume and long runs."
+
+#: modules/progress/src/lib.rs
+msgid "Výkonnost"
+msgstr "Performance"
+
+#: modules/progress/src/lib.rs
+msgid "půlmaraton"
+msgstr "half marathon"
+
+#: modules/progress/src/lib.rs
+msgid "maraton"
+msgstr "marathon"
+
+#: modules/race-prep/src/lib.rs
+msgid "Odpočet do závodů, cílové tempo z cílového času, objem a dlouhé běhy před závodem a výsledek proti cíli."
+msgstr "Countdown to races, goal pace from the goal time, volume and long runs before the race, and the result against the goal."
+
+#: modules/race-prep/src/lib.rs
+msgid "Příprava"
+msgstr "Race prep"
+
+#: modules/readiness/src/lib.rs
+msgid "Akutní a chronická zátěž (TRIMP z tepu), HRV, klidový tep, spánek a body battery proti plánu na dnešek a zítřek."
+msgstr "Acute and chronic load (TRIMP from heart rate), HRV, resting HR, sleep and body battery against the plan for today and tomorrow."
+
+#: modules/readiness/src/lib.rs
+msgid "Regenerace"
+msgstr "Recovery"
+
+#: modules/readiness/src/lib.rs
+msgid "nízká – zátěž klesá"
+msgstr "low – load is dropping"
+
+#: modules/readiness/src/lib.rs
+msgid "zvýšená – zátěž roste rychle"
+msgstr "elevated – load is rising fast"
+
+#: modules/readiness/src/lib.rs
+msgid "vysoká – riziko přetížení"
+msgstr "high – risk of overload"
+
+#: modules/readiness/src/lib.rs
+msgid "HRV"
+msgstr "HRV"
+
+#: modules/readiness/src/lib.rs
+msgid "tepů/min"
+msgstr "bpm"
+
+#: modules/readiness/src/lib.rs
+msgid "Poměr zátěže 7/28 dní"
+msgstr "Load ratio 7/28 days"
+
+#: modules/sheet/src/lib.rs
+msgid "Plán, tempa z dotazníku, závody, blokace a platby z Google tabulky. Data posílá n8n na /m/sheet/import (token sheet:write)."
+msgstr "Plan, paces from the questionnaire, races, blocks and payments from a Google Sheet. Data is sent by n8n to /m/sheet/import (token sheet:write)."
+
+#: modules/sheet/src/lib.rs
+msgid "Závody z listu Poznámky (ano / ne; závody se jinak berou z Garmin Connect)"
+msgstr "Races from the Notes sheet (yes / no; otherwise races come from Garmin Connect)"
+
+#: modules/sheet/src/lib.rs
+msgid "Tabulka"
+msgstr "Sheet"
 
 #: src/routes/Zavody.svelte
 #: src/routes/m/Priprava.svelte

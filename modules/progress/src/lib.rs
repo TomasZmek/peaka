@@ -28,13 +28,13 @@ pub const ID: &str = "progress";
 
 static MANIFEST: Manifest = Manifest {
     id: ID,
-    name: "Vývoj výkonnosti",
-    description: "Predikce časů (Garmin a dotazník), VO2max, tempo na stejném tepu, měsíční objem a dlouhé běhy.",
+    name: peaka_core::tr!("Vývoj výkonnosti"),
+    description: peaka_core::tr!("Predikce časů (Garmin a dotazník), VO2max, tempo na stejném tepu, měsíční objem a dlouhé běhy."),
     version: 1,
     capabilities: &[Capability::View],
     config: &[],
     permissions: &["progress:read"],
-    nav: &[NavEntry { label: "Výkonnost", path: "", place: peaka_core::module::NavPlace::Analysis, icon: "trending-up" }],
+    nav: &[NavEntry { label: peaka_core::tr!("Výkonnost"), path: "", place: peaka_core::module::NavPlace::Analysis, icon: "trending-up" }],
     default_enabled: true,
 };
 
@@ -48,8 +48,8 @@ pub const MONTHS: usize = 12;
 const DISTANCES: &[(&str, &str, &str, &str)] = &[
     ("pred_5k", "pb_5-km", "pace_t5", "5 km"),
     ("pred_10k", "pb_10-km", "pace_t10", "10 km"),
-    ("pred_half", "pb_pulmaraton", "pace_thalf", "půlmaraton"),
-    ("pred_marathon", "pb_maraton", "pace_tmar", "maraton"),
+    ("pred_half", "pb_pulmaraton", "pace_thalf", peaka_core::tr!("půlmaraton")),
+    ("pred_marathon", "pb_maraton", "pace_tmar", peaka_core::tr!("maraton")),
 ];
 
 #[derive(Debug, Clone, PartialEq)]

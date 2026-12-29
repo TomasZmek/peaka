@@ -125,13 +125,13 @@ pub fn nav(rt: &Runtime) -> Vec<NavItem> {
             settings.push(NavItem { label: label.into(), href, group: "nastaveni", legacy, parent: None, icon: "settings" });
         };
         if u.allows("users:manage") {
-            extra("Uživatelé", "/uzivatele");
+            extra(crate::tr!("Uživatelé"), "/uzivatele");
         }
         if u.allows("tokens:manage") {
-            extra("Tokeny", "/tokeny");
+            extra(crate::tr!("Tokeny"), "/tokeny");
         }
         if u.allows("users:manage") {
-            extra("Audit", "/audit");
+            extra(crate::tr!("Audit"), "/audit");
         }
     }
     items.extend(settings);

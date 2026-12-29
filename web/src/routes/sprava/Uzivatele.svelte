@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { t, tn } from '../../lib/i18n.svelte';
+  import { t, tn, ts } from '../../lib/i18n.svelte';
   import { get, post } from '../../lib/api';
   import SettingsTabs from '../../components/SettingsTabs.svelte';
 
@@ -80,7 +80,7 @@
               <td><b>{u.name}</b>{#if u.me} <span class="muted small">{t('(ty)')}</span>{/if}</td>
               <td>
                 <select class="input sm" value={u.role} disabled={busy || u.me} aria-label={t('Role uživatele {jmeno}', { jmeno: u.name })} onchange={(e) => act(u, 'role', { role: e.currentTarget.value })}>
-                  {#each data.roles as r (r.id)}<option value={r.id}>{r.label}</option>{/each}
+                  {#each data.roles as r (r.id)}<option value={r.id}>{ts(r.label)}</option>{/each}
                 </select>
               </td>
               <td>
@@ -124,7 +124,7 @@
     <form class="form-row" onsubmit={create}>
       <label class="f">{t('Jméno (malá písmena)')}<input class="input" bind:value={f.name} autocomplete="off" required /></label>
       <label class="f">{t('Role')}
-        <select class="input" bind:value={f.role}>{#each data.roles as r (r.id)}<option value={r.id}>{r.label}</option>{/each}</select>
+        <select class="input" bind:value={f.role}>{#each data.roles as r (r.id)}<option value={r.id}>{ts(r.label)}</option>{/each}</select>
       </label>
       <label class="f">{t('Data sportovce')}
         <select class="input" bind:value={f.athlete}>

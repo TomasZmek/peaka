@@ -1,4 +1,21 @@
 //! Jádro Peaky. Nezná žádný modul; moduly závisí na něm (docs/BLUEPRINT.md).
+
+/// Text rozhraní, který posílá server a překládá až webová aplikace (#220).
+///
+/// Vrací český text beze změny (jde použít i ve `static`); je to jen značka pro `web/scripts/i18n.mjs`,
+/// který texty v `tr!("…")` vytáhne do `web/locale/*.po` stejně jako `t('…')` z webu. Web je zobrazí
+/// přes `ts()`. Text musí být pevný literál; hodnoty patří do parametrů `{jméno}`.
+/// `tr!("kontext", "text")` = text v kontextu (stejný český text s jiným významem).
+#[macro_export]
+macro_rules! tr {
+    ($s:literal) => {
+        $s
+    };
+    ($ctx:literal, $s:literal) => {
+        $s
+    };
+}
+
 pub mod activities;
 pub mod activity_api;
 pub mod api;

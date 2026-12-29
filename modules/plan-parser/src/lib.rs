@@ -27,8 +27,8 @@ const BACK_DAYS: i64 = 7;
 
 static MANIFEST: Manifest = Manifest {
     id: ID,
-    name: "Převod plánu",
-    description: "Převádí běžecké zápisy trenérky (R2km, 6x1km (@5:45) s p-2min, fartlek…) na tréninky s kroky a tempem, bez AI. Co nejde převést jednoznačně, označí ke kontrole.",
+    name: peaka_core::tr!("Převod plánu"),
+    description: peaka_core::tr!("Převádí běžecké zápisy trenérky (R2km, 6x1km (@5:45) s p-2min, fartlek…) na tréninky s kroky a tempem, bez AI. Co nejde převést jednoznačně, označí ke kontrole."),
     version: 1,
     capabilities: &[Capability::PlanTransformer],
     config: &[],
@@ -102,7 +102,7 @@ impl Module for PlanParser {
     }
 
     fn jobs(&self) -> Vec<JobSpec> {
-        vec![JobSpec::new("prevod", "Převod plánu na tréninky", std::time::Duration::from_secs(3600), job)]
+        vec![JobSpec::new("prevod", peaka_core::tr!("Převod plánu na tréninky"), std::time::Duration::from_secs(3600), job)]
     }
 
     fn on_event(&self, rt: &Arc<Runtime>, event: &Event) -> BoxFuture<()> {

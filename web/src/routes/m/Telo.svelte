@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { t, tn } from '../../lib/i18n.svelte';
+  import { t, tn, ts } from '../../lib/i18n.svelte';
   import { get, post, del, upload } from '../../lib/api';
   import { num, dm } from '../../lib/format';
   import TrendChart from '../../components/TrendChart.svelte';
@@ -118,7 +118,7 @@
     <section class="kpis">
       {#each kpis as { k, v, diff, tone } (k)}
         <div class="card kpi">
-          <span class="label">{meta.get(k)?.label}</span>
+          <span class="label">{ts(meta.get(k)?.label)}</span>
           <b>{fmt(k, v)} <small>{meta.get(k)?.unit}</small></b>
           {#if diff != null && prev}
             <span class={['delta', tone]}>{diff > 0 ? '+' : ''}{num(diff, digits(k))} od {dm(prev.date)}</span>
@@ -133,11 +133,11 @@
       <div class="row">
         <h2>{t('Vývoj')}</h2>
         <select class="input" bind:value={chartKey} aria-label={t('Ukazatel')}>
-          {#each cols as m (m.key)}<option value={m.key}>{m.label}</option>{/each}
+          {#each cols as m (m.key)}<option value={m.key}>{ts(m.label)}</option>{/each}
         </select>
       </div>
       {#if series.length > 1}
-        <TrendChart label={t('Vývoj: {ukazatel}', { ukazatel: meta.get(chartKey)?.label ?? '' })} points={series} xfmt={dm} fmt={(v) => num(v, digits(chartKey))} />
+        <TrendChart label={t('Vývoj: {ukazatel}', { ukazatel: ts(meta.get(chartKey)?.label) })} points={series} xfmt={dm} fmt={(v) => num(v, digits(chartKey))} />
       {:else}
         <p class="muted">{t('Na graf jsou potřeba aspoň dvě měření s touto hodnotou.')}</p>
       {/if}
@@ -168,7 +168,7 @@
         <div class="grid">
           <label class="f">{t('Datum')}<input class="input" type="date" bind:value={f.date} required /></label>
           {#each data.metrics as m (m.key)}
-            <label class="f">{m.label}{m.unit ? ` (${m.unit})` : ''}<input class="input" inputmode="decimal" bind:value={f.v[m.key]} /></label>
+            <label class="f">{ts(m.label)}{m.unit ? ` (${ts(m.unit)})` : ''}<input class="input" inputmode="decimal" bind:value={f.v[m.key]} /></label>
           {/each}
         </div>
         <div class="row end">
@@ -188,7 +188,7 @@
           <thead>
             <tr>
               <th>{t('Datum')}</th>
-              {#each cols as m (m.key)}<th class="num" title={m.label}>{m.label}{m.unit ? ` (${m.unit})` : ''}</th>{/each}
+              {#each cols as m (m.key)}<th class="num" title={ts(m.label)}>{ts(m.label)}{m.unit ? ` (${ts(m.unit)})` : ''}</th>{/each}
               <th></th>
             </tr>
           </thead>

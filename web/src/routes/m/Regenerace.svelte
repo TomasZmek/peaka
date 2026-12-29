@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { t } from '../../lib/i18n.svelte';
+  import { t, ts } from '../../lib/i18n.svelte';
   import { get } from '../../lib/api';
   import { num, change, dm } from '../../lib/format';
   import TrendChart from '../../components/TrendChart.svelte';
@@ -49,7 +49,7 @@
     <div class={['card', 'acwr', d.tone]}>
       <span class="label">{t('Poměr zátěže 7 / 28 dní')}</span>
       <span class="big">{d.acwr == null ? '–' : num(d.acwr, 2)}</span>
-      <span class="state">{d.acwr_label ?? t('Na poměr je zatím málo tréninků za posledních 28 dní.')}</span>
+      <span class="state">{d.acwr_label ? ts(d.acwr_label) : t('Na poměr je zatím málo tréninků za posledních 28 dní.')}</span>
       <span class="muted small">{t('akutní {akutni} · chronická {chronicka} TRIMP/den', { akutni: num(d.acute), chronicka: num(d.chronic) })}</span>
     </div>
     <div class="card side">
@@ -66,8 +66,8 @@
   <section class="metrics">
     {#each d.metrics as m (m.key)}
       <div class="card metric">
-        <span class="label">{m.label}</span>
-        <span class="v">{num(m.week, dec(m))}<small>{m.unit}</small></span>
+        <span class="label">{ts(m.label)}</span>
+        <span class="v">{num(m.week, dec(m))}<small>{ts(m.unit)}</small></span>
         <span class="muted small">
           {t('průměr 7 dní · základ 28 dní {hodnota}', { hodnota: num(m.base, dec(m)) })}
           {#if change(m.week, m.base) != null}<b class={tone(m)}>{pct(m)}</b>{/if}

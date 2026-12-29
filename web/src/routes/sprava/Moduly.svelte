@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { t } from '../../lib/i18n.svelte';
+  import { t, ts } from '../../lib/i18n.svelte';
   import { del, get, post } from '../../lib/api';
   import SettingsTabs from '../../components/SettingsTabs.svelte';
 
@@ -39,7 +39,7 @@
   const toggle = (m: Mod) => act(m.id, `/api/v1/moduly/${m.id}/${m.state === 'disabled' ? 'zapnout' : 'vypnout'}`, undefined, m.state === 'disabled' ? t('Modul zapnut.') : t('Modul vypnut.'));
   const saveCfg = (m: Mod, e: SubmitEvent) => (e.preventDefault(), act(m.id, `/api/v1/moduly/${m.id}/nastaveni`, forms[m.id]));
   async function clearSecret(m: Mod, c: Cfg) {
-    if (!confirm(t('Smazat uložený údaj „{nazev}“?', { nazev: c.label }))) return;
+    if (!confirm(t('Smazat uložený údaj „{nazev}“?', { nazev: ts(c.label) }))) return;
     busy = m.id;
     msg = null;
     try {
@@ -83,8 +83,8 @@
       <section class={['card', 'mod', m.state]}>
         <header>
           <div>
-            <h2>{m.name} <span class="muted ver">{m.id} · v{m.version}</span></h2>
-            <p class="muted">{m.description}</p>
+            <h2>{ts(m.name)} <span class="muted ver">{m.id} · v{m.version}</span></h2>
+            <p class="muted">{ts(m.description)}</p>
           </div>
           <div class="right">
             <span class={['badge', m.state]}>{stateLabel[m.state]}</span>
@@ -97,13 +97,13 @@
         </header>
         {#if m.error}<p class="err small">{m.error}</p>{/if}
         {#if m.capabilities.length}
-          <p class="caps">{#each m.capabilities as c (c)}<span class="chip">{c}</span>{/each}</p>
+          <p class="caps">{#each m.capabilities as c (c)}<span class="chip">{ts(c)}</span>{/each}</p>
         {/if}
         {#if m.config.length}
           <form class="cfg" onsubmit={(e) => saveCfg(m, e)}>
             {#each m.config as c (c.key)}
               <div class="row">
-                <span class="lbl">{c.label}{#if c.required}<span class="req" title={t('povinné')}> *</span>{/if}</span>
+                <span class="lbl">{ts(c.label)}{#if c.required}<span class="req" title={t('povinné')}> *</span>{/if}</span>
                 {#if c.secret && c.from_env}
                   <span>
                     <span class="ok">{t('nastaveno')}</span>
@@ -117,7 +117,7 @@
                       bind:value={forms[m.id][c.key]}
                       placeholder={c.tail ? t('uloženo {konec}, nový přepíše', { konec: c.tail }) : t('nezadáno')}
                       disabled={!data.can_config}
-                      aria-label={c.label}
+                      aria-label={ts(c.label)}
                     />
                     <span class="muted small">
                       {#if c.tail}<span class="ok">{t('uloženo {konec}', { konec: c.tail })}</span>{:else}<b class="bad">{t('chybí')}</b>{/if}
@@ -127,7 +127,7 @@
                   </span>
                 {:else}
                   <span class="field">
-                    <input bind:value={forms[m.id][c.key]} placeholder={c.fallback} disabled={!data.can_config} aria-label={c.label} />
+                    <input bind:value={forms[m.id][c.key]} placeholder={c.fallback} disabled={!data.can_config} aria-label={ts(c.label)} />
                     <span class="muted small">{t('prázdné =')} <code>{c.env}</code>{c.fallback ? ` (${c.fallback})` : ''}</span>
                   </span>
                 {/if}

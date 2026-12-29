@@ -30,13 +30,13 @@ pub const ID: &str = "readiness";
 
 static MANIFEST: Manifest = Manifest {
     id: ID,
-    name: "Zátěž a regenerace",
-    description: "Akutní a chronická zátěž (TRIMP z tepu), HRV, klidový tep, spánek a body battery proti plánu na dnešek a zítřek.",
+    name: peaka_core::tr!("Zátěž a regenerace"),
+    description: peaka_core::tr!("Akutní a chronická zátěž (TRIMP z tepu), HRV, klidový tep, spánek a body battery proti plánu na dnešek a zítřek."),
     version: 1,
     capabilities: &[Capability::View],
     config: &[],
     permissions: &["readiness:read"],
-    nav: &[NavEntry { label: "Regenerace", path: "", place: peaka_core::module::NavPlace::Analysis, icon: "heart-pulse" }],
+    nav: &[NavEntry { label: peaka_core::tr!("Regenerace"), path: "", place: peaka_core::module::NavPlace::Analysis, icon: "heart-pulse" }],
     default_enabled: true,
 };
 
@@ -81,10 +81,10 @@ pub fn acwr(load: &BTreeMap<NaiveDate, f64>, end: NaiveDate) -> Option<f64> {
 
 pub fn acwr_label(v: f64) -> (&'static str, &'static str) {
     match v {
-        v if v < 0.8 => ("nízká – zátěž klesá", "mut"),
-        v if v <= 1.3 => ("v pořádku", "ok"),
-        v if v <= 1.5 => ("zvýšená – zátěž roste rychle", "err"),
-        _ => ("vysoká – riziko přetížení", "err"),
+        v if v < 0.8 => (peaka_core::tr!("nízká – zátěž klesá"), "mut"),
+        v if v <= 1.3 => (peaka_core::tr!("v pořádku"), "ok"),
+        v if v <= 1.5 => (peaka_core::tr!("zvýšená – zátěž roste rychle"), "err"),
+        _ => (peaka_core::tr!("vysoká – riziko přetížení"), "err"),
     }
 }
 
@@ -253,9 +253,9 @@ pub fn data(rt: &Runtime, today: NaiveDate) -> Result<Data> {
         plan_today: plan_text(rt, today),
         plan_tomorrow: plan_text(rt, today + Duration::days(1)),
         metrics: vec![
-            m("hrv", "HRV", "ms", s.hrv, true),
-            m("rhr", "Klidový tep", "tepů/min", s.rhr, false),
-            m("sleep", "Spánek", "h", s.sleep_h, true),
+            m("hrv", peaka_core::tr!("HRV"), "ms", s.hrv, true),
+            m("rhr", peaka_core::tr!("Klidový tep"), peaka_core::tr!("tepů/min"), s.rhr, false),
+            m("sleep", peaka_core::tr!("Spánek"), "h", s.sleep_h, true),
         ],
         days,
         rest_hr: s.rest,
@@ -293,7 +293,7 @@ impl Module for Readiness {
         };
         vec![Card {
             module: "",
-            title: "Poměr zátěže 7/28 dní".into(),
+            title: peaka_core::tr!("Poměr zátěže 7/28 dní").into(),
             value: format!("{v:.2}").replace('.', ","),
             unit: String::new(),
             note: advice(&s).map_or_else(|| txt.to_string(), |a| format!("{txt}. {a}")),

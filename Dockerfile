@@ -6,6 +6,9 @@ WORKDIR /web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY web ./
+# texty ze serveru (tr! v Rustu) patří do překladů webu, kontrola je hledá ve zdrojích (#220)
+COPY crates /crates
+COPY modules /modules
 RUN npm run check && npm run build
 
 # Stejný Debian jako běhový obraz (bookworm): binárka nesmí chtít novější glibc, než obraz má (#168).

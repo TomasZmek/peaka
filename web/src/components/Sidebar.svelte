@@ -6,7 +6,7 @@
   import { isActive } from '../lib/nav.svelte';
   import { theme, setMode } from '../lib/theme.svelte';
   import Icon from './Icon.svelte';
-  import { t } from '../lib/i18n.svelte';
+  import { t, ts } from '../lib/i18n.svelte';
 
   let { me, nav }: { me: Me; nav: NavItem[] } = $props();
   let open = $state(false);
@@ -103,7 +103,7 @@
 
   <div class="group">
     {#each main as item (item.href)}
-      <a href={item.href} onclick={item.legacy ? undefined : go} aria-current={active(item) ? 'page' : undefined}><Icon name={item.icon} /><span>{item.label}</span></a>
+      <a href={item.href} onclick={item.legacy ? undefined : go} aria-current={active(item) ? 'page' : undefined}><Icon name={item.icon} /><span>{ts(item.label)}</span></a>
     {/each}
   </div>
 
@@ -116,7 +116,7 @@
       {#if analysisOpen || analysisActive}
         <div id="menu-analyza" class="group">
           {#each analysis as item (item.href)}
-            <a href={item.href} onclick={item.legacy ? undefined : go} aria-current={active(item) ? 'page' : undefined}><Icon name={item.icon} /><span>{item.label}</span></a>
+            <a href={item.href} onclick={item.legacy ? undefined : go} aria-current={active(item) ? 'page' : undefined}><Icon name={item.icon} /><span>{ts(item.label)}</span></a>
           {/each}
         </div>
       {/if}
@@ -132,7 +132,7 @@
     <details class="usermenu" bind:this={userMenu}>
       <summary aria-label={t('Nabídka účtu')}>
         <span class="avatar" aria-hidden="true">{me.name.slice(0, 1).toUpperCase()}</span>
-        <span class="who"><b>{me.name}</b><span class="muted">{me.role}</span></span>
+        <span class="who"><b>{me.name}</b><span class="muted">{ts(me.role)}</span></span>
         <span class="chev up"><Icon name="chevron-up" size={16} /></span>
       </summary>
       <div class="pop">

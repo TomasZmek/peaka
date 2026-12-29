@@ -156,6 +156,9 @@ Při sestavení se `.po` převede na JSON (plugin ve `web/vite.config.ts`) a pro
 - V kódu: `t('Text')`, s hodnotou `t('Hotovo: {aktivita}', { aktivita })`, množné číslo
   `tn('{n} běh', '{n} běhy', n)` (třetí český tvar je v `cs.po`), stejný text v jiném významu `tc('kontext', 'Text')`.
   Text musí být pevný řetězec v uvozovkách. Data a čísla přes `locale()` (`web/src/lib/i18n.svelte.ts`) a `lib/format.ts`.
+- Texty, které posílá server (názvy a popisy modulů, menu, role, oprávnění, kategorie…), se v Rustu označí
+  `peaka_core::tr!("Text")` (nebo `tr!("kontext", "Text")`); makro vrací český text beze změny, API se tedy nemění.
+  `npm run i18n` je vytáhne z `crates/` a `modules/` do stejných `.po` a web je zobrazí přes `ts(text)` (#220).
 - `npm run i18n` vytáhne texty z kódu do `messages.pot` a doplní je do všech `.po`. Pak doplň překlady
   (Poedit, Weblate nebo ručně). `cs.po` potřebuje jen plurály, ostatní jazyky všechno.
 - `npm run check` (i v CI) selže, když `.po` nesedí s kódem, překlad chybí nebo má jiné zástupné hodnoty `{…}`.
