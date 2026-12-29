@@ -3,6 +3,8 @@
 Jak vypadá webová aplikace Peaka (`web/`) a z čeho se skládá (#75, #236). Živý přehled všech tokenů a komponent
 je v aplikaci: **Nastavení → Vzhled** (`/app/vzhled`), ve světlém i tmavém režimu.
 
+<img src="design/vzhled.png" alt="Stránka Nastavení → Vzhled: barvy, písmo, mezery, tlačítka, ukazatele, štítky, upozornění, formuláře, tabulka a grafy" width="720">
+
 ## Zásady
 
 - **Klid a čitelnost.** Bílé karty na šedém pozadí, tlumené okraje, jedna barva značky (oranžová). Barva nese
