@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { locale } from '../../lib/i18n.svelte';
+  import { locale, t } from '../../lib/i18n.svelte';
   import { get, post } from '../../lib/api';
   import SettingsTabs from '../../components/SettingsTabs.svelte';
   import { num } from '../../lib/format';
@@ -39,46 +39,46 @@
   }
 
   const every = (m: number) => (m % 1440 === 0 ? `${m / 1440} d` : m % 60 === 0 ? `${m / 60} h` : `${m} min`);
-  const ago = (t: string | null) => {
-    if (!t) return '–';
-    const d = new Date(t.replace(' ', 'T'));
+  const ago = (at: string | null) => {
+    if (!at) return '–';
+    const d = new Date(at.replace(' ', 'T'));
     const min = Math.round((Date.now() - +d) / 60000);
-    if (isNaN(min)) return t;
-    if (min < 1) return 'právě teď';
-    if (min < 60) return `před ${min} min`;
-    if (min < 1440) return `před ${Math.round(min / 60)} h`;
+    if (isNaN(min)) return at;
+    if (min < 1) return t('právě teď');
+    if (min < 60) return t('před {min} min', { min });
+    if (min < 1440) return t('před {h} h', { h: Math.round(min / 60) });
     return d.toLocaleString(locale(), { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
   };
   const resultClass = (r: string) => (r === 'ok' ? 'ok' : r === 'chyba' ? 'bad' : 'muted');
-  const resultLabel = (r: string) => (r === 'ok' ? 'v pořádku' : r);
+  const resultLabel = (r: string) => (r === 'ok' ? t('v pořádku') : r);
 </script>
 
 <SettingsTabs />
 
-<h1>Joby</h1>
-<p class="muted lead">Úlohy modulů, které běží samy v intervalu: stahování z Garminu, mapy, predikce. Tady je jde spustit hned.</p>
+<h1>{t('Joby')}</h1>
+<p class="muted lead">{t('Úlohy modulů, které běží samy v intervalu: stahování z Garminu, mapy, predikce. Tady je jde spustit hned.')}</p>
 
 {#if error}
-  <div class="card err">Joby nejdou načíst: {error}</div>
+  <div class="card err">{t('Joby nejdou načíst: {chyba}', { chyba: error })}</div>
 {:else if !data}
   <div class="card sk" aria-busy="true"></div>
 {:else}
   <section class="card">
     {#if !data.jobs.length}
-      <p class="muted">Žádný zapnutý modul nemá joby.</p>
+      <p class="muted">{t('Žádný zapnutý modul nemá joby.')}</p>
     {:else}
       <ul class="jobs">
         {#each data.jobs as j (j.module + '/' + j.job)}
           <li>
             <div class="what">
               <b>{j.label}</b>
-              <span class="muted small">{j.module_name} · každých {every(j.interval_min)}</span>
+              <span class="muted small">{j.module_name} · {t('každých {interval}', { interval: every(j.interval_min) })}</span>
             </div>
-            <span class="muted small last">{j.running ? '' : 'naposledy ' + ago(j.last_start)}</span>
+            <span class="muted small last">{j.running ? '' : t('naposledy {kdy}', { kdy: ago(j.last_start) })}</span>
             {#if j.running}
-              <span class="running" role="status"><i></i>běží…</span>
+              <span class="running" role="status"><i></i>{t('běží…')}</span>
             {:else if data.can_run}
-              <button class="btn" onclick={() => run(j)}>Spustit</button>
+              <button class="btn" onclick={() => run(j)}>{t('Spustit')}</button>
             {/if}
           </li>
         {/each}
@@ -89,15 +89,15 @@
 
   <section class="card">
     <div class="runs-head">
-      <h2>Poslední běhy</h2>
-      <button class="btn" onclick={load}>Obnovit</button>
+      <h2>{t('Poslední běhy')}</h2>
+      <button class="btn" onclick={load}>{t('Obnovit')}</button>
     </div>
     {#if !data.runs.length}
-      <p class="muted">Zatím žádné běhy.</p>
+      <p class="muted">{t('Zatím žádné běhy.')}</p>
     {:else}
       <div class="scroll">
         <table>
-          <thead><tr><th>Start</th><th>Job</th><th>Výsledek</th><th class="num">Záznamů</th><th>Zpráva</th></tr></thead>
+          <thead><tr><th>{t('Start')}</th><th>{t('Job')}</th><th>{t('Výsledek')}</th><th class="num">{t('Záznamů')}</th><th>{t('Zpráva')}</th></tr></thead>
           <tbody>
             {#each data.runs as r, i (i)}
               <tr>

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { locale } from '../../lib/i18n.svelte';
+  import { locale, t } from '../../lib/i18n.svelte';
   import { get } from '../../lib/api';
   import SettingsTabs from '../../components/SettingsTabs.svelte';
 
@@ -22,24 +22,24 @@
 
 <header class="head">
   <div>
-    <h1>Audit</h1>
-    <p class="muted">Posledních 300 událostí: přihlášení, změny účtů, tokenů a modulů, ruční spuštění.</p>
+    <h1>{t('Audit')}</h1>
+    <p class="muted">{t('Posledních 300 událostí: přihlášení, změny účtů, tokenů a modulů, ruční spuštění.')}</p>
   </div>
-  <input class="input" type="search" placeholder="Hledat (uživatel, akce, detail)" aria-label="Hledat v auditu" bind:value={q} />
+  <input class="input" type="search" placeholder={t('Hledat (uživatel, akce, detail)')} aria-label={t('Hledat v auditu')} bind:value={q} />
 </header>
 
 {#if error}
-  <div class="card msg-err">Audit nejde načíst: {error}</div>
+  <div class="card msg-err">{t('Audit nejde načíst: {chyba}', { chyba: error })}</div>
 {:else if !events}
   <div class="card sk" aria-busy="true"></div>
 {:else}
   <section class="card">
     {#if !shown.length}
-      <p class="muted">{events.length ? 'Nic neodpovídá hledání.' : 'Zatím žádné události.'}</p>
+      <p class="muted">{events.length ? t('Nic neodpovídá hledání.') : t('Zatím žádné události.')}</p>
     {:else}
       <div class="scroll-x">
         <table class="tbl">
-          <thead><tr><th>Kdy</th><th>Kdo</th><th>Odkud</th><th>Akce</th><th>Detail</th></tr></thead>
+          <thead><tr><th>{t('Kdy')}</th><th>{t('Kdo')}</th><th>{t('Odkud')}</th><th>{t('Akce')}</th><th>{t('Detail')}</th></tr></thead>
           <tbody>
             {#each shown as e, i (i)}
               <tr>
