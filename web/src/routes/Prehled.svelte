@@ -97,7 +97,7 @@
         <b class="num">{w.pending}</b>{/if}{#if w.issues.length}, ke kontrole <b class="num warn">{w.issues.length}</b>{/if}
     </p>
     {#if w.pending && !w.sent}
-      <p class="muted">Odesílání běží nasucho: runlab jen ukazuje, co by poslal. Zapisovat začne s <code>GARMIN_PUSH=zapisovat</code>.</p>
+      <p class="muted">Odesílání běží nasucho: Peaka jen ukazuje, co by poslala. Zapisovat začne s <code>GARMIN_PUSH=zapisovat</code>.</p>
     {/if}
     {#if w.issues.length}
       <ul class="w-issues">

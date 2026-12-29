@@ -23,7 +23,7 @@ pub fn run(store: &Store) -> Result<()> {
         let stored = versions.get(t.name).copied().unwrap_or(t.version);
         if stored > t.version {
             bail!(
-                "tabulka {} má verzi {stored}, aplikace zná jen {}; použij novější runlab",
+                "tabulka {} má verzi {stored}, aplikace zná jen {}; použij novější Peaka",
                 t.name,
                 t.version
             );

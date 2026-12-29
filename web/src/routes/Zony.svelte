@@ -19,7 +19,7 @@
   }
   load();
 
-  /** Nastavení v Garminu se liší od zón platných dnes (z testu): hodinky pak ukazují jiné zóny než runlab. */
+  /** Nastavení v Garminu se liší od zón platných dnes (z testu): hodinky pak ukazují jiné zóny než Peaka. */
   let garminDiffers = $derived(
     !!data?.garmin && data.current.kind === 'test' && data.garmin.from.some((v, i) => v !== data!.current.bounds[i][0]),
   );
@@ -160,7 +160,7 @@
         {#each ranges(data.garmin) as r, i (i)}<li style:--c={colors[i]}><b>Z{i + 1}</b><span class="num">{r}</span></li>{/each}
       </ul>
       {#if garminDiffers}
-        <div class="notice" role="status">Hodinky mají jiné zóny než poslední laktátový test. Runlab počítá podle testu; aby
+        <div class="notice" role="status">Hodinky mají jiné zóny než poslední laktátový test. Peaka počítá podle testu; aby
           sedělo i to, co ukazují hodinky, přepiš je v Garmin Connect v nastavení zón srdečního tepu.</div>
       {/if}
     </section>

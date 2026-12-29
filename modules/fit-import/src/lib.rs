@@ -19,7 +19,7 @@ use axum::{
 use chrono::Datelike;
 use parsed::Parsed;
 use polars::prelude::*;
-use runlab_core::{
+use peaka_core::{
     audit::audit,
     auth::may,
     jobs::Event,
@@ -44,7 +44,7 @@ static MANIFEST: Manifest = Manifest {
     capabilities: &[Capability::ActivitySource],
     config: &[],
     permissions: &["fit-import:read", "fit-import:write"],
-    nav: &[NavEntry { label: "Import souboru", path: "", place: runlab_core::module::NavPlace::Page("/activities"), icon: "upload" }],
+    nav: &[NavEntry { label: "Import souboru", path: "", place: peaka_core::module::NavPlace::Page("/activities"), icon: "upload" }],
     default_enabled: true,
 };
 
@@ -269,11 +269,11 @@ impl Module for FitImport {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use runlab_core::store::Store;
+    use peaka_core::store::Store;
 
     #[test]
     fn import_a_smazani() {
-        let dir = std::env::temp_dir().join(format!("runlab-fit-import-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("peaka-fit-import-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let rt = Runtime::with_env(Store::open(&dir).unwrap(), vec![Arc::new(FitImport)], Box::new(|_| None)).unwrap();
         let b = fit::tests::sample();

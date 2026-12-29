@@ -93,7 +93,7 @@ pub fn haversine(a: (f64, f64), b: (f64, f64)) -> f64 {
     2.0 * r * h.sqrt().asin()
 }
 
-/// Typ aktivity runlabu z popisu sportu (FIT `sport`/`sub_sport`, GPX `type`).
+/// Typ aktivity Peaky z popisu sportu (FIT `sport`/`sub_sport`, GPX `type`).
 pub fn activity_type(sport: &str, sub: &str) -> &'static str {
     let (s, sub) = (sport.to_lowercase(), sub.to_lowercase());
     if s.contains("run") || s == "1" {

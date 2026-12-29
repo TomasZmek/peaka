@@ -7,7 +7,7 @@ use axum::{
     Router,
 };
 use polars::prelude::*;
-use runlab_core::{
+use peaka_core::{
     activities,
     module::Module,
     runtime::Runtime,
@@ -29,27 +29,27 @@ type Shared = Arc<App>;
 fn modules() -> Result<Vec<Arc<dyn Module>>> {
     let mut m: Vec<Arc<dyn Module>> = Vec::new();
     #[cfg(feature = "mod-garmin-bridge")]
-    m.push(Arc::new(runlab_mod_garmin_bridge::GarminBridge::new()?));
+    m.push(Arc::new(peaka_mod_garmin_bridge::GarminBridge::new()?));
     #[cfg(feature = "mod-activity-map")]
-    m.push(Arc::new(runlab_mod_activity_map::ActivityMap::new()?));
+    m.push(Arc::new(peaka_mod_activity_map::ActivityMap::new()?));
     #[cfg(feature = "mod-sheet")]
-    m.push(Arc::new(runlab_mod_sheet::Sheet));
+    m.push(Arc::new(peaka_mod_sheet::Sheet));
     #[cfg(feature = "mod-progress")]
-    m.push(Arc::new(runlab_mod_progress::Progress));
+    m.push(Arc::new(peaka_mod_progress::Progress));
     #[cfg(feature = "mod-readiness")]
-    m.push(Arc::new(runlab_mod_readiness::Readiness));
+    m.push(Arc::new(peaka_mod_readiness::Readiness));
     #[cfg(feature = "mod-race-prep")]
-    m.push(Arc::new(runlab_mod_race_prep::RacePrep));
+    m.push(Arc::new(peaka_mod_race_prep::RacePrep));
     #[cfg(feature = "mod-costs")]
-    m.push(Arc::new(runlab_mod_costs::Costs));
+    m.push(Arc::new(peaka_mod_costs::Costs));
     #[cfg(feature = "mod-body")]
-    m.push(Arc::new(runlab_mod_body::Body));
+    m.push(Arc::new(peaka_mod_body::Body));
     #[cfg(feature = "mod-plan-parser")]
-    m.push(Arc::new(runlab_mod_plan_parser::PlanParser));
+    m.push(Arc::new(peaka_mod_plan_parser::PlanParser));
     #[cfg(feature = "mod-fit-import")]
-    m.push(Arc::new(runlab_mod_fit_import::FitImport));
+    m.push(Arc::new(peaka_mod_fit_import::FitImport));
     #[cfg(feature = "mod-plan-ai")]
-    m.push(Arc::new(runlab_mod_plan_ai::PlanAi::default()));
+    m.push(Arc::new(peaka_mod_plan_ai::PlanAi::default()));
     Ok(m)
 }
 
@@ -99,7 +99,7 @@ async fn api_volume(State(app): State<Shared>, Query(q): Query<VolQ>) -> Result<
     Ok(Json(serde_json::json!(rows)))
 }
 
-/// `runlab healthcheck`: pro HEALTHCHECK v Dockerfile (obraz nemá curl). Zeptá se vlastního `/health`.
+/// `peaka healthcheck`: pro HEALTHCHECK v Dockerfile (obraz nemá curl). Zeptá se vlastního `/health`.
 fn healthcheck() -> Result<()> {
     use std::io::{Read, Write};
     let bind = std::env::var("BIND").unwrap_or_else(|_| "0.0.0.0:8080".into());
@@ -113,35 +113,40 @@ fn healthcheck() -> Result<()> {
     Ok(())
 }
 
-fn data_dir() -> PathBuf {
-    PathBuf::from(std::env::var("RUNLAB_DATA").unwrap_or_else(|_| "./data".into()))
+/// Proměnná prostředí `PEAKA_<jméno>`, jinak `RUNLAB_<jméno>` z doby před přejmenováním (#211).
+fn env_var(name: &str) -> Option<String> {
+    std::env::var(format!("PEAKA_{name}")).or_else(|_| std::env::var(format!("RUNLAB_{name}"))).ok()
 }
 
-/// `runlab admin reset-password <jméno>`: obnova přístupu z terminálu kontejneru (BLUEPRINT kap. 6.3).
+fn data_dir() -> PathBuf {
+    PathBuf::from(env_var("DATA").unwrap_or_else(|| "./data".into()))
+}
+
+/// `peaka admin reset-password <jméno>`: obnova přístupu z terminálu kontejneru (BLUEPRINT kap. 6.3).
 fn admin(args: &[String]) -> Result<()> {
     match args {
         [cmd, name] if cmd == "reset-password" => {
-            let auth = runlab_core::auth::Auth::open(&data_dir().join("auth"))?;
+            let auth = peaka_core::auth::Auth::open(&data_dir().join("auth"))?;
             let pw = auth.reset_password(name)?;
             println!("Nové heslo pro {name}: {pw}");
             println!("Všechna jeho přihlášení byla zrušena. Po přihlášení si heslo změň na stránce Účet.");
             Ok(())
         }
         [cmd, name] if cmd == "disable-2fa" => {
-            let auth = runlab_core::auth::Auth::open(&data_dir().join("auth"))?;
+            let auth = peaka_core::auth::Auth::open(&data_dir().join("auth"))?;
             auth.totp_disable(name, None)?;
             println!("Druhý faktor uživatele {name} je vypnutý (ztracený telefon). Znovu ho zapne na stránce Účet.");
             Ok(())
         }
         [cmd] if cmd == "users" => {
-            let auth = runlab_core::auth::Auth::open(&data_dir().join("auth"))?;
+            let auth = peaka_core::auth::Auth::open(&data_dir().join("auth"))?;
             for u in auth.users()? {
                 let state = if !u.active { "zablokovaný" } else if u.locked() { "dočasně zamčený" } else { "aktivní" };
                 println!("{}\t{}\t{state}\t2FA: {}", u.name, u.role.as_str(), if u.has_totp() { "ano" } else { "ne" });
             }
             Ok(())
         }
-        _ => anyhow::bail!("použití: runlab admin reset-password <jméno> | disable-2fa <jméno> | users"),
+        _ => anyhow::bail!("použití: peaka admin reset-password <jméno> | disable-2fa <jméno> | users"),
     }
 }
 
@@ -154,9 +159,9 @@ fn main() -> Result<()> {
     }
 }
 
-/// Adresář se sestavenou webovou aplikací (`web/dist`); v obrazu `/usr/share/runlab/web`.
+/// Adresář se sestavenou webovou aplikací (`web/dist`); v obrazu `/usr/share/peaka/web`.
 fn web_dir(env: &HashMap<String, String>) -> PathBuf {
-    PathBuf::from(env.get("RUNLAB_WEB").cloned().unwrap_or_else(|| "web/dist".into()))
+    PathBuf::from(env.get("PEAKA_WEB").or_else(|| env.get("RUNLAB_WEB")).cloned().unwrap_or_else(|| "web/dist".into()))
 }
 
 /// Sportovci a jejich runtime (#185). Sportovec 1 má data v kořeni `data/` (jako dřív),
@@ -164,7 +169,7 @@ fn web_dir(env: &HashMap<String, String>) -> PathBuf {
 struct Athletes {
     data: PathBuf,
     web: PathBuf,
-    auth: Arc<runlab_core::auth::Auth>,
+    auth: Arc<peaka_core::auth::Auth>,
     open: std::sync::Mutex<HashMap<i64, Router>>,
 }
 
@@ -185,27 +190,27 @@ impl Athletes {
         anyhow::ensure!(self.auth.athletes().contains(&id), "sportovec {id} neexistuje");
         // Jen sportovec 1 přebírá konfiguraci modulů z prostředí (Garmin most, klíče k mapám…);
         // ostatní by jinak stahovali cizí data. Vlastní nastavení dostanou v dalším kroku (#178).
-        let env: runlab_core::runtime::EnvFn =
+        let env: peaka_core::runtime::EnvFn =
             if id == 1 { Box::new(|k| std::env::var(k).ok()) } else { Box::new(|_| None) };
         let rt = Runtime::for_athlete(Store::open(self.dir(id))?, modules()?, env, id, &self.data.join("auth"))?;
         let auth = self.auth.clone();
         rt.set_user_athlete(Box::new(move |u| auth.athlete_of(u)));
         for m in rt.modules() {
             let mid = m.manifest().id;
-            if let runlab_core::runtime::ModuleState::Error(e) = rt.state(mid) {
+            if let peaka_core::runtime::ModuleState::Error(e) = rt.state(mid) {
                 tracing::warn!("sportovec {id}: modul {mid} je zapnutý, ale nefunguje: {e}");
             }
         }
         // plánovač jobů modulů (synchronizace apod.) a doručování událostí
-        runlab_core::jobs::start(&rt);
+        peaka_core::jobs::start(&rt);
         let app = Arc::new(App { rt: rt.clone() });
         let router = Router::new()
             .route("/api/volume", get(api_volume))
             .with_state(app)
             .merge(rt.router())
             // webová aplikace pod /app a její JSON API (#75); staré adresy stránek do ní přesměrují (#81)
-            .merge(runlab_core::api::router(rt.clone(), self.web.clone()))
-            .layer(axum::middleware::from_fn(runlab_core::api::legacy_redirect));
+            .merge(peaka_core::api::router(rt.clone(), self.web.clone()))
+            .layer(axum::middleware::from_fn(peaka_core::api::legacy_redirect));
         let mut open = self.open.lock().unwrap();
         Ok(open.entry(id).or_insert(router).clone())
     }
@@ -215,7 +220,7 @@ impl Athletes {
 async fn dispatch(State(athletes): State<Arc<Athletes>>, req: axum::extract::Request) -> axum::response::Response {
     use axum::response::IntoResponse;
     use tower::ServiceExt;
-    let id = runlab_core::auth::current().map(|u| u.athlete).unwrap_or(1);
+    let id = peaka_core::auth::current().map(|u| u.athlete).unwrap_or(1);
     match athletes.router(id) {
         Ok(r) => r.oneshot(req).await.into_response(),
         Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, format!("{e:#}")).into_response(),
@@ -223,7 +228,7 @@ async fn dispatch(State(athletes): State<Arc<Athletes>>, req: axum::extract::Req
 }
 
 /// Celá aplikace: sportovci, jejich joby a přihlášení.
-fn app(data: &std::path::Path, web: PathBuf, auth: Arc<runlab_core::auth::Auth>) -> Result<Router> {
+fn app(data: &std::path::Path, web: PathBuf, auth: Arc<peaka_core::auth::Auth>) -> Result<Router> {
     let athletes = Arc::new(Athletes { data: data.to_path_buf(), web, auth: auth.clone(), open: Default::default() });
     // joby všech sportovců běží od startu, ne až po prvním přihlášení
     for id in auth.athletes() {
@@ -231,7 +236,7 @@ fn app(data: &std::path::Path, web: PathBuf, auth: Arc<runlab_core::auth::Auth>)
     }
     let router = Router::new().route("/health", get(|| async { "ok" })).fallback(dispatch).with_state(athletes);
     // celá aplikace za přihlášením (jen /health, /login a /prvni-spusteni jsou veřejné)
-    Ok(runlab_core::auth::protect(auth, router))
+    Ok(peaka_core::auth::protect(auth, router))
 }
 
 #[tokio::main]
@@ -239,7 +244,7 @@ async fn serve() -> Result<()> {
     tracing_subscriber::fmt::init();
     let env: HashMap<String, String> = std::env::vars().collect();
     let data = data_dir();
-    let auth = runlab_core::auth::Auth::open(&data.join("auth"))?;
+    let auth = peaka_core::auth::Auth::open(&data.join("auth"))?;
     if let Some(code) = auth.setup_code() {
         tracing::warn!("první spuštění: na /prvni-spusteni vytvoř správce, jednorázový kód: {code}");
     }
@@ -255,7 +260,7 @@ async fn serve() -> Result<()> {
 mod tests {
     use super::*;
     use axum::body::Body;
-    use runlab_core::auth::{Auth, Role};
+    use peaka_core::auth::{Auth, Role};
     use tower::ServiceExt;
 
     async fn call(app: &Router, method: &str, path: &str, token: &str, body: Option<serde_json::Value>) -> (StatusCode, serde_json::Value) {
@@ -272,7 +277,7 @@ mod tests {
 
     #[tokio::test]
     async fn data_sportovcu_oddelena() {
-        let dir = std::env::temp_dir().join(format!("runlab-athletes-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("peaka-athletes-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let auth = Auth::open(&dir.join("auth")).unwrap();
         auth.create_user("tomas", "dlouhe-heslo-1", Role::Admin).unwrap();

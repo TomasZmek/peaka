@@ -55,7 +55,7 @@
     </section>
   {/if}
   <p class="muted small hint">
-    Tabulku posílá n8n na <code>POST /m/sheet/import</code> s API tokenem s oprávněním <code>sheet:write</code> (stránka Tokeny). Úpravy plánu v runlabu (stav, RPE, vazba
+    Tabulku posílá n8n na <code>POST /m/sheet/import</code> s API tokenem s oprávněním <code>sheet:write</code> (stránka Tokeny). Úpravy plánu v aplikaci Peaka (stav, RPE, vazba
     na aktivitu) další import nepřepíše.
   </p>
 {:catch e}

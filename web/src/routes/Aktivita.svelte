@@ -20,10 +20,10 @@
     get<ActivityDetail>('/api/v1/aktivity/' + encodeURIComponent(id))
       .then((r) => {
         d = r;
-        document.title = `${r.activity.name || label(r.activity.type)} · runlab`;
+        document.title = `${r.activity.name || label(r.activity.type)} · Peaka`;
       })
       .catch((e) => (e instanceof ApiError && e.status === 404 ? (missing = true) : (error = String(e.message ?? e))));
-    return () => (document.title = 'runlab');
+    return () => (document.title = 'Peaka');
   });
 
   const a = $derived(d?.activity);

@@ -1,11 +1,11 @@
 [package]
-name = "runlab-mod-garmin-bridge"
+name = "peaka-mod-garmin-bridge"
 description = "Modul: aktivity a zdraví z Garmin Connect přes Python most (services/garmin-bridge)."
 version.workspace = true
 edition.workspace = true
 
 [dependencies]
-runlab-core.workspace = true
+peaka-core.workspace = true
 reqwest.workspace = true
 serde_json.workspace = true
 chrono.workspace = true

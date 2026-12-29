@@ -9,7 +9,7 @@ pub use client::{activities_df, laps_df, scheduled, scheduled_df, stream_df, Gar
 
 use anyhow::Result;
 use chrono::{Duration, Local, NaiveDate};
-use runlab_core::{
+use peaka_core::{
     jobs::{self, BoxFuture, Event, JobOutcome, JobSpec},
     module::{Capability, ConfigField, Manifest, Module, ModuleConfig},
     runtime::Runtime,
@@ -183,7 +183,7 @@ async fn sync_races(rt: Arc<Runtime>, sc: Garmin) -> Result<JobOutcome> {
         parts.join(", ")
     };
     let df = df!(
-        "id" => events.iter().map(|e| runlab_core::schema::record_id(SOURCE, &e.id)).collect::<Vec<_>>(),
+        "id" => events.iter().map(|e| peaka_core::schema::record_id(SOURCE, &e.id)).collect::<Vec<_>>(),
         "athlete_id" => vec![DEFAULT_ATHLETE; n],
         "source" => vec![SOURCE; n],
         "external_id" => events.iter().map(|e| e.id.clone()).collect::<Vec<_>>(),
@@ -212,7 +212,7 @@ const PUSH_AHEAD: i64 = 13;
 /// a zapíše je do `workout_status` jako `pending`; `zapisovat` je provede.
 async fn sync_push(rt: Arc<Runtime>, sc: Garmin, mode: String, device: Option<i64>) -> Result<JobOutcome> {
     use polars::prelude::*;
-    use runlab_core::{schema::WORKOUTS, watch_api, workout::Workout, zones::Timeline};
+    use peaka_core::{schema::WORKOUTS, watch_api, workout::Workout, zones::Timeline};
     let write = match mode.as_str() {
         "vypnuto" | "off" => return Ok(JobOutcome { records: 0, message: "odesílání do hodinek je vypnuté".into() }),
         "zapisovat" | "zapis" | "on" => true,
@@ -242,7 +242,7 @@ async fn sync_push(rt: Arc<Runtime>, sc: Garmin, mode: String, device: Option<i6
     let (mut ready, mut review) = (vec![], vec![]);
     // Trénink, podle kterého se položka plánu odeslala (lokální parser, nebo AI, #30).
     let mut wids: HashMap<String, String> = HashMap::new();
-    for i in runlab_core::workout::chosen_rows(&pid, &col_str(&wdf, "source"), &status) {
+    for i in peaka_core::workout::chosen_rows(&pid, &col_str(&wdf, "source"), &status) {
         let Some(p) = plans.get(&pid[i]) else { continue };
         wids.insert(pid[i].clone(), wid[i].clone());
         if status[i] != "ok" {
@@ -250,7 +250,7 @@ async fn sync_push(rt: Arc<Runtime>, sc: Garmin, mode: String, device: Option<i6
             continue;
         }
         let (zones, _) = watch_api::zones(&tl, &p.date);
-        let built = serde_json::from_str::<Vec<runlab_core::workout::Step>>(&steps[i])
+        let built = serde_json::from_str::<Vec<peaka_core::workout::Step>>(&steps[i])
             .map_err(anyhow::Error::from)
             .and_then(|s| push::garmin_workout(&Workout { name: name[i].clone(), steps: s }, &zones));
         match built {
@@ -279,7 +279,7 @@ async fn sync_push(rt: Arc<Runtime>, sc: Garmin, mode: String, device: Option<i6
     let now = Local::now().format("%Y-%m-%dT%H:%M:%S").to_string();
     let (mut rows, mut n_create, mut n_update, mut n_same, mut n_fail) = (vec![], 0, 0, 0, 0);
     for (p, a) in ready.iter().zip(&actions) {
-        let wid = wids.get(&p.plan_id).cloned().unwrap_or_else(|| runlab_core::schema::record_id("plan-parser", &p.plan_id));
+        let wid = wids.get(&p.plan_id).cloned().unwrap_or_else(|| peaka_core::schema::record_id("plan-parser", &p.plan_id));
         let (state, ext, err): (&str, Option<String>, Option<String>) = match a {
             push::Action::Skip(r) if r == "beze změny" => {
                 n_same += 1;
@@ -338,7 +338,7 @@ async fn sync_push(rt: Arc<Runtime>, sc: Garmin, mode: String, device: Option<i6
         rt.store.upsert(&WORKOUT_STATUS, df)?;
     }
     if write && n_create + n_update > 0 {
-        // kalendář v runlabu hned ukáže, co je v hodinkách
+        // kalendář v aplikaci Peaka hned ukáže, co je v hodinkách
         let _ = sync_calendar(rt.clone(), sc).await;
     }
     let prefix = if write { "" } else { "nasucho: " };
@@ -385,9 +385,9 @@ async fn sync_hr_zones(rt: Arc<Runtime>, sc: Garmin) -> Result<JobOutcome> {
     let Some((from, max, note)) = client::hr_zones(&v) else {
         return Ok(JobOutcome { records: 0, message: "Garmin nevrátil použitelné zóny".into() });
     };
-    let z = runlab_core::zones::ZoneSet { from, max, note, ..Default::default() };
+    let z = peaka_core::zones::ZoneSet { from, max, note, ..Default::default() };
     let today = Local::now().date_naive().to_string();
-    Ok(if runlab_core::zones::save_garmin(&rt, SOURCE, &today, &z)? {
+    Ok(if peaka_core::zones::save_garmin(&rt, SOURCE, &today, &z)? {
         JobOutcome { records: 1, message: format!("nové nastavení zón od {today}") }
     } else {
         JobOutcome { records: 0, message: "zóny beze změny".into() }
@@ -587,7 +587,7 @@ mod tests {
     use super::*;
     use axum::{extract::Query, http::HeaderMap, routing::get, Json, Router};
     use polars::prelude::df;
-    use runlab_core::{jobs, store::Store};
+    use peaka_core::{jobs, store::Store};
     use serde_json::json;
 
     const KEY: &str = "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk";
@@ -712,7 +712,7 @@ mod tests {
     }
 
     fn tmp(name: &str) -> std::path::PathBuf {
-        let d = std::env::temp_dir().join(format!("runlab-gb-{name}-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("peaka-gb-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         d
     }
@@ -726,18 +726,18 @@ mod tests {
         let v = json!({"metricDescriptors": [{"metricsIndex": 0, "key": "directTimestamp"}, {"metricsIndex": 1, "key": "directElevation"}],
                        "activityDetailMetrics": [{"metrics": [1000.0, 200.0]}, {"metrics": [4000.0, 201.0]}, {"metrics": [4000.0, 202.0]}]});
         let df = stream_df("garmin-bridge:1", &v).unwrap();
-        assert_eq!(runlab_core::web::col_f64(&df, "t"), vec![Some(0.0), Some(3.0)]);
-        assert_eq!(runlab_core::web::col_f64(&df, "elevation"), vec![Some(200.0), Some(201.0)]);
+        assert_eq!(peaka_core::web::col_f64(&df, "t"), vec![Some(0.0), Some(3.0)]);
+        assert_eq!(peaka_core::web::col_f64(&df, "elevation"), vec![Some(200.0), Some(201.0)]);
         let laps = laps_df("garmin-bridge:1", &json!({"lapDTOs": [{"duration": 100.0}, {"duration": 50.0}]})).unwrap();
-        assert_eq!(runlab_core::web::col_f64(&laps, "start_offset_s"), vec![Some(0.0), Some(100.0)]);
+        assert_eq!(peaka_core::web::col_f64(&laps, "start_offset_s"), vec![Some(0.0), Some(100.0)]);
         // typ úseku a kadence (#158): chybějící = null, typ velkými písmeny
         let laps = laps_df(
             "garmin-bridge:1",
             &json!({"lapDTOs": [{"intensityType": "interval", "averageRunCadence": 158.4}, {"intensityType": 3}, {}]}),
         )
         .unwrap();
-        assert_eq!(runlab_core::web::col_str(&laps, "intensity"), vec!["INTERVAL", "", ""]);
-        assert_eq!(runlab_core::web::col_f64(&laps, "avg_cadence"), vec![Some(158.4), None, None]);
+        assert_eq!(peaka_core::web::col_str(&laps, "intensity"), vec!["INTERVAL", "", ""]);
+        assert_eq!(peaka_core::web::col_f64(&laps, "avg_cadence"), vec![Some(158.4), None, None]);
     }
 
     #[test]
@@ -749,8 +749,8 @@ mod tests {
         ];
         let df = activities_df(&items).unwrap();
         assert_eq!(df.height(), 1);
-        assert_eq!(runlab_core::web::col_str(&df, "id"), ["garmin-bridge:1"]);
-        assert_eq!(runlab_core::web::col_str(&df, "type"), ["other"]);
+        assert_eq!(peaka_core::web::col_str(&df, "id"), ["garmin-bridge:1"]);
+        assert_eq!(peaka_core::web::col_str(&df, "type"), ["other"]);
     }
 
     #[tokio::test]
@@ -758,7 +758,7 @@ mod tests {
         let d = tmp("short");
         let rt = runtime(&d, "http://127.0.0.1:1".into(), "kratky");
         assert!(!rt.is_enabled(SOURCE));
-        assert!(matches!(rt.state(SOURCE), runlab_core::runtime::ModuleState::Error(e) if e.contains("32")));
+        assert!(matches!(rt.state(SOURCE), peaka_core::runtime::ModuleState::Error(e) if e.contains("32")));
     }
 
     #[tokio::test]
@@ -771,20 +771,20 @@ mod tests {
         let r = jobs::run_job(&rt, SOURCE, "aktivity").await;
         assert!(matches!(r, jobs::RunResult::Ok(ref o) if o.records > 0), "{r:?}");
         let acts = rt.store.read(&ACTIVITIES).unwrap().unwrap();
-        assert_eq!(runlab_core::web::col_str(&acts, "source")[0], SOURCE);
+        assert_eq!(peaka_core::web::col_str(&acts, "source")[0], SOURCE);
         assert!(matches!(rx.recv().await.unwrap(), Event::ActivitiesImported { count, .. } if count > 0));
 
         let r = jobs::run_job(&rt, SOURCE, "zdravi").await;
         assert!(matches!(r, jobs::RunResult::Ok(ref o) if o.records == 30), "{r:?}");
         let h = rt.store.read(&HEALTH_DAILY).unwrap().unwrap();
         assert_eq!(h.height(), 30);
-        let hrv: Vec<Option<f64>> = runlab_core::web::col_f64(&h, "hrv_avg");
+        let hrv: Vec<Option<f64>> = peaka_core::web::col_f64(&h, "hrv_avg");
         assert!(hrv.iter().all(|v| *v == Some(50.0)));
-        let rhr = runlab_core::web::col_f64(&h, "rhr");
+        let rhr = peaka_core::web::col_f64(&h, "rhr");
         assert!(rhr.iter().all(Option::is_none), "chybějící hodnota zůstane null");
-        assert!(runlab_core::web::col_f64(&h, "readiness").iter().all(|v| *v == Some(70.0)), "ranní připravenost");
-        assert!(runlab_core::web::col_f64(&h, "bb_max").iter().all(|v| *v == Some(80.0)));
-        assert!(runlab_core::web::col_f64(&h, "bb_min").iter().all(|v| *v == Some(20.0)));
+        assert!(peaka_core::web::col_f64(&h, "readiness").iter().all(|v| *v == Some(70.0)), "ranní připravenost");
+        assert!(peaka_core::web::col_f64(&h, "bb_max").iter().all(|v| *v == Some(80.0)));
+        assert!(peaka_core::web::col_f64(&h, "bb_min").iter().all(|v| *v == Some(20.0)));
 
         // detaily: kola a časová řada k nedávným aktivitám, podruhé už nic
         let r = jobs::run_job(&rt, SOURCE, "detaily").await;
@@ -793,8 +793,8 @@ mod tests {
         assert!(laps.height() >= 2);
         let ids = col_str(&laps, "activity_id");
         let st = rt.store.read_stream(&ids[0]).unwrap().unwrap();
-        assert_eq!(runlab_core::web::col_f64(&st, "t"), vec![Some(0.0), Some(5.0)], "řádek bez času se zahodí");
-        assert_eq!(runlab_core::web::col_f64(&st, "speed"), vec![Some(3.1), None]);
+        assert_eq!(peaka_core::web::col_f64(&st, "t"), vec![Some(0.0), Some(5.0)], "řádek bez času se zahodí");
+        assert_eq!(peaka_core::web::col_f64(&st, "speed"), vec![Some(3.1), None]);
         let r = jobs::run_job(&rt, SOURCE, "detaily").await;
         assert!(matches!(r, jobs::RunResult::Ok(ref o) if o.records == 0), "už staženo: {r:?}");
 
@@ -812,7 +812,7 @@ mod tests {
         // zóny z nastavení Garminu: běžecký profil, podruhé beze změny
         let r = jobs::run_job(&rt, SOURCE, "zony").await;
         assert!(matches!(r, jobs::RunResult::Ok(ref o) if o.records == 1), "{r:?}");
-        let g = runlab_core::zones::list_garmin(&rt).unwrap();
+        let g = peaka_core::zones::list_garmin(&rt).unwrap();
         assert_eq!((g[0].1.from, g[0].1.max), ([110.0, 130.0, 144.0, 154.0, 160.0], Some(186.0)));
         assert_eq!(g[0].1.note, "Garmin RUNNING, LACTATE_THRESHOLD");
         let r = jobs::run_job(&rt, SOURCE, "zony").await;
@@ -839,7 +839,7 @@ mod tests {
         let r = jobs::run_job(&rt, SOURCE, "aktivity").await;
         assert!(matches!(r, jobs::RunResult::Failed(ref e) if e.contains("401")), "{r:?}");
         let runs = jobs::recent_runs(&rt, 5).unwrap().unwrap();
-        assert_eq!(runlab_core::web::col_str(&runs, "result"), ["chyba"]);
+        assert_eq!(peaka_core::web::col_str(&runs, "result"), ["chyba"]);
         let _ = std::fs::remove_dir_all(&d);
     }
 
@@ -918,7 +918,7 @@ mod tests {
         assert!(client::hr_zones(&json!([{"sport": "RUNNING", "zone1Floor": 100, "zone2Floor": 90}])).is_none());
         assert!(client::hr_zones(&json!({"error": 1})).is_none());
         let a = activities_df(&[json!({"activityId": 1, "startTimeLocal": "2026-03-01 07:00:00", "vO2MaxValue": 52.0})]).unwrap();
-        assert_eq!(runlab_core::web::col_f64(&a, "vo2max"), vec![Some(52.0)]);
+        assert_eq!(peaka_core::web::col_f64(&a, "vo2max"), vec![Some(52.0)]);
     }
 
     /// Falešný most s kalendářem v paměti: zápisy tréninků, naplánování, push.
@@ -966,7 +966,7 @@ mod tests {
     #[tokio::test]
     async fn odeslani_do_hodinek() {
         use polars::prelude::{col, lit, IntoLazy};
-        use runlab_core::schema::{PLAN_ENTRIES, WORKOUTS};
+        use peaka_core::schema::{PLAN_ENTRIES, WORKOUTS};
         let dir = tmp("push");
         let (url, cal, pushes) = push_bridge().await;
         let rt = runtime(&dir, url, KEY);

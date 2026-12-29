@@ -1,11 +1,11 @@
 [package]
-name = "runlab-mod-body"
+name = "peaka-mod-body"
 description = "Modul: složení těla (bioimpedance) s historií, ruční zápis a import z obrázku protokolu přes OCR (Tesseract)."
 version.workspace = true
 edition.workspace = true
 
 [dependencies]
-runlab-core.workspace = true
+peaka-core.workspace = true
 axum.workspace = true
 chrono.workspace = true
 anyhow.workspace = true

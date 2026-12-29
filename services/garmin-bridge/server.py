@@ -1,6 +1,6 @@
 """Small Garmin bridge. Reads, plus writes limited to running workouts and their schedule.
 
-Jediny pristup ke Garminu pro n8n i runlab. Endpointy, ktere pouziva n8n, se nesmi menit.
+Jediny pristup ke Garminu pro n8n i Peaka. Endpointy, ktere pouziva n8n, se nesmi menit.
 """
 import hmac
 import json
@@ -95,7 +95,7 @@ def single_day(query):
         raise RequestError(400, 'Neplatne datum.') from None
 
 
-# Denni zdravotni metriky pro runlab: /wellness/<nazev>?day=YYYY-MM-DD
+# Denni zdravotni metriky pro Peaku: /wellness/<nazev>?day=YYYY-MM-DD
 WELLNESS_DAY = {
     'hrv': 'get_hrv_data',
     'rhr': 'get_rhr_day',
@@ -179,7 +179,7 @@ def handler_for(bridge, key):
                 elif path == '/calendar':
                     result = bridge.call('get_scheduled_workouts_by_period', *date_range(query, 90, 'kalendare'))
                 elif path == '/events':
-                    # zavody a cile z kalendare Garminu (runlab, #144)
+                    # zavody a cile z kalendare Garminu (Peaka, #144)
                     result = bridge.call('get_calendar_events', *date_range(query, 366, 'udalosti'))
                 elif path.startswith('/wellness/') and path[10:] in WELLNESS_DAY:
                     result = bridge.call(WELLNESS_DAY[path[10:]], single_day(query))

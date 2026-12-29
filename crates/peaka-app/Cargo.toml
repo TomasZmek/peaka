@@ -1,0 +1,47 @@
+[package]
+name = "peaka-app"
+description = "Spustitelná aplikace: jádro + zvolené moduly."
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "peaka"
+path = "src/main.rs"
+
+# Moduly zkompilované do binárky; každý jde vypnout (`--no-default-features` = jen jádro).
+[features]
+default = ["mod-garmin-bridge", "mod-activity-map", "mod-sheet", "mod-costs", "mod-progress", "mod-readiness", "mod-race-prep", "mod-body", "mod-plan-parser", "mod-fit-import", "mod-plan-ai"]
+mod-garmin-bridge = ["dep:peaka-mod-garmin-bridge"]
+mod-activity-map = ["dep:peaka-mod-activity-map"]
+mod-sheet = ["dep:peaka-mod-sheet"]
+mod-progress = ["dep:peaka-mod-progress"]
+mod-readiness = ["dep:peaka-mod-readiness"]
+mod-race-prep = ["dep:peaka-mod-race-prep"]
+mod-costs = ["dep:peaka-mod-costs"]
+mod-body = ["dep:peaka-mod-body"]
+mod-plan-parser = ["dep:peaka-mod-plan-parser"]
+mod-fit-import = ["dep:peaka-mod-fit-import"]
+mod-plan-ai = ["dep:peaka-mod-plan-ai"]
+
+[dependencies]
+peaka-core.workspace = true
+peaka-mod-garmin-bridge = { workspace = true, optional = true }
+peaka-mod-activity-map = { workspace = true, optional = true }
+peaka-mod-sheet = { workspace = true, optional = true }
+peaka-mod-progress = { workspace = true, optional = true }
+peaka-mod-readiness = { workspace = true, optional = true }
+peaka-mod-race-prep = { workspace = true, optional = true }
+peaka-mod-costs = { workspace = true, optional = true }
+peaka-mod-body = { workspace = true, optional = true }
+peaka-mod-plan-parser = { workspace = true, optional = true }
+peaka-mod-fit-import = { workspace = true, optional = true }
+peaka-mod-plan-ai = { workspace = true, optional = true }
+axum.workspace = true
+tower = { version = "0.5", features = ["util"] }
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+polars.workspace = true

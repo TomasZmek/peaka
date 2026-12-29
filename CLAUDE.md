@@ -1,4 +1,4 @@
-# runlab – poznámky pro vývoj
+# Peaka – poznámky pro vývoj
 
 Osobní self-hosted „lehká Strava“ nad daty z Garmin Connect. Jeden uživatel, běží na domácím NAS
 (amd64 i arm64). Cílová architektura (jádro + moduly) je v docs/BLUEPRINT.md, plán v docs/ROADMAP.md.
@@ -18,13 +18,13 @@ Osobní self-hosted „lehká Strava“ nad daty z Garmin Connect. Jeden uživat
 ```
 pip install fastapi uvicorn
 (cd dev && uvicorn mock_garmin:app --port 8000) &
-RUNLAB_DATA=/tmp/runlab GARMIN_URL=http://127.0.0.1:8000 GARMIN_API_KEY=$(printf 'k%.0s' {1..40}) BIND=127.0.0.1:8080 SYNC_FROM=2025-06-01 cargo run -p runlab-app
+PEAKA_DATA=/tmp/Peaka GARMIN_URL=http://127.0.0.1:8000 GARMIN_API_KEY=$(printf 'k%.0s' {1..40}) BIND=127.0.0.1:8080 SYNC_FROM=2025-06-01 cargo run -p peaka-app
 ```
 Mock vrací vymyšlené aktivity a zdraví (`MOCK_DEMO=1` = realistická ukázková data). Nové endpointy mostu doplňovat i do mocku.
 Snímky do README: `dev/screenshots.sh` (jen vymyšlená data).
 README je anglicky (`README.md`), česká verze `docs/README.cs.md`, technický popis `docs/TECHNICAL.md`; měnit obě verze README zároveň.
 Webová aplikace: `(cd web && npm ci && npm run build)` před `cargo run` (servíruje se z `web/dist` pod `/app`),
-nebo `npm run dev` ve `web/` proti běžícímu runlabu.
+nebo `npm run dev` ve `web/` proti běžící aplikaci Peaka.
 
 ## Práce a evidence
 - Každá práce má issue na GitHubu (milníky = kroky z docs/BLUEPRINT.md kap. 9). Nová práce = nejdřív issue.
@@ -48,7 +48,7 @@ Git repozitář je ve formátu SHA-256. `actions/checkout` ho neumí, workflow p
 ## Kontroly
 `cd services/garmin-bridge && python -m unittest -v`, `cargo test --workspace && cargo clippy --workspace --all-targets -- -D warnings` (první build kvůli Polars ~2 min).
 Web: `cd web && npm run check && npm run build`.
-Pravidla modulů (BLUEPRINT kap. 7.4): `cargo clippy -p runlab-app --no-default-features --all-targets -- -D warnings` (aplikace bez modulů) a `scripts/check-modules.sh` (jádro ani modul nezávisí na jiném modulu).
+Pravidla modulů (BLUEPRINT kap. 7.4): `cargo clippy -p peaka-app --no-default-features --all-targets -- -D warnings` (aplikace bez modulů) a `scripts/check-modules.sh` (jádro ani modul nezávisí na jiném modulu).
 
 ## Struktura
-`crates/runlab-core` jádro (nezná moduly) · `crates/runlab-app` binárka · `modules/<id>` moduly · `services/garmin-bridge` Python most · `web/` webová aplikace (Svelte 5 + Vite + TS) nad `/api/v1` · `dev/` mock pro lokální vývoj.
+`crates/peaka-core` jádro (nezná moduly) · `crates/peaka-app` binárka · `modules/<id>` moduly · `services/garmin-bridge` Python most · `web/` webová aplikace (Svelte 5 + Vite + TS) nad `/api/v1` · `dev/` mock pro lokální vývoj.

@@ -1,8 +1,8 @@
 //! Modul `activity-map`: mapa trasy v detailu aktivity (#55).
 //!
 //! Poskytovatel podkladů se volí v nastavení (`provider`): `osm` (výchozí), `seznam` = Mapy.com (#58);
-//! Google (#59) přijde. Dlaždice Mapy.com runlab jen přeposílá (API klíč zůstává na serveru) a na disk je
-//! neukládá, mezipaměť má jen prohlížeč; na mapě je logo a autorství Mapy.com. Mapu kreslí přibalený Leaflet, dlaždice OSM stahuje runlab sám
+//! Google (#59) přijde. Dlaždice Mapy.com Peaka jen přeposílá (API klíč zůstává na serveru) a na disk je
+//! neukládá, mezipaměť má jen prohlížeč; na mapě je logo a autorství Mapy.com. Mapu kreslí přibalený Leaflet, dlaždice OSM stahuje Peaka sám
 //! (`/m/activity-map/dlazdice/{z}/{x}/{y}`) a drží je v mezipaměti na disku, takže prohlížeč
 //! s OSM nemluví a opakované zobrazení nic neposílá ven. Pravidla OSM pro dlaždice:
 //! User-Agent s odkazem na projekt, nejvýš 2 souběžná stahování, mezipaměť (zde 30 dní), autorství.
@@ -14,7 +14,7 @@ use axum::{
     routing::get,
     Router,
 };
-use runlab_core::{
+use peaka_core::{
     module::{Capability, ConfigField, Manifest, Module, ModuleConfig},
     runtime::Runtime,
     web::col_f64,
@@ -33,7 +33,7 @@ pub const OSM_TILES: &str = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 pub const MAPY_BASE: &str = "https://api.mapy.com";
 pub const MAPY_SETS: &[&str] = &["outdoor", "basic", "winter", "aerial"];
 const MAPY_LOGO: &str = "/img/api/logo.svg";
-const USER_AGENT: &str = concat!("runlab/", env!("CARGO_PKG_VERSION"), " (self-hosted; +https://github.com/tomaszmek/runlab)");
+const USER_AGENT: &str = concat!("peaka/", env!("CARGO_PKG_VERSION"), " (self-hosted; +https://github.com/tomaszmek/peaka)");
 /// Jak dlouho je dlaždice v mezipaměti čerstvá (OSM chce aspoň 7 dní).
 const FRESH: Duration = Duration::from_secs(30 * 24 * 3600);
 const MAX_ZOOM: u32 = 19;
@@ -45,7 +45,7 @@ const MAX_POINTS: usize = 1500;
 static MANIFEST: Manifest = Manifest {
     id: ID,
     name: "Mapa trasy",
-    description: "Mapa trasy v detailu aktivity. Podklady OpenStreetMap (runlab je stahuje a drží v mezipaměti) nebo Mapy.com (přes runlab, s API klíčem); prohlížeč s cizím serverem nemluví.",
+    description: "Mapa trasy v detailu aktivity. Podklady OpenStreetMap (Peaka je stahuje a drží v mezipaměti) nebo Mapy.com (přes Peaku, s API klíčem); prohlížeč s cizím serverem nemluví.",
     version: 1,
     capabilities: &[Capability::View],
     config: &[
@@ -223,7 +223,7 @@ struct Ctx {
     mapy_base: String,
 }
 
-/// Logo Mapy.com (povinné u jejich podkladů) přes runlab, ať prohlížeč nemluví s cizím serverem.
+/// Logo Mapy.com (povinné u jejich podkladů) přes Peaku, ať prohlížeč nemluví s cizím serverem.
 /// Logo se nemění, drží se v mezipaměti na disku.
 async fn logo_route(State(c): State<Ctx>) -> Response {
     let path = c.rt.store.dir().join("cache").join(ID).join("mapy-logo.svg");
@@ -326,7 +326,7 @@ mod tests {
     use std::sync::atomic::{AtomicUsize, Ordering};
 
     fn tmp(name: &str) -> PathBuf {
-        let d = std::env::temp_dir().join(format!("runlab-map-{name}-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("peaka-map-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         d
     }
@@ -444,7 +444,7 @@ mod tests {
     #[test]
     fn data_mapy_z_casove_rady() {
         use polars::prelude::*;
-        use runlab_core::store::Store;
+        use peaka_core::store::Store;
         let d = tmp("panel");
         let store = Store::open(&d).unwrap();
         let id = "garmin-bridge:5";

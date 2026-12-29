@@ -315,7 +315,7 @@ pub struct Permission {
     pub allowed: bool,
 }
 
-/// Všechna oprávnění, která runlab zná: jádro, moduly (z manifestů) a zápis do tabulek (`ingest:<tabulka>`).
+/// Všechna oprávnění, která Peaka zná: jádro, moduly (z manifestů) a zápis do tabulek (`ingest:<tabulka>`).
 pub fn permission_list(rt: &Runtime) -> Vec<Permission> {
     let p = |group: &str, perm: &str, label: String| Permission { group: group.into(), perm: perm.into(), allowed: may(perm), label };
     let mut out: Vec<Permission> = CORE_PERMISSIONS.iter().map(|(g, perm, l)| p(g, perm, l.to_string())).collect();
@@ -348,7 +348,7 @@ mod tests {
 
     #[test]
     fn seznam_opravneni() {
-        let dir = std::env::temp_dir().join(format!("runlab-perms-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("peaka-perms-{}", std::process::id()));
         let rt = Runtime::new(Store::open(&dir).unwrap(), vec![]).unwrap();
         let l = permission_list(&rt);
         let _ = std::fs::remove_dir_all(&dir);

@@ -4,28 +4,41 @@ Dva kontejnery z hotových obrazů na ghcr.io (amd64 i arm64):
 
 | Kontejner | Obraz | Co dělá |
 |---|---|---|
-| `garmin-connect` | `ghcr.io/tomaszmek/runlab-garmin` | Garmin most: jediné přihlášení ke Garminu, používá ho runlab i n8n |
-| `runlab` | `ghcr.io/tomaszmek/runlab-core` | web, úložiště a moduly, port 8080 |
+| `garmin-connect` | `ghcr.io/tomaszmek/peaka-garmin` | Garmin most: jediné přihlášení ke Garminu, používá ho Peaka i n8n |
+| `peaka` | `ghcr.io/tomaszmek/peaka-core` | web, úložiště a moduly, port 8080 |
 
 Soubory: `docker-compose.yml` (neměnit) a `.env.example` (vzor nastavení).
+
+## Přechod z runlab na Peaka (v0.17.0, #211)
+
+Projekt se přejmenoval. Data, Garmin most a n8n zůstávají, přihlášení i nastavení v prohlížeči platí dál.
+
+1. Ve stacku vyměň obsah `docker-compose.yml` za nový (obrazy `peaka-core` a `peaka-garmin`, kontejner `peaka`).
+2. Proměnné můžeš nechat: `RUNLAB_VERSION`, `RUNLAB_DATA_DIR` a `RUNLAB_PORT` fungují dál. Nové názvy
+   `PEAKA_*` mají přednost; verzi nastav na `v0.17.0`.
+3. Nasaď znovu. Pokud stack spouštíš z příkazové řádky, nejdřív zastav starý (`docker compose -p runlab down`),
+   jinak se nový nespustí kvůli obsazenému jménu `garmin-connect`. Složka s daty zůstává stejná.
+4. Příkazy v terminálu kontejneru jsou `peaka admin …` (starý `runlab admin …` funguje dál).
+
+Staré obrazy `runlab-core` a `runlab-garmin` na ghcr.io zůstanou, jen se už nebudou aktualizovat.
 
 ## Předpoklady
 
 - Docker s Compose v2 (Synology Container Manager, Dockhand, Portainer…).
 - Síť `garmin-bridge` sdílená s n8n. Když neexistuje: `docker network create garmin-bridge`
   (v Dockhandu Networks → Create) a připoj do ní i kontejner n8n.
-- Složky na NASu pro token Garminu a pro data runlabu.
+- Složky na NASu pro token Garminu a pro data Peaky.
 
 ## Nastavení (.env / proměnné stacku)
 
 | Proměnná | Příklad | Význam |
 |---|---|---|
-| `RUNLAB_VERSION` | `v0.16.3` | verze obrazů; aktualizace = změnit a znovu nasadit |
+| `PEAKA_VERSION` | `v0.16.3` | verze obrazů; aktualizace = změnit a znovu nasadit |
 | `GARMIN_API_KEY` | (tajné) | klíč mostu, aspoň 32 znaků, **stejný jako v n8n** |
 | `GARMIN_TOKENS_DIR` | `/volume1/docker/garmin-connect/tokens` | složka s Garmin tokenem |
 | `GARMINTOKENS` | `/data/tokens` | cesta k tokenu v kontejneru, měň jen podle starého kontejneru |
-| `RUNLAB_DATA_DIR` | `/volume1/docker/runlab/data` | data runlabu (Parquet, settings.json) |
-| `RUNLAB_PORT` | `8080` | port webu |
+| `PEAKA_DATA_DIR` | `/volume1/docker/Peaka/data` | data Peaky (Parquet, settings.json) |
+| `PEAKA_PORT` | `8080` | port webu |
 | `SYNC_FROM` | `2025-01-01` | odkud stáhnout historii při první synchronizaci |
 | `TZ` | `Europe/Prague` | časové pásmo |
 | `GARMIN_PUSH` | `nasucho` | tréninky z plánu do hodinek: `vypnuto`, `nasucho` (jen ukáže, co by poslal), `zapisovat` |
@@ -35,10 +48,10 @@ Soubory: `docker-compose.yml` (neměnit) a `.env.example` (vzor nastavení).
 | `MAPY_API_KEY` | (prázdné) | API klíč Mapy.com pro `MAP_PROVIDER=seznam` (jen v `.env`, nikam necommitovat) |
 | `MAPY_MAPSET` | `outdoor` | sada Mapy.com: `outdoor`, `basic`, `winter`, `aerial` |
 
-### Přechod z n8n na odesílání z runlabu (#106)
+### Přechod z n8n na odesílání z Peaky (#106)
 1. Nech `GARMIN_PUSH=nasucho` a v Moduly → joby spusť „Tréninky z plánu do hodinek“. Zpráva jobu i detail
-   plánu v Kalendáři ukážou, co by runlab vytvořil nebo přepsal. Tréninky, které tam dřív poslalo n8n
-   (stejný den a značka `#r` nebo text plánu), runlab převezme, nové nevytváří.
+   plánu v Kalendáři ukážou, co by Peaka vytvořila nebo přepsala. Tréninky, které tam dřív poslalo n8n
+   (stejný den a značka `#r` nebo text plánu), Peaka převezme, nové nevytváří.
 2. Když to sedí, vypni v n8n workflow „Treninky - plan do Garmin hodinek“ (čtení tabulky zůstává).
 3. Nastav `GARMIN_PUSH=zapisovat` (proměnná nebo stránka Moduly) a nasaď znovu.
 
@@ -63,7 +76,7 @@ Starý kontejner nemažeme, jen odstavíme, ať jde kdykoli vrátit.
    stav kontejneru `healthy`.
 5. **Kontrola n8n**: workflow „plan do Garmin hodinek“ spusť ručně s `dryRun: true`
    v uzlu Nastaveni (čte Garmin, nic nezapíše).
-6. **Kontrola runlabu**: `http://<nas>:8080`, stránka Joby: první synchronizace aktivit a zdraví
+6. **Kontrola Peaky**: `http://<nas>:8080`, stránka Joby: první synchronizace aktivit a zdraví
    proběhne do minuty po startu. Od verze v0.2.0 web nejdřív chce vytvořit správce (viz Přihlášení).
 
 **Návrat zpět**: stack zastav, `garmin-connect-old` přejmenuj zpět na `garmin-connect` a spusť.
@@ -85,13 +98,13 @@ pak kontejner restartuj.
 Každý účet Garmin má vlastní most (jeden kontejner = jedno přihlášení). Stávající `garmin-connect`
 a n8n zůstávají beze změny, nový most se jen přidá.
 
-1. **Sportovec v runlabu**: správce na stránce Uživatelé založí účet a u „Data sportovce“ zvolí
+1. **Sportovec v aplikaci Peaka**: správce na stránce Uživatelé založí účet a u „Data sportovce“ zvolí
    „nový sportovec“ (prázdná data v `data/athletes/<číslo>/`).
 2. **Druhý most**: do `docker-compose.yml` přidej službu (jméno, klíč i složka s tokenem vlastní):
 
    ```yaml
      garmin-connect-2:
-       image: ghcr.io/tomaszmek/runlab-garmin:${RUNLAB_VERSION:-v0.16.3}
+       image: ghcr.io/tomaszmek/peaka-garmin:${PEAKA_VERSION:-v0.16.3}
        container_name: garmin-connect-2
        restart: unless-stopped
        environment:
@@ -100,41 +113,41 @@ a n8n zůstávají beze změny, nový most se jen přidá.
          TZ: ${TZ:-Europe/Prague}
        volumes:
          - ${GARMIN_TOKENS_DIR_2:?nastav GARMIN_TOKENS_DIR_2}:/data/tokens
-       networks: [runlab]
+       networks: [Peaka]
        security_opt: [no-new-privileges:true]
        logging: *logs
    ```
 
    Do `.env` doplň `GARMIN_API_KEY_2` (nový náhodný klíč, aspoň 32 znaků, např. `openssl rand -hex 24`)
-   a `GARMIN_TOKENS_DIR_2` (prázdná složka na NASu). Klíč neposílej do `runlab`, ten ho dostane ve webu.
+   a `GARMIN_TOKENS_DIR_2` (prázdná složka na NASu). Klíč neposílej do `peaka`, ten ho dostane ve webu.
 3. **Přihlášení ke Garminu**: jednorázově v terminálu kontejneru `garmin-connect-2`
    `/runtime/venv/bin/python /app/login.py` (přihlašuje se sám sportovec, heslo se neukládá), pak restart kontejneru.
-4. **Propojení**: sportovec se přihlásí do runlabu, na stránce Moduly u Garmin most vyplní adresu
+4. **Propojení**: sportovec se přihlásí do Peaky, na stránce Moduly u Garmin most vyplní adresu
    `http://garmin-connect-2:8000` a API klíč mostu (`GARMIN_API_KEY_2`) a uloží; modul se tím rozběhne.
    Klíč se uloží jen do dat sportovce (`module-secrets/secrets.json`, práva 0600), web ukazuje jen jeho konec.
 
-Proměnné prostředí služby `runlab` (`GARMIN_URL`, `GARMIN_API_KEY`, mapy…) platí jen pro sportovce 1.
+Proměnné prostředí služby `peaka` (`GARMIN_URL`, `GARMIN_API_KEY`, mapy…) platí jen pro sportovce 1.
 
 ## Aktualizace
 
-V `.env` (proměnných stacku) změň `RUNLAB_VERSION` na nové vydání a stack znovu nasaď
+V `.env` (proměnných stacku) změň `PEAKA_VERSION` na nové vydání a stack znovu nasaď
 (`docker compose pull && docker compose up -d`). Data zůstávají ve svazcích, případné migrace
 formátu proběhnou při startu a nechají zálohu `*.v0.parquet`.
 
 ## Přihlášení (od v0.2.0)
 
-Při prvním startu runlab vypíše do logu kontejneru `runlab` řádek
+Při prvním startu Peaka vypíše do logu kontejneru `peaka` řádek
 `první spuštění: … jednorázový kód: XXXXXXXXXXXX`. Otevři `http://<nas>:8080`, zadej kód a vytvoř
 správce. Další účty (třeba trenérku jen pro čtení) přidáš na stránce Uživatelé.
 
 Doporučený druhý faktor zapneš na stránce Účet (QR kód pro aplikaci v telefonu, záložní kódy si ulož).
 
-Zapomenuté heslo: terminál do kontejneru `runlab` a `runlab admin reset-password <jméno>`.
-Ztracený telefon (a žádný záložní kód): `runlab admin disable-2fa <jméno>`.
+Zapomenuté heslo: terminál do kontejneru `peaka` a `peaka admin reset-password <jméno>`.
+Ztracený telefon (a žádný záložní kód): `peaka admin disable-2fa <jméno>`.
 
 ## Zabezpečení
 
-- Do v0.2.0 runlab nemá přihlášení. I s ním patří port 8080 jen do domácí sítě nebo VPN; HTTPS dělá
+- Do v0.2.0 Peaka nemá přihlášení. I s ním patří port 8080 jen do domácí sítě nebo VPN; HTTPS dělá
   reverzní proxy na NASu (pak se cookie posílá jen přes HTTPS).
-- Most nemá publikovaný port, je dostupný jen v sítích `runlab` a `garmin-bridge`.
+- Most nemá publikovaný port, je dostupný jen v sítích `peaka` a `garmin-bridge`.
 - Tajné hodnoty jen v `.env` / proměnných stacku.

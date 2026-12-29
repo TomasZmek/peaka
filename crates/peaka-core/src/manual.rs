@@ -1,6 +1,6 @@
 //! Ruční zápis (#15): aktivita, položka plánu a závod se zdrojem `manual` (převody hodnot pro JSON API).
 //!
-//! Patří do jádra, aby runlab dával smysl i bez modulů (BLUEPRINT kap. 9, krok 3). Zapisuje do
+//! Patří do jádra, aby Peaka dával smysl i bez modulů (BLUEPRINT kap. 9, krok 3). Zapisuje do
 //! kanonických tabulek přes `store::upsert`; smazat jde jen ručně zapsané záznamy. Stav, RPE a pocity
 //! položky plánu jdou upravit u každého zdroje (plán od trenérky vyplňuje sportovec).
 use crate::{

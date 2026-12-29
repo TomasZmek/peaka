@@ -121,8 +121,8 @@ mod tests {
 
     #[test]
     fn uri_a_qr() {
-        let u = otpauth_uri("runlab", "tomas", "ABC");
-        assert_eq!(u, "otpauth://totp/runlab:tomas?secret=ABC&issuer=runlab&digits=6&period=30");
+        let u = otpauth_uri("Peaka", "tomas", "ABC");
+        assert_eq!(u, "otpauth://totp/Peaka:tomas?secret=ABC&issuer=Peaka&digits=6&period=30");
         assert!(qr_svg(&u).contains("<svg"));
         assert_eq!(generate_secret().len(), 32);
     }

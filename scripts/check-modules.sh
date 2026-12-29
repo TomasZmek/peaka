@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Hlídá pravidla z docs/BLUEPRINT.md kap. 7.4:
-# - jádro (runlab-core) nezávisí na žádném modulu,
-# - modul nezávisí na jiném modulu (jen na runlab-core a cizích crate).
+# - jádro (peaka-core) nezávisí na žádném modulu,
+# - modul nezávisí na jiném modulu (jen na peaka-core a cizích crate).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -13,10 +13,10 @@ if [ -z "$modules" ]; then
   echo "žádné moduly v modules/"
 fi
 
-# runlab-core: v celém stromu závislostí (i dev) nesmí být modul
+# peaka-core: v celém stromu závislostí (i dev) nesmí být modul
 for m in $modules; do
-  if cargo tree -q -p runlab-core -e normal,dev,build --prefix none | grep -q "^$m "; then
-    echo "CHYBA: runlab-core závisí na modulu $m"
+  if cargo tree -q -p peaka-core -e normal,dev,build --prefix none | grep -q "^$m "; then
+    echo "CHYBA: peaka-core závisí na modulu $m"
     fail=1
   fi
 done

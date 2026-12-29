@@ -69,8 +69,8 @@ const THEME_JS: &str = "try{var m=localStorage.getItem('runlab-theme');if(m)docu
 pub fn page(title: &str, body: String) -> Html<String> {
     Html(format!(
         "<!doctype html><html lang=\"cs\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\
-         <title>{} · runlab</title><script>{THEME_JS}</script><style>{CSS}</style></head>\
-         <body><main class=\"auth\"><div class=\"brand\">{LOGO}<span>runlab</span></div><div class=\"card\">{body}</div></main></body></html>",
+         <title>{} · Peaka</title><script>{THEME_JS}</script><style>{CSS}</style></head>\
+         <body><main class=\"auth\"><div class=\"brand\">{LOGO}<span>Peaka</span></div><div class=\"card\">{body}</div></main></body></html>",
         esc(title)
     ))
 }

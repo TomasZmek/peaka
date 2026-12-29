@@ -7,14 +7,14 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 tmp=$(mktemp -d)
 trap 'kill $(jobs -p) 2>/dev/null; rm -rf "$tmp"' EXIT
-cargo build -q -p runlab-app
+cargo build -q -p peaka-app
 (cd dev && MOCK_DEMO=1 python3 -m uvicorn mock_garmin:app --port 8010 --log-level warning) &
 python3 dev/demo_sheet.py > "$tmp/sheet.json"
-RUNLAB_DATA="$tmp/data" GARMIN_URL=http://127.0.0.1:8010 GARMIN_API_KEY=$(printf 'k%.0s' {1..40}) \
-  BIND=127.0.0.1:8090 SYNC_FROM=$(date -d '-365 days' +%F) RUST_LOG=warn target/debug/runlab > "$tmp/runlab.log" 2>&1 &
-for _ in $(seq 1 30); do grep -qs 'jednorázový kód' "$tmp/runlab.log" && break; sleep 1; done
-code=$(grep -o 'jednorázový kód: [A-Za-z0-9-]*' "$tmp/runlab.log" | head -1 | cut -d' ' -f3)
-RUNLAB_URL=http://127.0.0.1:8090 SETUP_CODE="$code" SHEET="$tmp/sheet.json" node dev/screenshots.js
+PEAKA_DATA="$tmp/data" GARMIN_URL=http://127.0.0.1:8010 GARMIN_API_KEY=$(printf 'k%.0s' {1..40}) \
+  BIND=127.0.0.1:8090 SYNC_FROM=$(date -d '-365 days' +%F) RUST_LOG=warn target/debug/peaka > "$tmp/Peaka.log" 2>&1 &
+for _ in $(seq 1 30); do grep -qs 'jednorázový kód' "$tmp/Peaka.log" && break; sleep 1; done
+code=$(grep -o 'jednorázový kód: [A-Za-z0-9-]*' "$tmp/Peaka.log" | head -1 | cut -d' ' -f3)
+PEAKA_URL=http://127.0.0.1:8090 SETUP_CODE="$code" SHEET="$tmp/sheet.json" node dev/screenshots.js
 # menší soubory: paleta 256 barev (u snímků rozhraní bez viditelné ztráty), když je k dispozici Pillow
 python3 - <<'PY' || true
 import glob

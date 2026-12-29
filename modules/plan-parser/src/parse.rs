@@ -8,7 +8,7 @@
 //! Pravidla (dolní hodnota rozsahu, tempo `6:45+`, `cca 7:00`, doplnění fartleku) jsou stejná
 //! jako v dosavadním převodu v n8n, aby hodinky dostaly stejné tréninky.
 use regex::Regex;
-use runlab_core::workout::{Approx, End, Kind, Step, Workout};
+use peaka_core::workout::{Approx, End, Kind, Step, Workout};
 use std::sync::LazyLock;
 
 type R<T> = Result<T, String>;
@@ -1022,7 +1022,7 @@ mod tests {
     }
 }
 
-/// Kontrola na vlastních zápisech mimo git: `PLAN_TEXTS=soubor cargo test -p runlab-mod-plan-parser zapisy -- --ignored --nocapture`
+/// Kontrola na vlastních zápisech mimo git: `PLAN_TEXTS=soubor cargo test -p peaka-mod-plan-parser zapisy -- --ignored --nocapture`
 /// (jeden zápis na řádek, `¶` = nový řádek v buňce).
 #[cfg(test)]
 #[test]

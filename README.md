@@ -1,27 +1,27 @@
 <div align="center">
 
-<img src="docs/assets/logo.svg" width="72" height="72" alt="runlab logo">
+<img src="docs/assets/logo.svg" width="72" height="72" alt="Peaka logo">
 
-# runlab
+# Peaka
 
 **A fast, self-hosted training hub for runners, built on your Garmin data.**
 
 Activities, plan vs. reality, fitness trends and recovery in one place, running on your own NAS.
 Garmin Connect is only the data source and the way to your watch.
 
-[![Tests](https://github.com/tomaszmek/runlab/actions/workflows/test.yml/badge.svg?branch=develop)](https://github.com/tomaszmek/runlab/actions/workflows/test.yml)
-[![Release](https://img.shields.io/github/v/release/tomaszmek/runlab?label=release)](https://github.com/tomaszmek/runlab/releases)
+[![Tests](https://github.com/tomaszmek/peaka/actions/workflows/test.yml/badge.svg?branch=develop)](https://github.com/tomaszmek/peaka/actions/workflows/test.yml)
+[![Release](https://img.shields.io/github/v/release/tomaszmek/peaka?label=release)](https://github.com/tomaszmek/peaka/releases)
 ![Platforms](https://img.shields.io/badge/docker-amd64%20%7C%20arm64-2496ED?logo=docker&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 **English** · [Česky](docs/README.cs.md)
 
-<img src="docs/screenshots/dashboard.png" alt="runlab dashboard: today's plan, weekly distance, VO2max, training load and the week's plan vs. reality" width="900">
+<img src="docs/screenshots/dashboard.png" alt="Peaka dashboard: today's plan, weekly distance, VO2max, training load and the week's plan vs. reality" width="900">
 
 </div>
 
 > [!NOTE]
-> runlab is a personal project. The user interface is in **Czech**. It is not affiliated with Garmin.
+> Peaka is a personal project. The user interface is in **Czech**. It is not affiliated with Garmin.
 > All screenshots show made-up demo data.
 
 ## Features
@@ -70,43 +70,43 @@ Garmin Connect is only the data source and the way to your watch.
 | <img src="docs/screenshots/readiness.png" alt="Recovery"> <br> **Recovery**: training load, HRV, resting HR | <img src="docs/screenshots/race-prep.png" alt="Race preparation"> <br> **Race preparation**: target pace and volume |
 | <img src="docs/screenshots/dashboard-dark.png" alt="Dark theme"> <br> **Dark theme** | <img src="docs/screenshots/modules.png" alt="Modules"> <br> **Settings**: modules with their own settings |
 
-<p align="center"><img src="docs/screenshots/mobile.png" alt="runlab on a phone" width="280"></p>
+<p align="center"><img src="docs/screenshots/mobile.png" alt="Peaka on a phone" width="280"></p>
 
 ## How it works
 
 ```
-watch ⇄ Garmin Connect ⇄ garmin-connect (Python bridge) ⇄ runlab core (Rust) ⇄ browser
+watch ⇄ Garmin Connect ⇄ garmin-connect (Python bridge) ⇄ Peaka core (Rust) ⇄ browser
                                    ⇅                            │
                                   n8n                  Parquet files (/data)
 ```
 
 | Part | Stack | Role |
 |---|---|---|
-| `services/garmin-bridge/` | Python 3.12, [`garminconnect`](https://github.com/cyberjunky/python-garminconnect) | the only login to Garmin. A thin HTTP bridge used by runlab and n8n |
-| `crates/runlab-core/` | Rust, axum, Polars | core: storage, auth, jobs, JSON API. Knows no module |
-| `crates/runlab-app/` | Rust, tokio | the binary: core + modules |
+| `services/garmin-bridge/` | Python 3.12, [`garminconnect`](https://github.com/cyberjunky/python-garminconnect) | the only login to Garmin. A thin HTTP bridge used by Peaka and n8n |
+| `crates/peaka-core/` | Rust, axum, Polars | core: storage, auth, jobs, JSON API. Knows no module |
+| `crates/peaka-app/` | Rust, tokio | the binary: core + modules |
 | `modules/*` | Rust | features: Garmin sync, map, sheet import, fitness, recovery, race prep, plan parser… |
 | `web/` | Svelte 5, Vite, TypeScript | the web app under `/app`, on top of `/api/v1` |
 
 Your Garmin password is never stored: you log in once in the bridge container and only the token is kept.
-Fonts, map tiles and libraries are served by runlab itself, so the browser talks to no third-party server.
+Fonts, map tiles and libraries are served by Peaka itself, so the browser talks to no third-party server.
 
 ## Quick start (Docker, NAS)
 
 Prebuilt images for **amd64** and **arm64** are on GitHub Container Registry:
-`ghcr.io/tomaszmek/runlab-core` and `ghcr.io/tomaszmek/runlab-garmin`.
+`ghcr.io/tomaszmek/peaka-core` and `ghcr.io/tomaszmek/peaka-garmin`.
 
 1. Copy [`deploy/docker-compose.yml`](deploy/docker-compose.yml) and [`deploy/.env.example`](deploy/.env.example)
    (as `.env`) to your NAS.
 2. In `.env`, set `GARMIN_API_KEY` to a random key of at least 32 characters (`openssl rand -hex 24`).
-   Also set the folders for the Garmin token and runlab data.
+   Also set the folders for the Garmin token and Peaka data.
 3. `docker network create garmin-bridge` (once), then `docker compose up -d`.
 4. Log in to Garmin once, in the bridge container, then restart it:
    ```
    docker exec -it garmin-connect /runtime/venv/bin/python /app/login.py
    docker restart garmin-connect
    ```
-5. Open `http://<nas>:8080`. Enter the one-time code from the `runlab` container log
+5. Open `http://<nas>:8080`. Enter the one-time code from the `peaka` container log
    (line `první spuštění … jednorázový kód: …`) and create the admin account.
 
 The first sync starts within a minute. Step-by-step guide (Synology, Dockhand, replacing an existing bridge,
@@ -120,7 +120,7 @@ a second athlete): [deploy/README.md](deploy/README.md) (Czech).
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `RUNLAB_VERSION` | latest release | image version. To update, change it and redeploy |
+| `PEAKA_VERSION` | latest release | image version. To update, change it and redeploy |
 | `GARMIN_API_KEY` | (required) | shared key of the bridge, at least 32 characters |
 | `SYNC_FROM` | a year ago | how far back the first sync goes |
 | `GARMIN_PUSH` | `nasucho` | workouts to the watch: `vypnuto` (off), `nasucho` (dry run), `zapisovat` (write) |
@@ -139,11 +139,11 @@ pip install fastapi uvicorn
 
 # web app, then the server
 (cd web && npm ci && npm run build)
-RUNLAB_DATA=/tmp/runlab GARMIN_URL=http://127.0.0.1:8000 GARMIN_API_KEY=$(printf 'k%.0s' {1..40}) \
-  BIND=127.0.0.1:8080 cargo run -p runlab-app
+PEAKA_DATA=/tmp/Peaka GARMIN_URL=http://127.0.0.1:8000 GARMIN_API_KEY=$(printf 'k%.0s' {1..40}) \
+  BIND=127.0.0.1:8080 cargo run -p peaka-app
 ```
 
-Use `npm run dev` in `web/` for hot reload against a running runlab.
+Use `npm run dev` in `web/` for hot reload against a running Peaka.
 
 Checks run in CI on every push:
 

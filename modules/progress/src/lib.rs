@@ -14,7 +14,7 @@ use axum::{
 };
 use chrono::{Datelike, Duration, Local, NaiveDate};
 use polars::prelude::*;
-use runlab_core::{
+use peaka_core::{
     module::{Capability, Card, Manifest, Module, NavEntry},
     runtime::Runtime,
     schema::{ACTIVITIES, PROFILE},
@@ -34,7 +34,7 @@ static MANIFEST: Manifest = Manifest {
     capabilities: &[Capability::View],
     config: &[],
     permissions: &["progress:read"],
-    nav: &[NavEntry { label: "Výkonnost", path: "", place: runlab_core::module::NavPlace::Analysis, icon: "trending-up" }],
+    nav: &[NavEntry { label: "Výkonnost", path: "", place: peaka_core::module::NavPlace::Analysis, icon: "trending-up" }],
     default_enabled: true,
 };
 
@@ -313,7 +313,7 @@ impl Module for Progress {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use runlab_core::store::Store;
+    use peaka_core::store::Store;
 
     fn d(y: i32, m: u32, day: u32) -> NaiveDate {
         NaiveDate::from_ymd_opt(y, m, day).unwrap()
@@ -368,7 +368,7 @@ mod tests {
 
     #[test]
     fn z_tabulek() {
-        let dir = std::env::temp_dir().join(format!("runlab-progress-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("peaka-progress-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let rt = Runtime::with_env(Store::open(&dir).unwrap(), vec![Arc::new(Progress)], Box::new(|_| None)).unwrap();
         let today = Local::now().date_naive();

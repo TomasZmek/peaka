@@ -2,7 +2,7 @@
 use anyhow::{Context, Result};
 use chrono::{Datelike, Duration, NaiveDate};
 use polars::prelude::*;
-use runlab_core::schema::{record_id, DEFAULT_ATHLETE};
+use peaka_core::schema::{record_id, DEFAULT_ATHLETE};
 use serde_json::Value;
 
 /// Zdroj, pod kterým se data z mostu ukládají (= id modulu).

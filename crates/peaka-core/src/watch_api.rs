@@ -1,4 +1,4 @@
-//! Plán pro hodinky (#22): co dnes workflow n8n „plán do Garmin hodinek“ čte z Notion, dává runlab.
+//! Plán pro hodinky (#22): co dnes workflow n8n „plán do Garmin hodinek“ čte z Notion, dává Peaka.
 //!
 //! `GET /api/v1/plan/hodinky?from=YYYY-MM-DD&to=YYYY-MM-DD` (oprávnění `plan:read`) vrací položky plánu
 //! s druhem tréninku (stejná pravidla jako workflow tabulka → Notion), dnem podle tabulky (pro ID plánu,
@@ -170,7 +170,7 @@ mod tests {
 
     #[test]
     fn plan_a_zony() {
-        let dir = std::env::temp_dir().join(format!("runlab-watch-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("peaka-watch-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let rt = Runtime::new(Store::open(&dir).unwrap(), vec![]).unwrap();
         rt.store
