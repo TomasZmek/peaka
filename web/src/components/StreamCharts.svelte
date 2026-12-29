@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../lib/i18n.svelte';
   import type { Streams } from '../lib/types';
   import { clock, num } from '../lib/format';
 
@@ -18,10 +19,10 @@
   const series = $derived(
     (
       [
-        { key: 'pace', title: 'Tempo', values: s.pace, fmt: (v: number) => clock(v), unit: '/km', invert: true, color: 'var(--accent)' },
-        { key: 'hr', title: 'Tep', values: s.hr, fmt: (v: number) => num(v), unit: 'tep/min', color: 'var(--bad)' },
-        { key: 'elevation', title: 'Výška', values: s.elevation, fmt: (v: number) => num(v), unit: 'm n. m.', color: 'var(--muted)', area: true },
-        { key: 'cadence', title: 'Kadence', values: s.cadence, fmt: (v: number) => num(v), unit: 'kr/min', color: 'var(--info)' },
+        { key: 'pace', title: t('Tempo'), values: s.pace, fmt: (v: number) => clock(v), unit: '/km', invert: true, color: 'var(--accent)' },
+        { key: 'hr', title: t('Tep'), values: s.hr, fmt: (v: number) => num(v), unit: t('tep/min'), color: 'var(--bad)' },
+        { key: 'elevation', title: t('Výška'), values: s.elevation, fmt: (v: number) => num(v), unit: t('m n. m.'), color: 'var(--muted)', area: true },
+        { key: 'cadence', title: t('Kadence'), values: s.cadence, fmt: (v: number) => num(v), unit: t('kr/min'), color: 'var(--info)' },
       ] as Series[]
     ).filter((x) => has(x.values)),
   );
@@ -115,11 +116,11 @@
           {#if hover != null && c.values[hover] != null}
             <b>{c.fmt(c.values[hover] as number)}</b> {c.unit}
           {:else}
-            průměr <b>{c.fmt(c.avg)}</b> · {c.invert ? 'nejrychleji' : 'max'} <b>{c.fmt(c.best)}</b> {c.unit}
+            {t('průměr')} <b>{c.fmt(c.avg)}</b> · {c.invert ? t('nejrychleji') : t('max')} <b>{c.fmt(c.best)}</b> {c.unit}
           {/if}
         </span>
       </div>
-      <svg {width} height={H} role="img" aria-label="{c.title}: průměr {c.fmt(c.avg)} {c.unit}" onpointermove={onmove} onpointerleave={() => (hover = null)}>
+      <svg {width} height={H} role="img" aria-label={t('{nazev}: průměr {hodnota}', { nazev: c.title, hodnota: `${c.fmt(c.avg)} ${c.unit}` })} onpointermove={onmove} onpointerleave={() => (hover = null)}>
         {#each [c.r.lo + (c.r.hi - c.r.lo) * 0.15, c.r.lo + (c.r.hi - c.r.lo) * 0.5, c.r.lo + (c.r.hi - c.r.lo) * 0.85] as g, gi (gi)}
           <line class="grid" x1={PAD.left} x2={width - PAD.right} y1={c.py(g)} y2={c.py(g)} />
           <text class="axis" x={PAD.left - 8} y={c.py(g) + 4} text-anchor="end">{c.fmt(g)}</text>

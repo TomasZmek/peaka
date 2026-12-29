@@ -1,6 +1,6 @@
 <script lang="ts">
   import { loadMe, get, type Me, type NavItem } from './lib/api';
-  import { applyUserLang } from './lib/i18n.svelte';
+  import { applyUserLang, t } from './lib/i18n.svelte';
   import { route, match, navigate } from './lib/router.svelte';
   import { navState, appPath } from './lib/nav.svelte';
   import Sidebar from './components/Sidebar.svelte';
@@ -75,7 +75,7 @@
 </script>
 
 {#await ready}
-  <div class="loading" aria-busy="true">Načítám…</div>
+  <div class="loading" aria-busy="true">{t('Načítám…')}</div>
 {:then [me, nav]}
   <div class="shell">
     <aside><Sidebar me={me as Me} nav={nav as NavItem[]} /></aside>
@@ -86,7 +86,7 @@
     </main>
   </div>
 {:catch e}
-  <div class="loading" role="alert">Aplikaci se nepodařilo načíst: {e.message}</div>
+  <div class="loading" role="alert">{t('Aplikaci se nepodařilo načíst: {chyba}', { chyba: e.message })}</div>
 {/await}
 
 <style>

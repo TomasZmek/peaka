@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { locale } from '../lib/i18n.svelte';
+  import { locale, t, tn } from '../lib/i18n.svelte';
   import { get, post, del } from '../lib/api';
   import PageLinks from '../components/PageLinks.svelte';
   import { route, navigate, link } from '../lib/router.svelte';
-  import { num, plural } from '../lib/format';
+  import { num } from '../lib/format';
   import { icons } from '../lib/activity';
   import type { CalMonth, CalPlan } from '../lib/types';
   import PlanDialog from '../components/PlanDialog.svelte';
@@ -63,7 +63,7 @@
     }
   }
   async function removeBlock(id: string) {
-    if (!confirm('Smazat blokaci?')) return;
+    if (!confirm(t('Smazat blokaci?'))) return;
     try {
       await del('/api/v1/kalendar/blokace/' + encodeURIComponent(id));
       reload++;
@@ -72,55 +72,64 @@
     }
   }
 
-  const stateLabel: Record<string, string> = {
-    done: 'splněno',
-    missed: 'bez aktivity',
-    skipped: 'vynecháno',
-    rest: 'volno',
-    planned: 'naplánováno',
-  };
+  const stateLabel = $derived<Record<string, string>>({
+    done: t('splněno'),
+    missed: t('bez aktivity'),
+    skipped: t('vynecháno'),
+    rest: t('volno'),
+    planned: t('naplánováno'),
+  });
+  // popisky z jádra jsou česky; v jazyce rozhraní podle klíče (#217, kódy z backendu #220)
+  const statusLabel = (k: string, fallback: string) =>
+    ({ planned: t('naplánováno'), modified: t('upraveno'), done: t('hotovo'), skipped: t('vynecháno') })[k] ?? fallback;
+  const blockLabel = (k: string, fallback: string) =>
+    ({ vacation: t('dovolená'), travel: t('služebka'), illness: t('nemoc'), other: t('jiné') })[k] ?? fallback;
   const dayNum = (d: string) => Number(d.slice(8));
   const fmtDate = (d: string) => `${dayNum(d)}. ${Number(d.slice(5, 7))}.`;
   const dayName = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'numeric' });
-  const weekdays = ['Po', 'Út', 'St', 'Čt', 'Pá', 'So', 'Ne'];
+  // zkratky dnů v týdnu podle jazyka (pondělí 5. 1. 2026)
+  const weekdays = $derived(
+    Array.from({ length: 7 }, (_, i) => {
+      const s = new Date(2026, 0, 5 + i).toLocaleDateString(locale(), { weekday: 'short' }).replace('.', '');
+      return s.charAt(0).toUpperCase() + s.slice(1);
+    }),
+  );
 </script>
 
 <header class="head">
   <div>
-    <h1>{title || 'Kalendář'}</h1>
+    <h1>{title || t('Kalendář')}</h1>
     {#if data}
       <p class="muted">
-        {num(data.km, 0)} km běhu · splněno {data.done} z {data.planned}
-        {plural(data.planned, ['tréninku', 'tréninků', 'tréninků'])}
+        {t('{km} km běhu', { km: num(data.km, 0) })} · {tn('splněno {hotovo} z {n} tréninku', 'splněno {hotovo} z {n} tréninků', data.planned, { hotovo: data.done })}
       </p>
     {/if}
   </div>
   {#if data}
-    <nav class="nav" aria-label="Měsíc">
+    <nav class="nav" aria-label={t('Měsíc')}>
       <PageLinks parent="/app/kalendar" />
-      <button class="btn" onclick={() => go(data!.prev)} aria-label="Předchozí měsíc">←</button>
-      <button class="btn" onclick={() => navigate('/kalendar', { replace: true, scroll: false })}>Dnes</button>
-      <button class="btn" onclick={() => go(data!.next)} aria-label="Další měsíc">→</button>
+      <button class="btn" onclick={() => go(data!.prev)} aria-label={t('Předchozí měsíc')}>←</button>
+      <button class="btn" onclick={() => navigate('/kalendar', { replace: true, scroll: false })}>{t('Dnes')}</button>
+      <button class="btn" onclick={() => go(data!.next)} aria-label={t('Další měsíc')}>→</button>
     </nav>
   {/if}
 </header>
 
 {#if error}
-  <div class="card err">Kalendář se nepodařilo načíst: {error}</div>
+  <div class="card err">{t('Kalendář se nepodařilo načíst: {chyba}', { chyba: error })}</div>
 {:else if !data}
   <div class="card sk" aria-busy="true"></div>
 {:else}
   {#if missing.length}
     <div class="notice watchwarn" role="status">
-      <b>{missing.length === 1 ? '1 trénink' : missing.length < 5 ? `${missing.length} tréninky` : `${missing.length} tréninků`} v příštích dvou týdnech
-        {missing.length === 1 ? 'není' : 'nejsou'} v hodinkách:</b>
+      <b>{tn('{n} trénink v příštích dvou týdnech není v hodinkách:', '{n} tréninky v příštích dvou týdnech nejsou v hodinkách:', missing.length)}</b>
       {missing.map((m) => `${fmtDate(m.date)} ${m.text}`).join(' · ')}
     </div>
   {/if}
   <div class="card cal">
     <div class="grid hdr" aria-hidden="true">
       {#each weekdays as w (w)}<div>{w}</div>{/each}
-      <div class="wkh">Týden</div>
+      <div class="wkh">{t('Týden')}</div>
     </div>
     {#each data.weeks as w (w.week)}
       <div class={['grid week', { empty: !w.planned && !w.km }]}>
@@ -132,34 +141,34 @@
             <div class="dh">
               <span class="dn"><span class="num">{dayNum(d.date)}</span><span class="mob">{dayName(d.date)}</span></span>
               {#if data.can_write}
-                <button class="add" title="Přidat trénink" aria-label="Přidat trénink na {fmtDate(d.date)}" onclick={() => openPlan(null, d.date)}>+</button>
+                <button class="add" title={t('Přidat trénink')} aria-label={t('Přidat trénink na {datum}', { datum: fmtDate(d.date) })} onclick={() => openPlan(null, d.date)}>+</button>
               {/if}
             </div>
-            {#if d.block}<div class="bl">{d.block.label}</div>{/if}
+            {#if d.block}<div class="bl">{blockLabel(d.block.kind, d.block.label)}</div>{/if}
             {#each d.races as r (r)}<div class="race">🏁 {r}</div>{/each}
             {#each d.plans as p (p.id)}
               <div class={['pc', p.state, { nowatch: p.in_watch === false }]}>
                 <button
                   class="plan"
-                  title="{stateLabel[p.state]}{p.in_watch === false ? ' · není v hodinkách' : ''}{p.feeling ? ' · ' + p.feeling : ''}"
+                  title={`${stateLabel[p.state]}${p.in_watch === false ? ` · ${t('není v hodinkách')}` : ''}${p.feeling ? ' · ' + p.feeling : ''}`}
                   onclick={() => openPlan(p, d.date)}
                   disabled={!data.can_write}
                 >
                   <i aria-hidden="true"></i><span>{p.text}</span>
-                  <span class="sr-only">({stateLabel[p.state]}{p.in_watch === false ? ', není v hodinkách' : ''})</span>
+                  <span class="sr-only">({stateLabel[p.state]}{p.in_watch === false ? `, ${t('není v hodinkách')}` : ''})</span>
                 </button>
                 {#if p.watch || p.act || (p.workout?.status === 'review' && p.state === 'planned')}
                   <div class="pf">
                     {#if p.workout?.status === 'review' && p.state === 'planned' && !p.watch}
-                      <span class="rv" title="Ke kontrole: {p.workout.reason}">⚠<span aria-hidden="true">ke kontrole</span><span class="sr-only">Trénink nejde převést: {p.workout.reason}</span></span>
+                      <span class="rv" title={t('Ke kontrole: {duvod}', { duvod: p.workout.reason })}>⚠<span aria-hidden="true">{t('ke kontrole')}</span><span class="sr-only">{t('Trénink nejde převést: {duvod}', { duvod: p.workout.reason })}</span></span>
                     {/if}
                     {#if p.watch}
-                      <span class="pw" title="V hodinkách: {p.watch.name}">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={watchIcon} /></svg>{#if !p.act}<span aria-hidden="true">v hodinkách</span>{/if}<span class="sr-only">V hodinkách: {p.watch.name}</span>
+                      <span class="pw" title={t('V hodinkách: {nazev}', { nazev: p.watch.name })}>
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={watchIcon} /></svg>{#if !p.act}<span aria-hidden="true">{t('v hodinkách')}</span>{/if}<span class="sr-only">{t('V hodinkách: {nazev}', { nazev: p.watch.name })}</span>
                       </span>
                     {/if}
                     {#if p.act}
-                      <a class={['act', p.act.group]} href="/app/aktivity/{encodeURIComponent(p.act.id)}" onclick={link} title="Splněno: {p.act.name}">
+                      <a class={['act', p.act.group]} href="/app/aktivity/{encodeURIComponent(p.act.id)}" onclick={link} title={t('Splněno: {nazev}', { nazev: p.act.name })}>
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[p.act.group]} /></svg>
                         {p.act.km ? num(p.act.km, 1) + ' km' : p.act.name}
                       </a>
@@ -169,9 +178,9 @@
               </div>
             {/each}
             {#each d.watch as wt, i (i)}
-              <div class="watch" title="V kalendáři Garminu: {wt.name}">
+              <div class="watch" title={t('V kalendáři Garminu: {nazev}', { nazev: wt.name })}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d={watchIcon} /></svg>
-                <span class="sr-only">V hodinkách:</span><span class="wn">{wt.name}</span>
+                <span class="sr-only">{t('V hodinkách:')}</span><span class="wn">{wt.name}</span>
               </div>
             {/each}
             {#each d.acts as a (a.id)}
@@ -184,57 +193,57 @@
         {/each}
         <div class="wk">
           <b>{num(w.km, 1)}<small> km</small></b>
-          {#if w.plan_km > 0}<small class="plan-km" title="Plánované km podle převedených tréninků (odhad)">plán<br />cca {num(w.plan_km, 0)} km</small>{/if}
+          {#if w.plan_km > 0}<small class="plan-km" title={t('Plánované km podle převedených tréninků (odhad)')}>{t('plán')}<br />{t('cca {km} km', { km: num(w.plan_km, 0) })}</small>{/if}
           {#if w.planned}
-            <span class="ring" style:--p={w.done / w.planned} title="Splněno {w.done} z {w.planned}">{w.done}/{w.planned}</span>
+            <span class="ring" style:--p={w.done / w.planned} title={t('Splněno {hotovo} z {plan}', { hotovo: w.done, plan: w.planned })}>{w.done}/{w.planned}</span>
           {/if}
         </div>
       </div>
     {/each}
   </div>
 
-  <ul class="legend muted" aria-label="Legenda">
-    <li><i class="done"></i>splněno</li>
-    <li><i class="missed"></i>minulý trénink bez aktivity</li>
-    <li><i class="skipped"></i>vynecháno</li>
-    <li><i class="planned"></i>naplánováno</li>
-    <li><i class="rest"></i>volno</li>
+  <ul class="legend muted" aria-label={t('Legenda')}>
+    <li><i class="done"></i>{t('splněno')}</li>
+    <li><i class="missed"></i>{t('minulý trénink bez aktivity')}</li>
+    <li><i class="skipped"></i>{t('vynecháno')}</li>
+    <li><i class="planned"></i>{t('naplánováno')}</li>
+    <li><i class="rest"></i>{t('volno')}</li>
     {#if data.watch_synced}
-      <li><svg class="lw" viewBox="0 0 24 24" aria-hidden="true"><path d={watchIcon} /></svg>v hodinkách (kalendář Garminu)</li>
-      <li><i class="nowatch-l"></i>v příštích dvou týdnech, ale v hodinkách chybí</li>
+      <li><svg class="lw" viewBox="0 0 24 24" aria-hidden="true"><path d={watchIcon} /></svg>{t('v hodinkách (kalendář Garminu)')}</li>
+      <li><i class="nowatch-l"></i>{t('v příštích dvou týdnech, ale v hodinkách chybí')}</li>
     {/if}
   </ul>
 
   <section class="card blocks">
-    <h2>Blokace</h2>
-    <p class="muted small">Dovolená, služebka nebo nemoc. Dny v blokaci se v kalendáři zvýrazní.</p>
+    <h2>{t('Blokace')}</h2>
+    <p class="muted small">{t('Dovolená, služebka nebo nemoc. Dny v blokaci se v kalendáři zvýrazní.')}</p>
     {#if data.blocks.length}
       <ul>
         {#each data.blocks as b (b.id)}
           <li>
-            <span class="pill">{b.label}</span>
+            <span class="pill">{blockLabel(b.kind, b.label)}</span>
             <span>{fmtDate(b.start)} – {fmtDate(b.end)}</span>
             {#if b.note}<span class="muted">{b.note}</span>{/if}
-            {#if data.can_write && b.manual}<button class="link" onclick={() => removeBlock(b.id)}>Smazat</button>{/if}
+            {#if data.can_write && b.manual}<button class="link" onclick={() => removeBlock(b.id)}>{t('Smazat')}</button>{/if}
           </li>
         {/each}
       </ul>
     {/if}
     {#if data.can_write}
       <form class="bform" onsubmit={addBlock}>
-        <label>Od<input type="date" bind:value={blk.start_date} required /></label>
-        <label>Do<input type="date" bind:value={blk.end_date} required /></label>
-        <label>Druh
-          <select bind:value={blk.kind}>{#each data.block_kinds as [k, l] (k)}<option value={k}>{l}</option>{/each}</select>
+        <label>{t('Od')}<input type="date" bind:value={blk.start_date} required /></label>
+        <label>{t('Do')}<input type="date" bind:value={blk.end_date} required /></label>
+        <label>{t('Druh')}
+          <select bind:value={blk.kind}>{#each data.block_kinds as [k, l] (k)}<option value={k}>{blockLabel(k, l)}</option>{/each}</select>
         </label>
-        <label class="grow">Poznámka<input bind:value={blk.note} maxlength="500" /></label>
-        <button class="btn">Přidat blokaci</button>
+        <label class="grow">{t('Poznámka')}<input bind:value={blk.note} maxlength="500" /></label>
+        <button class="btn">{t('Přidat blokaci')}</button>
       </form>
       {#if blkError}<p class="err" role="alert">{blkError}</p>{/if}
     {/if}
   </section>
 
-  <PlanDialog bind:open={dlgOpen} plan={dlgPlan} date={dlgDate} statuses={data.plan_status} easy={data.easy_pace} onsaved={() => reload++} />
+  <PlanDialog bind:open={dlgOpen} plan={dlgPlan} date={dlgDate} statuses={data.plan_status.map(([k, l]) => [k, statusLabel(k, l)] as [string, string])} easy={data.easy_pace} onsaved={() => reload++} />
 {/if}
 
 <style>

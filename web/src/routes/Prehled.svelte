@@ -5,6 +5,7 @@
   import type { Overview, Day } from '../lib/types';
   import { num, km, pace, duration, dayShort, when, change, clock } from '../lib/format';
   import VolumeChart from '../components/VolumeChart.svelte';
+  import { label } from '../lib/activity';
 
   let { me }: { me: Me } = $props();
   let data = $state<Overview | null>(null);
@@ -63,17 +64,6 @@
     return { today: t('dnes'), missed: t('nesplněno'), rest: t('volno'), planned: t('naplánováno'), free: '', done: '' }[st];
   }
 
-  const typeLabel = (type: string): string | undefined =>
-    ({
-      running: t('Běh'),
-      trail_running: t('Trail'),
-      treadmill_running: t('Pás'),
-      cycling: t('Kolo'),
-      swimming: t('Plavání'),
-      strength_training: t('Posilování'),
-      walking: t('Chůze'),
-      hiking: t('Turistika'),
-    })[type];
 </script>
 
 <header class="top">
@@ -251,8 +241,8 @@
             ></span
           >
           <span class="a-main">
-            <span class="a-name">{a.name || typeLabel(a.type) || t('Aktivita')}</span>
-            <span class="muted a-when">{when(a.start)} · {typeLabel(a.type) ?? a.type}</span>
+            <span class="a-name">{a.name || label(a.type)}</span>
+            <span class="muted a-when">{when(a.start)} · {label(a.type)}</span>
           </span>
           <span class="a-stats">
             <span><b class="num">{km(a.distance_m, 1)}</b><small>km</small></span>

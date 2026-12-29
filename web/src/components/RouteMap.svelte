@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../lib/i18n.svelte';
   import L from 'leaflet';
   import 'leaflet/dist/leaflet.css';
   import type { MapInfo } from '../lib/types';
@@ -42,8 +43,8 @@
     // podklad pod čarou, ať je vidět na každé mapě
     L.polyline(pts, { color: '#fff', weight: 7, opacity: 0.9 }).addTo(map);
     const line = L.polyline(pts, { color: accent, weight: 4 }).addTo(map);
-    L.circleMarker(pts[0], { radius: 7, color: '#fff', weight: 2, fillColor: '#15803d', fillOpacity: 1 }).bindTooltip('Start').addTo(map);
-    L.circleMarker(pts[pts.length - 1], { radius: 7, color: '#fff', weight: 2, fillColor: '#0f172a', fillOpacity: 1 }).bindTooltip('Cíl').addTo(map);
+    L.circleMarker(pts[0], { radius: 7, color: '#fff', weight: 2, fillColor: '#15803d', fillOpacity: 1 }).bindTooltip(t('Start')).addTo(map);
+    L.circleMarker(pts[pts.length - 1], { radius: 7, color: '#fff', weight: 2, fillColor: '#0f172a', fillOpacity: 1 }).bindTooltip(t('Cíl')).addTo(map);
     map.fitBounds(line.getBounds(), { padding: [24, 24] });
     // kolečko myši zoomuje až po kliknutí do mapy, stránka se jinak neposouvá
     map.once('focus', () => map?.scrollWheelZoom.enable());
@@ -71,7 +72,7 @@
   });
 </script>
 
-<div class="map" bind:this={el} role="region" aria-label="Mapa trasy"></div>
+<div class="map" bind:this={el} role="region" aria-label={t('Mapa trasy')}></div>
 
 <style>
   .map {

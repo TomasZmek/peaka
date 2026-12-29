@@ -1,5 +1,5 @@
 // Formátování čísel a dat podle jazyka rozhraní (#216).
-import { locale } from './i18n.svelte';
+import { locale, t } from './i18n.svelte';
 
 const nf = (d: number) => new Intl.NumberFormat(locale(), { minimumFractionDigits: d, maximumFractionDigits: d });
 
@@ -41,7 +41,7 @@ export function duration(sec: number | null | undefined): string {
   if (sec == null) return '–';
   const m = Math.round(sec / 60);
   const h = Math.floor(m / 60);
-  return h ? `${h} h ${m % 60} min` : `${m} min`;
+  return h ? t('{h} h {m} min', { h, m: m % 60 }) : t('{m} min', { m });
 }
 
 function date(iso: string): Date {
@@ -65,11 +65,6 @@ export function when(start: string): string {
   const d = date(start);
   const t = start.length > 10 ? ` · ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}` : '';
   return `${dayShort(start)} ${new Intl.DateTimeFormat(locale(), { month: 'long' }).format(d)}${t}`;
-}
-
-/** České tvary: plural(3, ['den', 'dny', 'dní']) → „dny“. */
-export function plural(n: number, [one, few, many]: [string, string, string]): string {
-  return n === 1 ? one : n >= 2 && n <= 4 ? few : many;
 }
 
 /** Změna v procentech se znaménkem („+4 %“), nebo null. */

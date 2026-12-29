@@ -5,6 +5,833 @@ msgstr ""
 "Language: en\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+#: src/App.svelte
+msgid "Načítám…"
+msgstr "Loading…"
+
+#: src/App.svelte
+msgid "Aplikaci se nepodařilo načíst: {chyba}"
+msgstr "Could not load the app: {chyba}"
+
+#: src/components/PlanDialog.svelte
+msgid "Smazat tuto položku plánu?"
+msgstr "Delete this plan item?"
+
+#: src/components/PlanDialog.svelte
+msgid "Trénink"
+msgstr "Workout"
+
+#: src/components/PlanDialog.svelte
+msgid "Nový trénink"
+msgstr "New workout"
+
+#: src/components/PlanDialog.svelte
+msgid "Den"
+msgstr "Day"
+
+#: src/components/PlanDialog.svelte
+msgid "např. 10 km klus, 6×400 m"
+msgstr "e.g. 10 km easy, 6×400 m"
+
+#: src/components/PlanDialog.svelte
+msgid "Položka je z importu plánu, text a den se mění v tabulce trenéra."
+msgstr "This item comes from the plan import; text and day are changed in the coach's sheet."
+
+#: src/components/PlanDialog.svelte
+msgid "Trénink do hodinek"
+msgstr "Workout for the watch"
+
+#: src/components/PlanDialog.svelte
+#: src/routes/Kalendar.svelte
+msgid "cca {km} km"
+msgstr "approx. {km} km"
+
+#: src/components/PlanDialog.svelte
+msgid "cca {cas}"
+msgstr "approx. {cas}"
+
+#: src/components/PlanDialog.svelte
+msgid "Odhad s volným tempem {tempo}/km ({zdroj})."
+msgstr "Estimate with easy pace {tempo}/km ({zdroj})."
+
+#: src/components/PlanDialog.svelte
+msgid "V hodinkách (odesláno {kdy})"
+msgstr "On the watch (sent {kdy})"
+
+#: src/components/PlanDialog.svelte
+msgid "Odeslání se nepovedlo: {duvod}"
+msgstr "Sending failed: {duvod}"
+
+#: src/components/PlanDialog.svelte
+msgid "Do hodinek zatím neposláno ({duvod})"
+msgstr "Not sent to the watch yet ({duvod})"
+
+#: src/components/PlanDialog.svelte
+#: src/routes/Kalendar.svelte
+msgid "Ke kontrole: {duvod}"
+msgstr "To review: {duvod}"
+
+#: src/components/PlanDialog.svelte
+msgid "Peaka tenhle zápis nepřevede na kroky, do hodinek ho nepošle."
+msgstr "Peaka cannot convert this entry into steps and will not send it to the watch."
+
+#: src/components/PlanDialog.svelte
+msgid "Stav"
+msgstr "Status"
+
+#: src/components/PlanDialog.svelte
+msgid "RPE (1–10)"
+msgstr "RPE (1–10)"
+
+#: src/components/PlanDialog.svelte
+msgid "Pocity"
+msgstr "Feeling"
+
+#: src/components/PlanDialog.svelte
+msgid "jak se běželo"
+msgstr "how it felt"
+
+#: src/components/PlanDialog.svelte
+msgid "Aktivita spárovaná automaticky podle dne a typu."
+msgstr "Activity matched automatically by day and type."
+
+#: src/components/PlanDialog.svelte
+msgid "Aktivita propojená ručně."
+msgstr "Activity linked manually."
+
+#: src/components/PlanDialog.svelte
+#: src/routes/Aktivita.svelte
+#: src/routes/Kalendar.svelte
+#: src/routes/Zavody.svelte
+msgid "Smazat"
+msgstr "Delete"
+
+#: src/components/PlanDialog.svelte
+msgid "Zrušit"
+msgstr "Cancel"
+
+#: src/components/PlanDialog.svelte
+#: src/routes/NovaAktivita.svelte
+msgid "Uložit"
+msgstr "Save"
+
+#: src/components/RouteMap.svelte
+msgid "Start"
+msgstr "Start"
+
+#: src/components/RouteMap.svelte
+msgid "Cíl"
+msgstr "Finish"
+
+#: src/components/RouteMap.svelte
+msgid "Mapa trasy"
+msgstr "Route map"
+
+#: src/components/SettingsTabs.svelte
+#: src/components/Sidebar.svelte
+msgid "Nastavení"
+msgstr "Settings"
+
+#: src/components/Sidebar.svelte
+msgid "Podle systému"
+msgstr "System"
+
+#: src/components/Sidebar.svelte
+msgid "Světlý"
+msgstr "Light"
+
+#: src/components/Sidebar.svelte
+msgid "Tmavý"
+msgstr "Dark"
+
+#: src/components/Sidebar.svelte
+msgid "Menu"
+msgstr "Menu"
+
+#: src/components/Sidebar.svelte
+msgid "Hlavní menu"
+msgstr "Main menu"
+
+#: src/components/Sidebar.svelte
+msgid "Sportovec"
+msgstr "Athlete"
+
+#: src/components/Sidebar.svelte
+msgid "Zobrazený sportovec"
+msgstr "Displayed athlete"
+
+#: src/components/Sidebar.svelte
+msgid "Analýza"
+msgstr "Analysis"
+
+#: src/components/Sidebar.svelte
+msgid "Nabídka účtu"
+msgstr "Account menu"
+
+#: src/components/Sidebar.svelte
+msgid "Účet a spolupráce"
+msgstr "Account and coaching"
+
+#: src/components/Sidebar.svelte
+msgid "Vzhled"
+msgstr "Appearance"
+
+#: src/components/Sidebar.svelte
+msgid "Odhlásit"
+msgstr "Log out"
+
+#: src/components/StreamCharts.svelte
+#: src/routes/Aktivita.svelte
+msgid "Tempo"
+msgstr "Pace"
+
+#: src/components/StreamCharts.svelte
+#: src/routes/Aktivita.svelte
+msgid "Tep"
+msgstr "Heart rate"
+
+#: src/components/StreamCharts.svelte
+msgid "tep/min"
+msgstr "bpm"
+
+#: src/components/StreamCharts.svelte
+msgid "Výška"
+msgstr "Elevation"
+
+#: src/components/StreamCharts.svelte
+msgid "m n. m."
+msgstr "m a.s.l."
+
+#: src/components/StreamCharts.svelte
+msgid "Kadence"
+msgstr "Cadence"
+
+#: src/components/StreamCharts.svelte
+msgid "kr/min"
+msgstr "spm"
+
+#: src/components/StreamCharts.svelte
+#: src/components/VolumeChart.svelte
+#: src/routes/Aktivita.svelte
+msgid "průměr"
+msgstr "avg"
+
+#: src/components/StreamCharts.svelte
+msgid "nejrychleji"
+msgstr "fastest"
+
+#: src/components/StreamCharts.svelte
+#: src/routes/Aktivita.svelte
+msgid "max"
+msgstr "max"
+
+#: src/components/StreamCharts.svelte
+msgid "{nazev}: průměr {hodnota}"
+msgstr "{nazev}: average {hodnota}"
+
+#: src/components/TrendChart.svelte
+msgid "Zatím žádná data."
+msgstr "No data yet."
+
+#: src/components/VolumeChart.svelte
+msgid "{n} týden"
+msgid_plural "{n} týdny"
+msgstr[0] "{n} week"
+msgstr[1] "{n} weeks"
+
+#: src/components/VolumeChart.svelte
+msgid "Rok"
+msgstr "Year"
+
+#: src/components/VolumeChart.svelte
+#: src/routes/Prehled.svelte
+msgid "Kilometry po týdnech"
+msgstr "Kilometres per week"
+
+#: src/components/VolumeChart.svelte
+msgid "Období"
+msgstr "Period"
+
+#: src/components/VolumeChart.svelte
+msgid "Kilometry po týdnech, {n} týden, průměr {km} km"
+msgid_plural "Kilometry po týdnech, {n} týdny, průměr {km} km"
+msgstr[0] "Kilometres per week, {n} week, average {km} km"
+msgstr[1] "Kilometres per week, {n} weeks, average {km} km"
+
+#: src/components/VolumeChart.svelte
+msgid "Týden od {datum}"
+msgstr "Week of {datum}"
+
+#: src/components/VolumeChart.svelte
+msgid "{n} běh"
+msgid_plural "{n} běhy"
+msgstr[0] "{n} run"
+msgstr[1] "{n} runs"
+
+#: src/components/VolumeChart.svelte
+msgid "rozběhnutý týden"
+msgstr "week in progress"
+
+#: src/components/VolumeChart.svelte
+msgid "Týden od"
+msgstr "Week of"
+
+#: src/components/VolumeChart.svelte
+msgid "běhy"
+msgstr "runs"
+
+#: src/components/VolumeChart.svelte
+msgid "uběhnuto"
+msgstr "run"
+
+#: src/components/VolumeChart.svelte
+msgid "tento týden"
+msgstr "this week"
+
+#: src/lib/activity.ts
+msgid "Běh"
+msgstr "Run"
+
+#: src/lib/activity.ts
+msgid "Trailový běh"
+msgstr "Trail run"
+
+#: src/lib/activity.ts
+msgid "Běh na pásu"
+msgstr "Treadmill run"
+
+#: src/lib/activity.ts
+msgid "Dráha"
+msgstr "Track"
+
+#: src/lib/activity.ts
+msgid "Kolo"
+msgstr "Ride"
+
+#: src/lib/activity.ts
+msgid "Silniční kolo"
+msgstr "Road ride"
+
+#: src/lib/activity.ts
+msgid "Horské kolo"
+msgstr "Mountain bike"
+
+#: src/lib/activity.ts
+msgid "Kolo uvnitř"
+msgstr "Indoor ride"
+
+#: src/lib/activity.ts
+msgid "Plavání"
+msgstr "Swim"
+
+#: src/lib/activity.ts
+msgid "Bazén"
+msgstr "Pool swim"
+
+#: src/lib/activity.ts
+msgid "Volná voda"
+msgstr "Open water"
+
+#: src/lib/activity.ts
+msgid "Posilování"
+msgstr "Strength"
+
+#: src/lib/activity.ts
+msgid "Chůze"
+msgstr "Walk"
+
+#: src/lib/activity.ts
+msgid "Turistika"
+msgstr "Hike"
+
+#: src/lib/activity.ts
+msgid "Jiné"
+msgstr "Other"
+
+#: src/lib/format.ts
+msgid "{h} h {m} min"
+msgstr "{h} h {m} min"
+
+#: src/lib/format.ts
+msgid "{m} min"
+msgstr "{m} min"
+
+#: src/routes/Aktivita.svelte
+msgid "Smazat tuto ručně zapsanou aktivitu?"
+msgstr "Delete this manually entered activity?"
+
+#: src/routes/Aktivita.svelte
+#: src/routes/Zavody.svelte
+msgid "Vzdálenost"
+msgstr "Distance"
+
+#: src/routes/Aktivita.svelte
+msgid "Čas"
+msgstr "Time"
+
+#: src/routes/Aktivita.svelte
+msgid "Rychlost"
+msgstr "Speed"
+
+#: src/routes/Aktivita.svelte
+msgid "max {tep}"
+msgstr "max {tep}"
+
+#: src/routes/Aktivita.svelte
+msgid "Převýšení"
+msgstr "Elevation gain"
+
+#: src/routes/Aktivita.svelte
+msgid "Energie"
+msgstr "Energy"
+
+#: src/routes/Aktivita.svelte
+msgid "Aerobní efekt"
+msgstr "Aerobic effect"
+
+#: src/routes/Aktivita.svelte
+msgid "kopírování nejde"
+msgstr "copying is not possible"
+
+#: src/routes/Aktivita.svelte
+#: src/routes/Aktivity.svelte
+#: src/routes/NovaAktivita.svelte
+msgid "Aktivity"
+msgstr "Activities"
+
+#: src/routes/Aktivita.svelte
+msgid "Aktivita neexistuje."
+msgstr "The activity does not exist."
+
+#: src/routes/Aktivita.svelte
+msgid "Možná byla sloučena s jiným záznamem téže aktivity."
+msgstr "It may have been merged with another record of the same activity."
+
+#: src/routes/Aktivita.svelte
+msgid "Aktivitu se nepodařilo načíst: {chyba}"
+msgstr "Could not load the activity: {chyba}"
+
+#: src/routes/Aktivita.svelte
+msgid "Podle plánu"
+msgstr "As planned"
+
+#: src/routes/Aktivita.svelte
+msgid "Intervaly"
+msgstr "Intervals"
+
+#: src/routes/Aktivita.svelte
+msgid "úseky podle hodinek"
+msgstr "intervals from the watch"
+
+#: src/routes/Aktivita.svelte
+msgid "odhad podle tempa kol"
+msgstr "estimated from lap pace"
+
+#: src/routes/Aktivita.svelte
+#: src/routes/Prehled.svelte
+msgid "čas"
+msgstr "time"
+
+#: src/routes/Aktivita.svelte
+msgid "tempo"
+msgstr "pace"
+
+#: src/routes/Aktivita.svelte
+#: src/routes/Prehled.svelte
+msgid "tep"
+msgstr "HR"
+
+#: src/routes/Aktivita.svelte
+msgid "kadence"
+msgstr "cadence"
+
+#: src/routes/Aktivita.svelte
+msgid "Zápis do tabulky"
+msgstr "Sheet entry"
+
+#: src/routes/Aktivita.svelte
+msgid "Zápis intervalů do tabulky"
+msgstr "Interval entry for the sheet"
+
+#: src/routes/Aktivita.svelte
+msgid "Zkopírováno"
+msgstr "Copied"
+
+#: src/routes/Aktivita.svelte
+msgid "Kopírovat"
+msgstr "Copy"
+
+#: src/routes/Aktivita.svelte
+msgid "Zápis běhu do tabulky"
+msgstr "Run entry for the sheet"
+
+#: src/routes/Aktivita.svelte
+msgid "Zdroj k této aktivitě časovou řadu nedodal."
+msgstr "The source did not provide a time series for this activity."
+
+#: src/routes/Aktivita.svelte
+msgid "Mapa a grafy se ještě nestáhly, modul je doplňuje postupně."
+msgstr "The map and charts are not downloaded yet; the module fills them in gradually."
+
+#: src/routes/Aktivita.svelte
+msgid "Tepové zóny"
+msgstr "Heart rate zones"
+
+#: src/routes/Aktivita.svelte
+msgid "Zóny: {zdroj}"
+msgstr "Zones: {zdroj}"
+
+#: src/routes/Aktivita.svelte
+msgid "aerobní práh {tep}"
+msgstr "aerobic threshold {tep}"
+
+#: src/routes/Aktivita.svelte
+msgid "anaerobní práh {tep}"
+msgstr "anaerobic threshold {tep}"
+
+#: src/routes/Aktivita.svelte
+msgid "Zóny"
+msgstr "Zones"
+
+#: src/routes/Aktivita.svelte
+msgid "Zadat zóny z laktátového testu"
+msgstr "Enter zones from a lactate test"
+
+#: src/routes/Aktivita.svelte
+msgid "Kola"
+msgstr "Laps"
+
+#: src/routes/Aktivita.svelte
+msgid "rychlost"
+msgstr "speed"
+
+#: src/routes/Aktivita.svelte
+msgid "Ručně zapsaná aktivita."
+msgstr "Manually entered activity."
+
+#: src/routes/Aktivity.svelte
+msgid "{n} aktivita"
+msgid_plural "{n} aktivity"
+msgstr[0] "{n} activity"
+msgstr[1] "{n} activities"
+
+#: src/routes/Aktivity.svelte
+msgid "Hledat podle názvu"
+msgstr "Search by name"
+
+#: src/routes/Aktivity.svelte
+#: src/routes/NovaAktivita.svelte
+msgid "Zapsat aktivitu"
+msgstr "Add activity"
+
+#: src/routes/Aktivity.svelte
+msgid "Typ aktivity"
+msgstr "Activity type"
+
+#: src/routes/Aktivity.svelte
+msgid "Vše"
+msgstr "All"
+
+#: src/routes/Aktivity.svelte
+msgid "Aktivity se nepodařilo načíst: {chyba}"
+msgstr "Could not load activities: {chyba}"
+
+#: src/routes/Aktivity.svelte
+msgid "Nic tu není."
+msgstr "Nothing here."
+
+#: src/routes/Aktivity.svelte
+msgid "Zkus jiný filtr."
+msgstr "Try another filter."
+
+#: src/routes/Aktivity.svelte
+msgid "Aktivity se objeví po synchronizaci s Garminem."
+msgstr "Activities appear after syncing with Garmin."
+
+#: src/routes/Aktivity.svelte
+msgid "{tep} tep"
+msgstr "{tep} bpm"
+
+#: src/routes/Aktivity.svelte
+msgid "Stránky"
+msgstr "Pages"
+
+#: src/routes/Aktivity.svelte
+msgid "Novější"
+msgstr "Newer"
+
+#: src/routes/Aktivity.svelte
+msgid "Starší"
+msgstr "Older"
+
+#: src/routes/Kalendar.svelte
+msgid "Smazat blokaci?"
+msgstr "Delete this block?"
+
+#: src/routes/Kalendar.svelte
+#: src/routes/Prehled.svelte
+msgid "splněno"
+msgstr "done"
+
+#: src/routes/Kalendar.svelte
+msgid "bez aktivity"
+msgstr "no activity"
+
+#: src/routes/Kalendar.svelte
+msgid "vynecháno"
+msgstr "skipped"
+
+#: src/routes/Kalendar.svelte
+#: src/routes/Prehled.svelte
+msgid "volno"
+msgstr "rest"
+
+#: src/routes/Kalendar.svelte
+#: src/routes/Prehled.svelte
+msgid "naplánováno"
+msgstr "planned"
+
+#: src/routes/Kalendar.svelte
+msgid "upraveno"
+msgstr "modified"
+
+#: src/routes/Kalendar.svelte
+msgid "hotovo"
+msgstr "done"
+
+#: src/routes/Kalendar.svelte
+msgid "dovolená"
+msgstr "holiday"
+
+#: src/routes/Kalendar.svelte
+msgid "služebka"
+msgstr "business trip"
+
+#: src/routes/Kalendar.svelte
+msgid "nemoc"
+msgstr "illness"
+
+#: src/routes/Kalendar.svelte
+msgid "jiné"
+msgstr "other"
+
+#: src/routes/Kalendar.svelte
+#: src/routes/Prehled.svelte
+msgid "Kalendář"
+msgstr "Calendar"
+
+#: src/routes/Kalendar.svelte
+msgid "{km} km běhu"
+msgstr "{km} km run"
+
+#: src/routes/Kalendar.svelte
+#: src/routes/Prehled.svelte
+msgid "splněno {hotovo} z {n} tréninku"
+msgid_plural "splněno {hotovo} z {n} tréninků"
+msgstr[0] "{hotovo} of {n} workout done"
+msgstr[1] "{hotovo} of {n} workouts done"
+
+#: src/routes/Kalendar.svelte
+msgid "Měsíc"
+msgstr "Month"
+
+#: src/routes/Kalendar.svelte
+msgid "Předchozí měsíc"
+msgstr "Previous month"
+
+#: src/routes/Kalendar.svelte
+#: src/routes/Prehled.svelte
+msgid "Dnes"
+msgstr "Today"
+
+#: src/routes/Kalendar.svelte
+msgid "Další měsíc"
+msgstr "Next month"
+
+#: src/routes/Kalendar.svelte
+msgid "Kalendář se nepodařilo načíst: {chyba}"
+msgstr "Could not load the calendar: {chyba}"
+
+#: src/routes/Kalendar.svelte
+msgid "{n} trénink v příštích dvou týdnech není v hodinkách:"
+msgid_plural "{n} tréninky v příštích dvou týdnech nejsou v hodinkách:"
+msgstr[0] "{n} workout in the next two weeks is not on the watch:"
+msgstr[1] "{n} workouts in the next two weeks are not on the watch:"
+
+#: src/routes/Kalendar.svelte
+#: src/routes/Prehled.svelte
+msgid "Týden"
+msgstr "Week"
+
+#: src/routes/Kalendar.svelte
+msgid "Přidat trénink"
+msgstr "Add workout"
+
+#: src/routes/Kalendar.svelte
+msgid "Přidat trénink na {datum}"
+msgstr "Add workout on {datum}"
+
+#: src/routes/Kalendar.svelte
+msgid "není v hodinkách"
+msgstr "not on the watch"
+
+#: src/routes/Kalendar.svelte
+#: src/routes/Prehled.svelte
+msgid "ke kontrole"
+msgstr "to review"
+
+#: src/routes/Kalendar.svelte
+msgid "Trénink nejde převést: {duvod}"
+msgstr "The workout cannot be converted: {duvod}"
+
+#: src/routes/Kalendar.svelte
+msgid "V hodinkách: {nazev}"
+msgstr "On the watch: {nazev}"
+
+#: src/routes/Kalendar.svelte
+#: src/routes/Prehled.svelte
+msgid "v hodinkách"
+msgstr "on the watch"
+
+#: src/routes/Kalendar.svelte
+msgid "Splněno: {nazev}"
+msgstr "Done: {nazev}"
+
+#: src/routes/Kalendar.svelte
+msgid "V kalendáři Garminu: {nazev}"
+msgstr "In the Garmin calendar: {nazev}"
+
+#: src/routes/Kalendar.svelte
+msgid "V hodinkách:"
+msgstr "On the watch:"
+
+#: src/routes/Kalendar.svelte
+msgid "Plánované km podle převedených tréninků (odhad)"
+msgstr "Planned km from converted workouts (estimate)"
+
+#: src/routes/Kalendar.svelte
+msgid "plán"
+msgstr "plan"
+
+#: src/routes/Kalendar.svelte
+msgid "Splněno {hotovo} z {plan}"
+msgstr "Done {hotovo} of {plan}"
+
+#: src/routes/Kalendar.svelte
+msgid "Legenda"
+msgstr "Legend"
+
+#: src/routes/Kalendar.svelte
+msgid "minulý trénink bez aktivity"
+msgstr "past workout without an activity"
+
+#: src/routes/Kalendar.svelte
+msgid "v hodinkách (kalendář Garminu)"
+msgstr "on the watch (Garmin calendar)"
+
+#: src/routes/Kalendar.svelte
+msgid "v příštích dvou týdnech, ale v hodinkách chybí"
+msgstr "in the next two weeks but missing on the watch"
+
+#: src/routes/Kalendar.svelte
+msgid "Blokace"
+msgstr "Blocked days"
+
+#: src/routes/Kalendar.svelte
+msgid "Dovolená, služebka nebo nemoc. Dny v blokaci se v kalendáři zvýrazní."
+msgstr "Holiday, business trip or illness. Blocked days are highlighted in the calendar."
+
+#: src/routes/Kalendar.svelte
+msgid "Od"
+msgstr "From"
+
+#: src/routes/Kalendar.svelte
+msgid "Do"
+msgstr "To"
+
+#: src/routes/Kalendar.svelte
+msgid "Druh"
+msgstr "Kind"
+
+#: src/routes/Kalendar.svelte
+#: src/routes/Zavody.svelte
+msgid "Poznámka"
+msgstr "Note"
+
+#: src/routes/Kalendar.svelte
+msgid "Přidat blokaci"
+msgstr "Add block"
+
+#: src/routes/NotFound.svelte
+msgid "Stránka nenalezena"
+msgstr "Page not found"
+
+#: src/routes/NotFound.svelte
+msgid "Tahle stránka v nové aplikaci (zatím) není."
+msgstr "This page is not in the new app (yet)."
+
+#: src/routes/NotFound.svelte
+msgid "Zpět na přehled"
+msgstr "Back to overview"
+
+#: src/routes/NovaAktivita.svelte
+msgid "Pro trénink bez hodinek (posilovna, plavání v bazénu…). Aktivity z Garminu se zapisují samy."
+msgstr "For training without a watch (gym, pool swimming…). Activities from Garmin are added automatically."
+
+#: src/routes/NovaAktivita.svelte
+msgid "K zápisu aktivit nemáš oprávnění."
+msgstr "You are not allowed to add activities."
+
+#: src/routes/NovaAktivita.svelte
+#: src/routes/Zavody.svelte
+msgid "Datum"
+msgstr "Date"
+
+#: src/routes/NovaAktivita.svelte
+msgid "Čas (nepovinný)"
+msgstr "Time (optional)"
+
+#: src/routes/NovaAktivita.svelte
+msgid "Typ"
+msgstr "Type"
+
+#: src/routes/NovaAktivita.svelte
+msgid "Název (nepovinný)"
+msgstr "Name (optional)"
+
+#: src/routes/NovaAktivita.svelte
+msgid "podle typu"
+msgstr "by type"
+
+#: src/routes/NovaAktivita.svelte
+#: src/routes/Zavody.svelte
+msgid "Vzdálenost (km)"
+msgstr "Distance (km)"
+
+#: src/routes/NovaAktivita.svelte
+msgid "Doba"
+msgstr "Duration"
+
+#: src/routes/NovaAktivita.svelte
+msgid "45:00 nebo 1:05:00"
+msgstr "45:00 or 1:05:00"
+
+#: src/routes/NovaAktivita.svelte
+msgid "Průměrný tep"
+msgstr "Average HR"
+
+#: src/routes/NovaAktivita.svelte
+msgid "Maximální tep"
+msgstr "Max HR"
+
+#: src/routes/NovaAktivita.svelte
+msgid "Převýšení (m)"
+msgstr "Elevation gain (m)"
+
+#: src/routes/NovaAktivita.svelte
+msgid "Vyplň aspoň vzdálenost nebo dobu."
+msgstr "Fill in at least the distance or the duration."
+
 #: src/routes/Prehled.svelte
 msgid "Synchronizace proběhla."
 msgstr "Sync finished."
@@ -14,56 +841,12 @@ msgid "Synchronizace selhala: {chyba}"
 msgstr "Sync failed: {chyba}"
 
 #: src/routes/Prehled.svelte
-msgid "splněno"
-msgstr "done"
-
-#: src/routes/Prehled.svelte
 msgid "dnes"
 msgstr "today"
 
 #: src/routes/Prehled.svelte
 msgid "nesplněno"
 msgstr "missed"
-
-#: src/routes/Prehled.svelte
-msgid "volno"
-msgstr "rest"
-
-#: src/routes/Prehled.svelte
-msgid "naplánováno"
-msgstr "planned"
-
-#: src/routes/Prehled.svelte
-msgid "Běh"
-msgstr "Run"
-
-#: src/routes/Prehled.svelte
-msgid "Trail"
-msgstr "Trail"
-
-#: src/routes/Prehled.svelte
-msgid "Pás"
-msgstr "Treadmill"
-
-#: src/routes/Prehled.svelte
-msgid "Kolo"
-msgstr "Ride"
-
-#: src/routes/Prehled.svelte
-msgid "Plavání"
-msgstr "Swim"
-
-#: src/routes/Prehled.svelte
-msgid "Posilování"
-msgstr "Strength"
-
-#: src/routes/Prehled.svelte
-msgid "Chůze"
-msgstr "Walk"
-
-#: src/routes/Prehled.svelte
-msgid "Turistika"
-msgstr "Hike"
 
 #: src/routes/Prehled.svelte
 msgid "Přehled"
@@ -82,26 +865,14 @@ msgid "Do hodinek"
 msgstr "To the watch"
 
 #: src/routes/Prehled.svelte
-msgid "Kalendář"
-msgstr "Calendar"
-
-#: src/routes/Prehled.svelte
 msgid "Příštích 14 dní: {n} běh"
 msgid_plural "Příštích 14 dní: {n} běhy"
 msgstr[0] "Next 14 days: {n} run"
 msgstr[1] "Next 14 days: {n} runs"
 
 #: src/routes/Prehled.svelte
-msgid "v hodinkách"
-msgstr "on the watch"
-
-#: src/routes/Prehled.svelte
 msgid "nasucho připraveno"
 msgstr "prepared (dry run)"
-
-#: src/routes/Prehled.svelte
-msgid "ke kontrole"
-msgstr "to review"
 
 #: src/routes/Prehled.svelte
 msgid "Odesílání běží nasucho: Peaka jen ukazuje, co by poslala. Zapisovat začne s"
@@ -126,10 +897,6 @@ msgstr "Could not load the overview: {chyba}"
 #: src/routes/Prehled.svelte
 msgid "Načítám přehled"
 msgstr "Loading overview"
-
-#: src/routes/Prehled.svelte
-msgid "Dnes"
-msgstr "Today"
 
 #: src/routes/Prehled.svelte
 msgid "Dnes v plánu"
@@ -168,12 +935,6 @@ msgid "Tento týden"
 msgstr "This week"
 
 #: src/routes/Prehled.svelte
-msgid "splněno {hotovo} z {n} tréninku"
-msgid_plural "splněno {hotovo} z {n} tréninků"
-msgstr[0] "{hotovo} of {n} workout done"
-msgstr[1] "{hotovo} of {n} workouts done"
-
-#: src/routes/Prehled.svelte
 msgid "bez plánu na tento týden"
 msgstr "no plan this week"
 
@@ -194,6 +955,7 @@ msgid "o {cas} míň než minulý týden do dneška"
 msgstr "{cas} less than last week so far"
 
 #: src/routes/Prehled.svelte
+#: src/routes/Zavody.svelte
 msgid "den"
 msgid_plural "dny"
 msgstr[0] "day"
@@ -202,10 +964,6 @@ msgstr[1] "days"
 #: src/routes/Prehled.svelte
 msgid "cíl {cas}"
 msgstr "goal {cas}"
-
-#: src/routes/Prehled.svelte
-msgid "Týden"
-msgstr "Week"
 
 #: src/routes/Prehled.svelte
 msgid "Plán a skutečnost"
@@ -220,10 +978,6 @@ msgid "Objem"
 msgstr "Volume"
 
 #: src/routes/Prehled.svelte
-msgid "Kilometry po týdnech"
-msgstr "Kilometres per week"
-
-#: src/routes/Prehled.svelte
 msgid "Zatím žádné běhy. Klikni na Synchronizovat."
 msgstr "No runs yet. Click Sync."
 
@@ -236,14 +990,6 @@ msgid "Všechny aktivity"
 msgstr "All activities"
 
 #: src/routes/Prehled.svelte
-msgid "čas"
-msgstr "time"
-
-#: src/routes/Prehled.svelte
-msgid "tep"
-msgstr "HR"
-
-#: src/routes/Prehled.svelte
 msgid "podle plánu"
 msgstr "as planned"
 
@@ -254,6 +1000,78 @@ msgstr "unplanned"
 #: src/routes/Prehled.svelte
 msgid "Zatím žádné aktivity."
 msgstr "No activities yet."
+
+#: src/routes/Zavody.svelte
+msgid "z tabulky"
+msgstr "from the sheet"
+
+#: src/routes/Zavody.svelte
+msgid "ručně"
+msgstr "manual"
+
+#: src/routes/Zavody.svelte
+msgid "z Garminu"
+msgstr "from Garmin"
+
+#: src/routes/Zavody.svelte
+msgid "Smazat závod {nazev}?"
+msgstr "Delete race {nazev}?"
+
+#: src/routes/Zavody.svelte
+msgid "Závody"
+msgstr "Races"
+
+#: src/routes/Zavody.svelte
+msgid "Nadcházející a proběhlé závody. Berou se z kalendáře Garmin Connect, další jde zapsat tady. Jeden den = jeden závod."
+msgstr "Upcoming and past races. They come from the Garmin Connect calendar; you can add more here. One day = one race."
+
+#: src/routes/Zavody.svelte
+msgid "Závody nejdou načíst: {chyba}"
+msgstr "Could not load races: {chyba}"
+
+#: src/routes/Zavody.svelte
+msgid "Nadcházející"
+msgstr "Upcoming"
+
+#: src/routes/Zavody.svelte
+msgid "Žádný nadcházející závod."
+msgstr "No upcoming race."
+
+#: src/routes/Zavody.svelte
+msgid "Zapsat závod"
+msgstr "Add race"
+
+#: src/routes/Zavody.svelte
+msgid "Název"
+msgstr "Name"
+
+#: src/routes/Zavody.svelte
+msgid "např. Jarní desítka"
+msgstr "e.g. Spring 10K"
+
+#: src/routes/Zavody.svelte
+msgid "Cílový čas"
+msgstr "Goal time"
+
+#: src/routes/Zavody.svelte
+msgid "h:mm:ss"
+msgstr "h:mm:ss"
+
+#: src/routes/Zavody.svelte
+msgid "Zapsat"
+msgstr "Add"
+
+#: src/routes/Zavody.svelte
+msgid "Závody z Garminu (a z tabulky) se mění jen tam. Na den, kde už závod je, Peaka druhý nepřidá."
+msgstr "Races from Garmin (and the sheet) are changed only there. Peaka does not add a second race on a day that already has one."
+
+#: src/routes/Zavody.svelte
+msgid "Proběhlé"
+msgstr "Past"
+
+#: src/routes/Zavody.svelte
+msgid "Závod"
+msgstr "Race"
 
 #: src/routes/sprava/Ucet.svelte
 msgid "Jazyk"
@@ -270,3 +1088,8 @@ msgstr "Browser default"
 #: src/routes/sprava/Ucet.svelte
 msgid "rozpracováno"
 msgstr "in progress"
+
+#: src/routes/Zavody.svelte
+msgctxt "cílový čas"
+msgid "Cíl"
+msgstr "Goal"

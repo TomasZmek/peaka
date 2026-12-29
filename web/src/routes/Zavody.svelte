@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { locale } from '../lib/i18n.svelte';
+  import { locale, t, tc, tn } from '../lib/i18n.svelte';
   import { get, post, del, type NavItem } from '../lib/api';
   import PageLinks from '../components/PageLinks.svelte';
   import { link } from '../lib/router.svelte';
-  import { num, clock, dm, plural } from '../lib/format';
+  import { num, clock, dm } from '../lib/format';
 
   type Race = { id: string; date: string; name: string; distance_m: number | null; goal_s: number | null; note: string; source: string; manual: boolean; days: number | null };
   type Data = { upcoming: Race[]; past: Race[]; can_write: boolean };
@@ -23,7 +23,7 @@
   const dist = (m: number | null) => (m == null ? '–' : num(m / 1000, Math.abs(m / 1000 - Math.round(m / 1000)) < 0.05 ? 0 : 1) + ' km');
   const pace = (r: Race) => (r.goal_s && r.distance_m ? clock(r.goal_s / (r.distance_m / 1000)) + ' /km' : '');
   const longDate = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
-  const src = (s: string) => (s === 'sheet' ? 'z tabulky' : s === 'manual' ? 'ručně' : s === 'garmin-bridge' ? 'z Garminu' : s);
+  const src = (s: string) => (s === 'sheet' ? t('z tabulky') : s === 'manual' ? t('ručně') : s === 'garmin-bridge' ? t('z Garminu') : s);
 
   const empty = { date: '', name: '', distance_km: '', goal_time: '', note: '' };
   let f = $state({ ...empty });
@@ -44,7 +44,7 @@
     }
   }
   async function remove(r: Race) {
-    if (!confirm(`Smazat závod ${r.name}?`)) return;
+    if (!confirm(t('Smazat závod {nazev}?', { nazev: r.name }))) return;
     try {
       await del('/api/v1/zavody/' + encodeURIComponent(r.id));
       await load();
@@ -56,26 +56,26 @@
 
 <header class="head">
   <div>
-    <h1>Závody</h1>
-    <p class="muted">Nadcházející a proběhlé závody. Berou se z kalendáře Garmin Connect, další jde zapsat tady. Jeden den = jeden závod.</p>
+    <h1>{t('Závody')}</h1>
+    <p class="muted">{t('Nadcházející a proběhlé závody. Berou se z kalendáře Garmin Connect, další jde zapsat tady. Jeden den = jeden závod.')}</p>
   </div>
   <div class="tools"><PageLinks parent="/app/zavody" /></div>
 </header>
 
 {#if error}
-  <div class="card err">Závody nejdou načíst: {error}</div>
+  <div class="card err">{t('Závody nejdou načíst: {chyba}', { chyba: error })}</div>
 {:else if !data}
   <div class="card sk" aria-busy="true"></div>
 {:else}
   <section>
-    <h2>Nadcházející</h2>
+    <h2>{t('Nadcházející')}</h2>
     {#if data.upcoming.length}
       <ul class="races">
         {#each data.upcoming as r (r.id)}
           <li class="card race">
             <div class="count">
               <b>{r.days}</b>
-              <span>{plural(r.days ?? 0, ['den', 'dny', 'dní'])}</span>
+              <span>{tn('den', 'dny', r.days ?? 0)}</span>
             </div>
             <div class="info">
               <h3>{r.name}</h3>
@@ -84,45 +84,45 @@
             </div>
             <div class="goal">
               {#if r.goal_s}
-                <span class="label">Cíl</span>
+                <span class="label">{tc('cílový čas', 'Cíl')}</span>
                 <b>{clock(r.goal_s)}</b>
                 <span class="muted">{pace(r)}</span>
               {/if}
             </div>
             <div class="act">
               <span class="pill">{src(r.source)}</span>
-              {#if data.can_write && r.manual}<button class="link" onclick={() => remove(r)}>Smazat</button>{/if}
+              {#if data.can_write && r.manual}<button class="link" onclick={() => remove(r)}>{t('Smazat')}</button>{/if}
             </div>
           </li>
         {/each}
       </ul>
     {:else}
-      <div class="card empty muted">Žádný nadcházející závod.</div>
+      <div class="card empty muted">{t('Žádný nadcházející závod.')}</div>
     {/if}
   </section>
 
   {#if data.can_write}
     <section class="card">
-      <h2>Zapsat závod</h2>
+      <h2>{t('Zapsat závod')}</h2>
       <form class="add" onsubmit={add}>
-        <label>Datum<input type="date" bind:value={f.date} required /></label>
-        <label class="grow">Název<input bind:value={f.name} required maxlength="120" placeholder="např. Jarní desítka" /></label>
-        <label>Vzdálenost (km)<input class="short" inputmode="decimal" bind:value={f.distance_km} placeholder="10" /></label>
-        <label>Cílový čas<input class="short" bind:value={f.goal_time} placeholder="h:mm:ss" /></label>
-        <label class="full">Poznámka<input bind:value={f.note} maxlength="2000" /></label>
-        <button class="btn btn-primary" disabled={saving}>Zapsat</button>
+        <label>{t('Datum')}<input type="date" bind:value={f.date} required /></label>
+        <label class="grow">{t('Název')}<input bind:value={f.name} required maxlength="120" placeholder={t('např. Jarní desítka')} /></label>
+        <label>{t('Vzdálenost (km)')}<input class="short" inputmode="decimal" bind:value={f.distance_km} placeholder="10" /></label>
+        <label>{t('Cílový čas')}<input class="short" bind:value={f.goal_time} placeholder={t('h:mm:ss')} /></label>
+        <label class="full">{t('Poznámka')}<input bind:value={f.note} maxlength="2000" /></label>
+        <button class="btn btn-primary" disabled={saving}>{t('Zapsat')}</button>
       </form>
       {#if formError}<p class="err" role="alert">{formError}</p>{/if}
-      <p class="muted small">Závody z Garminu (a z tabulky) se mění jen tam. Na den, kde už závod je, Peaka druhý nepřidá.</p>
+      <p class="muted small">{t('Závody z Garminu (a z tabulky) se mění jen tam. Na den, kde už závod je, Peaka druhý nepřidá.')}</p>
     </section>
   {/if}
 
   {#if data.past.length}
     <section class="card">
-      <h2>Proběhlé</h2>
+      <h2>{t('Proběhlé')}</h2>
       <div class="scroll">
         <table>
-          <thead><tr><th>Datum</th><th>Závod</th><th class="num">Vzdálenost</th><th class="num">Cíl</th><th>Poznámka</th><th></th></tr></thead>
+          <thead><tr><th>{t('Datum')}</th><th>{t('Závod')}</th><th class="num">{t('Vzdálenost')}</th><th class="num">{tc('cílový čas', 'Cíl')}</th><th>{t('Poznámka')}</th><th></th></tr></thead>
           <tbody>
             {#each data.past as r (r.id)}
               <tr>
@@ -131,7 +131,7 @@
                 <td class="num">{dist(r.distance_m)}</td>
                 <td class="num">{r.goal_s ? clock(r.goal_s) : '–'}</td>
                 <td class="muted">{r.note}</td>
-                <td>{#if data.can_write && r.manual}<button class="link" onclick={() => remove(r)}>Smazat</button>{/if}</td>
+                <td>{#if data.can_write && r.manual}<button class="link" onclick={() => remove(r)}>{t('Smazat')}</button>{/if}</td>
               </tr>
             {/each}
           </tbody>
