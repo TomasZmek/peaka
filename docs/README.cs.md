@@ -1,0 +1,171 @@
+<div align="center">
+
+<img src="assets/logo.svg" width="72" height="72" alt="logo runlab">
+
+# runlab
+
+**Rychlé osobní tréninkové centrum pro běžce nad daty z Garminu, na vlastním serveru.**
+
+Aktivity, plán proti skutečnosti, vývoj výkonnosti a regenerace na jednom místě, na tvém NASu.
+Garmin Connect slouží jen jako zdroj dat a cesta k hodinkám.
+
+[![Testy](https://github.com/tomaszmek/runlab/actions/workflows/test.yml/badge.svg?branch=develop)](https://github.com/tomaszmek/runlab/actions/workflows/test.yml)
+[![Vydání](https://img.shields.io/github/v/release/tomaszmek/runlab?label=vydání)](https://github.com/tomaszmek/runlab/releases)
+![Platformy](https://img.shields.io/badge/docker-amd64%20%7C%20arm64-2496ED?logo=docker&logoColor=white)
+
+[English](../README.md) · **Česky**
+
+<img src="screenshots/dashboard.png" alt="Přehled runlabu: dnešní plán, km za týden, VO2max, zátěž a plán týdne proti skutečnosti" width="900">
+
+</div>
+
+> [!NOTE]
+> runlab je osobní projekt, rozhraní je česky. Nijak nesouvisí se společností Garmin.
+> Všechny snímky ukazují vymyšlená ukázková data.
+
+## Co umí
+
+**Trénink**
+- **Přehled:** dnešní plán, HRV, klidový tep a spánek, km za týden, čas v pohybu, VO2max, poměr zátěže
+  a odpočet do nejbližšího závodu.
+- **Aktivity:** rychlý seznam s filtry a hledáním. Detail má kola, intervaly podle hodinek, tepové zóny,
+  grafy a mapu trasy.
+- **Kalendář:** plán od trenérky vedle toho, co jsi opravdu odběhl, s týdenními součty a splněním.
+  Upozorní na tréninky, které jsou v plánu, ale ještě nejsou v hodinkách.
+- **Závody:** nadcházející a proběhlé závody z Garmin Connect a příprava na ně: cílové tempo, objem po týdnech
+  a dlouhé běhy proti délce závodu.
+
+**Analýza**
+- **Výkonnost:** predikce časů z Garminu, VO2max, tempo při stejném tepu a objem po měsících.
+- **Regenerace:** akutní a chronická zátěž (7/28 dní, TRIMP), HRV, klidový tep a spánek proti vlastnímu základu.
+- **Tepové zóny** z laktátového testu s historií: každá aktivita se počítá podle zón platných v její den.
+  Jde nahrát i PDF protokol z laboratoře.
+- **Složení těla** a **náklady na trénink**.
+
+**Plán do hodinek**
+- Import Google tabulky od trenérky (přes n8n): plán po dnech, tréninková tempa, závody, cesty a platby.
+- Zápisy jako `R2km, ABC 5min, 6x1km (@5:30) s p-2min, V2km` převede bez AI na strukturované tréninky.
+  Co nejde převést jednoznačně, může volitelně převést OpenAI, každý uživatel s vlastním klíčem.
+- Tréninky na příští dva týdny pošle do hodinek Garmin, s cíli tempa a tepu.
+  Ve výchozím stavu jen nanečisto (nasucho).
+
+**Lidé a přístup**
+- Víc sportovců, každý s vlastními daty a účtem Garmin.
+- **Trenér a sportovec** spolupracují po vzájemném schválení, trenér mezi sportovci přepíná v menu.
+- Role (správce, sportovec, trenér, jen čtení), druhý faktor (TOTP), API tokeny s oprávněními a audit.
+
+**Na dlouho**
+- Jedna malá binárka v Rustu a obyčejné soubory Parquet. Žádná SQL databáze na údržbu.
+- Moduly se zapínají a vypínají za běhu, jádro žádný modul nezná.
+- Světlý i tmavý vzhled, funguje i na telefonu.
+
+## Snímky obrazovky
+
+| | |
+|---|---|
+| <img src="screenshots/activities.png" alt="Seznam aktivit"> <br> **Aktivity**: seznam s filtry a součty | <img src="screenshots/activity.png" alt="Detail aktivity"> <br> **Detail aktivity**: souhrn, plán, grafy a zóny |
+| <img src="screenshots/calendar.png" alt="Kalendář"> <br> **Kalendář**: plán od trenérky proti skutečnosti | <img src="screenshots/progress.png" alt="Výkonnost"> <br> **Výkonnost**: predikce, VO2max, tempo při stejném tepu |
+| <img src="screenshots/readiness.png" alt="Regenerace"> <br> **Regenerace**: zátěž, HRV, klidový tep | <img src="screenshots/race-prep.png" alt="Příprava na závod"> <br> **Příprava na závod**: cílové tempo a objem |
+| <img src="screenshots/dashboard-dark.png" alt="Tmavý vzhled"> <br> **Tmavý vzhled** | <img src="screenshots/modules.png" alt="Moduly"> <br> **Nastavení**: moduly s vlastním nastavením |
+
+<p align="center"><img src="screenshots/mobile.png" alt="runlab na telefonu" width="280"></p>
+
+## Jak to funguje
+
+```
+hodinky ⇄ Garmin Connect ⇄ garmin-connect (Python most) ⇄ jádro runlab (Rust) ⇄ prohlížeč
+                                     ⇅                          │
+                                    n8n                Parquet soubory (/data)
+```
+
+| Část | Technologie | Úkol |
+|---|---|---|
+| `services/garmin-bridge/` | Python 3.12, [`garminconnect`](https://github.com/cyberjunky/python-garminconnect) | jediné přihlášení ke Garminu, tenký HTTP most pro runlab i n8n |
+| `crates/runlab-core/` | Rust, axum, Polars | jádro: úložiště, přihlášení, joby, JSON API; žádný modul nezná |
+| `crates/runlab-app/` | Rust, tokio | spustitelná aplikace: jádro + moduly |
+| `modules/*` | Rust | funkce: synchronizace s Garminem, mapa, import tabulky, výkonnost, regenerace, příprava na závod, převod plánu… |
+| `web/` | Svelte 5, Vite, TypeScript | webová aplikace pod `/app` nad `/api/v1` |
+
+Heslo ke Garminu se nikde neukládá: přihlásíš se jednou v kontejneru mostu a zůstane jen token.
+Písma, mapové dlaždice i knihovny servíruje sám runlab, prohlížeč s cizími servery nemluví.
+
+## Rychlé spuštění (Docker, NAS)
+
+Hotové obrazy pro **amd64** i **arm64** jsou na GitHub Container Registry:
+`ghcr.io/tomaszmek/runlab-core` a `ghcr.io/tomaszmek/runlab-garmin`.
+
+1. Zkopíruj na NAS [`deploy/docker-compose.yml`](../deploy/docker-compose.yml) a [`deploy/.env.example`](../deploy/.env.example)
+   (jako `.env`).
+2. V `.env` nastav `GARMIN_API_KEY` na náhodný klíč o délce aspoň 32 znaků (`openssl rand -hex 24`)
+   a složky pro token Garminu a data runlabu.
+3. Jednou `docker network create garmin-bridge`, pak `docker compose up -d`.
+4. Jednou se přihlas ke Garminu v kontejneru mostu a restartuj ho:
+   ```
+   docker exec -it garmin-connect /runtime/venv/bin/python /app/login.py
+   docker restart garmin-connect
+   ```
+5. Otevři `http://<nas>:8080`, zadej jednorázový kód z logu kontejneru `runlab`
+   (řádek `první spuštění … jednorázový kód: …`) a vytvoř správce.
+
+První synchronizace proběhne do minuty. Podrobný návod (Synology, Dockhand, náhrada stávajícího mostu,
+další sportovec): [deploy/README.md](../deploy/README.md).
+
+> [!IMPORTANT]
+> Port 8080 nech jen v domácí síti nebo za VPN. Pro přístup zvenku dej před runlab reverzní proxy s HTTPS.
+> Tajné hodnoty patří jen do `.env`, nikdy do compose souboru ani do gitu.
+
+### Hlavní nastavení
+
+| Proměnná | Výchozí | Význam |
+|---|---|---|
+| `RUNLAB_VERSION` | poslední vydání | verze obrazů; aktualizace = změnit a znovu nasadit |
+| `GARMIN_API_KEY` | (povinné) | sdílený klíč mostu, aspoň 32 znaků |
+| `SYNC_FROM` | před rokem | odkud stáhnout historii při první synchronizaci |
+| `GARMIN_PUSH` | `nasucho` | tréninky do hodinek: `vypnuto`, `nasucho` (jen ukáže, co by poslal), `zapisovat` |
+| `MAP_PROVIDER` | `osm` | mapy trasy: `osm`, nebo `seznam` (Mapy.com, potřebuje `MAPY_API_KEY`) |
+| `TZ` | `Europe/Prague` | časové pásmo |
+
+Většinu nastavení modulů jde měnit i ve webu (Nastavení → Moduly). Úplný seznam:
+[TECHNICAL.md](TECHNICAL.md#konfigurace-proměnné-prostředí).
+
+## Vývoj
+
+```
+# falešný Garmin most s vymyšlenými daty (MOCK_DEMO=1 = realistická ukázková data)
+pip install fastapi uvicorn
+(cd dev && uvicorn mock_garmin:app --port 8000) &
+
+# webová aplikace, pak server
+(cd web && npm ci && npm run build)
+RUNLAB_DATA=/tmp/runlab GARMIN_URL=http://127.0.0.1:8000 GARMIN_API_KEY=$(printf 'k%.0s' {1..40}) \
+  BIND=127.0.0.1:8080 cargo run -p runlab-app
+```
+
+Pro okamžité překreslení při úpravách spusť `npm run dev` ve `web/` proti běžícímu runlabu.
+
+Kontroly, které CI pouští na každý push:
+
+```
+cargo test --workspace && cargo clippy --workspace --all-targets -- -D warnings
+cd web && npm run check && npm run build
+cd services/garmin-bridge && python -m unittest -v
+scripts/check-modules.sh        # jádro ani modul nezávisí na jiném modulu
+```
+
+Snímky obrazovky z ukázkových dat obnoví `dev/screenshots.sh` (potřebuje Playwright pro Node).
+
+## Dokumentace
+
+| | |
+|---|---|
+| [TECHNICAL.md](TECHNICAL.md) | technický popis: endpointy mostu, úložiště, moduly, HTTP API, přístup, konfigurace |
+| [BLUEPRINT.md](BLUEPRINT.md) | cílová architektura: jádro a moduly |
+| [ROADMAP.md](ROADMAP.md) | co je na řadě |
+| [sheet-format.md](sheet-format.md) | formát Google tabulky od trenérky |
+| [releases/](releases) | poznámky k vydáním |
+
+## Poděkování
+
+- [python-garminconnect](https://github.com/cyberjunky/python-garminconnect) za přístup ke Garmin Connect.
+- Ikony [Lucide](https://lucide.dev) (ISC), mapy [Leaflet](https://leafletjs.com) s daty
+  [OpenStreetMap](https://www.openstreetmap.org/copyright), písma Inter a Space Grotesk.

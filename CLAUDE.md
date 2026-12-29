@@ -20,7 +20,9 @@ pip install fastapi uvicorn
 (cd dev && uvicorn mock_garmin:app --port 8000) &
 RUNLAB_DATA=/tmp/runlab GARMIN_URL=http://127.0.0.1:8000 GARMIN_API_KEY=$(printf 'k%.0s' {1..40}) BIND=127.0.0.1:8080 SYNC_FROM=2025-06-01 cargo run -p runlab-app
 ```
-Mock vrací vymyšlené aktivity a zdraví. Nové endpointy mostu doplňovat i do mocku.
+Mock vrací vymyšlené aktivity a zdraví (`MOCK_DEMO=1` = realistická ukázková data). Nové endpointy mostu doplňovat i do mocku.
+Snímky do README: `dev/screenshots.sh` (jen vymyšlená data).
+README je anglicky (`README.md`), česká verze `docs/README.cs.md`, technický popis `docs/TECHNICAL.md`; měnit obě verze README zároveň.
 Webová aplikace: `(cd web && npm ci && npm run build)` před `cargo run` (servíruje se z `web/dist` pod `/app`),
 nebo `npm run dev` ve `web/` proti běžícímu runlabu.
 
