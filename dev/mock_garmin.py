@@ -3,6 +3,7 @@
 Napodobuje services/garmin-bridge/server.py: Bearer klíč a odpovědi zabalené do {"data": …}.
 """
 import math
+import os
 import random
 from datetime import date, timedelta
 from fastapi import FastAPI, Request
@@ -24,9 +25,55 @@ async def wrap(request: Request, call_next):
     return JSONResponse({"data": json.loads(body)})
 
 
+# MOCK_DEMO=1: ukázková data pro snímky obrazovky (#204): týdenní rytmus, realistické názvy, kolo a posilování.
+# Bez něj názvy se znaky <, > a & (hlídají escapování).
+DEMO = os.environ.get("MOCK_DEMO") == "1"
+DEMO_KIND: dict[int, int] = {}  # id aktivity → druh kol (0 volný běh, 1 intervaly, 3 tempo)
+DEMO_WEEK = {  # den v týdnu → (typ, název, km, rychlost m/s, druh kol)
+    0: ("running", "Volný běh", (8, 10), (2.85, 3.0), 0),
+    1: ("cycling", "Kolo do práce", (14, 18), (6.2, 7.0), 0),
+    2: ("running", "Intervaly 6×1 km", (11, 12), (3.05, 3.2), 1),
+    3: ("strength_training", "Posilování", (0, 0), (0, 0), 0),
+    4: ("running", "Tempový běh", (9, 10), (3.1, 3.25), 3),
+    6: ("running", "Dlouhý běh", (14, 20), (2.75, 2.9), 0),
+}
+
+
+def demo_acts(s: date, e: date):
+    out, d = [], s
+    while d <= e:
+        n = (d - date(2025, 1, 1)).days
+        rnd = random.Random(n)
+        spec = DEMO_WEEK.get(d.weekday())
+        # občas volno: rytmus nepůsobí strojově
+        if spec and not (d.weekday() == 1 and n % 3 == 0) and not (d.weekday() == 3 and n % 2 == 0):
+            typ, name, (k0, k1), (s0, s1), kind = spec
+            aid = 9000000 + n
+            DEMO_KIND[aid] = kind
+            act = {"activityId": aid, "activityName": name, "startTimeLocal": f"{d} {'17:45' if d.weekday() in (1, 3) else '07:10'}:00",
+                   "activityType": {"typeKey": typ}, "calories": 300}
+            if typ == "strength_training":
+                act.update({"duration": 2700.0, "averageHR": rnd.randint(105, 120), "maxHR": 150})
+            else:
+                km = round(rnd.uniform(k0, k1), 1)
+                sp = rnd.uniform(s0, s1)
+                run = typ == "running"
+                act.update({"distance": km * 1000.0, "duration": km * 1000 / sp, "averageSpeed": sp,
+                            "averageHR": rnd.randint(138, 156) if run else rnd.randint(115, 130), "maxHR": rnd.randint(165, 178),
+                            "elevationGain": rnd.randint(30, 160), "calories": round(km * (68 if run else 25)),
+                            "aerobicTrainingEffect": round(rnd.uniform(2.6, 3.8), 1)})
+                if run:
+                    act["vO2MaxValue"] = round(49 + n / 150, 1)
+            out.append(act)
+        d += timedelta(days=1)
+    return out
+
+
 @app.get("/activities/by-date")
 def acts(start: str, end: str):
     s, e = date.fromisoformat(start), date.fromisoformat(end)
+    if DEMO:
+        return demo_acts(s, e)
     out, d, i = [], s, 0
     while d <= e:
         if d.weekday() in (0, 2, 4, 6):
@@ -83,11 +130,11 @@ def events(start: str, end: str):
     # vymyšlené závody v kalendáři Garminu (tvar podle /calendar-service/events)
     today = date.today()
     out = [
-        {"id": 31001, "eventName": "Vymyšlený půlmaraton", "date": str(today + timedelta(days=60)), "eventType": "running",
+        {"id": 31001, "eventName": "Jarní půlmaraton" if DEMO else "Vymyšlený půlmaraton", "date": str(today + timedelta(days=60)), "eventType": "running",
          "race": True, "location": "Praha",
          "completionTarget": {"value": 21.0975, "unit": "kilometer", "unitType": "distance"},
          "eventCustomization": {"customGoal": {"value": 6300.0, "unit": "second", "unitType": "time"}, "isPrimaryEvent": True}},
-        {"id": 31002, "eventName": "Vymyšlená desítka", "date": str(today + timedelta(days=20)), "eventType": "running",
+        {"id": 31002, "eventName": "Zimní desítka" if DEMO else "Vymyšlená desítka", "date": str(today + timedelta(days=20)), "eventType": "running",
          "race": True, "completionTarget": {"value": 10000, "unit": "meter", "unitType": "distance"}},
     ]
     return [e for e in out if start <= e["date"] <= end]
@@ -133,7 +180,7 @@ async def reschedule(sid: int, request: Request):
 def push_workout(wid: int):
     return {}
 @app.get("/wellness/hrv")
-def hrv(day: str): return {"hrvSummary": {"calendarDate": day, "lastNightAvg": random.randint(45, 75), "status": "BALANCED"}}
+def hrv(day: str): return {"hrvSummary": {"calendarDate": day, "lastNightAvg": random.randint(58, 68) if DEMO else random.randint(45, 75), "status": "BALANCED"}}
 @app.get("/wellness/rhr")
 def rhr(day: str): return {"allMetrics": {"metricsMap": {"WELLNESS_RESTING_HEART_RATE": [{"calendarDate": day, "value": random.randint(46, 54)}]}}}
 @app.get("/wellness/sleep")
@@ -156,10 +203,12 @@ def bb(start: str, end: str | None = None):
 @app.get("/activities/{aid}/splits")
 def splits(aid: int):
     rnd = random.Random(aid)
-    kind = aid % 3
-    if kind == 0 and aid % 2:  # tempový běh podle tréninku: rozklus, jeden úsek, výklus
+    kind = DEMO_KIND.get(aid, 0) if DEMO else aid % 3
+    if kind == 3 or (not DEMO and kind == 0 and aid % 2):  # tempový běh podle tréninku: rozklus, jeden úsek, výklus
         return {"lapDTOs": [lap(rnd, 0, 2000.0, rnd.uniform(2.4, 2.6), "WARMUP"), lap(rnd, 1, 6000.0, rnd.uniform(2.95, 3.1), "INTERVAL"),
                             lap(rnd, 2, 1000.0, rnd.uniform(2.3, 2.5), "COOLDOWN")]}
+    if kind == 0 and DEMO:  # volný běh v ukázce: rovnoměrná kola po kilometru
+        return {"lapDTOs": [lap(rnd, i, 1000.0, rnd.uniform(2.8, 2.92), "ACTIVE") for i in range(rnd.choice([8, 10, 14]))]}
     if kind == 0:  # volný běh: kola po kilometru bez struktury
         return {"lapDTOs": [lap(rnd, i, 1000.0, rnd.uniform(2.9, 3.5), "ACTIVE") for i in range(rnd.choice([6, 8, 10]))]}
     # intervaly 6x1 km s pauzou, před nimi 2 rovinky; u kind 2 bez typu úseku (starší kola, odhad podle tempa)
@@ -190,14 +239,23 @@ def details(aid: int):
     rnd = random.Random(aid)
     rows, dist, ele, hr = [], 0.0, 250.0, 110.0
     lat0, lon0 = 50.08 + rnd.uniform(-0.02, 0.02), 14.42 + rnd.uniform(-0.03, 0.03)  # vymyšlený okruh
+    sp, cad, slope = 2.9, 168.0, 0.0
     for t in range(0, 3000, 5):
-        sp = max(2.0, min(4.2, 3.2 + rnd.uniform(-0.4, 0.4)))
+        if DEMO:  # plynulé křivky: tempo a tep se mění pozvolna, tep sleduje tempo se zpožděním
+            sp = max(2.5, min(3.4, sp + rnd.uniform(-0.04, 0.04) + (2.95 - sp) * 0.02))
+            slope = max(-0.5, min(0.5, slope * 0.97 + rnd.uniform(-0.08, 0.08) + (250 - ele) * 0.0008))
+            ele += slope
+            hr += (118 + (sp - 2.5) * 45 + min(t, 900) / 900 * 12 - hr) * 0.03 + rnd.uniform(-0.6, 0.6)
+            cad += (160 + (sp - 2.5) * 18 - cad) * 0.1 + rnd.uniform(-0.8, 0.8)
+        else:
+            sp = max(2.0, min(4.2, 3.2 + rnd.uniform(-0.4, 0.4)))
+            ele += rnd.uniform(-1.5, 1.5)
+            hr = max(100.0, min(185.0, hr + rnd.uniform(-2, 2.6) if t < 2400 else hr + rnd.uniform(-1, 3)))
+            cad = rnd.randint(165, 180)
         dist += sp * 5
-        ele += rnd.uniform(-1.5, 1.5)
-        hr = max(100.0, min(185.0, hr + rnd.uniform(-2, 2.6) if t < 2400 else hr + rnd.uniform(-1, 3)))
         a = t / 3000 * 2 * math.pi
         lat, lon = lat0 + 0.012 * math.sin(a), lon0 + 0.02 * (1 - math.cos(a)) + 0.004 * math.sin(3 * a)
-        rows.append({"metrics": [float(t), round(hr), round(sp, 2), round(ele, 1), dist, rnd.randint(165, 180), lat, lon]})
+        rows.append({"metrics": [float(t), round(hr), round(sp, 2), round(ele, 1), dist, round(cad), lat, lon]})
     return {"metricDescriptors": [{"metricsIndex": 0, "key": "sumDuration"}, {"metricsIndex": 1, "key": "directHeartRate"},
                                   {"metricsIndex": 2, "key": "directSpeed"}, {"metricsIndex": 3, "key": "directElevation"},
                                   {"metricsIndex": 4, "key": "sumDistance"}, {"metricsIndex": 5, "key": "directRunCadence"},
