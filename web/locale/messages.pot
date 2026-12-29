@@ -1,0 +1,272 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: \n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/routes/Prehled.svelte
+msgid "Synchronizace proběhla."
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "Synchronizace selhala: {chyba}"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "splněno"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "dnes"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "nesplněno"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "volno"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "naplánováno"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "Běh"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "Trail"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "Pás"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "Kolo"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "Plavání"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "Posilování"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "Chůze"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "Turistika"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "Přehled"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "Synchronizuji…"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "Synchronizovat"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "Do hodinek"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "Kalendář"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "Příštích 14 dní: {n} běh"
+msgid_plural "Příštích 14 dní: {n} běhy"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/routes/Prehled.svelte
+msgid "v hodinkách"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "nasucho připraveno"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "ke kontrole"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "Odesílání běží nasucho: Peaka jen ukazuje, co by poslala. Zapisovat začne s"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "nepovedlo se odeslat"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "Všechny tréninky z plánu jsou převedené a v hodinkách."
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "Všechny tréninky z plánu jsou převedené."
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "Přehled se nepodařilo načíst: {chyba}"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "Načítám přehled"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "Dnes"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "Dnes v plánu"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "Hotovo: {aktivita}"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "Nic v plánu"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "Volný den, nebo plán ještě není v kalendáři."
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "HRV (7 dní)"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "Klidový tep"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "Spánek"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "Klíčová čísla"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "Tento týden"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "splněno {hotovo} z {n} tréninku"
+msgid_plural "splněno {hotovo} z {n} tréninků"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/routes/Prehled.svelte
+msgid "bez plánu na tento týden"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "Čas v pohybu"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "stejně jako minulý týden"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "o {cas} víc než minulý týden do dneška"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "o {cas} míň než minulý týden do dneška"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "den"
+msgid_plural "dny"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/routes/Prehled.svelte
+msgid "cíl {cas}"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "Týden"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "Plán a skutečnost"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "Aktivita"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "Objem"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "Kilometry po týdnech"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "Zatím žádné běhy. Klikni na Synchronizovat."
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "Poslední aktivity"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "Všechny aktivity"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "čas"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "tep"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "podle plánu"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "mimo plán"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "Zatím žádné aktivity."
+msgstr ""
+
+#: src/routes/sprava/Ucet.svelte
+msgid "Jazyk"
+msgstr ""
+
+#: src/routes/sprava/Ucet.svelte
+msgid "Jazyk rozhraní"
+msgstr ""
+
+#: src/routes/sprava/Ucet.svelte
+msgid "Podle prohlížeče"
+msgstr ""
+
+#: src/routes/sprava/Ucet.svelte
+msgid "rozpracováno"
+msgstr ""

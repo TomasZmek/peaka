@@ -6,14 +6,17 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "check": "node scripts/i18n.mjs check && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "i18n": "node scripts/i18n.mjs extract",
     "preview": "vite preview"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "@tsconfig/svelte": "^5.0.9",
+    "@types/gettext-parser": "^9.0.0",
     "@types/leaflet": "^1.9.23",
     "@types/node": "^22.20.8",
+    "gettext-parser": "^10.0.4",
     "svelte": "^5.63.0",
     "svelte-check": "^4.8.2",
     "typescript": "~5.9",

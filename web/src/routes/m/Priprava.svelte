@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { locale } from '../../lib/i18n.svelte';
   import { get } from '../../lib/api';
   import { link } from '../../lib/router.svelte';
   import { num, clock, dm } from '../../lib/format';
@@ -27,7 +28,7 @@
 
   const load = get<Data>('/m/race-prep/data');
   const dist = (m: number | null) => (m == null ? 'vzdálenost neuvedena' : num(m / 1000, Math.abs(m / 1000 - Math.round(m / 1000)) < 0.05 ? 0 : 1) + ' km');
-  const longDate = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString('cs-CZ', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const longDate = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   const diff = (p: Past) => (p.result_s != null && p.goal_s != null ? Math.round(p.result_s - p.goal_s) : null);
 </script>
 

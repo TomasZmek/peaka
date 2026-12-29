@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { locale } from '../../lib/i18n.svelte';
   import { get } from '../../lib/api';
   import SettingsTabs from '../../components/SettingsTabs.svelte';
 
@@ -13,7 +14,7 @@
     if (!events || !s) return events ?? [];
     return events.filter((e) => [e.user, e.ip, e.action, e.detail].some((x) => x.toLowerCase().includes(s)));
   });
-  const when = (ts: number) => new Date(ts * 1000).toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const when = (ts: number) => new Date(ts * 1000).toLocaleString(locale(), { day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
   const tone = (a: string) => (/selhal|zablok|neplatn|chyb/.test(a) ? 'bad' : /prihlas|login/.test(a) ? 'info' : '');
 </script>
 

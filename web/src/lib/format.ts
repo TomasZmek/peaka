@@ -1,6 +1,7 @@
-// Formátování čísel a dat pro češtinu.
+// Formátování čísel a dat podle jazyka rozhraní (#216).
+import { locale } from './i18n.svelte';
 
-const nf = (d: number) => new Intl.NumberFormat('cs-CZ', { minimumFractionDigits: d, maximumFractionDigits: d });
+const nf = (d: number) => new Intl.NumberFormat(locale(), { minimumFractionDigits: d, maximumFractionDigits: d });
 
 export function num(v: number | null | undefined, digits = 0): string {
   // + 0 převede -0 na 0, ať se neukazuje „-0“
@@ -50,20 +51,20 @@ function date(iso: string): Date {
 /** „Po 22.“ */
 export function dayShort(iso: string): string {
   const d = date(iso);
-  const wd = new Intl.DateTimeFormat('cs-CZ', { weekday: 'short' }).format(d);
+  const wd = new Intl.DateTimeFormat(locale(), { weekday: 'short' }).format(d);
   return `${wd.charAt(0).toUpperCase()}${wd.slice(1)} ${d.getDate()}.`;
 }
 
 /** „22. prosince“ */
 export function dayMonth(iso: string): string {
-  return new Intl.DateTimeFormat('cs-CZ', { day: 'numeric', month: 'long' }).format(date(iso));
+  return new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'long' }).format(date(iso));
 }
 
 /** „Ne 21. prosince · 7:30“ */
 export function when(start: string): string {
   const d = date(start);
   const t = start.length > 10 ? ` · ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}` : '';
-  return `${dayShort(start)} ${new Intl.DateTimeFormat('cs-CZ', { month: 'long' }).format(d)}${t}`;
+  return `${dayShort(start)} ${new Intl.DateTimeFormat(locale(), { month: 'long' }).format(d)}${t}`;
 }
 
 /** České tvary: plural(3, ['den', 'dny', 'dní']) → „dny“. */
@@ -84,5 +85,5 @@ export function dm(iso: string): string {
 /** Měsíc z „YYYY-MM“: „pro 26“ */
 export function monthShort(ym: string): string {
   const d = new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)) - 1, 1);
-  return new Intl.DateTimeFormat('cs-CZ', { month: 'short' }).format(d).replace('.', '') + ' ' + ym.slice(2, 4);
+  return new Intl.DateTimeFormat(locale(), { month: 'short' }).format(d).replace('.', '') + ' ' + ym.slice(2, 4);
 }

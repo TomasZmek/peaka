@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { locale } from '../lib/i18n.svelte';
   import { post, del } from '../lib/api';
   import type { CalPlan, EasyPace } from '../lib/types';
   import { duration, paceSec } from '../lib/format';
@@ -35,7 +36,7 @@
 
   const editable = $derived(!plan || plan.manual);
   const ps = $derived(plan?.workout?.push ?? null);
-  const fmtAt = (s: string | null) => (s ? new Date(s).toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) : '');
+  const fmtAt = (s: string | null) => (s ? new Date(s).toLocaleString(locale(), { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) : '');
   // kroky tréninku: odsazené řádky patří pod opakování nad nimi
   const steps = $derived.by(() => {
     const out: { line: string; sub: string[] }[] = [];
@@ -93,7 +94,7 @@
       <section class="wo" aria-label="Trénink do hodinek">
         {#if plan.workout.status === 'ok'}
           <h3>
-            {plan.workout.name}{#if plan.workout.km}<span class="muted">&nbsp;· cca {plan.workout.km.toLocaleString('cs-CZ')} km</span>{/if}{#if plan.workout.min}<span class="muted">&nbsp;· cca {duration(plan.workout.min * 60)}</span>{/if}
+            {plan.workout.name}{#if plan.workout.km}<span class="muted">&nbsp;· cca {plan.workout.km.toLocaleString(locale())} km</span>{/if}{#if plan.workout.min}<span class="muted">&nbsp;· cca {duration(plan.workout.min * 60)}</span>{/if}
           </h3>
           {#if easy}<p class="muted small">Odhad s volným tempem {paceSec(easy.sec_per_km)}/km ({easy.source}).</p>{/if}
           {#if ps}

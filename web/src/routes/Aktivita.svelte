@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { locale } from '../lib/i18n.svelte';
   import { get, del, ApiError } from '../lib/api';
   import { link, navigate } from '../lib/router.svelte';
   import { km, pace, duration, num, clock } from '../lib/format';
@@ -96,7 +97,7 @@
 
   function dateLong(start: string) {
     const dt = new Date(start.replace(' ', 'T'));
-    return dt.toLocaleDateString('cs-CZ', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + ' · ' + start.slice(11, 16);
+    return dt.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + ' · ' + start.slice(11, 16);
   }
 </script>
 

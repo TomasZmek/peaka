@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { locale } from '../../lib/i18n.svelte';
   import { get, post } from '../../lib/api';
   import SettingsTabs from '../../components/SettingsTabs.svelte';
   import { num } from '../../lib/format';
@@ -46,7 +47,7 @@
     if (min < 1) return 'právě teď';
     if (min < 60) return `před ${min} min`;
     if (min < 1440) return `před ${Math.round(min / 60)} h`;
-    return d.toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
+    return d.toLocaleString(locale(), { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
   };
   const resultClass = (r: string) => (r === 'ok' ? 'ok' : r === 'chyba' ? 'bad' : 'muted');
   const resultLabel = (r: string) => (r === 'ok' ? 'v pořádku' : r);

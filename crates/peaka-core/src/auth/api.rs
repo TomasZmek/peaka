@@ -22,6 +22,7 @@ pub(super) fn router(cx: Arc<Ctx>) -> Router {
         .route("/api/v1/ucet", get(account))
         .route("/api/v1/ucet/heslo", post(password))
         .route("/api/v1/ucet/2fa", post(twofa))
+        .route("/api/v1/ucet/jazyk", post(set_lang))
         .route("/api/v1/ucet/spoluprace", get(links).post(link_request))
         .route("/api/v1/ucet/spoluprace/{id}/prijmout", post(link_accept))
         .route("/api/v1/ucet/spoluprace/{id}", axum::routing::delete(link_remove))
@@ -70,6 +71,8 @@ struct Account {
     backup_left: usize,
     pending: Option<Pending>,
     min_password: usize,
+    /// Zvolený jazyk rozhraní; `None` = podle prohlížeče (#216).
+    lang: Option<String>,
     /// záložní kódy, jen v odpovědi na potvrzení druhého faktoru
     #[serde(skip_serializing_if = "Option::is_none")]
     backup_codes: Option<Vec<String>>,
@@ -98,6 +101,7 @@ fn account_data(cx: &Ctx, name: &str, role: Role) -> Account {
         backup_left: user.as_ref().map(|u| u.backup_left()).unwrap_or(0),
         pending,
         min_password: MIN_PASSWORD,
+        lang: user.as_ref().and_then(|u| u.lang.clone()),
         backup_codes: None,
     }
 }
@@ -130,6 +134,18 @@ async fn password(State(cx): State<Arc<Ctx>>, Json(v): Json<Value>) -> Response 
 }
 
 /// Druhý faktor: `{"action": "start" | "cancel" | "confirm" (+code) | "off" (+password)}`.
+/// Jazyk rozhraní (#216): `{"lang": "cs" | "en" | ""}`, prázdný = podle prohlížeče.
+async fn set_lang(State(cx): State<Arc<Ctx>>, Json(v): Json<Value>) -> Response {
+    let u = match session_user() {
+        Ok(u) => u,
+        Err(r) => return r,
+    };
+    match cx.set_lang(&u.name, s(&v, "lang")) {
+        Ok(()) => Json(account_data(&cx, &u.name, u.role)).into_response(),
+        Err(e) => bad(e),
+    }
+}
+
 async fn twofa(State(cx): State<Arc<Ctx>>, Json(v): Json<Value>) -> Response {
     let u = match session_user() {
         Ok(u) => u,

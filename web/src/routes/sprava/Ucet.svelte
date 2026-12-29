@@ -1,6 +1,7 @@
 <script lang="ts">
   import { get, post } from '../../lib/api';
   import Spoluprace from '../../components/Spoluprace.svelte';
+  import { LANGS, applyUserLang, t } from '../../lib/i18n.svelte';
 
   type Account = {
     name: string;
@@ -10,6 +11,7 @@
     backup_left: number;
     pending: { secret: string; qr_svg: string } | null;
     min_password: number;
+    lang: string | null;
     backup_codes?: string[];
   };
 
@@ -37,6 +39,18 @@
       pwMsg = (err as Error).message;
     } finally {
       busy = false;
+    }
+  }
+
+  let langMsg = $state('');
+  async function changeLang(e: Event) {
+    const lang = (e.currentTarget as HTMLSelectElement).value;
+    langMsg = '';
+    try {
+      a = await post<Account>('/api/v1/ucet/jazyk', { lang });
+      await applyUserLang(a.lang);
+    } catch (err) {
+      langMsg = (err as Error).message;
     }
   }
 
@@ -68,6 +82,20 @@
   <div class="card sk" aria-busy="true"></div>
 {:else}
   <p class="muted lead">Přihlášen jako <b>{a.name}</b> · {a.role_label}</p>
+
+  <section class="card">
+    <h2>{t('Jazyk')}</h2>
+    <label class="f lang">
+      {t('Jazyk rozhraní')}
+      <select class="input" name="lang" value={a.lang ?? ''} onchange={changeLang}>
+        <option value="">{t('Podle prohlížeče')}</option>
+        {#each LANGS as l (l.code)}
+          <option value={l.code}>{l.name}{l.complete ? '' : ` (${t('rozpracováno')})`}</option>
+        {/each}
+      </select>
+    </label>
+    {#if langMsg}<p class="msg-err small" role="alert">{langMsg}</p>{/if}
+  </section>
 
   <section class="card">
     <h2>Změna hesla</h2>
@@ -127,6 +155,9 @@
   }
   section {
     margin-bottom: var(--gap);
+  }
+  .lang {
+    max-width: 360px;
   }
   .stack {
     display: grid;

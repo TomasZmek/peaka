@@ -4,5 +4,7 @@ import '@fontsource/space-grotesk/600.css';
 import './app.css';
 import { mount } from 'svelte';
 import App from './App.svelte';
+import { initI18n } from './lib/i18n.svelte';
 
-mount(App, { target: document.getElementById('app')! });
+// jazyk rozhraní se načte před prvním vykreslením (#216)
+initI18n().finally(() => mount(App, { target: document.getElementById('app')! }));

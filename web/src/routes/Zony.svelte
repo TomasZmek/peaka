@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { locale } from '../lib/i18n.svelte';
   import { get, post, del, upload } from '../lib/api';
   import { num, clock } from '../lib/format';
   import type { Zones, ZoneSet, LactateStep } from '../lib/types';
@@ -26,7 +27,7 @@
 
   const colors = ['#94a3b8', '#38bdf8', '#22c55e', '#f59e0b', '#ef4444'];
   const pace = (kmh: number | null) => (kmh ? clock(3600 / kmh) + ' /km' : '');
-  const longDate = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString('cs-CZ', { day: 'numeric', month: 'long', year: 'numeric' });
+  const longDate = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' });
 
   // formulář: čísla jako text, ať jdou nechat prázdná
   type Form = { valid_from: string; from: string[]; max: string; lt1: string; lt2: string; lt1_speed: string; lt2_speed: string; note: string };

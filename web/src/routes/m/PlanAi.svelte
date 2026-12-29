@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { locale } from '../../lib/i18n.svelte';
   import { get, put, post, del } from '../../lib/api';
   import { dm } from '../../lib/format';
 
@@ -62,7 +63,7 @@
     busy = false;
   }
 
-  const saved = (t: number) => new Date(t * 1000).toLocaleDateString('cs-CZ');
+  const saved = (t: number) => new Date(t * 1000).toLocaleDateString(locale());
   const label = { ok: 'převedeno', review: 'ke kontrole', waiting: 'čeká' } as const;
 </script>
 

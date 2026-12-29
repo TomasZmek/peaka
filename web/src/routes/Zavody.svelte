@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { locale } from '../lib/i18n.svelte';
   import { get, post, del, type NavItem } from '../lib/api';
   import PageLinks from '../components/PageLinks.svelte';
   import { link } from '../lib/router.svelte';
@@ -21,7 +22,7 @@
 
   const dist = (m: number | null) => (m == null ? '–' : num(m / 1000, Math.abs(m / 1000 - Math.round(m / 1000)) < 0.05 ? 0 : 1) + ' km');
   const pace = (r: Race) => (r.goal_s && r.distance_m ? clock(r.goal_s / (r.distance_m / 1000)) + ' /km' : '');
-  const longDate = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString('cs-CZ', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
+  const longDate = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
   const src = (s: string) => (s === 'sheet' ? 'z tabulky' : s === 'manual' ? 'ručně' : s === 'garmin-bridge' ? 'z Garminu' : s);
 
   const empty = { date: '', name: '', distance_km: '', goal_time: '', note: '' };

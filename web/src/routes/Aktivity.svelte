@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { locale } from '../lib/i18n.svelte';
   import { get } from '../lib/api';
   import PageLinks from '../components/PageLinks.svelte';
   import { route, navigate, link } from '../lib/router.svelte';
@@ -43,7 +44,7 @@
 
   function dateLabel(start: string) {
     const d = new Date(start.replace(' ', 'T'));
-    return d.toLocaleDateString('cs-CZ', { weekday: 'short', day: 'numeric', month: 'numeric', year: 'numeric' });
+    return d.toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'numeric', year: 'numeric' });
   }
   const time = (start: string) => start.slice(11, 16);
   // u běhu tempo, jinde rychlost
