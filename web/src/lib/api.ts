@@ -2,7 +2,7 @@
 
 export type Me = { name: string; role: string; csrf: string; can: { sync: boolean; users: boolean; tokens: boolean }; athlete: number };
 /** Položka menu (#194): `stranka` = odkaz na stránce `parent` (Import souboru u Aktivit…), ne v menu. */
-export type NavItem = { label: string; href: string; group: 'hlavni' | 'analyza' | 'nastaveni' | 'stranka'; legacy: boolean; parent?: string };
+export type NavItem = { label: string; href: string; group: 'hlavni' | 'analyza' | 'nastaveni' | 'stranka'; legacy: boolean; parent?: string; icon: string };
 
 let csrf = '';
 

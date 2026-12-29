@@ -53,7 +53,7 @@ static MANIFEST: Manifest = Manifest {
         default: Some("ne"),
     }],
     permissions: &["sheet:read", "sheet:write"],
-    nav: &[NavEntry { label: "Tabulka", path: "", place: runlab_core::module::NavPlace::Analysis }],
+    nav: &[NavEntry { label: "Tabulka", path: "", place: runlab_core::module::NavPlace::Analysis, icon: "table-2" }],
     default_enabled: true,
 };
 
