@@ -1,4 +1,4 @@
-//! Jádro runlabu. Nezná žádný modul; moduly závisí na něm (docs/BLUEPRINT.md).
+//! Jádro Peaky. Nezná žádný modul; moduly závisí na něm (docs/BLUEPRINT.md).
 pub mod activities;
 pub mod activity_api;
 pub mod api;

@@ -264,7 +264,7 @@ async fn file(dir: &Path, rel: &str) -> Response {
             r
         }
         Err(_) if rel == "index.html" => {
-            (StatusCode::SERVICE_UNAVAILABLE, "webová aplikace není sestavená (adresář RUNLAB_WEB)").into_response()
+            (StatusCode::SERVICE_UNAVAILABLE, "webová aplikace není sestavená (adresář PEAKA_WEB)").into_response()
         }
         Err(_) => StatusCode::NOT_FOUND.into_response(),
     }
@@ -274,7 +274,7 @@ async fn file(dir: &Path, rel: &str) -> Response {
 mod tests {
     #[test]
     fn menu_podle_mista() {
-        let dir = std::env::temp_dir().join(format!("runlab-nav-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("peaka-nav-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let rt = crate::runtime::Runtime::new(crate::store::Store::open(&dir).unwrap(), vec![]).unwrap();
         let items = super::nav(&rt);
@@ -328,7 +328,7 @@ mod tests {
 
     #[tokio::test]
     async fn servirovani_buildu() {
-        let dir = std::env::temp_dir().join(format!("runlab-web-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("peaka-web-{}", std::process::id()));
         std::fs::create_dir_all(dir.join("assets")).unwrap();
         std::fs::write(dir.join("index.html"), "<html>app</html>").unwrap();
         std::fs::write(dir.join("assets/a.js"), "x").unwrap();

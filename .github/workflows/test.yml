@@ -73,9 +73,9 @@ jobs:
         run: cargo clippy --workspace --all-targets -- -D warnings
       # docs/BLUEPRINT.md kap. 7.4: jádro funguje bez modulů, moduly na sobě nezávisí
       - name: Jádro samotné
-        run: cargo test -p runlab-core
+        run: cargo test -p peaka-core
       - name: Aplikace bez modulů
-        run: cargo clippy -p runlab-app --no-default-features --all-targets -- -D warnings
+        run: cargo clippy -p peaka-app --no-default-features --all-targets -- -D warnings
       - name: Nezávislost modulů
         run: scripts/check-modules.sh
 

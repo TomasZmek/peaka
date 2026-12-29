@@ -12,7 +12,7 @@ use axum::{
 };
 use chrono::{Datelike, Local, NaiveDate};
 use polars::prelude::*;
-use runlab_core::{
+use peaka_core::{
     audit::audit,
     module::{Capability, Manifest, Module, NavEntry},
     runtime::Runtime,
@@ -34,7 +34,7 @@ static MANIFEST: Manifest = Manifest {
     capabilities: &[Capability::View],
     config: &[],
     permissions: &["costs:read", "costs:write"],
-    nav: &[NavEntry { label: "Náklady", path: "", place: runlab_core::module::NavPlace::Analysis, icon: "wallet" }],
+    nav: &[NavEntry { label: "Náklady", path: "", place: peaka_core::module::NavPlace::Analysis, icon: "wallet" }],
     default_enabled: true,
 };
 
@@ -244,7 +244,7 @@ pub fn data(ex: &[Expense], year: Option<i32>, this_year: i32) -> Data {
             })
             .collect(),
         manual_categories: MANUAL_CATEGORIES.iter().map(|c| (*c, label(c))).collect(),
-        can_write: runlab_core::auth::may("costs:write"),
+        can_write: peaka_core::auth::may("costs:write"),
     }
 }
 
@@ -313,10 +313,10 @@ impl Module for Costs {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use runlab_core::store::Store;
+    use peaka_core::store::Store;
 
     fn rt(name: &str) -> (Arc<Runtime>, std::path::PathBuf) {
-        let dir = std::env::temp_dir().join(format!("runlab-costs-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("peaka-costs-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let rt = Runtime::with_env(Store::open(&dir).unwrap(), vec![Arc::new(Costs)], Box::new(|_| None)).unwrap();
         (rt, dir)

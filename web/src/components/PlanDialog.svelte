@@ -113,7 +113,7 @@
           </ol>
         {:else}
           <p class="warn">⚠ Ke kontrole: {plan.workout.reason}</p>
-          <p class="small muted">Runlab tenhle zápis nepřevede na kroky, do hodinek ho nepošle.</p>
+          <p class="small muted">Peaka tenhle zápis nepřevede na kroky, do hodinek ho nepošle.</p>
         {/if}
       </section>
     {/if}

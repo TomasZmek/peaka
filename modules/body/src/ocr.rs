@@ -1,4 +1,4 @@
-//! OCR protokolu složení těla (#112) přes Tesseract (příkaz `tesseract` v obrazu runlab).
+//! OCR protokolu složení těla (#112) přes Tesseract (příkaz `tesseract` v obrazu Peaka).
 //!
 //! Protokol ioi 353 má pevné rozložení, takže každé pole má své místo na stránce (souřadnice
 //! v šabloně 794 × 1123 bodů, přepočtené na velikost obrázku). Hodnota se bere z rozpoznaných
@@ -127,7 +127,7 @@ impl Drop for Tmp {
 fn tmp_png(img: &GrayImage) -> Result<Tmp> {
     static SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
     let n = SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-    let p = std::env::temp_dir().join(format!("runlab-ocr-{}-{n}.png", std::process::id()));
+    let p = std::env::temp_dir().join(format!("peaka-ocr-{}-{n}.png", std::process::id()));
     img.save(&p).context("dočasný obrázek pro OCR")?;
     Ok(Tmp(p))
 }

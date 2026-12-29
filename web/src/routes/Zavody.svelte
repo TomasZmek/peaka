@@ -112,7 +112,7 @@
         <button class="btn btn-primary" disabled={saving}>Zapsat</button>
       </form>
       {#if formError}<p class="err" role="alert">{formError}</p>{/if}
-      <p class="muted small">Závody z Garminu (a z tabulky) se mění jen tam. Na den, kde už závod je, runlab druhý nepřidá.</p>
+      <p class="muted small">Závody z Garminu (a z tabulky) se mění jen tam. Na den, kde už závod je, Peaka druhý nepřidá.</p>
     </section>
   {/if}
 

@@ -282,7 +282,7 @@ struct Session {
     created: i64,
 }
 
-/// JSON soubor s cache podle času změny: změnu z jiného procesu (`runlab admin …`) hned uvidíme.
+/// JSON soubor s cache podle času změny: změnu z jiného procesu (`peaka admin …`) hned uvidíme.
 struct JsonFile<T> {
     path: PathBuf,
     cache: Mutex<(Option<SystemTime>, T)>,
@@ -632,7 +632,7 @@ impl Auth {
         self.drop_sessions(name)
     }
 
-    /// Vygeneruje nové heslo (pro `runlab admin reset-password` a správce na webu) a vrátí ho.
+    /// Vygeneruje nové heslo (pro `peaka admin reset-password` a správce na webu) a vrátí ho.
     pub fn reset_password(&self, name: &str) -> Result<String> {
         let pw = random_readable(16);
         self.set_password(name, &pw)?;
@@ -1151,14 +1151,14 @@ fn setup_form(msg: Option<&str>) -> Html<String> {
     auth_page(
         "První spuštění",
         format!(
-            "<h1>Vítej v runlabu</h1><p class=\"lead\">První spuštění: vytvoř účet správce.</p>{msg}\
+            "<h1>Vítej v aplikaci Peaka</h1><p class=\"lead\">První spuštění: vytvoř účet správce.</p>{msg}\
              <form method=\"post\" action=\"/prvni-spusteni\">\
              <label>Jednorázový kód<input name=\"code\" autocomplete=\"off\" autocapitalize=\"none\" autofocus required></label>\
              <label>Jméno<input name=\"name\" autocomplete=\"username\" autocapitalize=\"none\" required></label>\
              <label>Heslo (aspoň {MIN_PASSWORD} znaků)<input name=\"password\" type=\"password\" autocomplete=\"new-password\" minlength=\"{MIN_PASSWORD}\" required></label>\
              <label>Heslo znovu<input name=\"password2\" type=\"password\" autocomplete=\"new-password\" required></label>\
              <button>Vytvořit správce</button></form>\
-             <p class=\"hint\">Kód najdeš v logu kontejneru <code>runlab</code> (řádek „jednorázový kód“).</p>"
+             <p class=\"hint\">Kód najdeš v logu kontejneru <code>peaka</code> (řádek „jednorázový kód“).</p>"
         ),
     )
 }

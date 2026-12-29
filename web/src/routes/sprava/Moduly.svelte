@@ -67,7 +67,7 @@
 <SettingsTabs />
 
 <h1>Moduly</h1>
-<p class="muted lead">Co runlab umí navíc. Vypnutý modul nic nedělá a z menu zmizí; data mu zůstanou.</p>
+<p class="muted lead">Co Peaka umí navíc. Vypnutý modul nic nedělá a z menu zmizí; data mu zůstanou.</p>
 
 {#if error}
   <div class="card err">Moduly nejdou načíst: {error}</div>

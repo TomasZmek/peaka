@@ -1,11 +1,11 @@
 [package]
-name = "runlab-mod-fit-import"
+name = "peaka-mod-fit-import"
 description = "Modul: nahrání aktivity ze souboru FIT (hodinky) nebo GPX (trasa) bez Garmin účtu."
 version.workspace = true
 edition.workspace = true
 
 [dependencies]
-runlab-core.workspace = true
+peaka-core.workspace = true
 axum.workspace = true
 chrono.workspace = true
 anyhow.workspace = true

@@ -115,7 +115,7 @@ mod tests {
 
     #[test]
     fn ulozeni_a_smazani() {
-        let dir = std::env::temp_dir().join(format!("runlab-secrets-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("peaka-secrets-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let s = Secrets::new(&dir);
         assert_eq!(s.get("a", "k").unwrap(), None);

@@ -1,14 +1,14 @@
-//! Odeslání tréninků z runlabu do kalendáře Garminu a do hodinek (#106).
+//! Odeslání tréninků z Peaky do kalendáře Garminu a do hodinek (#106).
 //!
 //! Bere převedené tréninky (`workouts`, modul `plan-parser`) k běžeckým položkám plánu od zítřka
-//! na 13 dní, převede je na JSON tréninku Garminu (cíle tempa, cíle tepu podle zón z runlabu)
+//! na 13 dní, převede je na JSON tréninku Garminu (cíle tempa, cíle tepu podle zón z Peaky)
 //! a porovná s kalendářem Garminu. Každý odeslaný trénink nese v popisu značku
 //! `#r <id plánu>.<otisk>.<datum>` (stejný tvar jako dosavadní workflow v n8n): podle ní se pozná,
 //! co je beze změny, co přepsat a co přesunout. Trénink, který tam dřív poslalo n8n, se převezme
 //! (stejný den a buď jeho značka, nebo popis = text plánu), takže nevznikne duplicita. Nic se nemaže.
 //! Režim `nasucho` jen spočítá akce, `zapisovat` je provede.
 use anyhow::{bail, Result};
-use runlab_core::{
+use peaka_core::{
     watch_api::Zone,
     workout::{Approx, End, Kind, Step, Workout},
 };
@@ -265,7 +265,7 @@ pub fn parse_marker(desc: &str) -> Option<(String, String, String)> {
     Some((hash(key), String::new(), d.to_string()))
 }
 
-/// Popis bez značky (text plánu, jak ho tam zapsal runlab nebo n8n).
+/// Popis bez značky (text plánu, jak ho tam zapsala Peaka nebo n8n).
 fn plain(desc: &str) -> &str {
     let end = desc.find("#r ").or_else(|| desc.find("[radka:")).unwrap_or(desc.len());
     desc[..end].trim()

@@ -1,8 +1,8 @@
 //! Modul `plan-ai` (#30): převod běhů z plánu, které lokální parser (`plan-parser`) nepřevedl,
 //! přes OpenAI s vynuceným JSON schématem. Náhrada převodu, který dělalo GPT-4o v n8n.
 //!
-//! Bez klíče nic nedělá. Klíč k OpenAI si zadá uživatel ve webu (`/app/m/plan-ai`); runlab ho
-//! ověří a uloží k uživateli mezi osobní tajné hodnoty (`runlab_core::secrets`, soubor
+//! Bez klíče nic nedělá. Klíč k OpenAI si zadá uživatel ve webu (`/app/m/plan-ai`); Peaka ho
+//! ověří a uloží k uživateli mezi osobní tajné hodnoty (`peaka_core::secrets`, soubor
 //! `auth/secrets.json` v datovém volume). Z prostředí ani z nastavení modulu se klíč nebere.
 //! Do modelu jde jen text plánu. Výsledek se zapíše do `workouts` se zdrojem `plan-ai`;
 //! kalendář i odeslání do hodinek ho vezmou místo záznamu „ke kontrole“ od parseru.
@@ -20,7 +20,7 @@ use axum::{
 };
 use chrono::{Duration, Local};
 use polars::prelude::*;
-use runlab_core::{
+use peaka_core::{
     audit::audit,
     auth,
     jobs::{self, BoxFuture, Event, JobOutcome, JobSpec, RunResult},
@@ -53,7 +53,7 @@ static MANIFEST: Manifest = Manifest {
     capabilities: &[Capability::PlanTransformer],
     config: &[ConfigField { key: "model", label: "Model OpenAI", env: "OPENAI_MODEL", secret: false, required: false, default: Some(DEFAULT_MODEL) }],
     permissions: &["plan-ai:read", "plan-ai:write"],
-    nav: &[runlab_core::module::NavEntry { label: "AI převod", path: "", place: runlab_core::module::NavPlace::Page("/kalendar"), icon: "sparkles" }],
+    nav: &[peaka_core::module::NavEntry { label: "AI převod", path: "", place: peaka_core::module::NavPlace::Page("/kalendar"), icon: "sparkles" }],
     default_enabled: true,
 };
 
@@ -442,7 +442,7 @@ impl Module for PlanAi {
 mod tests {
     use super::*;
     use axum::routing::post;
-    use runlab_core::store::Store;
+    use peaka_core::store::Store;
     use std::sync::atomic::{AtomicUsize, Ordering};
 
     static CALLS: AtomicUsize = AtomicUsize::new(0);
@@ -473,7 +473,7 @@ mod tests {
 
     #[tokio::test]
     async fn prevod_jen_s_klicem() {
-        let dir = std::env::temp_dir().join(format!("runlab-plan-ai-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("peaka-plan-ai-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let base = fake().await;
         let rt = Runtime::with_env(Store::open(&dir).unwrap(), vec![Arc::new(PlanAi::with_base(&base))], Box::new(|_| None)).unwrap();
@@ -518,7 +518,7 @@ mod tests {
         assert_eq!(d.items[0].lines, ["jiné 30 min (Z2)"]);
         assert_eq!(d.items[1].reason, "AI: dvě varianty");
         // kalendář vezme výsledek AI místo „ke kontrole“
-        let chosen = runlab_core::workout::chosen_rows(&col_str(&w, "plan_entry_id"), &col_str(&w, "source"), &col_str(&w, "status"));
+        let chosen = peaka_core::workout::chosen_rows(&col_str(&w, "plan_entry_id"), &col_str(&w, "source"), &col_str(&w, "status"));
         assert!(chosen.iter().any(|&i| col_str(&w, "source")[i] == ID && col_str(&w, "status")[i] == "ok"));
 
         // stejný text se znovu neposílá

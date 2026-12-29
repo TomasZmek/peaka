@@ -1,27 +1,27 @@
 <div align="center">
 
-<img src="assets/logo.svg" width="72" height="72" alt="logo runlab">
+<img src="assets/logo.svg" width="72" height="72" alt="logo Peaka">
 
-# runlab
+# Peaka
 
 **Rychlé osobní tréninkové centrum pro běžce nad daty z Garminu, na vlastním serveru.**
 
 Aktivity, plán proti skutečnosti, vývoj výkonnosti a regenerace na jednom místě, na tvém NASu.
 Garmin Connect slouží jen jako zdroj dat a cesta k hodinkám.
 
-[![Testy](https://github.com/tomaszmek/runlab/actions/workflows/test.yml/badge.svg?branch=develop)](https://github.com/tomaszmek/runlab/actions/workflows/test.yml)
-[![Vydání](https://img.shields.io/github/v/release/tomaszmek/runlab?label=vydání)](https://github.com/tomaszmek/runlab/releases)
+[![Testy](https://github.com/tomaszmek/peaka/actions/workflows/test.yml/badge.svg?branch=develop)](https://github.com/tomaszmek/peaka/actions/workflows/test.yml)
+[![Vydání](https://img.shields.io/github/v/release/tomaszmek/peaka?label=vydání)](https://github.com/tomaszmek/peaka/releases)
 ![Platformy](https://img.shields.io/badge/docker-amd64%20%7C%20arm64-2496ED?logo=docker&logoColor=white)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-green)](../LICENSE)
 
 [English](../README.md) · **Česky**
 
-<img src="screenshots/dashboard.png" alt="Přehled runlabu: dnešní plán, km za týden, VO2max, zátěž a plán týdne proti skutečnosti" width="900">
+<img src="screenshots/dashboard.png" alt="Přehled Peaky: dnešní plán, km za týden, VO2max, zátěž a plán týdne proti skutečnosti" width="900">
 
 </div>
 
 > [!NOTE]
-> runlab je osobní projekt, rozhraní je česky. Nijak nesouvisí se společností Garmin.
+> Peaka je osobní projekt, rozhraní je česky. Nijak nesouvisí se společností Garmin.
 > Všechny snímky ukazují vymyšlená ukázková data.
 
 ## Co umí
@@ -69,57 +69,57 @@ Garmin Connect slouží jen jako zdroj dat a cesta k hodinkám.
 | <img src="screenshots/readiness.png" alt="Regenerace"> <br> **Regenerace**: zátěž, HRV, klidový tep | <img src="screenshots/race-prep.png" alt="Příprava na závod"> <br> **Příprava na závod**: cílové tempo a objem |
 | <img src="screenshots/dashboard-dark.png" alt="Tmavý vzhled"> <br> **Tmavý vzhled** | <img src="screenshots/modules.png" alt="Moduly"> <br> **Nastavení**: moduly s vlastním nastavením |
 
-<p align="center"><img src="screenshots/mobile.png" alt="runlab na telefonu" width="280"></p>
+<p align="center"><img src="screenshots/mobile.png" alt="Peaka na telefonu" width="280"></p>
 
 ## Jak to funguje
 
 ```
-hodinky ⇄ Garmin Connect ⇄ garmin-connect (Python most) ⇄ jádro runlab (Rust) ⇄ prohlížeč
+hodinky ⇄ Garmin Connect ⇄ garmin-connect (Python most) ⇄ jádro Peaky (Rust) ⇄ prohlížeč
                                      ⇅                          │
                                     n8n                Parquet soubory (/data)
 ```
 
 | Část | Technologie | Úkol |
 |---|---|---|
-| `services/garmin-bridge/` | Python 3.12, [`garminconnect`](https://github.com/cyberjunky/python-garminconnect) | jediné přihlášení ke Garminu, tenký HTTP most pro runlab i n8n |
-| `crates/runlab-core/` | Rust, axum, Polars | jádro: úložiště, přihlášení, joby, JSON API; žádný modul nezná |
-| `crates/runlab-app/` | Rust, tokio | spustitelná aplikace: jádro + moduly |
+| `services/garmin-bridge/` | Python 3.12, [`garminconnect`](https://github.com/cyberjunky/python-garminconnect) | jediné přihlášení ke Garminu, tenký HTTP most pro Peaku i n8n |
+| `crates/peaka-core/` | Rust, axum, Polars | jádro: úložiště, přihlášení, joby, JSON API; žádný modul nezná |
+| `crates/peaka-app/` | Rust, tokio | spustitelná aplikace: jádro + moduly |
 | `modules/*` | Rust | funkce: synchronizace s Garminem, mapa, import tabulky, výkonnost, regenerace, příprava na závod, převod plánu… |
 | `web/` | Svelte 5, Vite, TypeScript | webová aplikace pod `/app` nad `/api/v1` |
 
 Heslo ke Garminu se nikde neukládá: přihlásíš se jednou v kontejneru mostu a zůstane jen token.
-Písma, mapové dlaždice i knihovny servíruje sám runlab, prohlížeč s cizími servery nemluví.
+Písma, mapové dlaždice i knihovny servíruje sama Peaka, prohlížeč s cizími servery nemluví.
 
 ## Rychlé spuštění (Docker, NAS)
 
 Hotové obrazy pro **amd64** i **arm64** jsou na GitHub Container Registry:
-`ghcr.io/tomaszmek/runlab-core` a `ghcr.io/tomaszmek/runlab-garmin`.
+`ghcr.io/tomaszmek/peaka-core` a `ghcr.io/tomaszmek/peaka-garmin`.
 
 1. Zkopíruj na NAS [`deploy/docker-compose.yml`](../deploy/docker-compose.yml) a [`deploy/.env.example`](../deploy/.env.example)
    (jako `.env`).
 2. V `.env` nastav `GARMIN_API_KEY` na náhodný klíč o délce aspoň 32 znaků (`openssl rand -hex 24`)
-   a složky pro token Garminu a data runlabu.
+   a složky pro token Garminu a data Peaky.
 3. Jednou `docker network create garmin-bridge`, pak `docker compose up -d`.
 4. Jednou se přihlas ke Garminu v kontejneru mostu a restartuj ho:
    ```
    docker exec -it garmin-connect /runtime/venv/bin/python /app/login.py
    docker restart garmin-connect
    ```
-5. Otevři `http://<nas>:8080`, zadej jednorázový kód z logu kontejneru `runlab`
+5. Otevři `http://<nas>:8080`, zadej jednorázový kód z logu kontejneru `peaka`
    (řádek `první spuštění … jednorázový kód: …`) a vytvoř správce.
 
 První synchronizace proběhne do minuty. Podrobný návod (Synology, Dockhand, náhrada stávajícího mostu,
 další sportovec): [deploy/README.md](../deploy/README.md).
 
 > [!IMPORTANT]
-> Port 8080 nech jen v domácí síti nebo za VPN. Pro přístup zvenku dej před runlab reverzní proxy s HTTPS.
+> Port 8080 nech jen v domácí síti nebo za VPN. Pro přístup zvenku dej před Peaku reverzní proxy s HTTPS.
 > Tajné hodnoty patří jen do `.env`, nikdy do compose souboru ani do gitu.
 
 ### Hlavní nastavení
 
 | Proměnná | Výchozí | Význam |
 |---|---|---|
-| `RUNLAB_VERSION` | poslední vydání | verze obrazů; aktualizace = změnit a znovu nasadit |
+| `PEAKA_VERSION` | poslední vydání | verze obrazů; aktualizace = změnit a znovu nasadit |
 | `GARMIN_API_KEY` | (povinné) | sdílený klíč mostu, aspoň 32 znaků |
 | `SYNC_FROM` | před rokem | odkud stáhnout historii při první synchronizaci |
 | `GARMIN_PUSH` | `nasucho` | tréninky do hodinek: `vypnuto`, `nasucho` (jen ukáže, co by poslal), `zapisovat` |
@@ -138,11 +138,11 @@ pip install fastapi uvicorn
 
 # webová aplikace, pak server
 (cd web && npm ci && npm run build)
-RUNLAB_DATA=/tmp/runlab GARMIN_URL=http://127.0.0.1:8000 GARMIN_API_KEY=$(printf 'k%.0s' {1..40}) \
-  BIND=127.0.0.1:8080 cargo run -p runlab-app
+PEAKA_DATA=/tmp/Peaka GARMIN_URL=http://127.0.0.1:8000 GARMIN_API_KEY=$(printf 'k%.0s' {1..40}) \
+  BIND=127.0.0.1:8080 cargo run -p peaka-app
 ```
 
-Pro okamžité překreslení při úpravách spusť `npm run dev` ve `web/` proti běžícímu runlabu.
+Pro okamžité překreslení při úpravách spusť `npm run dev` ve `web/` proti běžící aplikaci Peaka.
 
 Kontroly, které CI pouští na každý push:
 

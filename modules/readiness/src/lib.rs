@@ -2,7 +2,7 @@
 //!
 //! Jen pohled nad aktivitami, denním zdravím a plánem. Zátěž aktivity je TRIMP podle Banistera
 //! z průměrného tepu (klidový tep z `health_daily`, maximální z laktátového testu platného v den
-//! aktivity, jinak z profilu nebo nejvyšší naměřený, viz `runlab_core::zones::Timeline`);
+//! aktivity, jinak z profilu nebo nejvyšší naměřený, viz `peaka_core::zones::Timeline`);
 //! aktivita bez tepu se počítá podle délky jako lehká. Akutní zátěž = průměr 7 dní, chronická = 28 dní,
 //! jejich poměr (ACWR) ukazuje, jestli zátěž neroste příliš rychle. Regeneraci ukazují 7denní průměry
 //! HRV, klidového tepu a spánku proti 28dennímu základu.
@@ -15,7 +15,7 @@ use axum::{
     Router,
 };
 use chrono::{Duration, Local, NaiveDate};
-use runlab_core::{
+use peaka_core::{
     health::by_trust,
     module::{Capability, Card, Manifest, Module, NavEntry},
     runtime::Runtime,
@@ -36,7 +36,7 @@ static MANIFEST: Manifest = Manifest {
     capabilities: &[Capability::View],
     config: &[],
     permissions: &["readiness:read"],
-    nav: &[NavEntry { label: "Regenerace", path: "", place: runlab_core::module::NavPlace::Analysis, icon: "heart-pulse" }],
+    nav: &[NavEntry { label: "Regenerace", path: "", place: peaka_core::module::NavPlace::Analysis, icon: "heart-pulse" }],
     default_enabled: true,
 };
 
@@ -309,7 +309,7 @@ impl Module for Readiness {
 mod tests {
     use super::*;
     use polars::prelude::*;
-    use runlab_core::store::Store;
+    use peaka_core::store::Store;
 
     fn d(day: i64) -> NaiveDate {
         NaiveDate::from_ymd_opt(2026, 3, 1).unwrap() + Duration::days(day)
@@ -361,7 +361,7 @@ mod tests {
 
     #[test]
     fn stav_z_tabulek() {
-        let dir = std::env::temp_dir().join(format!("runlab-readiness-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("peaka-readiness-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let rt = Runtime::with_env(Store::open(&dir).unwrap(), vec![Arc::new(Readiness)], Box::new(|_| None)).unwrap();
         let today = d(40);
@@ -402,7 +402,7 @@ mod tests {
 
     #[test]
     fn max_tep_z_testu_podle_dne() {
-        let dir = std::env::temp_dir().join(format!("runlab-readiness-lt-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("peaka-readiness-lt-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let rt = Runtime::with_env(Store::open(&dir).unwrap(), vec![Arc::new(Readiness)], Box::new(|_| None)).unwrap();
         let dates: Vec<String> = (0..10).map(|i| d(i).to_string()).collect();
@@ -416,8 +416,8 @@ mod tests {
                 .unwrap(),
             )
             .unwrap();
-        let z = runlab_core::zones::ZoneSet { from: [110.0, 130.0, 145.0, 160.0, 170.0], max: Some(195.0), ..Default::default() };
-        runlab_core::zones::save(&rt, &d(5).to_string(), &z).unwrap();
+        let z = peaka_core::zones::ZoneSet { from: [110.0, 130.0, 145.0, 160.0, 170.0], max: Some(195.0), ..Default::default() };
+        peaka_core::zones::save(&rt, &d(5).to_string(), &z).unwrap();
         let s = status(&rt, d(9)).unwrap();
         let _ = std::fs::remove_dir_all(dir);
         assert_eq!(s.max, (195.0, format!("laktátový test od {}", d(5))));

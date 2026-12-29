@@ -77,7 +77,7 @@
         stroke-linecap="round"
       ></path></svg
     >
-    <span class="num">runlab</span>
+    <span class="num">Peaka</span>
   </a>
   <button class="menu-btn" aria-expanded={open} aria-controls="hlavni-menu" aria-label="Menu" onclick={() => (open = !open)}>
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"

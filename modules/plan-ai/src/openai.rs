@@ -5,7 +5,7 @@
 //! když projde stejnými mezemi jako dřívější převod v n8n.
 use anyhow::{bail, Context, Result};
 use regex::Regex;
-use runlab_core::workout::{Approx, Kind, Step, Workout};
+use peaka_core::workout::{Approx, Kind, Step, Workout};
 use serde::Deserialize;
 use serde_json::{json, Value};
 use std::{collections::HashSet, sync::LazyLock, time::Duration};

@@ -6,7 +6,7 @@ plán → `plan_entries`, dotazník → `profile`, poznámky → `races` a `cale
 Listy `Info` a `VÝŽIVA` se neukládají. Do gitu nepatří žádné hodnoty z tabulky, jen tenhle popis struktury
 (syntetická ukázka pro testy: `dev/sheet_sample.json`).
 
-| List | K čemu je pro runlab |
+| List | K čemu je pro Peaku |
 |---|---|
 | `Tréninkový plán RRRR` (jeden na rok) | plán po dnech → tréninky do hodinek, plán vs. skutečnost |
 | `Dotazník klienta` | tréninková tempa (T5, T10, Thalf, Tmar), PB, historie predikcí, cíle, týdenní rozvrh |
@@ -60,7 +60,7 @@ Volný formulář, ne tabulka: hodnoty se hledají podle popisku ve sloupci, ne 
 - `Cíle spolupráce`, `Týdenní rozvrh` (PO … NE → typ tréninku)
 
 Tempa T5/T10/Thalf/Tmar jsou klíčová pro parser: plán často říká jen „tempo“ nebo „v tempu půlmaratonu“
-a cílové tempo se doplní odsud. Predikce lze porovnávat s predikcemi, které stahuje runlab z Garminu.
+a cílové tempo se doplní odsud. Predikce lze porovnávat s predikcemi, které stahuje Peaka z Garminu.
 
 ## Poznámky
 Řádky `typ/název | datum nebo rozsah (d.m.rrrr, i bez roku) | volný text`. Závody poznáme podle
@@ -74,5 +74,5 @@ textu `čas: …` (cílový čas). Dovolené a služební cesty jsou rozsahy dat
 Řádky `datum | popis konzultace | cena`.
 
 ## Možné rozšíření
-Sloupec E (skutečnost) teď vyplňuji ručně z hodinek. runlab ho může předvyplnit z aktivity v Garminu
+Sloupec E (skutečnost) teď vyplňuji ručně z hodinek. Peaka ho může předvyplnit z aktivity v Garminu
 (úseky, tempa, tepy) jako text ke zkopírování, případně zapsat přímo, pokud k tomu bude oprávnění.
