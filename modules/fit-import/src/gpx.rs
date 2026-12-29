@@ -66,14 +66,14 @@ pub fn parse(bytes: &[u8]) -> Result<Parsed> {
                 }
             }
             Ok(Event::Eof) => break,
-            Err(e) => bail!("GPX nejde přečíst: {e}"),
+            Err(e) => bail!(peaka_core::trf!("GPX nejde přečíst: {e}")),
             _ => {}
         }
         buf.clear();
     }
     let pts: Vec<Raw> = pts.into_iter().filter(|p| p.time.is_some()).collect();
     if pts.len() < 2 {
-        bail!("GPX nemá trasu s časem (aspoň dva body trkpt s <time>)");
+        bail!(peaka_core::tr!("GPX nemá trasu s časem (aspoň dva body trkpt s <time>)"));
     }
     let t0 = pts[0].time.unwrap();
     let mut dist = 0.0;

@@ -97,7 +97,7 @@
             <a href={`/app/kalendar?mesic=${i.date.slice(0, 7)}`} onclick={link}>
               <span class="w-date">{dayShort(i.date)}</span>
               <span class="w-text">{i.text}</span>
-              <span class={['w-why', i.kind]}>{i.kind === 'failed' ? t('nepovedlo se odeslat') : t('ke kontrole')}{i.reason ? `: ${i.reason}` : ''}</span>
+              <span class={['w-why', i.kind]}>{i.kind === 'failed' ? t('nepovedlo se odeslat') : t('ke kontrole')}{i.reason ? `: ${ts(i.reason)}` : ''}</span>
             </a>
           </li>
         {/each}
@@ -180,7 +180,7 @@
         <a class="card kpi link" href={c.href || undefined}>
           <span class="k-label">{ts(c.title)}</span>
           <span class="k-value num">{c.value} {#if c.unit}<small>{c.unit}</small>{/if}</span>
-          <span class={['k-note', c.tone]}>{c.note}</span>
+          <span class={['k-note', c.tone]}>{ts(c.note)}</span>
         </a>
       {/each}
       {#if data.next_race}

@@ -128,7 +128,7 @@ pub(crate) fn load_workouts(rt: &Runtime, easy: f64) -> Result<HashMap<String, W
             WorkoutPreview {
                 name: name[i].clone(),
                 status: if ok { "ok".into() } else { "review".into() },
-                reason: (!ok).then(|| if reason[i].is_empty() { "trénink nejde převést".to_string() } else { reason[i].clone() }),
+                reason: (!ok).then(|| if reason[i].is_empty() { crate::tr!("trénink nejde převést").to_string() } else { reason[i].clone() }),
                 lines: w.as_ref().filter(|_| ok).map(|w| w.lines()).unwrap_or_default(),
                 km: w.as_ref().filter(|_| ok).map(|w| (w.est_meters_at(easy) / 100.0).round() / 10.0).filter(|k| *k > 0.0),
                 min: w.as_ref().filter(|_| ok).map(|w| (w.est_seconds(easy) / 60.0).round()).filter(|m| *m > 0.0),
@@ -238,7 +238,7 @@ fn load_watch(rt: &Runtime, from: &str, to: &str) -> Result<Option<Vec<Watch>>> 
     let (date, name, sport) = (col_str(&df, "date"), col_str(&df, "name"), col_str(&df, "sport"));
     let mut out: Vec<_> = (0..df.height())
         .map(|i| {
-            let n = if name[i].is_empty() { "Trénink".to_string() } else { name[i].clone() };
+            let n = if name[i].is_empty() { crate::tr!("Trénink").to_string() } else { name[i].clone() };
             (date[i].clone(), n, Some(sport[i].clone()).filter(|s| !s.is_empty()))
         })
         .collect();
@@ -470,7 +470,7 @@ async fn plan_create(State(rt): State<Arc<Runtime>>, Json(v): Json<Value>) -> Re
 
 async fn plan_update(State(rt): State<Arc<Runtime>>, UrlPath(id): UrlPath<String>, Json(v): Json<Value>) -> Response {
     let res = (|| -> Result<()> {
-        let old = find(&rt, &PLAN_ENTRIES, &id)?.ok_or_else(|| anyhow!("položka plánu neexistuje"))?;
+        let old = find(&rt, &PLAN_ENTRIES, &id)?.ok_or_else(|| anyhow!(crate::tr!("položka plánu neexistuje")))?;
         // chybějící pole zůstanou, jak byla (formulář posílá vše, API jen změny)
         let mut f = F::new();
         for k in ["date", "text", "status", "feeling", "activity_id"] {
@@ -517,7 +517,7 @@ async fn block_delete(State(rt): State<Arc<Runtime>>, UrlPath(id): UrlPath<Strin
     let res = (|| -> Result<()> {
         let row = find(&rt, &CALENDAR_BLOCKS, &id)?.ok_or_else(|| anyhow!("blokace neexistuje"))?;
         if col_str(&row, "source").first().map(String::as_str) != Some(SOURCE_MANUAL) {
-            bail!("smazat jde jen ručně zapsanou blokaci");
+            bail!(crate::tr!("smazat jde jen ručně zapsanou blokaci"));
         }
         rt.store.delete_ids(&CALENDAR_BLOCKS, std::slice::from_ref(&id)).map(|_| ())
     })();
@@ -593,7 +593,7 @@ async fn race_create(State(rt): State<Arc<Runtime>>, Json(v): Json<Value>) -> Re
         let id = col_str(&row, "id").into_iter().next().unwrap_or_default();
         let date = col_str(&row, "date").into_iter().next().unwrap_or_default();
         if let Some((name, src)) = race_on(&rt, &date)? {
-            anyhow::bail!("Na {date} už je závod „{name}“ ({}). Druhý závod ve stejný den Peaka nepřidá.", source_label(&rt, &src));
+            anyhow::bail!(crate::trf!("Na {date} už je závod „{name}“ ({zdroj}). Druhý závod ve stejný den Peaka nepřidá.", zdroj = source_label(&rt, &src)));
         }
         rt.store.upsert(&RACES, row).map(|_| id)
     }) {
@@ -614,7 +614,7 @@ fn race_on(rt: &Runtime, date: &str) -> Result<Option<(String, String)>> {
 
 fn source_label(rt: &Runtime, src: &str) -> String {
     if src == SOURCE_MANUAL {
-        return "zapsaný ručně".into();
+        return crate::tr!("zapsaný ručně").into();
     }
     rt.modules().iter().map(|m| m.manifest()).find(|m| m.id == src).map(|m| format!("zdroj {}", m.name)).unwrap_or_else(|| format!("zdroj {src}"))
 }

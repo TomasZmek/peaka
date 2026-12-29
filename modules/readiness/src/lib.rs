@@ -171,9 +171,9 @@ pub fn advice(s: &Status) -> Option<&'static str> {
     let rhr_up = matches!(s.rhr, (Some(a), Some(b)) if a >= b + 3.0);
     let overload = s.acwr.is_some_and(|v| v > 1.5);
     match (hrv_low || rhr_up, overload) {
-        (true, true) => Some("Regenerace zaostává a zátěž roste rychle: zvaž lehčí den nebo volno a domluv se s trenérkou."),
-        (true, false) => Some("Regenerace zaostává (HRV nebo klidový tep): dnešní trénink spíš lehčeji."),
-        (false, true) => Some("Zátěž roste rychle; regenerace zatím drží, hlídej spánek a lehké dny."),
+        (true, true) => Some(peaka_core::tr!("Regenerace zaostává a zátěž roste rychle: zvaž lehčí den nebo volno a domluv se s trenérkou.")),
+        (true, false) => Some(peaka_core::tr!("Regenerace zaostává (HRV nebo klidový tep): dnešní trénink spíš lehčeji.")),
+        (false, true) => Some(peaka_core::tr!("Zátěž roste rychle; regenerace zatím drží, hlídej spánek a lehké dny.")),
         _ => None,
     }
 }

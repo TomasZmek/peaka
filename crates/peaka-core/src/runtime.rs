@@ -74,7 +74,7 @@ impl Runtime {
         for m in &modules {
             let id = m.manifest().id;
             if !ids.insert(id) || id == crate::schema::SOURCE_MANUAL {
-                bail!("neplatné nebo duplicitní id modulu: {id}");
+                bail!(crate::trf!("neplatné nebo duplicitní id modulu: {id}"));
             }
         }
         let settings_path = store.dir().join("settings.json");
@@ -134,7 +134,7 @@ impl Runtime {
     }
 
     fn module(&self, id: &str) -> Result<&Arc<dyn Module>> {
-        self.modules.iter().find(|m| m.manifest().id == id).ok_or_else(|| anyhow!("neznámý modul {id}"))
+        self.modules.iter().find(|m| m.manifest().id == id).ok_or_else(|| anyhow!(crate::trf!("neznámý modul {id}")))
     }
 
     /// Přepočítá stav modulu podle nastavení a kontroly konfigurace.
@@ -209,7 +209,7 @@ impl Runtime {
     pub fn clear_config_secret(&self, id: &str, key: &str) -> Result<ModuleState> {
         let mf = self.module(id)?.manifest();
         if !mf.config.iter().any(|f| f.key == key && f.secret) {
-            bail!("modul {id} nemá tajné nastavení {key}");
+            bail!(crate::trf!("modul {id} nemá tajné nastavení {key}"));
         }
         self.module_secrets.remove(id, key)?;
         Ok(self.refresh(id))
@@ -227,7 +227,7 @@ impl Runtime {
         let mf = self.module(id)?.manifest();
         for k in values.keys() {
             if !mf.config.iter().any(|f| f.key == k) {
-                bail!("modul {id} nemá nastavení {k}");
+                bail!(crate::trf!("modul {id} nemá nastavení {k}"));
             }
         }
         let is_secret = |k: &str| mf.config.iter().any(|f| f.key == k && f.secret);
@@ -237,7 +237,7 @@ impl Runtime {
                 continue;
             }
             if v.len() > 4096 || v.chars().any(char::is_control) {
-                bail!("{k}: neplatná hodnota");
+                bail!(crate::trf!("{k}: neplatná hodnota"));
             }
             self.module_secrets.set(id, k, v)?;
         }
@@ -357,7 +357,7 @@ async fn only_enabled(State((rt, id)): State<(Arc<Runtime>, &'static str)>, req:
     if rt.is_enabled(id) {
         next.run(req).await
     } else {
-        (StatusCode::NOT_FOUND, "modul je vypnutý").into_response()
+        (StatusCode::NOT_FOUND, crate::tr!("modul je vypnutý")).into_response()
     }
 }
 
@@ -372,7 +372,7 @@ async fn sync_all(State(rt): State<Arc<Runtime>>) -> Response {
             let (result, message) = match r {
                 RunResult::Ok(o) => ("ok", o.message.clone()),
                 RunResult::Failed(e) => ("chyba", e.to_string()),
-                RunResult::Skipped => ("preskoceno", "už běží".to_string()),
+                RunResult::Skipped => ("preskoceno", crate::tr!("už běží").to_string()),
             };
             serde_json::json!({ "module": m, "job": j, "result": result, "message": message })
         })

@@ -18,9 +18,9 @@ pub struct Imported {
 /// Text z PDF (bez OCR: skenovaný protokol text nemá).
 pub fn pdf_text(bytes: &[u8]) -> Result<String> {
     if !bytes.starts_with(b"%PDF") {
-        bail!("soubor není PDF");
+        bail!(crate::tr!("soubor není PDF"));
     }
-    pdf_extract::extract_text_from_mem(bytes).context("PDF se nepodařilo přečíst")
+    pdf_extract::extract_text_from_mem(bytes).context(crate::tr!("PDF se nepodařilo přečíst"))
 }
 
 fn num(s: &str) -> Option<f64> {
@@ -73,21 +73,21 @@ pub fn parse(text: &str) -> Result<Imported> {
         }
     }
     if from.iter().all(Option::is_none) {
-        bail!("v PDF nejsou tréninkové zóny (tabulka „Z 1 … Z 5“); umím zatím protokol VitMed");
+        bail!(crate::tr!("v PDF nejsou tréninkové zóny (tabulka „Z 1 … Z 5“); umím zatím protokol VitMed"));
     }
     for (i, f) in from.iter().enumerate() {
         match f {
             Some(v) => z.from[i] = *v,
-            None => warnings.push(format!("chybí začátek zóny Z{}", i + 1)),
+            None => warnings.push(crate::trf!("chybí začátek zóny Z{z}", z = i + 1)),
         }
     }
     if z.lt1.is_none() || z.lt2.is_none() {
-        warnings.push("prahy (aerobní a anaerobní) se nepodařilo přečíst".into());
+        warnings.push(crate::tr!("prahy (aerobní a anaerobní) se nepodařilo přečíst").into());
     }
     if valid_from.is_none() {
-        warnings.push("datum vyšetření se nepodařilo přečíst".into());
+        warnings.push(crate::tr!("datum vyšetření se nepodařilo přečíst").into());
     }
-    z.note = "laktátový test (import z PDF)".into();
+    z.note = crate::tr!("laktátový test (import z PDF)").into();
     Ok(Imported { valid_from, zones: z, warnings })
 }
 

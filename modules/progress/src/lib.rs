@@ -286,14 +286,14 @@ impl Module for Progress {
         let Some(v) = vo2_at(&r, today) else { return vec![] };
         let before = vo2_at(&r, today - chrono::Duration::days(91));
         let (note, tone) = match before {
-            Some(b) if (v - b).round() > 0.0 => (format!("+{:.0} za 3 měsíce", v - b), "ok"),
-            Some(b) if (v - b).round() < 0.0 => (format!("{:.0} za 3 měsíce", v - b), "warn"),
-            Some(_) => ("beze změny za 3 měsíce".to_string(), ""),
-            None => ("z posledních běhů".to_string(), ""),
+            Some(b) if (v - b).round() > 0.0 => (peaka_core::trf!("+{d:.0} za 3 měsíce", d = v - b), "ok"),
+            Some(b) if (v - b).round() < 0.0 => (peaka_core::trf!("{d:.0} za 3 měsíce", d = v - b), "warn"),
+            Some(_) => (peaka_core::tr!("beze změny za 3 měsíce").to_string(), ""),
+            None => (peaka_core::tr!("z posledních běhů").to_string(), ""),
         };
         let half = latest(&profile_history(rt), "pred_half").and_then(|s| s.parse::<f64>().ok());
         let note = match half {
-            Some(s) => format!("{note} · půlmaraton {}", hms(Some(s))),
+            Some(s) => peaka_core::trf!("{note} · půlmaraton {cas}", cas = hms(Some(s))),
             None => note,
         };
         vec![Card {

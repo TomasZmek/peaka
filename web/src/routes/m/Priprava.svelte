@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { locale, t, tc, tn } from '../../lib/i18n.svelte';
+  import { locale, t, tc, tn, ts } from '../../lib/i18n.svelte';
   import { get } from '../../lib/api';
   import { link } from '../../lib/router.svelte';
   import { num, clock, dm } from '../../lib/format';
@@ -54,7 +54,7 @@
         </div>
         <div class="title">
           <h2>{r.name}</h2>
-          <p class="muted">{longDate(r.date)} · {dist(r.distance_m)} · {r.countdown}</p>
+          <p class="muted">{longDate(r.date)} · {dist(r.distance_m)} · {ts(r.countdown)}</p>
           {#if r.note}<p class="note">{r.note}</p>{/if}
         </div>
       </div>

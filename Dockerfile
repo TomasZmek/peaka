@@ -17,6 +17,8 @@ WORKDIR /src
 COPY Cargo.toml Cargo.lock ./
 COPY crates ./crates
 COPY modules ./modules
+# překlady přihlašovacích stránek (include_str! v crates/peaka-core/src/i18n.rs, #220)
+COPY web/locale ./web/locale
 RUN cargo build --release -p peaka-app
 
 FROM debian:bookworm-slim

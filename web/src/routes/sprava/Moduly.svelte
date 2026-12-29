@@ -95,7 +95,7 @@
             {/if}
           </div>
         </header>
-        {#if m.error}<p class="err small">{m.error}</p>{/if}
+        {#if m.error}<p class="err small">{ts(m.error)}</p>{/if}
         {#if m.capabilities.length}
           <p class="caps">{#each m.capabilities as c (c)}<span class="chip">{ts(c)}</span>{/each}</p>
         {/if}

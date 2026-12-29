@@ -421,7 +421,7 @@ pub fn race_events(v: &Value) -> Vec<RaceEvent> {
             Some(RaceEvent {
                 id,
                 date,
-                name: text(it, &["/eventName", "/title", "/name"]).unwrap_or_else(|| "Závod".into()),
+                name: text(it, &["/eventName", "/title", "/name"]).unwrap_or_else(|| peaka_core::tr!("Závod").into()),
                 distance_m,
                 goal_time_s,
                 primary,

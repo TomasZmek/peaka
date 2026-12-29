@@ -67,7 +67,7 @@ fn legacy_v0(store: &Store) -> Result<()> {
         out.with_column(Column::new("athlete_id".into(), vec![DEFAULT_ATHLETE; n]))?;
         store.upsert(&schema::HEALTH_DAILY, out)?;
         std::fs::rename(&wellness, dir.join("wellness.v0.parquet"))?;
-        tracing_info(&format!("migrace: wellness → health_daily ({n} řádků)"));
+        tracing_info(&crate::trf!("migrace: wellness → health_daily ({n} řádků)"));
     }
     Ok(())
 }

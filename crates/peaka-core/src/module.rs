@@ -162,7 +162,7 @@ pub trait Module: Send + Sync + 'static {
         if missing.is_empty() {
             Ok(())
         } else {
-            anyhow::bail!("chybí nastavení: {}", missing.join(", "))
+            anyhow::bail!(crate::trf!("chybí nastavení: {pole}", pole = missing.join(", ")))
         }
     }
 

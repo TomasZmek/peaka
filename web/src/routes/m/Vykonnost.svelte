@@ -77,7 +77,7 @@
       <h2>{t('Tempo při stejném tepu')}</h2>
       <TrendChart label={t('Tempo v aerobním pásmu')} points={d.months.map((m) => ({ x: m.month, y: m.aerobic_pace }))} fmt={clock} xfmt={monthShort} invert color="var(--info)" />
       <p class="muted small">
-        {t('Průměrné tempo běhů s průměrným tepem {od}–{do} ({zdroj}).', { od: num(d.aerobic_band.lo), do: num(d.aerobic_band.hi - 1), zdroj: d.aerobic_band.source })}
+        {t('Průměrné tempo běhů s průměrným tepem {od}–{do} ({zdroj}).', { od: num(d.aerobic_band.lo), do: num(d.aerobic_band.hi - 1), zdroj: ts(d.aerobic_band.source) })}
         {#if d.band_changed}{t('Každý běh se počítá podle zón platných v jeho den.')}{/if}
         {t('Rychlejší tempo při stejném tepu = lepší aerobní kondice.')} <a href="/app/zony" onclick={link}>{t('Zóny')}</a>
       </p>

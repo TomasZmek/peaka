@@ -64,31 +64,31 @@ impl ZoneSet {
     pub fn check(&self) -> Result<()> {
         let ok = |v: f64| (30.0..=250.0).contains(&v);
         if !self.from.iter().all(|v| ok(*v)) {
-            bail!("hranice zón musí být tepy mezi 30 a 250");
+            bail!(crate::tr!("hranice zón musí být tepy mezi 30 a 250"));
         }
         if !self.from.windows(2).all(|w| w[0] < w[1]) {
-            bail!("hranice zón musí od Z1 do Z5 stoupat");
+            bail!(crate::tr!("hranice zón musí od Z1 do Z5 stoupat"));
         }
         if let Some(m) = self.max {
             if !ok(m) || m <= self.from[4] {
-                bail!("maximální tep musí být vyšší než začátek Z5");
+                bail!(crate::tr!("maximální tep musí být vyšší než začátek Z5"));
             }
         }
         for (l, v) in [("LT1", self.lt1), ("LT2", self.lt2)] {
             if v.is_some_and(|v| !ok(v)) {
-                bail!("{l} musí být tep mezi 30 a 250");
+                bail!(crate::trf!("{l} musí být tep mezi 30 a 250"));
             }
         }
         if let (Some(a), Some(b)) = (self.lt1, self.lt2) {
             if a >= b {
-                bail!("LT1 musí být nižší než LT2");
+                bail!(crate::tr!("LT1 musí být nižší než LT2"));
             }
         }
         if self.steps.len() > 40 {
-            bail!("příliš mnoho kroků testu");
+            bail!(crate::tr!("příliš mnoho kroků testu"));
         }
         if self.note.chars().count() > 300 {
-            bail!("poznámka je delší než 300 znaků");
+            bail!(crate::tr!("poznámka je delší než 300 znaků"));
         }
         Ok(())
     }
@@ -158,10 +158,10 @@ impl Timeline {
     /// Pevné hranice platné v daný den: laktátový test, jinak nastavení Garminu (s popisem původu).
     fn fixed_at(&self, date: &str) -> Option<(&ZoneSet, String, &'static str)> {
         if let Some((vf, z)) = self.test_at(date) {
-            return Some((z, format!("laktátový test od {vf}"), "test"));
+            return Some((z, crate::trf!("laktátový test od {vf}"), "test"));
         }
         let (vf, z) = self.garmin.iter().find(|(vf, _)| vf.as_str() <= date)?;
-        Some((z, format!("nastavení Garminu od {vf}"), "garmin"))
+        Some((z, crate::trf!("nastavení Garminu od {vf}"), "garmin"))
     }
 
     /// Zóny platné v daný den (`YYYY-MM-DD`): poslední test s `valid_from` ≤ den, jinak nastavení
@@ -173,7 +173,7 @@ impl Timeline {
         }
         let (m, src) = self.fallback;
         let bounds = ZONES.iter().map(|(lo, hi)| ((lo * m).round(), Some((hi.min(1.0) * m).round()))).collect();
-        Resolved { bounds, source: format!("po 10 % z max. tepu {m:.0} ({src})"), kind: "percent", lt1: None, lt2: None }
+        Resolved { bounds, source: crate::trf!("po 10 % z max. tepu {m:.0} ({src})"), kind: "percent", lt1: None, lt2: None }
     }
 
     /// Max. tep v daný den a jeho původ: z testu, pokud ho test uvádí, jinak z nastavení Garminu, jinak záložní.
@@ -181,7 +181,7 @@ impl Timeline {
         match self.fixed_at(date) {
             Some((ZoneSet { max: Some(m), .. }, source, _)) => (*m, source),
             _ => match self.garmin.iter().find(|(vf, _)| vf.as_str() <= date) {
-                Some((vf, ZoneSet { max: Some(m), .. })) => (*m, format!("nastavení Garminu od {vf}")),
+                Some((vf, ZoneSet { max: Some(m), .. })) => (*m, crate::trf!("nastavení Garminu od {vf}")),
                 _ => (self.fallback.0, self.fallback.1.to_string()),
             },
         }
@@ -191,10 +191,10 @@ impl Timeline {
     /// jinak 70–80 % max. tepu.
     pub fn aerobic(&self, date: &str) -> Band {
         match self.fixed_at(date) {
-            Some((z, source, _)) => Band { lo: z.from[1], hi: z.from[2], source: format!("Z2 z {}", genitive(&source)) },
+            Some((z, source, _)) => Band { lo: z.from[1], hi: z.from[2], source: crate::trf!("Z2 z {zdroj}", zdroj = genitive(&source)) },
             None => {
                 let (m, src) = self.fallback;
-                Band { lo: (0.7 * m).round(), hi: (0.8 * m).round(), source: format!("70–80 % z max. tepu {m:.0} ({src})") }
+                Band { lo: (0.7 * m).round(), hi: (0.8 * m).round(), source: crate::trf!("70–80 % z max. tepu {m:.0} ({src})") }
             }
         }
     }
@@ -202,7 +202,10 @@ impl Timeline {
 
 /// „laktátový test od …“ → „laktátového testu od …“ (do popisu „Z2 z …“).
 fn genitive(source: &str) -> String {
-    source.replacen("laktátový test", "laktátového testu", 1)
+    match source.strip_prefix("laktátový test od ") {
+        Some(od) => crate::trf!("laktátového testu od {od}"),
+        None => source.to_string(),
+    }
 }
 
 /// Uloží nastavení zón z Garminu platné od daného dne, jen když se liší od posledního uloženého.
@@ -246,7 +249,7 @@ pub fn seconds(t: &[Option<f64>], hr: &[Option<f64>], bounds: &[(f64, Option<f64
 fn date_ok(d: &str) -> Result<()> {
     match NaiveDate::parse_from_str(d, "%Y-%m-%d") {
         Ok(p) if p.to_string() == d => Ok(()),
-        _ => bail!("datum musí být ve tvaru RRRR-MM-DD"),
+        _ => bail!(crate::tr!("datum musí být ve tvaru RRRR-MM-DD")),
     }
 }
 
@@ -333,7 +336,7 @@ async fn drop_set(State(rt): State<Arc<Runtime>>, UrlPath(vf): UrlPath<String>) 
             crate::audit::audit("zony-smazany", &vf);
             StatusCode::NO_CONTENT.into_response()
         }
-        Ok(false) => (StatusCode::NOT_FOUND, "zóny neexistují").into_response(),
+        Ok(false) => (StatusCode::NOT_FOUND, crate::tr!("zóny neexistují")).into_response(),
         Err(e) => bad(e),
     }
 }

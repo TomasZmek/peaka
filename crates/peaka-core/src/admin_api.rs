@@ -174,7 +174,7 @@ async fn save_config(State(rt): State<Arc<Runtime>>, UrlPath(id): UrlPath<String
     if !known(&rt, &id) {
         return (StatusCode::NOT_FOUND, Json(json!({ "error": "modul neexistuje" }))).into_response();
     }
-    let Some(obj) = v.as_object() else { return bad("tělo musí být objekt {klíč: hodnota}".into()) };
+    let Some(obj) = v.as_object() else { return bad(crate::tr!("tělo musí být objekt {klíč: hodnota}").into()) };
     let values: BTreeMap<String, String> = obj
         .iter()
         .map(|(k, v)| (k.clone(), v.as_str().map(str::to_string).unwrap_or_else(|| if v.is_null() { String::new() } else { v.to_string() })))
@@ -191,7 +191,7 @@ async fn save_config(State(rt): State<Arc<Runtime>>, UrlPath(id): UrlPath<String
 
 /// Pořadí důvěry zdrojů: `{"trust": ["garmin-bridge", "manual"]}`.
 async fn save_trust(State(rt): State<Arc<Runtime>>, Json(v): Json<Value>) -> Response {
-    let Some(list) = v.get("trust").and_then(Value::as_array) else { return bad("chybí seznam trust".into()) };
+    let Some(list) = v.get("trust").and_then(Value::as_array) else { return bad(crate::tr!("chybí seznam trust").into()) };
     let order: Vec<String> = list.iter().filter_map(Value::as_str).map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect();
     let joined = order.join(", ");
     match rt.set_trust(order) {
@@ -277,7 +277,7 @@ async fn jobs_list(State(rt): State<Arc<Runtime>>) -> Response {
 async fn run_job(State(rt): State<Arc<Runtime>>, UrlPath((module, job)): UrlPath<(String, String)>) -> Response {
     let exists = rt.is_enabled(&module) && rt.jobs_of(&module).iter().any(|j| j.id == job);
     if !exists || rt.scheduler().is_running(&module, &job) {
-        return (StatusCode::CONFLICT, Json(json!({ "error": "job neběží: modul je vypnutý, job neexistuje nebo už běží" }))).into_response();
+        return (StatusCode::CONFLICT, Json(json!({ "error": crate::tr!("job neběží: modul je vypnutý, job neexistuje nebo už běží") }))).into_response();
     }
     audit("job-spusten", &format!("{module}/{job}"));
     tokio::spawn(async move {

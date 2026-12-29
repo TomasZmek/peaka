@@ -66,7 +66,7 @@ pub(crate) fn type_label(typ: &str) -> &'static str {
 /// FIT nebo GPX podle obsahu.
 pub fn parse(bytes: &[u8]) -> Result<Parsed> {
     if bytes.is_empty() {
-        bail!("soubor je prázdný");
+        bail!(peaka_core::tr!("soubor je prázdný"));
     }
     if fit::is_fit(bytes) {
         return fit::parse(bytes);
@@ -75,7 +75,7 @@ pub fn parse(bytes: &[u8]) -> Result<Parsed> {
     if head.contains("<gpx") {
         return gpx::parse(bytes);
     }
-    bail!("neznámý formát: nahraj .fit z hodinek nebo .gpx s trasou")
+    bail!(peaka_core::tr!("neznámý formát: nahraj .fit z hodinek nebo .gpx s trasou"))
 }
 
 /// Otisk souboru = `external_id` (stejný soubor = stejná aktivita).
@@ -226,7 +226,7 @@ async fn data(State(rt): State<Arc<Runtime>>) -> Response {
 /// Smaže importovanou aktivitu i s časovou řadou a koly (jen ze zdroje tohoto modulu).
 pub fn remove(rt: &Runtime, id: &str) -> Result<()> {
     if !id.starts_with(&format!("{ID}:")) {
-        bail!("tahle aktivita není ze souboru");
+        bail!(peaka_core::tr!("tahle aktivita není ze souboru"));
     }
     let ids = [id.to_string()];
     if rt.store.delete_ids(&ACTIVITIES, &ids)? == 0 {

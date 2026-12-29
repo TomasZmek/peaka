@@ -51,6 +51,8 @@ export async function setLang(l: Lang, persist = true) {
   state.catalog = catalog;
   state.lang = l;
   document.documentElement.lang = l;
+  // přihlašovací stránky skládá server: jazyk mu předá cookie (crates/peaka-core/src/i18n.rs)
+  document.cookie = `peaka-lang=${l}; path=/; max-age=31536000; SameSite=Lax`;
   if (persist) localStorage.setItem(KEY, l);
 }
 
@@ -91,12 +93,47 @@ export function t(id: string, params?: Record<string, unknown>): string {
   return tc('', id, params);
 }
 
+/** Šablony zpráv ze serveru (`trf!`) jako regulární výrazy; katalog je pod klíčem `\u0001templates` (vite.config.ts). */
+let compiled: { catalog: Catalog; list: { re: RegExp; names: string[]; id: string }[] } | null = null;
+function templates() {
+  if (compiled?.catalog === state.catalog) return compiled.list;
+  const ids = (state.catalog['\u0001templates'] as string[] | undefined) ?? [];
+  const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const list = ids
+    .map((id) => {
+      const names: string[] = [];
+      const parts = id.split(/\{(\w+)\}/);
+      const src = parts.map((p, i) => (i % 2 ? (names.push(p), '([\\s\\S]*?)') : esc(p))).join('');
+      return { re: new RegExp(`^${src}$`), names, id, fixed: parts.filter((_, i) => i % 2 === 0).join('').length };
+    })
+    // šablona jen z parametru by sedla na cokoli; delší pevná část dřív = přesnější shoda
+    .filter((x) => x.fixed > 0)
+    .sort((a, b) => b.fixed - a.fixed);
+  compiled = { catalog: state.catalog, list };
+  return list;
+}
+
 /**
- * Text ze serveru (název modulu, položka menu, role…), označený v Rustu `tr!("…")` (#220).
- * Neznámý text (data, starší server) se vrátí beze změny.
+ * Text ze serveru, označený v Rustu `tr!("…")` nebo `trf!("… {hodnota} …")` (#220).
+ * Pevný text se najde v katalogu; hotová zpráva s hodnotami se pozná podle šablony a hodnoty se dosadí
+ * do překladu (samy se překládají taky, např. zdroj zón). Neznámý text (data, starší server) se vrátí beze změny.
  */
 export function ts(id: string | null | undefined, params?: Record<string, unknown>): string {
-  return id ? tc('', id, params) : '';
+  if (!id) return '';
+  const s = lookup('', id);
+  if (typeof s === 'string' && s) return fill(s, params);
+  if (state.lang !== 'cs' && id.length < 2000) {
+    for (const tpl of templates()) {
+      const m = tpl.re.exec(id);
+      if (!m) continue;
+      const vals: Record<string, unknown> = {};
+      tpl.names.forEach((n, i) => (vals[n] = ts(m[i + 1])));
+      return fill(lookup('', tpl.id) as string, vals);
+    }
+    // zpráva složená z částí (výsledek jobu „…; …“): každá část zvlášť
+    if (id.includes('; ')) return id.split('; ').map((p) => ts(p)).join('; ');
+  }
+  return fill(id, params);
 }
 
 /** Přeložený text v kontextu (stejný český text s jiným významem). */

@@ -93,7 +93,7 @@ async fn job(rt: Arc<Runtime>) -> Result<JobOutcome> {
     let from = Local::now().date_naive() - Duration::days(BACK_DAYS);
     let (ok, review) = convert(&rt, from)?;
     rt.publish(Event::WorkoutsConverted { source: ID.into() });
-    Ok(JobOutcome { records: (ok + review) as i64, message: format!("převedeno {ok}, ke kontrole {review}") })
+    Ok(JobOutcome { records: (ok + review) as i64, message: peaka_core::trf!("převedeno {ok}, ke kontrole {review}") })
 }
 
 impl Module for PlanParser {

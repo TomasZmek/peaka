@@ -162,7 +162,7 @@
       </p>
       {#if msg}<p class="notice msg-ok">{msg}</p>{/if}
       {#if warnings.length}
-        <ul class="notice warnings">{#each warnings as w (w)}<li>{w}</li>{/each}</ul>
+        <ul class="notice warnings">{#each warnings as w (w)}<li>{ts(w)}</li>{/each}</ul>
       {/if}
       <form onsubmit={save}>
         <div class="grid">
