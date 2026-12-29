@@ -33,7 +33,7 @@ Staré obrazy `runlab-core` a `runlab-garmin` na ghcr.io zůstanou, jen se už n
 
 | Proměnná | Příklad | Význam |
 |---|---|---|
-| `PEAKA_VERSION` | `v0.16.3` | verze obrazů; aktualizace = změnit a znovu nasadit |
+| `PEAKA_VERSION` | `v0.17.0` | verze obrazů; aktualizace = změnit a znovu nasadit |
 | `GARMIN_API_KEY` | (tajné) | klíč mostu, aspoň 32 znaků, **stejný jako v n8n** |
 | `GARMIN_TOKENS_DIR` | `/volume1/docker/garmin-connect/tokens` | složka s Garmin tokenem |
 | `GARMINTOKENS` | `/data/tokens` | cesta k tokenu v kontejneru, měň jen podle starého kontejneru |
