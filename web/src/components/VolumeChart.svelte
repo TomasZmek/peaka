@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { WeekVolume } from '../lib/types';
-  import { num, dayMonth, duration } from '../lib/format';
+  import { num, dayMonth, dm, duration } from '../lib/format';
   import { t, tn } from '../lib/i18n.svelte';
 
   let { weeks }: { weeks: WeekVolume[] } = $props();
@@ -35,10 +35,7 @@
   const every = $derived(Math.ceil(data.length / Math.max(1, Math.floor((width - PAD.left) / 64))));
   const tip = $derived(hover == null ? null : data[hover]);
 
-  function label(w: WeekVolume) {
-    const d = new Date(w.start + 'T12:00:00');
-    return `${d.getDate()}. ${d.getMonth() + 1}.`;
-  }
+  const label = (w: WeekVolume) => dm(w.start);
 
 </script>
 

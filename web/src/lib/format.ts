@@ -1,5 +1,5 @@
 // Formátování čísel a dat podle jazyka rozhraní (#216).
-import { locale, t } from './i18n.svelte';
+import { lang, locale, t } from './i18n.svelte';
 
 const nf = (d: number) => new Intl.NumberFormat(locale(), { minimumFractionDigits: d, maximumFractionDigits: d });
 
@@ -74,7 +74,10 @@ export function change(now: number | null | undefined, base: number | null | und
 
 /** Krátké datum z ISO: „22. 12.“ */
 export function dm(iso: string): string {
-  return `${Number(iso.slice(8, 10))}. ${Number(iso.slice(5, 7))}.`;
+  const d = Number(iso.slice(8, 10)), m = Number(iso.slice(5, 7));
+  // česky „9. 11.“, jinde měsíc slovem („9 Nov“), číselný zápis by byl dvojznačný
+  if (lang() === 'cs') return `${d}. ${m}.`;
+  return new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short' }).format(new Date(Number(iso.slice(0, 4)), m - 1, d));
 }
 
 /** Měsíc z „YYYY-MM“: „pro 26“ */

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../../lib/i18n.svelte';
   import { get } from '../../lib/api';
   import { num, clock, dm, monthShort } from '../../lib/format';
   import TrendChart from '../../components/TrendChart.svelte';
@@ -22,8 +23,8 @@
   const delta = (p: Prediction) => (p.now_s != null && p.then_s != null ? p.now_s - p.then_s : null);
 </script>
 
-<h1>Vývoj výkonnosti</h1>
-<p class="muted lead">Jak se zlepšuješ: predikce závodních časů, VO2max, tempo při stejném tepu a objem po měsících.</p>
+<h1>{t('Vývoj výkonnosti')}</h1>
+<p class="muted lead">{t('Jak se zlepšuješ: predikce závodních časů, VO2max, tempo při stejném tepu a objem po měsících.')}</p>
 
 {#await load}
   <div class="card sk" aria-busy="true"></div>
@@ -35,13 +36,13 @@
         <span class="v">{p.now_s == null ? '–' : clock(p.now_s)}</span>
         {#if delta(p) != null}
           <span class={['chg', delta(p)! <= 0 ? 'ok' : 'bad']}>
-            {delta(p)! <= 0 ? '−' : '+'}{clock(Math.abs(delta(p)!))} za 3 měsíce
+            {t('{zmena} za 3 měsíce', { zmena: (delta(p)! <= 0 ? '−' : '+') + clock(Math.abs(delta(p)!)) })}
           </span>
         {:else}
-          <span class="chg muted">predikce Garminu</span>
+          <span class="chg muted">{t('predikce Garminu')}</span>
         {/if}
         <span class="meta muted">
-          {#if p.pb}PB {p.pb}{/if}{#if p.pb && p.coach_pace} · {/if}{#if p.coach_pace}tempo od trenérky {p.coach_pace} /km{/if}
+          {#if p.pb}PB {p.pb}{/if}{#if p.pb && p.coach_pace} · {/if}{#if p.coach_pace}{t('tempo od trenérky {tempo} /km', { tempo: p.coach_pace })}{/if}
         </span>
       </button>
     {/each}
@@ -49,12 +50,12 @@
 
   <section class="grid2">
     <div class="card">
-      <h2>Predikce: {d.predictions[pick].label}</h2>
+      <h2>{t('Predikce: {zavod}', { zavod: d.predictions[pick].label })}</h2>
       {#if d.predictions[pick].history.length >= 2}
-        <TrendChart label="Vývoj predikce" points={d.predictions[pick].history.map(([x, y]) => ({ x, y }))} fmt={clock} xfmt={dm} invert />
-        <p class="muted small">Níž = rychlejší.</p>
+        <TrendChart label={t('Vývoj predikce')} points={d.predictions[pick].history.map(([x, y]) => ({ x, y }))} fmt={clock} xfmt={dm} invert />
+        <p class="muted small">{t('Níž = rychlejší.')}</p>
       {:else}
-        <p class="muted">Historie predikce se teprve sbírá (job „predikce“ v modulu Garmin, jednou za 6 hodin).</p>
+        <p class="muted">{t('Historie predikce se teprve sbírá (job „predikce“ v modulu Garmin, jednou za 6 hodin).')}</p>
       {/if}
     </div>
     <div class="card">
@@ -63,34 +64,34 @@
         <span class="v">{num(d.vo2max)}</span>
         {#if d.vo2max != null && d.vo2max_3m != null}
           <span class={['chg', d.vo2max >= d.vo2max_3m ? 'ok' : 'bad']}>
-            {d.vo2max >= d.vo2max_3m ? '+' : '−'}{num(Math.abs(d.vo2max - d.vo2max_3m))} za 3 měsíce
+            {t('{zmena} za 3 měsíce', { zmena: (d.vo2max >= d.vo2max_3m ? '+' : '−') + num(Math.abs(d.vo2max - d.vo2max_3m)) })}
           </span>
         {/if}
       </div>
-      <TrendChart label="VO2max z běhů" points={d.vo2_history.map(([x, y]) => ({ x, y }))} fmt={(v) => num(v, 1)} xfmt={dm} color="var(--ok)" />
+      <TrendChart label={t('VO2max z běhů')} points={d.vo2_history.map(([x, y]) => ({ x, y }))} fmt={(v) => num(v, 1)} xfmt={dm} color="var(--ok)" />
     </div>
   </section>
 
   <section class="grid2">
     <div class="card">
-      <h2>Tempo při stejném tepu</h2>
-      <TrendChart label="Tempo v aerobním pásmu" points={d.months.map((m) => ({ x: m.month, y: m.aerobic_pace }))} fmt={clock} xfmt={monthShort} invert color="var(--info)" />
+      <h2>{t('Tempo při stejném tepu')}</h2>
+      <TrendChart label={t('Tempo v aerobním pásmu')} points={d.months.map((m) => ({ x: m.month, y: m.aerobic_pace }))} fmt={clock} xfmt={monthShort} invert color="var(--info)" />
       <p class="muted small">
-        Průměrné tempo běhů s průměrným tepem {num(d.aerobic_band.lo)}–{num(d.aerobic_band.hi - 1)} ({d.aerobic_band.source}).
-        {#if d.band_changed}Každý běh se počítá podle zón platných v jeho den.{/if}
-        Rychlejší tempo při stejném tepu = lepší aerobní kondice. <a href="/app/zony" onclick={link}>Zóny</a>
+        {t('Průměrné tempo běhů s průměrným tepem {od}–{do} ({zdroj}).', { od: num(d.aerobic_band.lo), do: num(d.aerobic_band.hi - 1), zdroj: d.aerobic_band.source })}
+        {#if d.band_changed}{t('Každý běh se počítá podle zón platných v jeho den.')}{/if}
+        {t('Rychlejší tempo při stejném tepu = lepší aerobní kondice.')} <a href="/app/zony" onclick={link}>{t('Zóny')}</a>
       </p>
     </div>
     <div class="card">
-      <h2>Kilometry po měsících</h2>
-      <TrendChart label="Kilometry po měsících" kind="bar" points={d.months.map((m) => ({ x: m.month, y: m.km }))} xfmt={monthShort} />
+      <h2>{t('Kilometry po měsících')}</h2>
+      <TrendChart label={t('Kilometry po měsících')} kind="bar" points={d.months.map((m) => ({ x: m.month, y: m.km }))} xfmt={monthShort} />
     </div>
   </section>
 
   <section class="card">
-    <h2>Objem a dlouhé běhy</h2>
+    <h2>{t('Objem a dlouhé běhy')}</h2>
     <table>
-      <thead><tr><th>Měsíc</th><th class="num">km</th><th class="num">běhy od {num(d.long_km)} km</th><th class="num">nejdelší</th><th class="num">aerobní tempo</th></tr></thead>
+      <thead><tr><th>{t('Měsíc')}</th><th class="num">km</th><th class="num">{t('běhy od {km} km', { km: num(d.long_km) })}</th><th class="num">{t('nejdelší')}</th><th class="num">{t('aerobní tempo')}</th></tr></thead>
       <tbody>
         {#each [...d.months].reverse() as m (m.month)}
           <tr>
@@ -105,7 +106,7 @@
     </table>
   </section>
 {:catch e}
-  <div class="card err">Data nejdou načíst: {e.message}</div>
+  <div class="card err">{t('Data nejdou načíst: {chyba}', { chyba: e.message })}</div>
 {/await}
 
 <style>
