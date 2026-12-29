@@ -1282,6 +1282,7 @@ mod tests {
         assert_eq!(po("/api/v1/uzivatele/x/heslo").as_deref(), Some("users:manage"));
         assert_eq!(g("/api/v1/audit").as_deref(), Some("users:manage"));
         assert_eq!(g("/api/v1/tokeny").as_deref(), Some("tokens:manage"));
+        assert_eq!(g("/api/v1/tokeny-opravneni").as_deref(), Some("tokens:manage"));
         assert_eq!(po("/api/v1/moduly/sheet/zapnout").as_deref(), Some("modules:manage"));
         assert_eq!(g("/api/v1/joby").as_deref(), Some("jobs:read"));
         assert_eq!(po("/api/v1/joby/garmin-bridge/sync").as_deref(), Some("jobs:run"));
@@ -1513,6 +1514,8 @@ mod tests {
         assert!(users.contains("\"tomas\"") && !users.contains("argon") && !users.contains("password\":\""));
         let (st, toks) = call("GET", "/api/v1/tokeny", "").await;
         assert_eq!(st, StatusCode::OK);
+        // seznam oprávnění je v aplikaci sportovce a přihlašovací vrstva ho nesmí zastínit (#227)
+        assert_eq!(call("GET", "/api/v1/tokeny-opravneni", "").await, (StatusCode::OK, "opravneni".to_string()));
         assert!(toks.contains("\"vse\"") && !toks.contains(&all), "hodnota tokenu se nevrací");
         let (st, created) = call("POST", "/api/v1/tokeny", r#"{"name":"n8n","scope":["plan:read"],"days":30}"#).await;
         assert_eq!(st, StatusCode::CREATED);
@@ -1575,8 +1578,10 @@ mod tests {
             .route("/", get(|| async { Html(format!("prehled {}", current().map(|u| u.name).unwrap_or_default())) }))
             .route("/moduly/x/zapnout", post(|Form(f): Form<BTreeMap<String, String>>| async move { format!("ok {}", f.len()) }))
             .route("/activities", get(|| async { "aktivity" }))
+            .route("/api/v1/tokeny-opravneni", get(|| async { "opravneni" }))
             .route("/sync", post(|| async { "sync" }));
-        protect(a.clone(), inner)
+        // jako v aplikaci: data sportovce jsou až za záložní cestou, routy přihlášení mají přednost
+        protect(a.clone(), Router::new().fallback_service(inner))
     }
 
     async fn send(app: &Router, method: &str, uri: &str, cookie: Option<&str>, form: Option<&str>) -> Response {

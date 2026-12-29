@@ -20,7 +20,7 @@
 
   type Perm = { group: string; perm: string; label: string; allowed: boolean };
   let perms = $state<Perm[]>([]);
-  get<{ permissions: Perm[] }>('/api/v1/tokeny/opravneni').then((d) => (perms = d.permissions), (e) => (error = e.message));
+  get<{ permissions: Perm[] }>('/api/v1/tokeny-opravneni').then((d) => (perms = d.permissions), (e) => (error = e.message));
   const groups = $derived([...new Set(perms.map((p) => p.group))].map((g) => ({ name: g, items: perms.filter((p) => p.group === g) })));
 
   // nic předvyplněného: oprávnění se vždy vybírají vědomě (#116)
