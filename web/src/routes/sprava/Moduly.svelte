@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t, ts } from '../../lib/i18n.svelte';
   import { del, get, post } from '../../lib/api';
   import SettingsTabs from '../../components/SettingsTabs.svelte';
 
@@ -22,28 +23,28 @@
   }
   get<Data>('/api/v1/moduly').then(apply, (e) => (error = e.message));
 
-  async function act(id: string, url: string, body?: unknown, ok = 'Uloženo.') {
+  async function act(id: string, url: string, body?: unknown, ok = t('Uloženo.')) {
     busy = id;
     msg = null;
     try {
       apply(await post<Data>(url, body));
       const m = data?.modules.find((x) => x.id === id);
-      msg = m?.state === 'error' ? { id, text: 'Modul se nepodařilo zapnout: ' + m.error, ok: false } : { id, text: ok, ok: true };
+      msg = m?.state === 'error' ? { id, text: t('Modul se nepodařilo zapnout: {chyba}', { chyba: m.error ?? '' }), ok: false } : { id, text: ok, ok: true };
     } catch (e) {
       msg = { id, text: (e as Error).message, ok: false };
     } finally {
       busy = '';
     }
   }
-  const toggle = (m: Mod) => act(m.id, `/api/v1/moduly/${m.id}/${m.state === 'disabled' ? 'zapnout' : 'vypnout'}`, undefined, m.state === 'disabled' ? 'Modul zapnut.' : 'Modul vypnut.');
+  const toggle = (m: Mod) => act(m.id, `/api/v1/moduly/${m.id}/${m.state === 'disabled' ? 'zapnout' : 'vypnout'}`, undefined, m.state === 'disabled' ? t('Modul zapnut.') : t('Modul vypnut.'));
   const saveCfg = (m: Mod, e: SubmitEvent) => (e.preventDefault(), act(m.id, `/api/v1/moduly/${m.id}/nastaveni`, forms[m.id]));
   async function clearSecret(m: Mod, c: Cfg) {
-    if (!confirm(`Smazat uložený údaj „${c.label}“?`)) return;
+    if (!confirm(t('Smazat uložený údaj „{nazev}“?', { nazev: ts(c.label) }))) return;
     busy = m.id;
     msg = null;
     try {
       apply(await del<Data>(`/api/v1/moduly/${m.id}/nastaveni/${c.key}`));
-      msg = { id: m.id, text: 'Smazáno.', ok: true };
+      msg = { id: m.id, text: t('Smazáno.'), ok: true };
     } catch (e) {
       msg = { id: m.id, text: (e as Error).message, ok: false };
     } finally {
@@ -61,52 +62,52 @@
     if (s && !trust.includes(s)) trust.push(s);
     newSource = '';
   }
-  const stateLabel = { enabled: 'zapnutý', disabled: 'vypnutý', error: 'chyba' };
+  const stateLabel = $derived({ enabled: t('zapnutý'), disabled: t('vypnutý'), error: t('chyba') });
 </script>
 
 <SettingsTabs />
 
-<h1>Moduly</h1>
-<p class="muted lead">Co Peaka umí navíc. Vypnutý modul nic nedělá a z menu zmizí; data mu zůstanou.</p>
+<h1>{t('Moduly')}</h1>
+<p class="muted lead">{t('Co Peaka umí navíc. Vypnutý modul nic nedělá a z menu zmizí; data mu zůstanou.')}</p>
 
 {#if error}
-  <div class="card err">Moduly nejdou načíst: {error}</div>
+  <div class="card err">{t('Moduly nejdou načíst: {chyba}', { chyba: error })}</div>
 {:else if !data}
   <div class="card sk" aria-busy="true"></div>
 {:else}
   {#if !data.modules.length}
-    <div class="card empty muted">Žádné moduly nejsou nainstalované. Jádro funguje i bez nich.</div>
+    <div class="card empty muted">{t('Žádné moduly nejsou nainstalované. Jádro funguje i bez nich.')}</div>
   {/if}
   <div class="list">
     {#each data.modules as m (m.id)}
       <section class={['card', 'mod', m.state]}>
         <header>
           <div>
-            <h2>{m.name} <span class="muted ver">{m.id} · v{m.version}</span></h2>
-            <p class="muted">{m.description}</p>
+            <h2>{ts(m.name)} <span class="muted ver">{m.id} · v{m.version}</span></h2>
+            <p class="muted">{ts(m.description)}</p>
           </div>
           <div class="right">
             <span class={['badge', m.state]}>{stateLabel[m.state]}</span>
             {#if data.can_manage}
               <button class={['btn', { 'btn-primary': m.state === 'disabled' }]} disabled={busy === m.id} onclick={() => toggle(m)}>
-                {m.state === 'disabled' ? 'Zapnout' : 'Vypnout'}
+                {m.state === 'disabled' ? t('Zapnout') : t('Vypnout')}
               </button>
             {/if}
           </div>
         </header>
-        {#if m.error}<p class="err small">{m.error}</p>{/if}
+        {#if m.error}<p class="err small">{ts(m.error)}</p>{/if}
         {#if m.capabilities.length}
-          <p class="caps">{#each m.capabilities as c (c)}<span class="chip">{c}</span>{/each}</p>
+          <p class="caps">{#each m.capabilities as c (c)}<span class="chip">{ts(c)}</span>{/each}</p>
         {/if}
         {#if m.config.length}
           <form class="cfg" onsubmit={(e) => saveCfg(m, e)}>
             {#each m.config as c (c.key)}
               <div class="row">
-                <span class="lbl">{c.label}{#if c.required}<span class="req" title="povinné"> *</span>{/if}</span>
+                <span class="lbl">{ts(c.label)}{#if c.required}<span class="req" title={t('povinné')}> *</span>{/if}</span>
                 {#if c.secret && c.from_env}
                   <span>
-                    <span class="ok">nastaveno</span>
-                    <span class="muted small">z <code>.env</code> (<code>{c.env}</code>), má přednost před webem</span>
+                    <span class="ok">{t('nastaveno')}</span>
+                    <span class="muted small">{t('v .env, má přednost před webem:')} <code>{c.env}</code></span>
                   </span>
                 {:else if c.secret}
                   <span class="field">
@@ -114,26 +115,26 @@
                       type="password"
                       autocomplete="off"
                       bind:value={forms[m.id][c.key]}
-                      placeholder={c.tail ? `uloženo ${c.tail}, nový přepíše` : 'nezadáno'}
+                      placeholder={c.tail ? t('uloženo {konec}, nový přepíše', { konec: c.tail }) : t('nezadáno')}
                       disabled={!data.can_config}
-                      aria-label={c.label}
+                      aria-label={ts(c.label)}
                     />
                     <span class="muted small">
-                      {#if c.tail}<span class="ok">uloženo {c.tail}</span>{:else}<b class="bad">chybí</b>{/if}
-                      · tajné, web ukáže jen konec; jde zadat i v <code>.env</code> jako <code>{c.env}</code>
-                      {#if c.tail && data.can_config}<button type="button" class="linkbtn" disabled={busy === m.id} onclick={() => clearSecret(m, c)}>smazat</button>{/if}
+                      {#if c.tail}<span class="ok">{t('uloženo {konec}', { konec: c.tail })}</span>{:else}<b class="bad">{t('chybí')}</b>{/if}
+                      · {t('tajné, web ukáže jen konec; jde zadat i v')} <code>.env</code> {t('jako')} <code>{c.env}</code>
+                      {#if c.tail && data.can_config}<button type="button" class="linkbtn" disabled={busy === m.id} onclick={() => clearSecret(m, c)}>{t('smazat')}</button>{/if}
                     </span>
                   </span>
                 {:else}
                   <span class="field">
-                    <input bind:value={forms[m.id][c.key]} placeholder={c.fallback} disabled={!data.can_config} aria-label={c.label} />
-                    <span class="muted small">prázdné = <code>{c.env}</code>{c.fallback ? ` (${c.fallback})` : ''}</span>
+                    <input bind:value={forms[m.id][c.key]} placeholder={c.fallback} disabled={!data.can_config} aria-label={ts(c.label)} />
+                    <span class="muted small">{t('prázdné =')} <code>{c.env}</code>{c.fallback ? ` (${c.fallback})` : ''}</span>
                   </span>
                 {/if}
               </div>
             {/each}
             {#if data.can_config && m.config.some((c) => !(c.secret && c.from_env))}
-              <div><button class="btn" disabled={busy === m.id}>Uložit nastavení</button></div>
+              <div><button class="btn" disabled={busy === m.id}>{t('Uložit nastavení')}</button></div>
             {/if}
           </form>
         {/if}
@@ -143,8 +144,8 @@
   </div>
 
   <section class="card">
-    <h2>Pořadí důvěry zdrojů</h2>
-    <p class="muted small">Když stejný běh nebo den přijde z více zdrojů, použije se ten výš v seznamu.</p>
+    <h2>{t('Pořadí důvěry zdrojů')}</h2>
+    <p class="muted small">{t('Když stejný běh nebo den přijde z více zdrojů, použije se ten výš v seznamu.')}</p>
     <ol class="trust">
       {#each trust as s, i (s)}
         <li>
@@ -152,9 +153,9 @@
           <code>{s}</code>
           {#if data.can_manage}
             <span class="arrows">
-              <button class="icon" aria-label="Posunout {s} výš" disabled={i === 0} onclick={() => move(i, -1)}>↑</button>
-              <button class="icon" aria-label="Posunout {s} níž" disabled={i === trust.length - 1} onclick={() => move(i, 1)}>↓</button>
-              <button class="icon" aria-label="Odebrat {s}" onclick={() => trust.splice(i, 1)}>×</button>
+              <button class="icon" aria-label={t('Posunout {zdroj} výš', { zdroj: s })} disabled={i === 0} onclick={() => move(i, -1)}>↑</button>
+              <button class="icon" aria-label={t('Posunout {zdroj} níž', { zdroj: s })} disabled={i === trust.length - 1} onclick={() => move(i, 1)}>↓</button>
+              <button class="icon" aria-label={t('Odebrat {zdroj}', { zdroj: s })} onclick={() => trust.splice(i, 1)}>×</button>
             </span>
           {/if}
         </li>
@@ -162,8 +163,8 @@
     </ol>
     {#if data.can_manage}
       <div class="trust-actions">
-        <form onsubmit={addSource}><input bind:value={newSource} placeholder="zdroj, např. garmin-bridge" aria-label="Nový zdroj" /> <button class="btn">Přidat</button></form>
-        <button class="btn btn-primary" disabled={busy === 'trust'} onclick={() => act('trust', '/api/v1/moduly/duvera', { trust }, 'Pořadí uloženo.')}>Uložit pořadí</button>
+        <form onsubmit={addSource}><input bind:value={newSource} placeholder={t('zdroj, např. garmin-bridge')} aria-label={t('Nový zdroj')} /> <button class="btn">{t('Přidat')}</button></form>
+        <button class="btn btn-primary" disabled={busy === 'trust'} onclick={() => act('trust', '/api/v1/moduly/duvera', { trust }, t('Pořadí uloženo.'))}>{t('Uložit pořadí')}</button>
       </div>
       {#if msg && msg.id === 'trust'}<p class={['small', msg.ok ? 'ok' : 'err']} role="status">{msg.text}</p>{/if}
     {/if}

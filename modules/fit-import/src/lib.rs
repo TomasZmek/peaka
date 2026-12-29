@@ -38,13 +38,13 @@ const MAX_BYTES: usize = 30 * 1024 * 1024;
 
 static MANIFEST: Manifest = Manifest {
     id: ID,
-    name: "Import souboru",
-    description: "Aktivita ze souboru FIT (z hodinek) nebo GPX (trasa) bez Garmin účtu: souhrn, časová řada a kola.",
+    name: peaka_core::tr!("Import souboru"),
+    description: peaka_core::tr!("Aktivita ze souboru FIT (z hodinek) nebo GPX (trasa) bez Garmin účtu: souhrn, časová řada a kola."),
     version: 1,
     capabilities: &[Capability::ActivitySource],
     config: &[],
     permissions: &["fit-import:read", "fit-import:write"],
-    nav: &[NavEntry { label: "Import souboru", path: "", place: peaka_core::module::NavPlace::Page("/activities"), icon: "upload" }],
+    nav: &[NavEntry { label: peaka_core::tr!("Import souboru"), path: "", place: peaka_core::module::NavPlace::Page("/activities"), icon: "upload" }],
     default_enabled: true,
 };
 
@@ -66,7 +66,7 @@ pub(crate) fn type_label(typ: &str) -> &'static str {
 /// FIT nebo GPX podle obsahu.
 pub fn parse(bytes: &[u8]) -> Result<Parsed> {
     if bytes.is_empty() {
-        bail!("soubor je prázdný");
+        bail!(peaka_core::tr!("soubor je prázdný"));
     }
     if fit::is_fit(bytes) {
         return fit::parse(bytes);
@@ -75,7 +75,7 @@ pub fn parse(bytes: &[u8]) -> Result<Parsed> {
     if head.contains("<gpx") {
         return gpx::parse(bytes);
     }
-    bail!("neznámý formát: nahraj .fit z hodinek nebo .gpx s trasou")
+    bail!(peaka_core::tr!("neznámý formát: nahraj .fit z hodinek nebo .gpx s trasou"))
 }
 
 /// Otisk souboru = `external_id` (stejný soubor = stejná aktivita).
@@ -226,7 +226,7 @@ async fn data(State(rt): State<Arc<Runtime>>) -> Response {
 /// Smaže importovanou aktivitu i s časovou řadou a koly (jen ze zdroje tohoto modulu).
 pub fn remove(rt: &Runtime, id: &str) -> Result<()> {
     if !id.starts_with(&format!("{ID}:")) {
-        bail!("tahle aktivita není ze souboru");
+        bail!(peaka_core::tr!("tahle aktivita není ze souboru"));
     }
     let ids = [id.to_string()];
     if rt.store.delete_ids(&ACTIVITIES, &ids)? == 0 {

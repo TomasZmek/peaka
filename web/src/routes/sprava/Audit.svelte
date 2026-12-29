@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { locale, t } from '../../lib/i18n.svelte';
   import { get } from '../../lib/api';
   import SettingsTabs from '../../components/SettingsTabs.svelte';
 
@@ -13,7 +14,7 @@
     if (!events || !s) return events ?? [];
     return events.filter((e) => [e.user, e.ip, e.action, e.detail].some((x) => x.toLowerCase().includes(s)));
   });
-  const when = (ts: number) => new Date(ts * 1000).toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const when = (ts: number) => new Date(ts * 1000).toLocaleString(locale(), { day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
   const tone = (a: string) => (/selhal|zablok|neplatn|chyb/.test(a) ? 'bad' : /prihlas|login/.test(a) ? 'info' : '');
 </script>
 
@@ -21,24 +22,24 @@
 
 <header class="head">
   <div>
-    <h1>Audit</h1>
-    <p class="muted">Posledních 300 událostí: přihlášení, změny účtů, tokenů a modulů, ruční spuštění.</p>
+    <h1>{t('Audit')}</h1>
+    <p class="muted">{t('Posledních 300 událostí: přihlášení, změny účtů, tokenů a modulů, ruční spuštění.')}</p>
   </div>
-  <input class="input" type="search" placeholder="Hledat (uživatel, akce, detail)" aria-label="Hledat v auditu" bind:value={q} />
+  <input class="input" type="search" placeholder={t('Hledat (uživatel, akce, detail)')} aria-label={t('Hledat v auditu')} bind:value={q} />
 </header>
 
 {#if error}
-  <div class="card msg-err">Audit nejde načíst: {error}</div>
+  <div class="card msg-err">{t('Audit nejde načíst: {chyba}', { chyba: error })}</div>
 {:else if !events}
   <div class="card sk" aria-busy="true"></div>
 {:else}
   <section class="card">
     {#if !shown.length}
-      <p class="muted">{events.length ? 'Nic neodpovídá hledání.' : 'Zatím žádné události.'}</p>
+      <p class="muted">{events.length ? t('Nic neodpovídá hledání.') : t('Zatím žádné události.')}</p>
     {:else}
       <div class="scroll-x">
         <table class="tbl">
-          <thead><tr><th>Kdy</th><th>Kdo</th><th>Odkud</th><th>Akce</th><th>Detail</th></tr></thead>
+          <thead><tr><th>{t('Kdy')}</th><th>{t('Kdo')}</th><th>{t('Odkud')}</th><th>{t('Akce')}</th><th>{t('Detail')}</th></tr></thead>
           <tbody>
             {#each shown as e, i (i)}
               <tr>

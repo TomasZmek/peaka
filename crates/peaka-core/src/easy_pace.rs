@@ -22,7 +22,7 @@ pub struct EasyPace {
 
 impl EasyPace {
     pub fn fallback() -> Self {
-        EasyPace { sec_per_km: DEFAULT, runs: 0, source: "bez dat z běhů, 6:00/km".into() }
+        EasyPace { sec_per_km: DEFAULT, runs: 0, source: crate::tr!("bez dat z běhů, 6:00/km").into() }
     }
 }
 
@@ -52,7 +52,7 @@ pub fn from_runs(runs: &[Run], hr_max: Option<f64>) -> Option<EasyPace> {
         let easy: Vec<f64> = ok.iter().filter(|(_, hr)| hr.is_some_and(|h| h > 0.0 && h <= m)).map(|(p, _)| *p).collect();
         if easy.len() >= MIN_RUNS {
             let n = easy.len();
-            return Some(EasyPace { sec_per_km: median(easy).round(), runs: n, source: format!("medián {n} lehkých běhů (tep do {m:.0}) za 8 týdnů") });
+            return Some(EasyPace { sec_per_km: median(easy).round(), runs: n, source: crate::trf!("medián {n} lehkých běhů (tep do {m:.0}) za 8 týdnů") });
         }
     }
     if ok.len() < MIN_RUNS {
@@ -62,7 +62,7 @@ pub fn from_runs(runs: &[Run], hr_max: Option<f64>) -> Option<EasyPace> {
     all.sort_by(f64::total_cmp);
     let slow = all.split_off(all.len() / 2);
     let n = ok.len();
-    Some(EasyPace { sec_per_km: median(slow).round(), runs: n, source: format!("pomalejší polovina {n} běhů za 8 týdnů") })
+    Some(EasyPace { sec_per_km: median(slow).round(), runs: n, source: crate::trf!("pomalejší polovina {n} běhů za 8 týdnů") })
 }
 
 /// Volné tempo k danému dni z uložených aktivit; bez dat 6:00/km.

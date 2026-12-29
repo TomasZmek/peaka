@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { locale, t, tc, tn, ts } from '../../lib/i18n.svelte';
   import { get } from '../../lib/api';
   import { link } from '../../lib/router.svelte';
   import { num, clock, dm } from '../../lib/format';
@@ -26,21 +27,21 @@
   type Data = { upcoming: Upcoming[]; past: Past[]; goals: string | null; weeks_window: number };
 
   const load = get<Data>('/m/race-prep/data');
-  const dist = (m: number | null) => (m == null ? 'vzdálenost neuvedena' : num(m / 1000, Math.abs(m / 1000 - Math.round(m / 1000)) < 0.05 ? 0 : 1) + ' km');
-  const longDate = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString('cs-CZ', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const dist = (m: number | null) => (m == null ? t('vzdálenost neuvedena') : num(m / 1000, Math.abs(m / 1000 - Math.round(m / 1000)) < 0.05 ? 0 : 1) + ' km');
+  const longDate = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   const diff = (p: Past) => (p.result_s != null && p.goal_s != null ? Math.round(p.result_s - p.goal_s) : null);
 </script>
 
-<h1>Příprava na závody</h1>
-<p class="muted lead">Odpočet, cílové tempo a jak vypadá objem posledních týdnů před závodem.</p>
+<h1>{t('Příprava na závody')}</h1>
+<p class="muted lead">{t('Odpočet, cílové tempo a jak vypadá objem posledních týdnů před závodem.')}</p>
 
 {#await load}
   <div class="card sk" aria-busy="true"></div>
 {:then d}
   {#if !d.upcoming.length}
     <div class="card empty">
-      <p>Žádný nadcházející závod.</p>
-      <p class="muted">Závody přicházejí z tabulky trenérky (list Poznámky) nebo je zapíšeš na stránce <a href="/app/zavody" onclick={link}>Závody</a>.</p>
+      <p>{t('Žádný nadcházející závod.')}</p>
+      <p class="muted">{t('Závody přicházejí z tabulky trenérky (list Poznámky) nebo je zapíšeš na stránce')} <a href="/app/zavody" onclick={link}>{t('Závody')}</a>.</p>
     </div>
   {/if}
 
@@ -49,48 +50,48 @@
       <div class="top">
         <div class="count">
           <span class="days">{r.days}</span>
-          <span class="muted">{r.days === 1 ? 'den' : r.days >= 2 && r.days <= 4 ? 'dny' : 'dní'}</span>
+          <span class="muted">{tn('den', 'dny', r.days ?? 0)}</span>
         </div>
         <div class="title">
           <h2>{r.name}</h2>
-          <p class="muted">{longDate(r.date)} · {dist(r.distance_m)} · {r.countdown}</p>
-          {#if r.note}<p class="note">{r.note}</p>{/if}
+          <p class="muted">{longDate(r.date)} · {dist(r.distance_m)} · {ts(r.countdown)}</p>
+          {#if r.note}<p class="note">{ts(r.note)}</p>{/if}
         </div>
       </div>
       <div class="kpis">
-        <div><span class="label">Cílový čas</span><b>{r.goal_s == null ? '–' : clock(r.goal_s)}</b></div>
-        <div><span class="label">Cílové tempo</span><b>{r.goal_pace == null ? '–' : clock(r.goal_pace) + ' /km'}</b></div>
-        <div><span class="label">Tempo od trenérky</span><b>{r.coach_pace ? r.coach_pace + ' /km' : '–'}</b></div>
+        <div><span class="label">{t('Cílový čas')}</span><b>{r.goal_s == null ? '–' : clock(r.goal_s)}</b></div>
+        <div><span class="label">{t('Cílové tempo')}</span><b>{r.goal_pace == null ? '–' : clock(r.goal_pace) + ' /km'}</b></div>
+        <div><span class="label">{t('Tempo od trenérky')}</span><b>{r.coach_pace ? r.coach_pace + ' /km' : '–'}</b></div>
         <div>
-          <span class="label">Nejdelší běh ({d.weeks_window} týdnů)</span>
+          <span class="label">{tn('Nejdelší běh ({n} týden)', 'Nejdelší běh ({n} týdnů)', d.weeks_window)}</span>
           <b>{r.longest_km == null ? '–' : num(r.longest_km, 1) + ' km'}</b>
           {#if r.longest_km != null && r.distance_m}
-            <span class="muted small">{num((r.longest_km * 1000 * 100) / r.distance_m)} % závodu{r.longest_date ? ' · ' + dm(r.longest_date) : ''}</span>
+            <span class="muted small">{t('{procent} % závodu', { procent: num((r.longest_km * 1000 * 100) / r.distance_m) })}{r.longest_date ? ' · ' + dm(r.longest_date) : ''}</span>
           {/if}
         </div>
         <div>
-          <span class="label">Zbývá v plánu</span>
+          <span class="label">{t('Zbývá v plánu')}</span>
           <b>{r.plan_left}</b>
-          <a class="small" href="/app/kalendar" onclick={link}>kalendář</a>
+          <a class="small" href="/app/kalendar" onclick={link}>{t('kalendář')}</a>
         </div>
       </div>
-      <h3>Kilometry po týdnech</h3>
-      <TrendChart label="Kilometry po týdnech před závodem {r.name}" kind="bar" points={r.weeks.map(([x, y]) => ({ x, y }))} xfmt={dm} fmt={(v) => num(v)} />
-      <p class="muted small">{r.runs} běhů za posledních {d.weeks_window} týdnů.</p>
+      <h3>{t('Kilometry po týdnech')}</h3>
+      <TrendChart label={t('Kilometry po týdnech před závodem {nazev}', { nazev: r.name })} kind="bar" points={r.weeks.map(([x, y]) => ({ x, y }))} xfmt={dm} fmt={(v) => num(v)} />
+      <p class="muted small">{tn('{n} běh', '{n} běhy', r.runs)} {tn('za poslední {n} týden.', 'za posledních {n} týdnů.', d.weeks_window)}</p>
     </section>
   {/each}
 
   {#if d.goals}
-    <p class="muted goals"><span class="label">Cíle z dotazníku</span> {d.goals}</p>
+    <p class="muted goals"><span class="label">{t('Cíle z dotazníku')}</span> {d.goals}</p>
   {/if}
 
   {#if d.past.length}
     <section class="card">
-      <h2>Proběhlé závody</h2>
+      <h2>{t('Proběhlé závody')}</h2>
       <div class="scroll">
       <table>
         <thead>
-          <tr><th>Datum</th><th>Závod</th><th class="num">Vzdálenost</th><th class="num">Cíl</th><th class="num">Výsledek</th><th class="num">Tempo</th><th class="num">Proti cíli</th></tr>
+          <tr><th>{t('Datum')}</th><th>{t('Závod')}</th><th class="num">{t('Vzdálenost')}</th><th class="num">{tc('cílový čas', 'Cíl')}</th><th class="num">{t('Výsledek')}</th><th class="num">{t('Tempo')}</th><th class="num">{t('Proti cíli')}</th></tr>
         </thead>
         <tbody>
           {#each d.past as p (p.id)}
@@ -111,11 +112,11 @@
         </tbody>
       </table>
       </div>
-      <p class="muted small">Výsledek je běh ze dne závodu s nejbližší vzdáleností (±15 %).</p>
+      <p class="muted small">{t('Výsledek je běh ze dne závodu s nejbližší vzdáleností (±15 %).')}</p>
     </section>
   {/if}
 {:catch e}
-  <div class="card err">Data nejdou načíst: {e.message}</div>
+  <div class="card err">{t('Data nejdou načíst: {chyba}', { chyba: e.message })}</div>
 {/await}
 
 <style>

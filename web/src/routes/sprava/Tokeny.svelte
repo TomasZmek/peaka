@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { locale, t, ts } from '../../lib/i18n.svelte';
   import { get, post, del } from '../../lib/api';
   import SettingsTabs from '../../components/SettingsTabs.svelte';
 
@@ -14,12 +15,28 @@
   const load = () => get<{ tokens: Token[] }>('/api/v1/tokeny').then((d) => (tokens = d.tokens), (e) => (error = e.message));
   load();
 
-  const when = (ts: number | null) => (!ts ? '–' : new Date(ts * 1000).toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' }));
-  const expired = (t: Token) => t.expires != null && t.expires * 1000 < Date.now();
+  const when = (ts: number | null) => (!ts ? '–' : new Date(ts * 1000).toLocaleString(locale(), { day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' }));
+  const expired = (tk: Token) => tk.expires != null && tk.expires * 1000 < Date.now();
 
-  type Perm = { group: string; perm: string; label: string; allowed: boolean };
+  type Perm = { group: string; perm: string; label: string; allowed: boolean; module?: string };
   let perms = $state<Perm[]>([]);
-  get<{ permissions: Perm[] }>('/api/v1/tokeny/opravneni').then((d) => (perms = d.permissions), (e) => (error = e.message));
+  get<{ permissions: Perm[] }>('/api/v1/tokeny-opravneni').then((d) => (perms = d.permissions), (e) => (error = e.message));
+  // oprávnění modulu: skupina a popis podle přeloženého názvu modulu (#220)
+  const groupName = (g: { name: string; items: Perm[] }) => (g.items[0]?.module ? t('Modul {modul}', { modul: ts(g.items[0].module) }) : ts(g.name));
+  function permLabel(p: Perm): string {
+    if (!p.module) return ts(p.label);
+    const modul = ts(p.module);
+    switch (p.perm.split(':').pop()) {
+      case 'read':
+        return t('číst ({modul})', { modul });
+      case 'write':
+        return t('zapisovat ({modul})', { modul });
+      case 'sync':
+        return t('synchronizovat ({modul})', { modul });
+      default:
+        return t('použít ({modul})', { modul });
+    }
+  }
   const groups = $derived([...new Set(perms.map((p) => p.group))].map((g) => ({ name: g, items: perms.filter((p) => p.group === g) })));
 
   // nic předvyplněného: oprávnění se vždy vybírají vědomě (#116)
@@ -44,12 +61,12 @@
       busy = false;
     }
   }
-  async function revoke(t: Token) {
-    if (!confirm(`Zrušit token ${t.name}? Co ho používá, přestane fungovat.`)) return;
+  async function revoke(tk: Token) {
+    if (!confirm(t('Zrušit token {nazev}? Co ho používá, přestane fungovat.', { nazev: tk.name }))) return;
     msg = null;
     try {
-      await del('/api/v1/tokeny/' + encodeURIComponent(t.id));
-      msg = { text: `Token ${t.name} zrušen.`, ok: true };
+      await del('/api/v1/tokeny/' + encodeURIComponent(tk.id));
+      msg = { text: t('Token {nazev} zrušen.', { nazev: tk.name }), ok: true };
       await load();
     } catch (err) {
       msg = { text: (err as Error).message, ok: false };
@@ -63,40 +80,40 @@
 
 <SettingsTabs />
 
-<h1>API tokeny</h1>
-<p class="muted lead">Pro stroje (n8n, skripty): hlavička <code>Authorization: Bearer &lt;token&gt;</code>. Token nesmí víc než role uživatele, který ho vytvořil, a jen v rozsahu svých oprávnění.</p>
+<h1>{t('API tokeny')}</h1>
+<p class="muted lead">{t('Pro stroje (n8n, skripty). Token nesmí víc než role uživatele, který ho vytvořil, a jen v rozsahu svých oprávnění. Posílá se v hlavičce:')} <code>Authorization: Bearer &lt;token&gt;</code></p>
 
 {#if created}
   <div class="card notice created" role="status">
-    <p><b>Hodnota nového tokenu.</b> Ukazuje se jen teď, ulož ji třeba do credentialu v n8n (hlavička <code>Authorization</code>, hodnota <code>Bearer …</code>).</p>
-    <p class="small">Oprávnění: {#each createdScope as s (s)}<code class="chip">{s}</code> {/each}</p>
-    <p class="val"><code>{created}</code> <button class="btn sm" onclick={copy}>{copied ? 'Zkopírováno' : 'Kopírovat'}</button></p>
+    <p><b>{t('Hodnota nového tokenu.')}</b> {t('Ukazuje se jen teď, ulož ji třeba do credentialu v n8n jako hlavičku:')} <code>Authorization: Bearer …</code></p>
+    <p class="small">{t('Oprávnění:')} {#each createdScope as s (s)}<code class="chip">{s}</code> {/each}</p>
+    <p class="val"><code>{created}</code> <button class="btn sm" onclick={copy}>{copied ? t('Zkopírováno') : t('Kopírovat')}</button></p>
   </div>
 {/if}
 {#if msg}<p class={['card', msg.ok ? 'msg-ok' : 'msg-err']} role="status">{msg.text}</p>{/if}
 
 {#if error}
-  <div class="card msg-err">Tokeny nejdou načíst: {error}</div>
+  <div class="card msg-err">{t('Tokeny nejdou načíst: {chyba}', { chyba: error })}</div>
 {:else if !tokens}
   <div class="card sk" aria-busy="true"></div>
 {:else}
   <section class="card">
     {#if !tokens.length}
-      <p class="muted">Žádné tokeny.</p>
+      <p class="muted">{t('Žádné tokeny.')}</p>
     {:else}
       <div class="scroll-x">
         <table class="tbl">
-          <thead><tr><th>Název</th><th>Vlastník</th><th>Oprávnění</th><th>Vytvořen</th><th>Platí do</th><th>Naposledy</th><th></th></tr></thead>
+          <thead><tr><th>{t('Název')}</th><th>{t('Vlastník')}</th><th>{t('Oprávnění')}</th><th>{t('Vytvořen')}</th><th>{t('Platí do')}</th><th>{t('Naposledy')}</th><th></th></tr></thead>
           <tbody>
-            {#each tokens as t (t.id)}
+            {#each tokens as tk (tk.id)}
               <tr>
-                <td><b>{t.name}</b></td>
-                <td>{t.owner}</td>
-                <td><span class="scopes">{#each t.scope as s (s)}<code class="chip">{s}</code>{/each}</span></td>
-                <td class="nw">{when(t.created)}</td>
-                <td class={['nw', { 'msg-err': expired(t) }]}>{t.expires ? when(t.expires) : 'bez omezení'}</td>
-                <td class="nw">{when(t.last_used)}</td>
-                <td><button class="btn sm btn-danger" onclick={() => revoke(t)}>Zrušit</button></td>
+                <td><b>{tk.name}</b></td>
+                <td>{tk.owner}</td>
+                <td><span class="scopes">{#each tk.scope as s (s)}<code class="chip">{s}</code>{/each}</span></td>
+                <td class="nw">{when(tk.created)}</td>
+                <td class={['nw', { 'msg-err': expired(tk) }]}>{tk.expires ? when(tk.expires) : t('bez omezení')}</td>
+                <td class="nw">{when(tk.last_used)}</td>
+                <td><button class="btn sm btn-danger" onclick={() => revoke(tk)}>{t('Zrušit')}</button></td>
               </tr>
             {/each}
           </tbody>
@@ -106,38 +123,43 @@
   </section>
 
   <section class="card">
-    <h2>Nový token</h2>
+    <h2>{t('Nový token')}</h2>
     <form onsubmit={create}>
       <div class="form-row">
-        <label class="f grow">Název<input class="input" bind:value={f.name} placeholder="n8n tabulka trenérky" required /></label>
-        <label class="f">Platnost (dní, 0 = bez omezení)<input class="input days" type="number" min="0" bind:value={f.days} /></label>
+        <label class="f grow">{t('Název')}<input class="input" bind:value={f.name} placeholder={t('n8n tabulka trenérky')} required /></label>
+        <label class="f">{t('Platnost (dní, 0 = bez omezení)')}<input class="input days" type="number" min="0" bind:value={f.days} /></label>
       </div>
       <fieldset>
-        <legend>Oprávnění <span class="muted">(vyber, co má token smět; nic není předvyplněné)</span></legend>
+        <legend>{t('Oprávnění')} <span class="muted">{t('(vyber, co má token smět; nic není předvyplněné)')}</span></legend>
         {#each groups as g (g.name)}
           <details class="grp" open={!g.name.startsWith('Zápis do tabulek')}>
-            <summary>{g.name} {#if g.items.some((p) => f.picked.includes(p.perm))}<span class="count">{g.items.filter((p) => f.picked.includes(p.perm)).length}</span>{/if}</summary>
+            <summary>{groupName(g)} {#if g.items.some((p) => f.picked.includes(p.perm))}<span class="count">{g.items.filter((p) => f.picked.includes(p.perm)).length}</span>{/if}</summary>
             <div class="perms">
               {#each g.items as p (p.perm)}
-                <label class={['perm', { off: !p.allowed }]} title={p.allowed ? '' : 'tvoje role tohle nesmí, token to nedostane'}>
+                <label class={['perm', { off: !p.allowed }]} title={p.allowed ? '' : t('tvoje role tohle nesmí, token to nedostane')}>
                   <input type="checkbox" value={p.perm} bind:group={f.picked} disabled={!p.allowed} />
-                  <code>{p.perm}</code> <span class="muted">{p.label}</span>
+                  <code>{p.perm}</code> <span class="muted">{permLabel(p)}</span>
                 </label>
               {/each}
             </div>
           </details>
         {/each}
-        <label class="f">Jiné (nepovinné, oddělená čárkou, např. „plan:*“ = vše v oblasti)<input class="input" bind:value={f.extra} /></label>
+        <label class="f">{t('Jiné (nepovinné, oddělená čárkou, např. „plan:*“ = vše v oblasti)')}<input class="input" bind:value={f.extra} /></label>
       </fieldset>
       <div class="foot">
-        <span class="muted small">{#if scope.length}Token dostane: {#each scope as s (s)}<code class="chip">{s}</code> {/each}{:else}Vyber aspoň jedno oprávnění.{/if}</span>
-        <button class="btn btn-primary" disabled={busy || !scope.length}>Vytvořit</button>
+        <span class="muted small">{#if scope.length}{t('Token dostane:')} {#each scope as s (s)}<code class="chip">{s}</code> {/each}{:else}{t('Vyber aspoň jedno oprávnění.')}{/if}</span>
+        <button class="btn btn-primary" disabled={busy || !scope.length}>{t('Vytvořit')}</button>
       </div>
     </form>
   </section>
 {/if}
 
 <style>
+  /* dlouhé cesty endpointů (POST /api/ingest/…) se na telefonu zalomí */
+  .perm .muted {
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
   h1 {
     margin: 0 0 4px;
   }

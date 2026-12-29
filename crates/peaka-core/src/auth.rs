@@ -6,6 +6,7 @@
 //! z tokenu relace se ukládá jen otisk SHA-256.
 use crate::{
     audit::{audit, AuditLog},
+    i18n,
     web::{self, esc},
 };
 use anyhow::{anyhow, bail, Context, Result};
@@ -34,6 +35,9 @@ use std::{
 };
 
 pub const COOKIE: &str = "runlab_session";
+
+/// Jazyky rozhraní, které web umí (#216).
+pub const LANGS: &[&str] = &["cs", "en"];
 const SESSION_SECS: i64 = 30 * 24 * 3600;
 const MAX_FAILED: u32 = 5;
 const LOCK_SECS: i64 = 15 * 60;
@@ -73,10 +77,10 @@ impl Role {
 
     pub fn label(self) -> &'static str {
         match self {
-            Role::Admin => "správce",
-            Role::Athlete => "sportovec",
-            Role::Coach => "trenér",
-            Role::Viewer => "jen čtení",
+            Role::Admin => crate::tr!("správce"),
+            Role::Athlete => crate::tr!("sportovec"),
+            Role::Coach => crate::tr!("trenér"),
+            Role::Viewer => crate::tr!("jen čtení"),
         }
     }
 
@@ -146,12 +150,14 @@ pub struct CurrentUser {
     pub ip: String,
     /// Sportovec, jehož data uživatel vidí (u tokenu sportovec vlastníka).
     pub athlete: i64,
+    /// Zvolený jazyk rozhraní (jen u relace z prohlížeče), jinak `None` (#216).
+    pub lang: Option<String>,
     pub(crate) audit: Option<Arc<AuditLog>>,
 }
 
 impl CurrentUser {
     fn new(name: String, role: Role, csrf: String, athlete: i64) -> Self {
-        CurrentUser { name, role, csrf, token: None, ip: String::new(), athlete, audit: None }
+        CurrentUser { name, role, csrf, token: None, ip: String::new(), athlete, lang: None, audit: None }
     }
 
     /// Oprávnění: role uživatele, u tokenu navíc jeho rozsah.
@@ -175,7 +181,7 @@ fn scope_match(pattern: &str, perm: &str) -> bool {
 
 fn check_scope(scope: &[String]) -> Result<()> {
     if scope.is_empty() {
-        bail!("token musí mít aspoň jedno oprávnění");
+        bail!(crate::tr!("token musí mít aspoň jedno oprávnění"));
     }
     for s in scope {
         let ok = s == "*"
@@ -185,7 +191,7 @@ fn check_scope(scope: &[String]) -> Result<()> {
                     && (b == "*" || (!b.is_empty() && b.chars().all(|c| c.is_ascii_lowercase() || c == '-' || c == '_')))
             });
         if !ok {
-            bail!("neplatné oprávnění „{s}“ (tvar oblast:akce, oblast:* nebo *)");
+            bail!(crate::trf!("neplatné oprávnění „{s}“ (tvar oblast:akce, oblast:* nebo *)"));
         }
     }
     Ok(())
@@ -238,6 +244,9 @@ pub struct User {
     /// Trenér: sportovec, kterého si zvolil v přepínači (platí, jen dokud spolupráce trvá) (#189).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub selected: Option<i64>,
+    /// Jazyk rozhraní (`cs`, `en`); `None` = podle prohlížeče (#216).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lang: Option<String>,
 }
 
 fn first_athlete() -> i64 {
@@ -366,14 +375,14 @@ fn check_name(name: &str) -> Result<()> {
         && name.len() <= 32
         && name.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || "._-".contains(c));
     if !ok {
-        bail!("jméno: 1–32 znaků, malá písmena bez diakritiky, číslice, . _ -");
+        bail!(crate::tr!("jméno: 1–32 znaků, malá písmena bez diakritiky, číslice, . _ -"));
     }
     Ok(())
 }
 
 fn check_password(pw: &str) -> Result<()> {
     if pw.chars().count() < MIN_PASSWORD {
-        bail!("heslo musí mít aspoň {MIN_PASSWORD} znaků");
+        bail!(crate::trf!("heslo musí mít aspoň {MIN_PASSWORD} znaků"));
     }
     Ok(())
 }
@@ -439,11 +448,11 @@ impl Auth {
     pub fn create_token(&self, owner: &str, name: &str, scope: Vec<String>, days: Option<u32>) -> Result<(String, String)> {
         let name = name.trim();
         if name.is_empty() || name.chars().count() > 64 {
-            bail!("název tokenu: 1–64 znaků");
+            bail!(crate::tr!("název tokenu: 1–64 znaků"));
         }
         check_scope(&scope)?;
         if !self.users.load()?.iter().any(|u| u.name == owner && u.active) {
-            bail!("neznámý nebo zablokovaný uživatel {owner}");
+            bail!(crate::trf!("neznámý nebo zablokovaný uživatel {owner}"));
         }
         let value = format!("{TOKEN_PREFIX}{}", random_hex(24));
         let id = random_hex(4);
@@ -471,7 +480,7 @@ impl Auth {
 
     pub fn revoke_token(&self, id: &str) -> Result<String> {
         self.tokens.update(|v| {
-            let i = v.iter().position(|t| t.id == id).ok_or_else(|| anyhow!("neznámý token"))?;
+            let i = v.iter().position(|t| t.id == id).ok_or_else(|| anyhow!(crate::tr!("neznámý token")))?;
             Ok(v.remove(i).name)
         })
     }
@@ -522,9 +531,9 @@ impl Auth {
 
     /// Vytvoří prvního admina, jen se správným jednorázovým kódem.
     pub fn setup_admin(&self, code: &str, name: &str, password: &str) -> Result<()> {
-        let expected = self.setup_code().ok_or_else(|| anyhow!("správce už existuje"))?;
+        let expected = self.setup_code().ok_or_else(|| anyhow!(crate::tr!("správce už existuje")))?;
         if !constant_eq(code.trim(), &expected) {
-            bail!("neplatný jednorázový kód");
+            bail!(crate::tr!("neplatný jednorázový kód"));
         }
         self.create_user(name, password, Role::Admin)?;
         *self.setup_code.lock().unwrap() = None;
@@ -539,14 +548,14 @@ impl Auth {
     /// Nový účet přiřazený sportovci `athlete` (#185).
     pub fn create_user_for(&self, name: &str, password: &str, role: Role, athlete: i64) -> Result<()> {
         if athlete < 1 {
-            bail!("neplatný sportovec {athlete}");
+            bail!(crate::trf!("neplatný sportovec {athlete}"));
         }
         check_name(name)?;
         check_password(password)?;
         let hash = hash_password(password)?;
         self.users.update(|users| {
             if users.iter().any(|u| u.name == name) {
-                bail!("uživatel {name} už existuje");
+                bail!(crate::trf!("uživatel {name} už existuje"));
             }
             users.push(User {
                 name: name.into(),
@@ -562,6 +571,7 @@ impl Auth {
                 backup: vec![],
                 athlete,
                 selected: None,
+                lang: None,
             });
             Ok(())
         })
@@ -570,13 +580,31 @@ impl Auth {
     /// Přiřadí uživatele sportovci (#185). Relace zůstávají, další požadavek už jde na data nového sportovce.
     pub fn set_athlete(&self, name: &str, athlete: i64) -> Result<()> {
         if athlete < 1 {
-            bail!("neplatný sportovec {athlete}");
+            bail!(crate::trf!("neplatný sportovec {athlete}"));
         }
         self.users.update(|users| {
-            let u = users.iter_mut().find(|u| u.name == name).ok_or_else(|| anyhow!("neznámý uživatel {name}"))?;
+            let u = users.iter_mut().find(|u| u.name == name).ok_or_else(|| anyhow!(crate::trf!("neznámý uživatel {name}")))?;
             u.athlete = athlete;
             Ok(())
         })
+    }
+
+    /// Jazyk rozhraní uživatele (#216); prázdný = podle prohlížeče.
+    pub fn set_lang(&self, name: &str, lang: &str) -> Result<()> {
+        let lang = lang.trim();
+        if !lang.is_empty() && !LANGS.contains(&lang) {
+            bail!(crate::trf!("nepodporovaný jazyk {lang}"));
+        }
+        self.users.update(|users| {
+            let u = users.iter_mut().find(|u| u.name == name).ok_or_else(|| anyhow!(crate::trf!("neznámý uživatel {name}")))?;
+            u.lang = (!lang.is_empty()).then(|| lang.to_string());
+            Ok(())
+        })
+    }
+
+    /// Zvolený jazyk rozhraní uživatele `name`, nebo `None` (podle prohlížeče).
+    pub fn lang_of(&self, name: &str) -> Option<String> {
+        self.users.load().ok()?.into_iter().find(|u| u.name == name).and_then(|u| u.lang)
     }
 
     /// Sportovci, kteří existují: 1 a každý, ke kterému je přiřazený nějaký účet. Seřazení.
@@ -596,7 +624,7 @@ impl Auth {
     /// Změna role nebo stavu; v systému musí vždy zůstat aspoň jeden aktivní správce.
     pub fn update_user(&self, name: &str, role: Option<Role>, active: Option<bool>) -> Result<()> {
         self.users.update(|users| {
-            let u = users.iter_mut().find(|u| u.name == name).ok_or_else(|| anyhow!("neznámý uživatel {name}"))?;
+            let u = users.iter_mut().find(|u| u.name == name).ok_or_else(|| anyhow!(crate::trf!("neznámý uživatel {name}")))?;
             if let Some(r) = role {
                 u.role = r;
             }
@@ -608,7 +636,7 @@ impl Auth {
                 }
             }
             if !users.iter().any(|u| u.active && u.role == Role::Admin) {
-                bail!("musí zůstat aspoň jeden aktivní správce");
+                bail!(crate::tr!("musí zůstat aspoň jeden aktivní správce"));
             }
             Ok(())
         })?;
@@ -623,7 +651,7 @@ impl Auth {
         check_password(password)?;
         let hash = hash_password(password)?;
         self.users.update(|users| {
-            let u = users.iter_mut().find(|u| u.name == name).ok_or_else(|| anyhow!("neznámý uživatel {name}"))?;
+            let u = users.iter_mut().find(|u| u.name == name).ok_or_else(|| anyhow!(crate::trf!("neznámý uživatel {name}")))?;
             u.password = hash;
             u.failed = 0;
             u.locked_until = 0;
@@ -640,9 +668,9 @@ impl Auth {
     }
 
     pub fn change_own_password(&self, name: &str, old: &str, new: &str) -> Result<()> {
-        let u = self.users.load()?.into_iter().find(|u| u.name == name).ok_or_else(|| anyhow!("neznámý uživatel"))?;
+        let u = self.users.load()?.into_iter().find(|u| u.name == name).ok_or_else(|| anyhow!(crate::tr!("neznámý uživatel")))?;
         if !verify_password(old, &u.password) {
-            bail!("současné heslo nesouhlasí");
+            bail!(crate::tr!("současné heslo nesouhlasí"));
         }
         self.set_password(name, new)
     }
@@ -799,7 +827,7 @@ impl Auth {
     pub fn totp_begin(&self, name: &str) -> Result<String> {
         let secret = crate::totp::generate_secret();
         self.users.update(|users| {
-            let u = users.iter_mut().find(|u| u.name == name).ok_or_else(|| anyhow!("neznámý uživatel"))?;
+            let u = users.iter_mut().find(|u| u.name == name).ok_or_else(|| anyhow!(crate::tr!("neznámý uživatel")))?;
             u.totp_pending = Some(secret.clone());
             Ok(())
         })?;
@@ -815,9 +843,9 @@ impl Auth {
         let codes: Vec<String> = (0..BACKUP_CODES).map(|_| random_readable(10).to_ascii_lowercase()).collect();
         let hashes: Vec<String> = codes.iter().map(|c| digest(c)).collect();
         self.users.update(|users| {
-            let u = users.iter_mut().find(|u| u.name == name).ok_or_else(|| anyhow!("neznámý uživatel"))?;
-            let pending = u.totp_pending.clone().ok_or_else(|| anyhow!("nejdřív zahaj zapnutí druhého faktoru"))?;
-            let step = crate::totp::verify(&pending, code, now(), 0).ok_or_else(|| anyhow!("kód nesouhlasí, zkontroluj čas v telefonu"))?;
+            let u = users.iter_mut().find(|u| u.name == name).ok_or_else(|| anyhow!(crate::tr!("neznámý uživatel")))?;
+            let pending = u.totp_pending.clone().ok_or_else(|| anyhow!(crate::tr!("nejdřív zahaj zapnutí druhého faktoru")))?;
+            let step = crate::totp::verify(&pending, code, now(), 0).ok_or_else(|| anyhow!(crate::tr!("kód nesouhlasí, zkontroluj čas v telefonu")))?;
             u.totp = Some(pending);
             u.totp_pending = None;
             u.totp_last = step;
@@ -830,10 +858,10 @@ impl Auth {
     /// Vypnutí druhého faktoru. Vlastní účet potvrzuje heslem, správce a příkaz v kontejneru bez něj.
     pub fn totp_disable(&self, name: &str, password: Option<&str>) -> Result<()> {
         self.users.update(|users| {
-            let u = users.iter_mut().find(|u| u.name == name).ok_or_else(|| anyhow!("neznámý uživatel {name}"))?;
+            let u = users.iter_mut().find(|u| u.name == name).ok_or_else(|| anyhow!(crate::trf!("neznámý uživatel {name}")))?;
             if let Some(pw) = password {
                 if !verify_password(pw, &u.password) {
-                    bail!("heslo nesouhlasí");
+                    bail!(crate::tr!("heslo nesouhlasí"));
                 }
             }
             u.totp = None;
@@ -859,7 +887,10 @@ impl Auth {
         }
         let u = self.users.load().ok()?.into_iter().find(|u| u.name == s.user && u.active)?;
         let athlete = self.effective_athlete(&u);
-        Some(CurrentUser::new(u.name, u.role, s.csrf, athlete))
+        let lang = u.lang.clone();
+        let mut cu = CurrentUser::new(u.name, u.role, s.csrf, athlete);
+        cu.lang = lang;
+        Some(cu)
     }
 }
 
@@ -904,9 +935,10 @@ fn safe_next(next: Option<&str>) -> String {
     }
 }
 
-fn forbidden(msg: &str) -> Response {
-    (StatusCode::FORBIDDEN, auth_page("Přístup odepřen", format!("<p>{}</p><p><a href=\"/\">Zpět</a></p>", esc(msg))))
-        .into_response()
+fn forbidden(lang: &str, msg: &str) -> Response {
+    let t = |s: &str| i18n::t(lang, s);
+    let body = format!("<p>{}</p><p><a href=\"/\">{}</a></p>", esc(&t(msg)), esc(&t(crate::tr!("Zpět"))));
+    (StatusCode::FORBIDDEN, auth_page(lang, &t(crate::tr!("Přístup odepřen")), body)).into_response()
 }
 
 const PUBLIC: &[&str] = &["/login", "/login/kod", "/prvni-spusteni", "/health"];
@@ -946,7 +978,7 @@ async fn guard(State(auth): State<Arc<Ctx>>, req: Request, next: Next) -> Respon
         return if wants_html(&req) {
             Redirect::to("/prvni-spusteni").into_response()
         } else {
-            (StatusCode::UNAUTHORIZED, "nejdřív vytvoř správce na /prvni-spusteni").into_response()
+            (StatusCode::UNAUTHORIZED, crate::tr!("nejdřív vytvoř správce na /prvni-spusteni")).into_response()
         };
     }
     let bearer = req
@@ -961,14 +993,14 @@ async fn guard(State(auth): State<Arc<Ctx>>, req: Request, next: Next) -> Respon
     };
     let Some(mut user) = user else {
         if bearer.is_some() {
-            return (StatusCode::UNAUTHORIZED, "neplatný nebo prošlý token").into_response();
+            return (StatusCode::UNAUTHORIZED, crate::tr!("neplatný nebo prošlý token")).into_response();
         }
         return if wants_html(&req) {
             let target = req.uri().path_and_query().map(|p| p.as_str()).unwrap_or("/");
             let next: String = form_urlencoded::byte_serialize(target.as_bytes()).collect();
             Redirect::to(&format!("/login?next={next}")).into_response()
         } else {
-            (StatusCode::UNAUTHORIZED, "nepřihlášeno").into_response()
+            (StatusCode::UNAUTHORIZED, crate::tr!("nepřihlášeno")).into_response()
         };
     };
     user.ip = client_ip(&req);
@@ -976,9 +1008,9 @@ async fn guard(State(auth): State<Arc<Ctx>>, req: Request, next: Next) -> Respon
     if let Some(p) = required_permission(req.method(), &path) {
         if !user.allows(&p) {
             return if user.token.is_some() {
-                (StatusCode::FORBIDDEN, format!("token nemá oprávnění {p}")).into_response()
+                (StatusCode::FORBIDDEN, crate::trf!("token nemá oprávnění {p}")).into_response()
             } else {
-                forbidden(&format!("Role {} nemá oprávnění {p}.", user.role.label()))
+                forbidden(i18n::lang(req.headers()), &crate::trf!("Role {role} nemá oprávnění {p}.", role = user.role.label()))
             };
         }
     }
@@ -997,7 +1029,8 @@ async fn guard(State(auth): State<Arc<Ctx>>, req: Request, next: Next) -> Respon
 /// CSRF: webová aplikace posílá hlavičku `X-CSRF-Token`, formulář pole `csrf`.
 /// Pole se z formuláře odebere, handlery ho nevidí.
 async fn check_csrf(req: Request, expected: &str) -> Result<Request, Response> {
-    let bad = || forbidden("Formulář vypršel nebo nepochází z této aplikace (CSRF). Načti stránku znovu.");
+    let lang = i18n::lang(req.headers());
+    let bad = || forbidden(lang, crate::tr!("Formulář vypršel nebo nepochází z této aplikace (CSRF). Načti stránku znovu."));
     let is_form = req
         .headers()
         .get(header::CONTENT_TYPE)
@@ -1008,7 +1041,7 @@ async fn check_csrf(req: Request, expected: &str) -> Result<Request, Response> {
         return if ok { Ok(req) } else { Err(bad()) };
     }
     let (mut parts, body) = req.into_parts();
-    let bytes = to_bytes(body, MAX_FORM).await.map_err(|_| (StatusCode::PAYLOAD_TOO_LARGE, "formulář je moc velký").into_response())?;
+    let bytes = to_bytes(body, MAX_FORM).await.map_err(|_| (StatusCode::PAYLOAD_TOO_LARGE, crate::tr!("formulář je moc velký")).into_response())?;
     let mut ok = false;
     let mut rest = form_urlencoded::Serializer::new(String::new());
     for (k, v) in form_urlencoded::parse(&bytes) {
@@ -1028,9 +1061,14 @@ async fn check_csrf(req: Request, expected: &str) -> Result<Request, Response> {
 
 // ---------- stránky ----------
 
-/// Stránka bez menu (přihlášení, první spuštění, chyby).
-fn auth_page(title: &str, body: String) -> Html<String> {
-    web::page(title, body)
+/// Stránka bez menu (přihlášení, první spuštění, chyby) v jazyce `lang` (#220).
+fn auth_page(lang: &str, title: &str, body: String) -> Html<String> {
+    web::page(lang, title, body)
+}
+
+/// Chybová hláška nad formulářem.
+fn err_msg(lang: &str, msg: Option<&str>) -> String {
+    msg.map(|m| format!("<p class=\"err\" role=\"alert\">{}</p>", esc(&i18n::t(lang, m)))).unwrap_or_default()
 }
 
 #[derive(Deserialize)]
@@ -1038,89 +1076,103 @@ struct NextQ {
     next: Option<String>,
 }
 
-fn login_form(next: &str, msg: Option<&str>) -> Html<String> {
-    let msg = msg.map(|m| format!("<p class=\"err\" role=\"alert\">{}</p>", esc(m))).unwrap_or_default();
+fn login_form(lang: &str, next: &str, msg: Option<&str>) -> Html<String> {
+    let t = |s: &str| esc(&i18n::t(lang, s));
     auth_page(
-        "Přihlášení",
+        lang,
+        &i18n::t(lang, crate::tr!("Přihlášení")),
         format!(
-            "<h1>Přihlášení</h1><p class=\"lead\">Přihlas se ke svému tréninkovému deníku.</p>{msg}\
-             <form method=\"post\" action=\"/login\"><input type=\"hidden\" name=\"next\" value=\"{}\">\
-             <label>Jméno<input name=\"name\" autocomplete=\"username\" autocapitalize=\"none\" autofocus required></label>\
-             <label>Heslo<input name=\"password\" type=\"password\" autocomplete=\"current-password\" required></label>\
-             <button>Přihlásit</button></form>",
-            esc(next)
+            "<h1>{title}</h1><p class=\"lead\">{lead}</p>{msg}\
+             <form method=\"post\" action=\"/login\"><input type=\"hidden\" name=\"next\" value=\"{next}\">\
+             <label>{name}<input name=\"name\" autocomplete=\"username\" autocapitalize=\"none\" autofocus required></label>\
+             <label>{pw}<input name=\"password\" type=\"password\" autocomplete=\"current-password\" required></label>\
+             <button>{go}</button></form>",
+            title = t(crate::tr!("Přihlášení")),
+            lead = t(crate::tr!("Přihlas se ke svému tréninkovému deníku.")),
+            msg = err_msg(lang, msg),
+            next = esc(next),
+            name = t(crate::tr!("Jméno")),
+            pw = t(crate::tr!("Heslo")),
+            go = t(crate::tr!("Přihlásit")),
         ),
     )
 }
 
-async fn login_page(State(auth): State<Arc<Ctx>>, Query(q): Query<NextQ>) -> Response {
+async fn login_page(State(auth): State<Arc<Ctx>>, headers: HeaderMap, Query(q): Query<NextQ>) -> Response {
     if !auth.has_users() {
         return Redirect::to("/prvni-spusteni").into_response();
     }
-    login_form(&safe_next(q.next.as_deref()), None).into_response()
+    login_form(i18n::lang(&headers), &safe_next(q.next.as_deref()), None).into_response()
 }
 
 async fn login_submit(State(auth): State<Arc<Ctx>>, req: Request) -> Response {
     let ip = client_ip(&req);
     let secure = https(req.headers());
+    let lang = i18n::lang(req.headers());
     let Ok(Form(f)) = Form::<BTreeMap<String, String>>::from_request_ext(req).await else {
-        return (StatusCode::BAD_REQUEST, "chybný formulář").into_response();
+        return (StatusCode::BAD_REQUEST, i18n::t(lang, crate::tr!("chybný formulář"))).into_response();
     };
     let get = |k: &str| f.get(k).map(String::as_str).unwrap_or("");
     let next = safe_next(f.get("next").map(String::as_str));
     let res = auth.login(get("name").trim(), get("password"), &ip);
-    login_result(res, &next, secure, false).await
+    login_result(lang, res, &next, secure, false).await
 }
 
 /// Druhý krok: kód z aplikace k lístku z prvního kroku.
 async fn login_code(State(auth): State<Arc<Ctx>>, req: Request) -> Response {
     let ip = client_ip(&req);
     let secure = https(req.headers());
+    let lang = i18n::lang(req.headers());
     let Ok(Form(f)) = Form::<BTreeMap<String, String>>::from_request_ext(req).await else {
-        return (StatusCode::BAD_REQUEST, "chybný formulář").into_response();
+        return (StatusCode::BAD_REQUEST, i18n::t(lang, crate::tr!("chybný formulář"))).into_response();
     };
     let get = |k: &str| f.get(k).map(String::as_str).unwrap_or("");
     let next = safe_next(f.get("next").map(String::as_str));
     let res = auth.login_second(get("ticket"), get("code"), &ip);
-    login_result(res, &next, secure, true).await
+    login_result(lang, res, &next, secure, true).await
 }
 
-async fn login_result(res: Result<String, LoginError>, next: &str, secure: bool, second: bool) -> Response {
+async fn login_result(lang: &str, res: Result<String, LoginError>, next: &str, secure: bool, second: bool) -> Response {
     match res {
         Ok(token) => {
             let mut r = Redirect::to(next).into_response();
             r.headers_mut().insert(header::SET_COOKIE, session_cookie(&token, SESSION_SECS, secure));
             r
         }
-        Err(LoginError::SecondFactor(ticket)) => code_form(&ticket, next, None).into_response(),
+        Err(LoginError::SecondFactor(ticket)) => code_form(lang, &ticket, next).into_response(),
         Err(e) => {
             // zpomalení každého neúspěchu
             tokio::time::sleep(std::time::Duration::from_secs(1)).await;
             let msg = match e {
-                LoginError::Invalid if second => "Kód nesouhlasí nebo přihlášení vypršelo. Přihlas se znovu.",
-                LoginError::Invalid => "Špatné jméno nebo heslo.",
-                LoginError::Locked => "Účet je po opakovaných pokusech dočasně zablokovaný, zkus to za 15 minut.",
-                LoginError::Blocked => "Účet je zablokovaný.",
-                LoginError::TooManyAttempts => "Příliš mnoho neúspěšných pokusů, zkus to za 15 minut.",
+                LoginError::Invalid if second => crate::tr!("Kód nesouhlasí nebo přihlášení vypršelo. Přihlas se znovu."),
+                LoginError::Invalid => crate::tr!("Špatné jméno nebo heslo."),
+                LoginError::Locked => crate::tr!("Účet je po opakovaných pokusech dočasně zablokovaný, zkus to za 15 minut."),
+                LoginError::Blocked => crate::tr!("Účet je zablokovaný."),
+                LoginError::TooManyAttempts => crate::tr!("Příliš mnoho neúspěšných pokusů, zkus to za 15 minut."),
                 LoginError::SecondFactor(_) => unreachable!(),
             };
-            (StatusCode::UNAUTHORIZED, login_form(next, Some(msg))).into_response()
+            (StatusCode::UNAUTHORIZED, login_form(lang, next, Some(msg))).into_response()
         }
     }
 }
 
-fn code_form(ticket: &str, next: &str, msg: Option<&str>) -> Html<String> {
-    let msg = msg.map(|m| format!("<p class=\"err\" role=\"alert\">{}</p>", esc(m))).unwrap_or_default();
+fn code_form(lang: &str, ticket: &str, next: &str) -> Html<String> {
+    let t = |s: &str| esc(&i18n::t(lang, s));
     auth_page(
-        "Ověřovací kód",
+        lang,
+        &i18n::t(lang, crate::tr!("Ověřovací kód")),
         format!(
-            "<h1>Ověřovací kód</h1><p class=\"lead\">Opiš kód z aplikace v telefonu, nebo použij záložní kód.</p>{msg}\
+            "<h1>{title}</h1><p class=\"lead\">{lead}</p>\
              <form method=\"post\" action=\"/login/kod\">\
-             <input type=\"hidden\" name=\"ticket\" value=\"{}\"><input type=\"hidden\" name=\"next\" value=\"{}\">\
-             <label>Kód<input name=\"code\" autocomplete=\"one-time-code\" inputmode=\"numeric\" autofocus required></label>\
-             <button>Ověřit</button></form>",
-            esc(ticket),
-            esc(next)
+             <input type=\"hidden\" name=\"ticket\" value=\"{ticket}\"><input type=\"hidden\" name=\"next\" value=\"{next}\">\
+             <label>{code}<input name=\"code\" autocomplete=\"one-time-code\" inputmode=\"numeric\" autofocus required></label>\
+             <button>{go}</button></form>",
+            title = t(crate::tr!("Ověřovací kód")),
+            lead = t(crate::tr!("Opiš kód z aplikace v telefonu, nebo použij záložní kód.")),
+            ticket = esc(ticket),
+            next = esc(next),
+            code = t(crate::tr!("Kód")),
+            go = t(crate::tr!("Ověřit")),
         ),
     )
 }
@@ -1146,37 +1198,47 @@ async fn logout(State(auth): State<Arc<Ctx>>, headers: HeaderMap) -> Response {
     r
 }
 
-fn setup_form(msg: Option<&str>) -> Html<String> {
-    let msg = msg.map(|m| format!("<p class=\"err\" role=\"alert\">{}</p>", esc(m))).unwrap_or_default();
+fn setup_form(lang: &str, msg: Option<&str>) -> Html<String> {
+    let t = |s: &str| esc(&i18n::t(lang, s));
     auth_page(
-        "První spuštění",
+        lang,
+        &i18n::t(lang, crate::tr!("První spuštění")),
         format!(
-            "<h1>Vítej v aplikaci Peaka</h1><p class=\"lead\">První spuštění: vytvoř účet správce.</p>{msg}\
+            "<h1>{title}</h1><p class=\"lead\">{lead}</p>{msg}\
              <form method=\"post\" action=\"/prvni-spusteni\">\
-             <label>Jednorázový kód<input name=\"code\" autocomplete=\"off\" autocapitalize=\"none\" autofocus required></label>\
-             <label>Jméno<input name=\"name\" autocomplete=\"username\" autocapitalize=\"none\" required></label>\
-             <label>Heslo (aspoň {MIN_PASSWORD} znaků)<input name=\"password\" type=\"password\" autocomplete=\"new-password\" minlength=\"{MIN_PASSWORD}\" required></label>\
-             <label>Heslo znovu<input name=\"password2\" type=\"password\" autocomplete=\"new-password\" required></label>\
-             <button>Vytvořit správce</button></form>\
-             <p class=\"hint\">Kód najdeš v logu kontejneru <code>peaka</code> (řádek „jednorázový kód“).</p>"
+             <label>{code}<input name=\"code\" autocomplete=\"off\" autocapitalize=\"none\" autofocus required></label>\
+             <label>{name}<input name=\"name\" autocomplete=\"username\" autocapitalize=\"none\" required></label>\
+             <label>{pw}<input name=\"password\" type=\"password\" autocomplete=\"new-password\" minlength=\"{MIN_PASSWORD}\" required></label>\
+             <label>{pw2}<input name=\"password2\" type=\"password\" autocomplete=\"new-password\" required></label>\
+             <button>{go}</button></form>\
+             <p class=\"hint\">{hint}</p>",
+            title = t(crate::tr!("Vítej v aplikaci Peaka")),
+            lead = t(crate::tr!("První spuštění: vytvoř účet správce.")),
+            msg = err_msg(lang, msg),
+            code = t(crate::tr!("Jednorázový kód")),
+            name = t(crate::tr!("Jméno")),
+            pw = t(&crate::trf!("Heslo (aspoň {MIN_PASSWORD} znaků)")),
+            pw2 = t(crate::tr!("Heslo znovu")),
+            go = t(crate::tr!("Vytvořit správce")),
+            hint = t(crate::tr!("Kód najdeš v logu kontejneru peaka (řádek „jednorázový kód“).")),
         ),
     )
 }
 
-async fn setup_page(State(auth): State<Arc<Ctx>>) -> Response {
+async fn setup_page(State(auth): State<Arc<Ctx>>, headers: HeaderMap) -> Response {
     if auth.has_users() {
         return Redirect::to("/login").into_response();
     }
-    setup_form(None).into_response()
+    setup_form(i18n::lang(&headers), None).into_response()
 }
 
-async fn setup_submit(State(auth): State<Arc<Ctx>>, Form(f): Form<BTreeMap<String, String>>) -> Response {
+async fn setup_submit(State(auth): State<Arc<Ctx>>, headers: HeaderMap, Form(f): Form<BTreeMap<String, String>>) -> Response {
     if auth.has_users() {
         return Redirect::to("/login").into_response();
     }
     let get = |k: &str| f.get(k).map(String::as_str).unwrap_or("");
     let res = if get("password") != get("password2") {
-        Err(anyhow!("hesla se neshodují"))
+        Err(anyhow!(crate::tr!("hesla se neshodují")))
     } else {
         auth.setup_admin(get("code"), get("name").trim(), get("password"))
     };
@@ -1184,7 +1246,7 @@ async fn setup_submit(State(auth): State<Arc<Ctx>>, Form(f): Form<BTreeMap<Strin
         Ok(()) => Redirect::to("/login").into_response(),
         Err(e) => {
             tokio::time::sleep(std::time::Duration::from_secs(1)).await;
-            (StatusCode::BAD_REQUEST, setup_form(Some(&format!("{e:#}")))).into_response()
+            (StatusCode::BAD_REQUEST, setup_form(i18n::lang(&headers), Some(&format!("{e:#}")))).into_response()
         }
     }
 }
@@ -1252,6 +1314,7 @@ mod tests {
         assert_eq!(po("/api/v1/uzivatele/x/heslo").as_deref(), Some("users:manage"));
         assert_eq!(g("/api/v1/audit").as_deref(), Some("users:manage"));
         assert_eq!(g("/api/v1/tokeny").as_deref(), Some("tokens:manage"));
+        assert_eq!(g("/api/v1/tokeny-opravneni").as_deref(), Some("tokens:manage"));
         assert_eq!(po("/api/v1/moduly/sheet/zapnout").as_deref(), Some("modules:manage"));
         assert_eq!(g("/api/v1/joby").as_deref(), Some("jobs:read"));
         assert_eq!(po("/api/v1/joby/garmin-bridge/sync").as_deref(), Some("jobs:run"));
@@ -1323,6 +1386,14 @@ mod tests {
         assert_eq!(a.athletes(), vec![1]);
         assert_eq!(a.athlete_of("admin"), Some(1));
         assert_eq!(a.athlete_of("nikdo"), None);
+        // jazyk rozhraní (#216)
+        assert_eq!(a.lang_of("petr"), None);
+        a.set_lang("petr", "en").unwrap();
+        assert_eq!(a.lang_of("petr").as_deref(), Some("en"));
+        assert_eq!(a.session(&t).unwrap().lang.as_deref(), Some("en"), "relace hned vidí nový jazyk");
+        assert!(a.set_lang("petr", "xx").is_err());
+        a.set_lang("petr", "").unwrap();
+        assert_eq!(a.lang_of("petr"), None);
         // starší users.json bez pole athlete patří sportovci 1
         let raw = std::fs::read_to_string(dir.0.join("auth/users.json")).unwrap().replace("\"athlete\": 1", "\"x\": 0").replace("\"athlete\":1", "\"x\":0");
         std::fs::write(dir.0.join("auth/users.json"), raw).unwrap();
@@ -1475,6 +1546,8 @@ mod tests {
         assert!(users.contains("\"tomas\"") && !users.contains("argon") && !users.contains("password\":\""));
         let (st, toks) = call("GET", "/api/v1/tokeny", "").await;
         assert_eq!(st, StatusCode::OK);
+        // seznam oprávnění je v aplikaci sportovce a přihlašovací vrstva ho nesmí zastínit (#227)
+        assert_eq!(call("GET", "/api/v1/tokeny-opravneni", "").await, (StatusCode::OK, "opravneni".to_string()));
         assert!(toks.contains("\"vse\"") && !toks.contains(&all), "hodnota tokenu se nevrací");
         let (st, created) = call("POST", "/api/v1/tokeny", r#"{"name":"n8n","scope":["plan:read"],"days":30}"#).await;
         assert_eq!(st, StatusCode::CREATED);
@@ -1537,8 +1610,10 @@ mod tests {
             .route("/", get(|| async { Html(format!("prehled {}", current().map(|u| u.name).unwrap_or_default())) }))
             .route("/moduly/x/zapnout", post(|Form(f): Form<BTreeMap<String, String>>| async move { format!("ok {}", f.len()) }))
             .route("/activities", get(|| async { "aktivity" }))
+            .route("/api/v1/tokeny-opravneni", get(|| async { "opravneni" }))
             .route("/sync", post(|| async { "sync" }));
-        protect(a.clone(), inner)
+        // jako v aplikaci: data sportovce jsou až za záložní cestou, routy přihlášení mají přednost
+        protect(a.clone(), Router::new().fallback_service(inner))
     }
 
     async fn send(app: &Router, method: &str, uri: &str, cookie: Option<&str>, form: Option<&str>) -> Response {

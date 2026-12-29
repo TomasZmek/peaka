@@ -130,11 +130,11 @@ async fn watch_plan(State(rt): State<Arc<Runtime>>, Query(q): Query<Range>) -> R
     let today = Local::now().date_naive();
     let day = |s: Option<String>, def: NaiveDate| match s {
         None => Ok(def),
-        Some(s) => NaiveDate::parse_from_str(&s, "%Y-%m-%d").map_err(|_| format!("neplatné datum {s} (RRRR-MM-DD)")),
+        Some(s) => NaiveDate::parse_from_str(&s, "%Y-%m-%d").map_err(|_| crate::trf!("neplatné datum {s} (RRRR-MM-DD)")),
     };
     let (from, to) = match (day(q.from, today), day(q.to, today + chrono::Duration::days(13))) {
         (Ok(f), Ok(t)) if f <= t && (t - f).num_days() <= 120 => (f, t),
-        (Ok(_), Ok(_)) => return (StatusCode::BAD_REQUEST, Json(serde_json::json!({"error": "rozsah from–to nejvýš 120 dní"}))).into_response(),
+        (Ok(_), Ok(_)) => return (StatusCode::BAD_REQUEST, Json(serde_json::json!({"error": crate::tr!("rozsah from–to nejvýš 120 dní")}))).into_response(),
         (Err(e), _) | (_, Err(e)) => return (StatusCode::BAD_REQUEST, Json(serde_json::json!({"error": e}))).into_response(),
     };
     match items(&rt, &from.to_string(), &to.to_string()) {

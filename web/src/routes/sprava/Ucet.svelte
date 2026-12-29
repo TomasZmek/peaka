@@ -1,6 +1,7 @@
 <script lang="ts">
   import { get, post } from '../../lib/api';
   import Spoluprace from '../../components/Spoluprace.svelte';
+  import { LANGS, applyUserLang, t, tn, ts } from '../../lib/i18n.svelte';
 
   type Account = {
     name: string;
@@ -10,6 +11,7 @@
     backup_left: number;
     pending: { secret: string; qr_svg: string } | null;
     min_password: number;
+    lang: string | null;
     backup_codes?: string[];
   };
 
@@ -25,7 +27,7 @@
     e.preventDefault();
     pwMsg = '';
     if (pw.new !== pw.new2) {
-      pwMsg = 'Nová hesla se neshodují.';
+      pwMsg = t('Nová hesla se neshodují.');
       return;
     }
     busy = true;
@@ -37,6 +39,18 @@
       pwMsg = (err as Error).message;
     } finally {
       busy = false;
+    }
+  }
+
+  let langMsg = $state('');
+  async function changeLang(e: Event) {
+    const lang = (e.currentTarget as HTMLSelectElement).value;
+    langMsg = '';
+    try {
+      a = await post<Account>('/api/v1/ucet/jazyk', { lang });
+      await applyUserLang(a.lang);
+    } catch (err) {
+      langMsg = (err as Error).message;
     }
   }
 
@@ -61,52 +75,66 @@
   }
 </script>
 
-<h1>Účet</h1>
+<h1>{t('Účet')}</h1>
 {#if error}
-  <div class="card msg-err">Účet nejde načíst: {error}</div>
+  <div class="card msg-err">{t('Účet nejde načíst: {chyba}', { chyba: error })}</div>
 {:else if !a}
   <div class="card sk" aria-busy="true"></div>
 {:else}
-  <p class="muted lead">Přihlášen jako <b>{a.name}</b> · {a.role_label}</p>
+  <p class="muted lead">{t('Přihlášen jako')} <b>{a.name}</b> · {ts(a.role_label)}</p>
 
   <section class="card">
-    <h2>Změna hesla</h2>
-    <form class="stack" onsubmit={changePassword}>
-      <label class="f">Současné heslo<input class="input" type="password" autocomplete="current-password" bind:value={pw.old} required /></label>
-      <label class="f">Nové heslo (aspoň {a.min_password} znaků)<input class="input" type="password" autocomplete="new-password" minlength={a.min_password} bind:value={pw.new} required /></label>
-      <label class="f">Nové heslo znovu<input class="input" type="password" autocomplete="new-password" bind:value={pw.new2} required /></label>
-      <div><button class="btn btn-primary" disabled={busy}>Změnit heslo</button></div>
-    </form>
-    {#if pwMsg}<p class="msg-err small" role="alert">{pwMsg}</p>{/if}
-    <p class="muted small">Po změně hesla se odhlásí všechna zařízení.</p>
+    <h2>{t('Jazyk')}</h2>
+    <label class="f lang">
+      {t('Jazyk rozhraní')}
+      <select class="input" name="lang" value={a.lang ?? ''} onchange={changeLang}>
+        <option value="">{t('Podle prohlížeče')}</option>
+        {#each LANGS as l (l.code)}
+          <option value={l.code}>{l.name}{l.complete ? '' : ` (${t('rozpracováno')})`}</option>
+        {/each}
+      </select>
+    </label>
+    {#if langMsg}<p class="msg-err small" role="alert">{langMsg}</p>{/if}
   </section>
 
   <section class="card">
-    <h2>Druhý faktor (TOTP)</h2>
+    <h2>{t('Změna hesla')}</h2>
+    <form class="stack" onsubmit={changePassword}>
+      <label class="f">{t('Současné heslo')}<input class="input" type="password" autocomplete="current-password" bind:value={pw.old} required /></label>
+      <label class="f">{tn('Nové heslo (aspoň {n} znak)', 'Nové heslo (aspoň {n} znaků)', a.min_password)}<input class="input" type="password" autocomplete="new-password" minlength={a.min_password} bind:value={pw.new} required /></label>
+      <label class="f">{t('Nové heslo znovu')}<input class="input" type="password" autocomplete="new-password" bind:value={pw.new2} required /></label>
+      <div><button class="btn btn-primary" disabled={busy}>{t('Změnit heslo')}</button></div>
+    </form>
+    {#if pwMsg}<p class="msg-err small" role="alert">{pwMsg}</p>{/if}
+    <p class="muted small">{t('Po změně hesla se odhlásí všechna zařízení.')}</p>
+  </section>
+
+  <section class="card">
+    <h2>{t('Druhý faktor (TOTP)')}</h2>
     {#if codes.length}
       <div class="notice">
-        <p><b>Záložní kódy.</b> Ulož si je hned, ukazují se jen teď. Každý platí jednou, když nemáš telefon.</p>
+        <p><b>{t('Záložní kódy.')}</b> {t('Ulož si je hned, ukazují se jen teď. Každý platí jednou, když nemáš telefon.')}</p>
         <ul class="codes">{#each codes as c (c)}<li><code>{c}</code></li>{/each}</ul>
       </div>
     {/if}
     {#if a.totp}
-      <p><span class="msg-ok">Zapnutý.</span> Zbývá {a.backup_left} záložních kódů.</p>
-      <form class="form-row" onsubmit={(e) => (e.preventDefault(), twofa('off', { password: offPassword }, 'Druhý faktor je vypnutý.'))}>
-        <label class="f">Heslo pro vypnutí<input class="input" type="password" autocomplete="current-password" bind:value={offPassword} required /></label>
-        <button class="btn btn-danger" disabled={busy}>Vypnout druhý faktor</button>
+      <p><span class="msg-ok">{t('Zapnutý.')}</span> {tn('Zbývá {n} záložní kód.', 'Zbývají {n} záložní kódy.', a.backup_left)}</p>
+      <form class="form-row" onsubmit={(e) => (e.preventDefault(), twofa('off', { password: offPassword }, t('Druhý faktor je vypnutý.')))}>
+        <label class="f">{t('Heslo pro vypnutí')}<input class="input" type="password" autocomplete="current-password" bind:value={offPassword} required /></label>
+        <button class="btn btn-danger" disabled={busy}>{t('Vypnout druhý faktor')}</button>
       </form>
     {:else if a.pending}
-      <p>Naskenuj QR kód v aplikaci (Aegis, Google Authenticator, 1Password, Bitwarden…) a opiš kód, který ukáže.</p>
+      <p>{t('Naskenuj QR kód v aplikaci (Aegis, Google Authenticator, 1Password, Bitwarden…) a opiš kód, který ukáže.')}</p>
       <div class="qr">{@html a.pending.qr_svg}</div>
-      <p class="muted small">Ruční zadání: <code class="secret">{a.pending.secret}</code></p>
-      <form class="form-row" onsubmit={(e) => (e.preventDefault(), twofa('confirm', { code }, 'Druhý faktor je zapnutý.'))}>
-        <label class="f">Kód z aplikace<input class="input code" autocomplete="one-time-code" inputmode="numeric" bind:value={code} required /></label>
-        <button class="btn btn-primary" disabled={busy}>Zapnout</button>
-        <button type="button" class="btn" disabled={busy} onclick={() => twofa('cancel')}>Zrušit</button>
+      <p class="muted small">{t('Ruční zadání:')} <code class="secret">{a.pending.secret}</code></p>
+      <form class="form-row" onsubmit={(e) => (e.preventDefault(), twofa('confirm', { code }, t('Druhý faktor je zapnutý.')))}>
+        <label class="f">{t('Kód z aplikace')}<input class="input code" autocomplete="one-time-code" inputmode="numeric" bind:value={code} required /></label>
+        <button class="btn btn-primary" disabled={busy}>{t('Zapnout')}</button>
+        <button type="button" class="btn" disabled={busy} onclick={() => twofa('cancel')}>{t('Zrušit')}</button>
       </form>
     {:else}
-      <p class="muted">Vypnutý. Po zapnutí bude přihlášení chtít i kód z aplikace v telefonu.</p>
-      <button class="btn btn-primary" disabled={busy} onclick={() => twofa('start')}>Zapnout druhý faktor</button>
+      <p class="muted">{t('Vypnutý. Po zapnutí bude přihlášení chtít i kód z aplikace v telefonu.')}</p>
+      <button class="btn btn-primary" disabled={busy} onclick={() => twofa('start')}>{t('Zapnout druhý faktor')}</button>
     {/if}
     {#if faMsg}<p class={['small', faMsg.ok ? 'msg-ok' : 'msg-err']} role="status">{faMsg.text}</p>{/if}
   </section>
@@ -127,6 +155,9 @@
   }
   section {
     margin-bottom: var(--gap);
+  }
+  .lang {
+    max-width: 360px;
   }
   .stack {
     display: grid;

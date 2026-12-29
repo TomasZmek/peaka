@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../lib/i18n.svelte';
   import { del, get, post } from '../lib/api';
 
   type Link = { id: string; other: string; athlete: number; active: boolean; incoming: boolean; requested_by: string; created: number };
@@ -12,7 +13,7 @@
   let found = $state<string[]>([]);
   get<Data>('/api/v1/ucet/spoluprace').then((d) => (data = d), (e) => (error = e.message));
 
-  const other = $derived(data?.side === 'coach' ? 'sportovce' : 'trenéra');
+  const coach = $derived(data?.side === 'coach');
   const active = $derived(data?.links.filter((l) => l.active) ?? []);
   const incoming = $derived(data?.links.filter((l) => !l.active && l.incoming) ?? []);
   const outgoing = $derived(data?.links.filter((l) => !l.active && !l.incoming) ?? []);
@@ -47,40 +48,40 @@
     }, 250);
   }
   async function request(name: string) {
-    await run(post<Data>('/api/v1/ucet/spoluprace', { name }), `Žádost pro ${name} odeslána, čeká na schválení.`);
+    await run(post<Data>('/api/v1/ucet/spoluprace', { name }), t('Žádost pro {jmeno} odeslána, čeká na schválení.', { jmeno: name }));
     q = '';
     found = [];
   }
-  const accept = (l: Link) => run(post<Data>(`/api/v1/ucet/spoluprace/${l.id}/prijmout`), `Spolupráce s ${l.other} začala.`);
+  const accept = (l: Link) => run(post<Data>(`/api/v1/ucet/spoluprace/${l.id}/prijmout`), t('Spolupráce s {jmeno} začala.', { jmeno: l.other }));
   function remove(l: Link, what: string) {
     if (!confirm(`${what}: ${l.other}?`)) return;
-    run(del<Data>(`/api/v1/ucet/spoluprace/${l.id}`), 'Hotovo.');
+    run(del<Data>(`/api/v1/ucet/spoluprace/${l.id}`), t('Hotovo.'));
   }
 </script>
 
 {#if error}
-  <section class="card msg-err">Spolupráci nejde načíst: {error}</section>
+  <section class="card msg-err">{t('Spolupráci nejde načíst: {chyba}', { chyba: error })}</section>
 {:else if data && data.side !== 'none'}
   <section class="card">
-    <h2>{data.side === 'coach' ? 'Moji sportovci' : 'Moji trenéři'}</h2>
+    <h2>{data.side === 'coach' ? t('Moji sportovci') : t('Moji trenéři')}</h2>
     <p class="muted small lead">
       {#if data.side === 'coach'}
-        Sportovec musí tvou žádost schválit. Pak jeho data vidíš (a smíš zapisovat do plánu) a přepínáš mezi sportovci v menu.
+        {t('Sportovec musí tvou žádost schválit. Pak jeho data vidíš (a smíš zapisovat do plánu) a přepínáš mezi sportovci v menu.')}
       {:else}
-        Trenér musí tvou žádost schválit, stejně tak schvaluješ ty jeho. Trenér vidí tvá data a smí zapisovat do plánu, nic jiného.
-        Spolupráci můžeš kdykoli ukončit.
+        {t('Trenér musí tvou žádost schválit, stejně tak schvaluješ ty jeho. Trenér vidí tvá data a smí zapisovat do plánu, nic jiného.')}
+        {t('Spolupráci můžeš kdykoli ukončit.')}
       {/if}
     </p>
 
     {#if incoming.length}
-      <h3>Čeká na tvé schválení</h3>
+      <h3>{t('Čeká na tvé schválení')}</h3>
       <ul class="list">
         {#each incoming as l (l.id)}
           <li>
             <b>{l.other}</b>
             <span class="acts">
-              <button class="btn sm btn-primary" disabled={busy} onclick={() => accept(l)}>Přijmout</button>
-              <button class="btn sm" disabled={busy} onclick={() => remove(l, 'Odmítnout žádost')}>Odmítnout</button>
+              <button class="btn sm btn-primary" disabled={busy} onclick={() => accept(l)}>{t('Přijmout')}</button>
+              <button class="btn sm" disabled={busy} onclick={() => remove(l, t('Odmítnout žádost'))}>{t('Odmítnout')}</button>
             </span>
           </li>
         {/each}
@@ -88,43 +89,43 @@
     {/if}
 
     {#if active.length}
-      <h3>Spolupráce</h3>
+      <h3>{t('Spolupráce')}</h3>
       <ul class="list">
         {#each active as l (l.id)}
           <li>
-            <b>{l.other}</b>{#if data.side === 'coach' && l.athlete === data.current}<span class="muted small"> (právě zobrazený)</span>{/if}
-            <span class="acts"><button class="btn sm btn-danger" disabled={busy} onclick={() => remove(l, 'Ukončit spolupráci')}>Ukončit</button></span>
+            <b>{l.other}</b>{#if data.side === 'coach' && l.athlete === data.current}<span class="muted small"> {t('(právě zobrazený)')}</span>{/if}
+            <span class="acts"><button class="btn sm btn-danger" disabled={busy} onclick={() => remove(l, t('Ukončit spolupráci'))}>{t('Ukončit')}</button></span>
           </li>
         {/each}
       </ul>
     {:else if !incoming.length}
-      <p class="muted small">Zatím žádná spolupráce.</p>
+      <p class="muted small">{t('Zatím žádná spolupráce.')}</p>
     {/if}
 
     {#if outgoing.length}
-      <h3>Odeslané žádosti</h3>
+      <h3>{t('Odeslané žádosti')}</h3>
       <ul class="list">
         {#each outgoing as l (l.id)}
           <li>
-            <span><b>{l.other}</b> <span class="muted small">čeká na schválení</span></span>
-            <span class="acts"><button class="btn sm" disabled={busy} onclick={() => remove(l, 'Zrušit žádost')}>Zrušit</button></span>
+            <span><b>{l.other}</b> <span class="muted small">{t('čeká na schválení')}</span></span>
+            <span class="acts"><button class="btn sm" disabled={busy} onclick={() => remove(l, t('Zrušit žádost'))}>{t('Zrušit')}</button></span>
           </li>
         {/each}
       </ul>
     {/if}
 
-    <h3>Přidat {other}</h3>
-    <label class="f">Jméno účtu (aspoň 2 znaky)
-      <input class="input" bind:value={q} oninput={search} autocomplete="off" placeholder="hledat {other}" />
+    <h3>{coach ? t('Přidat sportovce') : t('Přidat trenéra')}</h3>
+    <label class="f">{t('Jméno účtu (aspoň 2 znaky)')}
+      <input class="input" bind:value={q} oninput={search} autocomplete="off" placeholder={coach ? t('hledat sportovce') : t('hledat trenéra')} />
     </label>
     {#if found.length}
       <ul class="list">
         {#each found as name (name)}
-          <li><b>{name}</b><span class="acts"><button class="btn sm" disabled={busy} onclick={() => request(name)}>Poslat žádost</button></span></li>
+          <li><b>{name}</b><span class="acts"><button class="btn sm" disabled={busy} onclick={() => request(name)}>{t('Poslat žádost')}</button></span></li>
         {/each}
       </ul>
     {:else if q.trim().length >= 2}
-      <p class="muted small">Nikdo takový.</p>
+      <p class="muted small">{t('Nikdo takový.')}</p>
     {/if}
     {#if msg}<p class={['small', msg.ok ? 'msg-ok' : 'msg-err']} role="status">{msg.text}</p>{/if}
   </section>

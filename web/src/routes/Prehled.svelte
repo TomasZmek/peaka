@@ -1,11 +1,15 @@
 <script lang="ts">
+  import { locale, t, tn, ts } from '../lib/i18n.svelte';
   import { link } from '../lib/router.svelte';
   import { get, post, type Me } from '../lib/api';
   import type { Overview, Day } from '../lib/types';
-  import { num, km, pace, duration, dayShort, when, plural, change, clock } from '../lib/format';
+  import { num, km, pace, duration, dayShort, when, change, clock } from '../lib/format';
   import VolumeChart from '../components/VolumeChart.svelte';
+  import { label } from '../lib/activity';
 
   let { me }: { me: Me } = $props();
+  // hodnota karty modulu: desetinné číslo s tečkou naformátovat podle jazyka (1.04 → 1,04 v češtině)
+  const cardValue = (v: string) => (/^-?\d+\.\d+$/.test(v) ? num(Number(v), v.split('.')[1].length) : v);
   let data = $state<Overview | null>(null);
   let error = $state('');
   let syncing = $state(false);
@@ -26,16 +30,16 @@
     msg = '';
     try {
       await post('/sync');
-      msg = 'Synchronizace proběhla.';
+      msg = t('Synchronizace proběhla.');
       await load();
     } catch (e) {
-      msg = 'Synchronizace selhala: ' + (e as Error).message;
+      msg = t('Synchronizace selhala: {chyba}', { chyba: (e as Error).message });
     } finally {
       syncing = false;
     }
   }
 
-  const todayLabel = new Intl.DateTimeFormat('cs-CZ', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
+  const todayLabel = $derived(new Intl.DateTimeFormat(locale(), { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date()));
 
   const todayDay = $derived(data?.week.days.find((d) => d.date === data?.today));
   const hrvChange = $derived(data ? change(data.health.hrv.avg7, data.health.hrv.avg28) : null);
@@ -58,46 +62,35 @@
     const st = dayState(d);
     const kms = [...d.plans.map((p) => p.activity?.km), ...d.extra.map((a) => a.km)].filter((v): v is number => v != null);
     const total = kms.reduce((a, b) => a + b, 0);
-    if (st === 'done' || (st === 'today' && kms.length)) return total ? `${num(total, 1)} km` : 'splněno';
-    return { today: 'dnes', missed: 'nesplněno', rest: 'volno', planned: 'naplánováno', free: '', done: '' }[st];
+    if (st === 'done' || (st === 'today' && kms.length)) return total ? `${num(total, 1)} km` : t('splněno');
+    return { today: t('dnes'), missed: t('nesplněno'), rest: t('volno'), planned: t('naplánováno'), free: '', done: '' }[st];
   }
 
-  const typeLabel: Record<string, string> = {
-    running: 'Běh',
-    trail_running: 'Trail',
-    treadmill_running: 'Pás',
-    cycling: 'Kolo',
-    swimming: 'Plavání',
-    strength_training: 'Posilování',
-    walking: 'Chůze',
-    hiking: 'Turistika',
-  };
 </script>
 
 <header class="top">
   <div>
     <div class="muted date">{todayLabel}</div>
-    <h1>Přehled</h1>
+    <h1>{t('Přehled')}</h1>
   </div>
   {#if me.can.sync}
-    <button class="btn" onclick={sync} disabled={syncing}>{syncing ? 'Synchronizuji…' : 'Synchronizovat'}</button>
+    <button class="btn" onclick={sync} disabled={syncing}>{syncing ? t('Synchronizuji…') : t('Synchronizovat')}</button>
   {/if}
 </header>
 {#if msg}<p class="msg" role="status">{msg}</p>{/if}
 
 {#snippet watchCard(w: Overview['watch'])}
-  <section class="card" aria-label="Do hodinek">
+  <section class="card" aria-label={t('Do hodinek')}>
     <div class="sec-head">
-      <h2>Do hodinek</h2>
-      <a href={`/app/kalendar?mesic=${w.from.slice(0, 7)}`} class="more" onclick={link}>Kalendář</a>
+      <h2>{t('Do hodinek')}</h2>
+      <a href={`/app/kalendar?mesic=${w.from.slice(0, 7)}`} class="more" onclick={link}>{t('Kalendář')}</a>
     </div>
     <p class="w-sum">
-      Příštích 14 dní: {w.runs}
-      {plural(w.runs, ['běh', 'běhy', 'běhů'])}, v hodinkách <b class="num">{w.sent}</b>{#if w.pending}, nasucho připraveno
-        <b class="num">{w.pending}</b>{/if}{#if w.issues.length}, ke kontrole <b class="num warn">{w.issues.length}</b>{/if}
+      {tn('Příštích 14 dní: {n} běh', 'Příštích 14 dní: {n} běhy', w.runs)}, {t('v hodinkách')} <b class="num">{w.sent}</b>{#if w.pending}, {t('nasucho připraveno')}
+        <b class="num">{w.pending}</b>{/if}{#if w.issues.length}, {t('ke kontrole')} <b class="num warn">{w.issues.length}</b>{/if}
     </p>
     {#if w.pending && !w.sent}
-      <p class="muted">Odesílání běží nasucho: Peaka jen ukazuje, co by poslala. Zapisovat začne s <code>GARMIN_PUSH=zapisovat</code>.</p>
+      <p class="muted">{t('Odesílání běží nasucho: Peaka jen ukazuje, co by poslala. Zapisovat začne s')} <code>GARMIN_PUSH=zapisovat</code>.</p>
     {/if}
     {#if w.issues.length}
       <ul class="w-issues">
@@ -106,43 +99,43 @@
             <a href={`/app/kalendar?mesic=${i.date.slice(0, 7)}`} onclick={link}>
               <span class="w-date">{dayShort(i.date)}</span>
               <span class="w-text">{i.text}</span>
-              <span class={['w-why', i.kind]}>{i.kind === 'failed' ? 'nepovedlo se odeslat' : 'ke kontrole'}{i.reason ? `: ${i.reason}` : ''}</span>
+              <span class={['w-why', i.kind]}>{i.kind === 'failed' ? t('nepovedlo se odeslat') : t('ke kontrole')}{i.reason ? `: ${ts(i.reason)}` : ''}</span>
             </a>
           </li>
         {/each}
       </ul>
     {:else}
-      <p class="ok">Všechny tréninky z plánu jsou převedené{w.sent ? ' a v hodinkách' : ''}.</p>
+      <p class="ok">{w.sent ? t('Všechny tréninky z plánu jsou převedené a v hodinkách.') : t('Všechny tréninky z plánu jsou převedené.')}</p>
     {/if}
   </section>
 {/snippet}
 
 {#if error}
-  <div class="card" role="alert">Přehled se nepodařilo načíst: {error}</div>
+  <div class="card" role="alert">{t('Přehled se nepodařilo načíst: {chyba}', { chyba: error })}</div>
 {:else if !data}
-  <div class="skeleton" aria-busy="true" aria-label="Načítám přehled">
+  <div class="skeleton" aria-busy="true" aria-label={t('Načítám přehled')}>
     <div class="sk hero-sk"></div>
     <div class="kpis">{#each [1, 2, 3, 4] as i (i)}<div class="sk kpi-sk"></div>{/each}</div>
   </div>
 {:else}
   <div class="stack">
-    <section class="hero" aria-label="Dnes">
+    <section class="hero" aria-label={t('Dnes')}>
       <div class="hero-main">
-        <span class="label hero-label">Dnes v plánu</span>
+        <span class="label hero-label">{t('Dnes v plánu')}</span>
         {#if todayDay?.plans.length}
           {#each todayDay.plans as p (p.id)}
             <span class="hero-title num">{p.text}</span>
-            {#if p.activity}<span class="hero-sub">Hotovo: {p.activity.name}{p.activity.km ? ` · ${num(p.activity.km, 1)} km` : ''}</span>{/if}
+            {#if p.activity}<span class="hero-sub">{t('Hotovo: {aktivita}', { aktivita: p.activity.name })}{p.activity.km ? ` · ${num(p.activity.km, 1)} km` : ''}</span>{/if}
           {/each}
         {:else}
-          <span class="hero-title num">Nic v plánu</span>
-          <span class="hero-sub">Volný den, nebo plán ještě není v kalendáři.</span>
+          <span class="hero-title num">{t('Nic v plánu')}</span>
+          <span class="hero-sub">{t('Volný den, nebo plán ještě není v kalendáři.')}</span>
         {/if}
       </div>
       <div class="hero-stats">
         {#if data.health.hrv.last != null}
           <div>
-            <span class="hs-label">HRV (7 dní)</span>
+            <span class="hs-label">{t('HRV (7 dní)')}</span>
             <span class="hs-value num"
               >{num(data.health.hrv.avg7 ?? data.health.hrv.last)} ms
               {#if hrvChange != null}<small class={hrvChange >= -5 ? 'good' : 'low'}>{hrvChange >= 0 ? '+' : ''}{num(hrvChange)} %</small>{/if}</span
@@ -151,7 +144,7 @@
         {/if}
         {#if data.health.rhr.last != null}
           <div>
-            <span class="hs-label">Klidový tep</span>
+            <span class="hs-label">{t('Klidový tep')}</span>
             <span class="hs-value num"
               >{num(data.health.rhr.last)}
               {#if rhrDiff != null && Math.abs(rhrDiff) >= 1}<small class={rhrDiff < 3 ? 'good' : 'low'}>{rhrDiff > 0 ? '+' : ''}{num(rhrDiff)}</small>{/if}</span
@@ -160,46 +153,45 @@
         {/if}
         {#if data.health.sleep_s.last != null}
           <div>
-            <span class="hs-label">Spánek</span>
+            <span class="hs-label">{t('Spánek')}</span>
             <span class="hs-value num">{duration(data.health.sleep_s.last)}</span>
           </div>
         {/if}
       </div>
     </section>
 
-    <section class="kpis" aria-label="Klíčová čísla">
+    <section class="kpis" aria-label={t('Klíčová čísla')}>
       <div class="card kpi">
-        <span class="k-label">Tento týden</span>
+        <span class="k-label">{t('Tento týden')}</span>
         <span class="k-value num">{num(data.week.km, 1)} <small>km</small></span>
         {#if data.week.planned}
           <div class="bar" aria-hidden="true"><div style:width={`${donePct}%`}></div></div>
-          <span class="k-note">splněno {data.week.done} z {data.week.planned} {plural(data.week.planned, ['tréninku', 'tréninků', 'tréninků'])}</span>
+          <span class="k-note">{tn('splněno {hotovo} z {n} tréninku', 'splněno {hotovo} z {n} tréninků', data.week.planned, { hotovo: data.week.done })}</span>
         {:else}
-          <span class="k-note">bez plánu na tento týden</span>
+          <span class="k-note">{t('bez plánu na tento týden')}</span>
         {/if}
       </div>
       <div class="card kpi">
-        <span class="k-label">Čas v pohybu</span>
+        <span class="k-label">{t('Čas v pohybu')}</span>
         <span class="k-value num">{duration(data.week.moving_s)}</span>
         <span class="k-note"
-          >{#if Math.abs(movingDiff) < 60}stejně jako minulý týden{:else}o {duration(Math.abs(movingDiff))}
-            {movingDiff > 0 ? 'víc' : 'míň'} než minulý týden do dneška{/if}</span
+          >{#if Math.abs(movingDiff) < 60}{t('stejně jako minulý týden')}{:else if movingDiff > 0}{t('o {cas} víc než minulý týden do dneška', { cas: duration(movingDiff) })}{:else}{t('o {cas} míň než minulý týden do dneška', { cas: duration(-movingDiff) })}{/if}</span
         >
       </div>
       {#each data.cards as c (c.module + c.title)}
         <a class="card kpi link" href={c.href || undefined}>
-          <span class="k-label">{c.title}</span>
-          <span class="k-value num">{c.value} {#if c.unit}<small>{c.unit}</small>{/if}</span>
-          <span class={['k-note', c.tone]}>{c.note}</span>
+          <span class="k-label">{ts(c.title)}</span>
+          <span class="k-value num">{cardValue(c.value)} {#if c.unit}<small>{c.unit}</small>{/if}</span>
+          <span class={['k-note', c.tone]}>{ts(c.note)}</span>
         </a>
       {/each}
       {#if data.next_race}
         {const r = $derived(data.next_race)}
         <a class="card kpi link" href="/app/zavody" onclick={link}>
           <span class="k-label">{r.name}</span>
-          <span class="k-value num">{r.days} <small>{plural(r.days, ['den', 'dny', 'dní'])}</small></span>
+          <span class="k-value num">{r.days} <small>{tn('den', 'dny', r.days)}</small></span>
           <span class="k-note"
-            >{r.distance_m ? `${km(r.distance_m, 1)} km` : ''}{r.goal_time_s ? ` · cíl ${clock(r.goal_time_s)}` : ''}{r.goal_time_s && r.distance_m
+            >{r.distance_m ? `${km(r.distance_m, 1)} km` : ''}{r.goal_time_s ? ` · ${t('cíl {cas}', { cas: clock(r.goal_time_s) })}` : ''}{r.goal_time_s && r.distance_m
               ? ` · ${pace(r.distance_m / r.goal_time_s)} /km`
               : ''}</span
           >
@@ -207,17 +199,17 @@
       {/if}
     </section>
 
-    <section class="card" aria-label="Týden">
+    <section class="card" aria-label={t('Týden')}>
       <div class="sec-head">
-        <h2>Plán a skutečnost</h2>
-        <a href="/app/kalendar" class="more" onclick={link}>Kalendář</a>
+        <h2>{t('Plán a skutečnost')}</h2>
+        <a href="/app/kalendar" class="more" onclick={link}>{t('Kalendář')}</a>
       </div>
       <div class="week">
         {#each data.week.days as d (d.date)}
           <div class={['day', dayState(d)]}>
             <span class="d-name">{dayShort(d.date)}</span>
             {#each d.plans as p (p.id)}<span class="d-plan">{p.text}</span>{/each}
-            {#each d.extra as a (a.id)}<span class="d-plan extra">{a.name || 'Aktivita'}</span>{/each}
+            {#each d.extra as a (a.id)}<span class="d-plan extra">{a.name || t('Aktivita')}</span>{/each}
             {#if !d.plans.length && !d.extra.length}<span class="d-plan muted">–</span>{/if}
             <span class="d-result num">{dayResult(d)}</span>
           </div>
@@ -229,19 +221,19 @@
       {@render watchCard(data.watch)}
     {/if}
 
-    <section class="card" aria-label="Objem">
+    <section class="card" aria-label={t('Objem')}>
       {#if data.volume.length}
         <VolumeChart weeks={data.volume} />
       {:else}
-        <h2>Kilometry po týdnech</h2>
-        <p class="muted">Zatím žádné běhy. Klikni na Synchronizovat.</p>
+        <h2>{t('Kilometry po týdnech')}</h2>
+        <p class="muted">{t('Zatím žádné běhy. Klikni na Synchronizovat.')}</p>
       {/if}
     </section>
 
-    <section class="card list" aria-label="Poslední aktivity">
+    <section class="card list" aria-label={t('Poslední aktivity')}>
       <div class="sec-head pad">
-        <h2>Poslední aktivity</h2>
-        <a href="/app/aktivity" class="more" onclick={link}>Všechny aktivity</a>
+        <h2>{t('Poslední aktivity')}</h2>
+        <a href="/app/aktivity" class="more" onclick={link}>{t('Všechny aktivity')}</a>
       </div>
       {#each data.recent as a (a.id)}
         <a class="act" href={`/app/aktivity/${encodeURIComponent(a.id)}`} onclick={link}>
@@ -251,18 +243,18 @@
             ></span
           >
           <span class="a-main">
-            <span class="a-name">{a.name || typeLabel[a.type] || 'Aktivita'}</span>
-            <span class="muted a-when">{when(a.start)} · {typeLabel[a.type] ?? a.type}</span>
+            <span class="a-name">{a.name || label(a.type)}</span>
+            <span class="muted a-when">{when(a.start)} · {label(a.type)}</span>
           </span>
           <span class="a-stats">
             <span><b class="num">{km(a.distance_m, 1)}</b><small>km</small></span>
-            <span><b class="num">{a.type.includes('running') ? pace(a.avg_speed) : clock(a.duration_s)}</b><small>{a.type.includes('running') ? '/km' : 'čas'}</small></span>
-            <span><b class="num">{num(a.avg_hr)}</b><small>tep</small></span>
-            <span class="a-plan"><b class={a.plan ? 'ok' : 'muted'}>{a.plan ? 'podle plánu' : 'mimo plán'}</b><small>{a.plan ?? ''}</small></span>
+            <span><b class="num">{a.type.includes('running') ? pace(a.avg_speed) : clock(a.duration_s)}</b><small>{a.type.includes('running') ? '/km' : t('čas')}</small></span>
+            <span><b class="num">{num(a.avg_hr)}</b><small>{t('tep')}</small></span>
+            <span class="a-plan"><b class={a.plan ? 'ok' : 'muted'}>{a.plan ? t('podle plánu') : t('mimo plán')}</b><small>{a.plan ?? ''}</small></span>
           </span>
         </a>
       {:else}
-        <p class="muted pad">Zatím žádné aktivity.</p>
+        <p class="muted pad">{t('Zatím žádné aktivity.')}</p>
       {/each}
     </section>
   </div>

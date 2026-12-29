@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { locale, t } from '../lib/i18n.svelte';
   import { post, del } from '../lib/api';
   import type { CalPlan, EasyPace } from '../lib/types';
   import { duration, paceSec } from '../lib/format';
@@ -35,7 +36,7 @@
 
   const editable = $derived(!plan || plan.manual);
   const ps = $derived(plan?.workout?.push ?? null);
-  const fmtAt = (s: string | null) => (s ? new Date(s).toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) : '');
+  const fmtAt = (s: string | null) => (s ? new Date(s).toLocaleString(locale(), { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) : '');
   // kroky tréninku: odsazené řádky patří pod opakování nad nimi
   const steps = $derived.by(() => {
     const out: { line: string; sub: string[] }[] = [];
@@ -65,7 +66,7 @@
   }
 
   async function remove() {
-    if (!plan || !confirm('Smazat tuto položku plánu?')) return;
+    if (!plan || !confirm(t('Smazat tuto položku plánu?'))) return;
     busy = true;
     try {
       await del('/api/v1/plan/' + encodeURIComponent(plan.id));
@@ -81,26 +82,26 @@
 
 <dialog bind:this={dlg} onclose={() => (open = false)} aria-labelledby="pd-title">
   <form onsubmit={save}>
-    <h2 id="pd-title">{plan ? 'Trénink' : 'Nový trénink'}</h2>
+    <h2 id="pd-title">{plan ? t('Trénink') : t('Nový trénink')}</h2>
     {#if editable}
-      <label>Den<input type="date" bind:value={f.date} required /></label>
-      <label>Trénink<textarea rows="3" bind:value={f.text} required placeholder="např. 10 km klus, 6×400 m"></textarea></label>
+      <label>{t('Den')}<input type="date" bind:value={f.date} required /></label>
+      <label>{t('Trénink')}<textarea rows="3" bind:value={f.text} required placeholder={t('např. 10 km klus, 6×400 m')}></textarea></label>
     {:else}
       <p class="text">{plan?.text}</p>
-      <p class="muted small">Položka je z importu plánu, text a den se mění v tabulce trenéra.</p>
+      <p class="muted small">{t('Položka je z importu plánu, text a den se mění v tabulce trenéra.')}</p>
     {/if}
     {#if plan?.workout}
-      <section class="wo" aria-label="Trénink do hodinek">
+      <section class="wo" aria-label={t('Trénink do hodinek')}>
         {#if plan.workout.status === 'ok'}
           <h3>
-            {plan.workout.name}{#if plan.workout.km}<span class="muted">&nbsp;· cca {plan.workout.km.toLocaleString('cs-CZ')} km</span>{/if}{#if plan.workout.min}<span class="muted">&nbsp;· cca {duration(plan.workout.min * 60)}</span>{/if}
+            {plan.workout.name}{#if plan.workout.km}<span class="muted">&nbsp;· {t('cca {km} km', { km: plan.workout.km.toLocaleString(locale()) })}</span>{/if}{#if plan.workout.min}<span class="muted">&nbsp;· {t('cca {cas}', { cas: duration(plan.workout.min * 60) })}</span>{/if}
           </h3>
-          {#if easy}<p class="muted small">Odhad s volným tempem {paceSec(easy.sec_per_km)}/km ({easy.source}).</p>{/if}
+          {#if easy}<p class="muted small">{t('Odhad s volným tempem {tempo}/km ({zdroj}).', { tempo: paceSec(easy.sec_per_km), zdroj: easy.source })}</p>{/if}
           {#if ps}
             <p class={['push', ps.state]}>
-              {#if ps.state === 'sent'}✓ V hodinkách (odesláno {fmtAt(ps.at)})
-              {:else if ps.state === 'failed'}⚠ Odeslání se nepovedlo: {ps.note}
-              {:else}Do hodinek zatím neposláno ({ps.note}){/if}
+              {#if ps.state === 'sent'}✓ {t('V hodinkách (odesláno {kdy})', { kdy: fmtAt(ps.at) })}
+              {:else if ps.state === 'failed'}⚠ {t('Odeslání se nepovedlo: {duvod}', { duvod: ps.note })}
+              {:else}{t('Do hodinek zatím neposláno ({duvod})', { duvod: ps.note })}{/if}
             </p>
           {/if}
           <ol>
@@ -112,29 +113,29 @@
             {/each}
           </ol>
         {:else}
-          <p class="warn">⚠ Ke kontrole: {plan.workout.reason}</p>
-          <p class="small muted">Peaka tenhle zápis nepřevede na kroky, do hodinek ho nepošle.</p>
+          <p class="warn">⚠ {t('Ke kontrole: {duvod}', { duvod: plan.workout.reason })}</p>
+          <p class="small muted">{t('Peaka tenhle zápis nepřevede na kroky, do hodinek ho nepošle.')}</p>
         {/if}
       </section>
     {/if}
     <div class="row">
-      <label>Stav
+      <label>{t('Stav')}
         <select bind:value={f.status}>
           {#each statuses as [k, l] (k)}<option value={k}>{l}</option>{/each}
         </select>
       </label>
-      <label>RPE (1–10)<input type="number" min="1" max="10" step="1" bind:value={f.rpe} inputmode="numeric" /></label>
+      <label>{t('RPE (1–10)')}<input type="number" min="1" max="10" step="1" bind:value={f.rpe} inputmode="numeric" /></label>
     </div>
-    <label>Pocity<textarea rows="2" bind:value={f.feeling} placeholder="jak se běželo"></textarea></label>
+    <label>{t('Pocity')}<textarea rows="2" bind:value={f.feeling} placeholder={t('jak se běželo')}></textarea></label>
     {#if plan?.activity}
-      <p class="small muted">Aktivita {plan.auto ? 'spárovaná automaticky podle dne a typu' : 'propojená ručně'}.</p>
+      <p class="small muted">{plan.auto ? t('Aktivita spárovaná automaticky podle dne a typu.') : t('Aktivita propojená ručně.')}</p>
     {/if}
     {#if error}<p class="err" role="alert">{error}</p>{/if}
     <div class="actions">
-      {#if plan?.manual}<button type="button" class="btn btn-danger" onclick={remove} disabled={busy}>Smazat</button>{/if}
+      {#if plan?.manual}<button type="button" class="btn btn-danger" onclick={remove} disabled={busy}>{t('Smazat')}</button>{/if}
       <span class="sp"></span>
-      <button type="button" class="btn" onclick={() => (open = false)}>Zrušit</button>
-      <button class="btn btn-primary" disabled={busy}>Uložit</button>
+      <button type="button" class="btn" onclick={() => (open = false)}>{t('Zrušit')}</button>
+      <button class="btn btn-primary" disabled={busy}>{t('Uložit')}</button>
     </div>
   </form>
 </dialog>

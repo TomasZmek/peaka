@@ -1,5 +1,6 @@
 <script lang="ts">
   import { loadMe, get, type Me, type NavItem } from './lib/api';
+  import { applyUserLang, t } from './lib/i18n.svelte';
   import { route, match, navigate } from './lib/router.svelte';
   import { navState, appPath } from './lib/nav.svelte';
   import Sidebar from './components/Sidebar.svelte';
@@ -27,8 +28,9 @@
   import PlanAi from './routes/m/PlanAi.svelte';
   import type { Component } from 'svelte';
 
-  const ready = Promise.all([loadMe(), get<NavItem[]>('/api/v1/nav')]).then(([me, nav]) => {
+  const ready = Promise.all([loadMe(), get<NavItem[]>('/api/v1/nav')]).then(async ([me, nav]) => {
     navState.items = nav;
+    await applyUserLang(me.lang);
     return [me, nav] as const;
   });
 
@@ -73,7 +75,7 @@
 </script>
 
 {#await ready}
-  <div class="loading" aria-busy="true">Načítám…</div>
+  <div class="loading" aria-busy="true">{t('Načítám…')}</div>
 {:then [me, nav]}
   <div class="shell">
     <aside><Sidebar me={me as Me} nav={nav as NavItem[]} /></aside>
@@ -84,7 +86,7 @@
     </main>
   </div>
 {:catch e}
-  <div class="loading" role="alert">Aplikaci se nepodařilo načíst: {e.message}</div>
+  <div class="loading" role="alert">{t('Aplikaci se nepodařilo načíst: {chyba}', { chyba: e.message })}</div>
 {/await}
 
 <style>

@@ -40,6 +40,8 @@ struct Me {
     can: Can,
     /// Sportovec, jehož data uživatel vidí (#185).
     athlete: i64,
+    /// Zvolený jazyk rozhraní; `None` = podle prohlížeče (#216).
+    lang: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -123,13 +125,13 @@ pub fn nav(rt: &Runtime) -> Vec<NavItem> {
             settings.push(NavItem { label: label.into(), href, group: "nastaveni", legacy, parent: None, icon: "settings" });
         };
         if u.allows("users:manage") {
-            extra("Uživatelé", "/uzivatele");
+            extra(crate::tr!("Uživatelé"), "/uzivatele");
         }
         if u.allows("tokens:manage") {
-            extra("Tokeny", "/tokeny");
+            extra(crate::tr!("Tokeny"), "/tokeny");
         }
         if u.allows("users:manage") {
-            extra("Audit", "/audit");
+            extra(crate::tr!("Audit"), "/audit");
         }
     }
     items.extend(settings);
@@ -148,10 +150,10 @@ pub fn nav(rt: &Runtime) -> Vec<NavItem> {
 
 async fn me() -> Response {
     let Some(u) = auth::current() else {
-        return (StatusCode::UNAUTHORIZED, "nepřihlášeno").into_response();
+        return (StatusCode::UNAUTHORIZED, crate::tr!("nepřihlášeno")).into_response();
     };
     let can = Can { sync: u.allows("jobs:run"), users: u.allows("users:manage"), tokens: u.allows("tokens:manage") };
-    Json(Me { name: u.name.clone(), role: u.role.label().to_string(), csrf: u.csrf.clone(), can, athlete: u.athlete }).into_response()
+    Json(Me { name: u.name.clone(), role: u.role.label().to_string(), csrf: u.csrf.clone(), can, athlete: u.athlete, lang: u.lang.clone() }).into_response()
 }
 
 async fn overview(State(rt): State<Arc<Runtime>>) -> Response {
@@ -264,7 +266,7 @@ async fn file(dir: &Path, rel: &str) -> Response {
             r
         }
         Err(_) if rel == "index.html" => {
-            (StatusCode::SERVICE_UNAVAILABLE, "webová aplikace není sestavená (adresář PEAKA_WEB)").into_response()
+            (StatusCode::SERVICE_UNAVAILABLE, crate::tr!("webová aplikace není sestavená (adresář PEAKA_WEB)")).into_response()
         }
         Err(_) => StatusCode::NOT_FOUND.into_response(),
     }

@@ -30,36 +30,36 @@ pub const ID: &str = "body";
 
 static MANIFEST: Manifest = Manifest {
     id: ID,
-    name: "Složení těla",
-    description: "Měření složení těla (hmotnost, tuk, svalová hmota, viscerální tuk…) s vývojem v čase; ruční zápis nebo import z obrázku protokolu (OCR).",
+    name: peaka_core::tr!("Složení těla"),
+    description: peaka_core::tr!("Měření složení těla (hmotnost, tuk, svalová hmota, viscerální tuk…) s vývojem v čase; ruční zápis nebo import z obrázku protokolu (OCR)."),
     version: 1,
     capabilities: &[Capability::View],
     config: &[],
     permissions: &["body:read", "body:write"],
-    nav: &[NavEntry { label: "Složení těla", path: "", place: peaka_core::module::NavPlace::Analysis, icon: "scale" }],
+    nav: &[NavEntry { label: peaka_core::tr!("Složení těla"), path: "", place: peaka_core::module::NavPlace::Analysis, icon: "scale" }],
     default_enabled: true,
 };
 
 /// Číselné sloupce měření s popisky a jednotkami (pořadí = pořadí ve formuláři).
 pub const METRICS: &[(&str, &str, &str)] = &[
-    ("weight_kg", "Hmotnost", "kg"),
-    ("body_fat_pct", "Tělesný tuk", "%"),
-    ("fat_mass_kg", "Tuk", "kg"),
-    ("muscle_mass_kg", "Svalová hmota (SLM)", "kg"),
-    ("lean_mass_kg", "Hmota bez tuku (LBM)", "kg"),
-    ("water_kg", "Voda (TBW)", "kg"),
-    ("protein_kg", "Proteiny", "kg"),
-    ("minerals_kg", "Minerály", "kg"),
-    ("bmi", "BMI", ""),
-    ("visceral_level", "Viscerální tuk (hladina)", ""),
-    ("visceral_area_cm2", "Viscerální tuk (plocha)", "cm²"),
-    ("waist_cm", "Obvod pasu", "cm"),
-    ("whr", "Poměr pas/boky (WHR)", ""),
-    ("bmr_kcal", "Bazální metabolismus", "kcal"),
-    ("tee_kcal", "Celkový denní výdej", "kcal"),
-    ("body_age", "Metabolický věk", "let"),
-    ("impedance", "Impedance", "Ω"),
-    ("height_cm", "Výška", "cm"),
+    ("weight_kg", peaka_core::tr!("Hmotnost"), "kg"),
+    ("body_fat_pct", peaka_core::tr!("Tělesný tuk"), "%"),
+    ("fat_mass_kg", peaka_core::tr!("Tuk"), "kg"),
+    ("muscle_mass_kg", peaka_core::tr!("Svalová hmota (SLM)"), "kg"),
+    ("lean_mass_kg", peaka_core::tr!("Hmota bez tuku (LBM)"), "kg"),
+    ("water_kg", peaka_core::tr!("Voda (TBW)"), "kg"),
+    ("protein_kg", peaka_core::tr!("Proteiny"), "kg"),
+    ("minerals_kg", peaka_core::tr!("Minerály"), "kg"),
+    ("bmi", peaka_core::tr!("BMI"), ""),
+    ("visceral_level", peaka_core::tr!("Viscerální tuk (hladina)"), ""),
+    ("visceral_area_cm2", peaka_core::tr!("Viscerální tuk (plocha)"), "cm²"),
+    ("waist_cm", peaka_core::tr!("Obvod pasu"), "cm"),
+    ("whr", peaka_core::tr!("Poměr pas/boky (WHR)"), ""),
+    ("bmr_kcal", peaka_core::tr!("Bazální metabolismus"), "kcal"),
+    ("tee_kcal", peaka_core::tr!("Celkový denní výdej"), "kcal"),
+    ("body_age", peaka_core::tr!("Metabolický věk"), peaka_core::tr!("let")),
+    ("impedance", peaka_core::tr!("Impedance"), "Ω"),
+    ("height_cm", peaka_core::tr!("Výška"), "cm"),
 ];
 
 #[derive(Serialize, Debug, Clone, PartialEq)]
@@ -94,11 +94,11 @@ pub fn load(rt: &Runtime) -> Result<Vec<Measurement>> {
 pub fn manual_row(v: &serde_json::Value) -> Result<DataFrame> {
     let date = v.get("date").and_then(|d| d.as_str()).unwrap_or("").trim();
     let Ok(d) = NaiveDate::parse_from_str(date, "%Y-%m-%d") else {
-        bail!("Datum měření ve tvaru RRRR-MM-DD.");
+        bail!(peaka_core::tr!("Datum měření ve tvaru RRRR-MM-DD."));
     };
     let note = v.get("note").and_then(|n| n.as_str()).unwrap_or("").trim();
     if note.chars().count() > 300 {
-        bail!("Poznámka je delší než 300 znaků.");
+        bail!(peaka_core::tr!("Poznámka je delší než 300 znaků."));
     }
     let mut cols = vec![
         Column::new("id".into(), [record_id(ID, &d.to_string())]),
@@ -115,20 +115,20 @@ pub fn manual_row(v: &serde_json::Value) -> Result<DataFrame> {
             Some(serde_json::Value::String(s)) if s.trim().is_empty() => None,
             Some(serde_json::Value::String(s)) => match s.trim().replace(',', ".").parse::<f64>() {
                 Ok(x) => Some(x),
-                Err(_) => bail!("{label}: není číslo."),
+                Err(_) => bail!(peaka_core::trf!("{label}: není číslo.")),
             },
-            Some(_) => bail!("{label}: není číslo."),
+            Some(_) => bail!(peaka_core::trf!("{label}: není číslo.")),
         };
         if let Some(x) = x {
             if !x.is_finite() || x <= 0.0 || x > 10_000.0 {
-                bail!("{label}: nesmyslná hodnota.");
+                bail!(peaka_core::trf!("{label}: nesmyslná hodnota."));
             }
             any = true;
         }
         cols.push(Column::new((*k).into(), [x]));
     }
     if !any {
-        bail!("Vyplň aspoň jednu hodnotu.");
+        bail!(peaka_core::tr!("Vyplň aspoň jednu hodnotu."));
     }
     Ok(DataFrame::new(cols)?)
 }
@@ -176,7 +176,7 @@ async fn data_create(State(rt): State<Arc<Runtime>>, Json(v): Json<serde_json::V
 
 async fn data_delete(State(rt): State<Arc<Runtime>>, UrlPath(id): UrlPath<String>) -> Response {
     if !id.starts_with(&format!("{ID}:")) {
-        return json_err(StatusCode::BAD_REQUEST, "Smazat jde jen měření zapsané tady.".into());
+        return json_err(StatusCode::BAD_REQUEST, peaka_core::tr!("Smazat jde jen měření zapsané tady.").into());
     }
     match rt.store.delete_ids(&BODY_COMPOSITION, std::slice::from_ref(&id)) {
         Ok(_) => {
@@ -190,7 +190,7 @@ async fn data_delete(State(rt): State<Arc<Runtime>>, UrlPath(id): UrlPath<String
 /// Obrázek protokolu v těle požadavku → návrh hodnot (nic se neukládá).
 async fn import(body: Bytes) -> Response {
     if body.is_empty() {
-        return json_err(StatusCode::BAD_REQUEST, "Chybí obrázek.".into());
+        return json_err(StatusCode::BAD_REQUEST, peaka_core::tr!("Chybí obrázek.").into());
     }
     match tokio::task::spawn_blocking(move || ocr::recognize(&body)).await {
         Ok(Ok(r)) => Json(r).into_response(),

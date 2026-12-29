@@ -77,7 +77,7 @@ ani routy, jeho data zůstanou. Podrobně BLUEPRINT.md kap. 4.
 | `garmin-bridge` | joby „aktivity“ (včetně VO2max), „zdravi“, „detaily“ (kola a časové řady pro grafy a mapu; hned po importu nových aktivit a pak postupně celá historie, 20 aktivit za běh, nejnovější první), „predikce“ (závodní časy do profilu, při změně) „hodinky“ (převedené tréninky z plánu od zítřka na 13 dní do kalendáře Garminu a do hodinek, s cíli tempa a tepu podle zón; značka `#r` v popisu hlídá duplicity, tréninky od n8n převezme, nic nemaže; výchozí režim `nasucho` nic nezapíše, viz `GARMIN_PUSH`) a „kalendar“ (tréninky naplánované v kalendáři Garminu na týden zpět a šest týdnů dopředu, v Kalendáři u dne s ikonou hodinek; trénink z plánu na příští dva týdny, který v hodinkách chybí, se zvýrazní) přes Garmin most; ve výchozím stavu zapnutý |
 | `sheet` | import tabulky trenérky (#19): plán po dnech, tempa a PB z dotazníku, závody a blokace z Poznámek, měsíční platby. Data posílá n8n na `POST /m/sheet/import` (token `sheet:write`), přijímá i surovou odpověď Google Sheets API `values:batchGet`. Co z tabulky zmizí, zmizí i z Peaky; úpravy plánu v aplikaci Peaka (vazba na aktivitu, stav, RPE) zůstávají. Sloupce A:B dotazníku (osobní a zdravotní údaje) se nečtou. Ukázka: `dev/sheet_sample.json` |
 | `progress` | vývoj výkonnosti (#24): stránka Výkonnost a karta na přehledu. Predikce časů z Garminu (5 km až maraton, s historií a změnou za 3 měsíce) vedle osobních rekordů a temp z dotazníku trenérky, VO2max z běhů, tempo běhů v aerobním pásmu tepu (Z2 z laktátového testu platného v den běhu, bez testu 70–80 % maxima) po měsících, měsíční objem, počet běhů od 15 km a nejdelší běh. Jen čte, oprávnění `progress:read`. |
-| `costs` | náklady na trénink (#26): stránka Náklady se součty za rok a po měsících podle kategorií (graf a tabulka, srovnání s loňskem, nezaplacené platby podle tabulky) a karta na přehledu. Čte `expenses` (platby z modulu `sheet`); vybavení, startovné, cestovné a další výdaje jde zapsat ručně (zdroj `costs`, smazat jde jen ty). Oprávnění `costs:read`, `costs:write`. |
+| `costs` | náklady na trénink (#26): stránka Náklady se součty za rok a po měsících podle kategorií (graf a tabulka, srovnání s loňskem, nezaplacené platby podle tabulky) a karta na přehledu. Čte `expenses` (platby z modulu `sheet`); vybavení, startovné, cestovné a další výdaje jde zapsat ručně (zdroj `costs`, smazat jde jen ty). Měna součtů a ručního zápisu je nastavení modulu `currency` (kód ISO 4217, výchozí `CZK`, #225); výdaje v jiné měně se nesčítají, jen spočítají, bez převodních kurzů. Oprávnění `costs:read`, `costs:write`. |
 | `readiness` | zátěž a regenerace (#25): stránka Regenerace a karta na přehledu. Poměr akutní (7 dní) a chronické (28 dní) zátěže z TRIMP (průměrný tep, klidový tep z denního zdraví, maximální z laktátového testu platného v den aktivity, jinak z profilu nebo naměřený), HRV, klidový tep a spánek za 7 dní proti 28dennímu základu, grafy za 42 dní (zátěž, poměr, HRV, klidový tep, body battery), plán na dnešek a zítřek a krátké doporučení. Jen čte, oprávnění `readiness:read`. |
 | `race-prep` | příprava na závody (#23): stránka Příprava (nejbližší závod je i na přehledu). U nadcházejících závodů odpočet, cílové tempo z cílového času, tempo z dotazníku trenérky, km po týdnech a nejdelší běh za posledních 8 týdnů (v % vzdálenosti závodu), zbývající tréninky z plánu; u proběhlých výsledek (běh ze dne závodu) proti cíli. Jen čte (`races`, aktivity, plán, profil), oprávnění `race-prep:read`. |
 | `plan-parser` | převod plánu na tréninky (#29): běžecké zápisy trenérky (`R2km, prot., ABC 5min, 2x rov., intervaly: 6x1km (@5:45) s p-2min, V2km`, fartlek, střídavý běh, kopce, volný běh…) převede bez AI na kroky s délkou a tempem do tabulky `workouts`; v Kalendáři je v detailu tréninku náhled kroků, co nejde převést jednoznačně, je „ke kontrole“ s důvodem. Pravidla jako dosavadní převod v n8n (dolní hodnota rozsahu, `6:45+`, `cca 7:00`, dopočet fartleku). Běží po každé změně plánu a jednou za hodinu, plán od týdne zpět. Na vlastních zápisech mimo git: `PLAN_TEXTS=soubor cargo test -p peaka-mod-plan-parser zapisy -- --ignored --nocapture` |
@@ -128,7 +128,7 @@ Moduly se do binárky kompilují jako cargo features aplikace (`mod-garmin-bridg
 | `GET /api/v1/ucet`, `POST /api/v1/ucet/heslo`, `POST /api/v1/ucet/2fa` | vlastní účet: změna hesla, druhý faktor (TOTP, záložní kódy jen jednou); jen po přihlášení, ne API tokenem |
 | `GET/POST /api/v1/uzivatele`, `POST /api/v1/uzivatele/{jméno}/{akce}` | správa uživatelů: role, blokace, nové heslo (jen v odpovědi), vypnutí 2FA (`users:manage`) |
 | `GET/POST /api/v1/tokeny`, `DELETE /api/v1/tokeny/{id}` | API tokeny; hodnota nového tokenu jen v odpovědi na vytvoření (`tokens:manage`) |
-| `GET /api/v1/tokeny/opravneni` | známá oprávnění pro tokeny (jádro, moduly, `ingest:<tabulka>`) s popisem a příznakem, jestli je smí role přihlášeného dát (`tokens:manage`) |
+| `GET /api/v1/tokeny-opravneni` | známá oprávnění pro tokeny (jádro, moduly, `ingest:<tabulka>`) s popisem a příznakem, jestli je smí role přihlášeného dát (`tokens:manage`) |
 | `GET /api/v1/audit` | posledních 300 událostí auditu (`users:manage`) |
 | `GET /m/<modul>/data` | data stránky modulu pro webovou aplikaci (`readiness`, `progress`, `race-prep`, `costs`, `sheet`; oprávnění `<modul>:read`) |
 | `POST /m/costs/data`, `DELETE /m/costs/data/{id}` | zápis a smazání ručního výdaje (`costs:write`, JSON) |
@@ -147,6 +147,33 @@ npm run dev          # http://localhost:5173/app/, API a přihlášení jdou na 
 npm run check        # typy a Svelte kontroly
 npm run build        # web/dist, odkud ho Peaka servíruje (cargo run v kořeni repozitáře)
 ```
+
+#### Překlady (#216)
+
+Texty rozhraní jsou v souborech gettext `web/locale/<jazyk>.po`, zdrojovým jazykem je čeština (msgid = český text).
+Při sestavení se `.po` převede na JSON (plugin ve `web/vite.config.ts`) a prohlížeč načte jen zvolený jazyk.
+
+- V kódu: `t('Text')`, s hodnotou `t('Hotovo: {aktivita}', { aktivita })`, množné číslo
+  `tn('{n} běh', '{n} běhy', n)` (třetí český tvar je v `cs.po`), stejný text v jiném významu `tc('kontext', 'Text')`.
+  Text musí být pevný řetězec v uvozovkách. Data a čísla přes `locale()` (`web/src/lib/i18n.svelte.ts`) a `lib/format.ts`.
+- Texty, které posílá server (názvy a popisy modulů, menu, role, oprávnění, kategorie…), se v Rustu označí
+  `peaka_core::tr!("Text")` (nebo `tr!("kontext", "Text")`); makro vrací český text beze změny, API se tedy nemění.
+  `npm run i18n` je vytáhne z `crates/` a `modules/` do stejných `.po` a web je zobrazí přes `ts(text)` (#220).
+- Zprávy s hodnotami (výsledky jobů, chyby API, rady, zdroje zón…) se píšou `trf!("dny zdraví: {ok}, chyb: {failed}")`
+  (`format!` s pevnou šablonou, jen pojmenované parametry). Server posílá hotovou českou větu; `ts()` ve webu pozná
+  šablonu, vytáhne hodnoty (i ty se překládají) a dosadí je do překladu, takže API ani uložené zprávy se nemění.
+  Zprávu složenou z částí odděluj `; ` (každá část se přeloží zvlášť). Dva parametry hned za sebou nejdou.
+- Přihlášení, první spuštění a odepřený přístup skládá server (`crates/peaka-core/src/i18n.rs`) z týchž `.po`
+  (vložené při sestavení). Jazyk: cookie `peaka-lang` (nastavuje ji web), jinak `Accept-Language`.
+- `npm run i18n` vytáhne texty z kódu do `messages.pot` a doplní je do všech `.po`. Pak doplň překlady
+  (Poedit, Weblate nebo ručně). `cs.po` potřebuje jen plurály, ostatní jazyky všechno.
+- `npm run check` (i v CI) selže, když `.po` nesedí s kódem, překlad chybí nebo má jiné zástupné hodnoty `{…}`.
+- Jazyk volí uživatel v Nastavení → Účet (uloží se u účtu, `POST /api/v1/ucet/jazyk`), jinak podle prohlížeče
+  (jen jazyky označené `complete` v `LANGS`).
+- Nový jazyk: položka v `LANGS` (`web/src/lib/i18n.svelte.ts` a `web/scripts/i18n.mjs`, s plurálovým pravidlem),
+  `auth::LANGS` a `CATALOGS` v `crates/peaka-core/src/i18n.rs`, `npm run i18n` a přeložit `locale/<jazyk>.po`;
+  `complete: true` až je přeložené všechno (#221).
+- Hodnota karty modulu na Přehledu (`Card::value`) je desetinné číslo s tečkou, web ho naformátuje podle jazyka.
 
 Design tokeny (barvy, mezery, písmo, světlý a tmavý režim) jsou v `web/src/app.css`. Písma Inter a Space Grotesk
 jsou součástí buildu, aplikace nic nestahuje z cizích serverů.
@@ -201,6 +228,7 @@ Celá aplikace je za přihlášením (BLUEPRINT.md kap. 6), veřejné jsou jen `
 | `PEAKA_DATA` | `./data` (v kontejneru `/data`) | složka s Parquet soubory |
 | `GARMIN_URL` | `http://garmin-connect:8000` | adresa Garmin mostu (lze změnit i na stránce Moduly) |
 | `MAP_PROVIDER` | `osm` | mapové podklady modulu activity-map: `osm`, nebo `seznam` (Mapy.com, potřebuje `MAPY_API_KEY`) |
+| `COSTS_CURRENCY` | `CZK` | měna modulu Náklady (kód ISO 4217, např. `EUR`); nastavení z webu (Moduly) má přednost |
 | `MAPY_API_KEY` | (prázdné) | API klíč Mapy.com (developer.mapy.com); tajná hodnota, jen přes env. Dlaždice jdou přes Peaku, prohlížeč klíč nevidí a na disk se neukládají |
 | `MAPY_MAPSET` | `outdoor` | mapová sada Mapy.com: `outdoor` (turistická), `basic`, `winter`, `aerial` (letecká) |
 | `MAP_TILE_URL` | `https://tile.openstreetmap.org/{z}/{x}/{y}.png` | adresa dlaždic OSM, např. vlastní dlaždicový server |
@@ -261,7 +289,8 @@ a `cargo test` + `cargo clippy` celého workspace, kontroly modularity, kontrolu
 
 ## Snímky obrazovky
 
-`docs/screenshots/` vytváří `dev/screenshots.sh` jen z vymyšlených dat: mock mostu v režimu `MOCK_DEMO=1`
+`docs/screenshots/{en,cs}/` vytváří `dev/screenshots.sh [en|cs]` jen z vymyšlených dat: mock mostu v režimu `MOCK_DEMO=1`
+(`MOCK_LANG=en` = anglické názvy aktivit a závodů)
 (týdenní rytmus běhů, kolo, posilování) a ukázková tabulka trenérky z `dev/demo_sheet.py`, v dočasné složce.
 Potřebuje sestavený web, Python s `fastapi` a `uvicorn` a Playwright pro Node (`NO_MAP=1`, když nejsou dostupné
 dlaždice OpenStreetMap).

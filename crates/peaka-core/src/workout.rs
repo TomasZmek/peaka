@@ -165,13 +165,13 @@ fn fmt_time(s: f64) -> String {
 
 fn kind_label(k: Kind) -> &'static str {
     match k {
-        Kind::Warmup => "rozklus",
-        Kind::Interval => "úsek",
-        Kind::Recovery => "meziklus",
-        Kind::Rest => "pauza",
-        Kind::Cooldown => "výklus",
-        Kind::Other => "jiné",
-        Kind::Repeat => "opakuj",
+        Kind::Warmup => crate::tr!("rozklus"),
+        Kind::Interval => crate::tr!("úsek"),
+        Kind::Recovery => crate::tr!("meziklus"),
+        Kind::Rest => crate::tr!("pauza"),
+        Kind::Cooldown => crate::tr!("výklus"),
+        Kind::Other => crate::tr!("jiné"),
+        Kind::Repeat => crate::tr!("opakuj"),
     }
 }
 

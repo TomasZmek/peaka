@@ -21,13 +21,13 @@ pub enum Capability {
 impl fmt::Display for Capability {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let s = match self {
-            Capability::ActivitySource => "aktivity",
-            Capability::HealthSource => "zdraví",
-            Capability::PlanSource => "plán",
-            Capability::WorkoutTarget => "zápis tréninků",
-            Capability::PlanTransformer => "převod plánu",
-            Capability::Mirror => "zrcadlo",
-            Capability::View => "pohled",
+            Capability::ActivitySource => crate::tr!("aktivity"),
+            Capability::HealthSource => crate::tr!("zdraví"),
+            Capability::PlanSource => crate::tr!("plán"),
+            Capability::WorkoutTarget => crate::tr!("zápis tréninků"),
+            Capability::PlanTransformer => crate::tr!("převod plánu"),
+            Capability::Mirror => crate::tr!("zrcadlo"),
+            Capability::View => crate::tr!("pohled"),
         };
         f.write_str(s)
     }
@@ -138,7 +138,7 @@ pub struct Card {
     /// Modul, který kartu vyrobil (doplní jádro).
     pub module: &'static str,
     pub title: String,
-    /// Hlavní hodnota už naformátovaná (`1,04`, `54`, `1:50:52`).
+    /// Hlavní hodnota (`1.04`, `54`, `1:50:52`); desetinné číslo s tečkou, web ho naformátuje podle jazyka.
     pub value: String,
     /// Jednotka za hodnotou (`ms`, `dní`); prázdná = žádná.
     pub unit: String,
@@ -162,7 +162,7 @@ pub trait Module: Send + Sync + 'static {
         if missing.is_empty() {
             Ok(())
         } else {
-            anyhow::bail!("chybí nastavení: {}", missing.join(", "))
+            anyhow::bail!(crate::trf!("chybí nastavení: {pole}", pole = missing.join(", ")))
         }
     }
 

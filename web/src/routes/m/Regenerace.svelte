@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t, ts } from '../../lib/i18n.svelte';
   import { get } from '../../lib/api';
   import { num, change, dm } from '../../lib/format';
   import TrendChart from '../../components/TrendChart.svelte';
@@ -38,25 +39,25 @@
   }
 </script>
 
-<h1>Zátěž a regenerace</h1>
-<p class="muted lead">Jestli tělo stíhá trénink: poměr zátěže posledního týdne a měsíce a regenerace podle HRV, klidového tepu a spánku.</p>
+<h1>{t('Zátěž a regenerace')}</h1>
+<p class="muted lead">{t('Jestli tělo stíhá trénink: poměr zátěže posledního týdne a měsíce a regenerace podle HRV, klidového tepu a spánku.')}</p>
 
 {#await load}
   <div class="card sk" aria-busy="true"></div>
 {:then d}
   <section class="hero">
     <div class={['card', 'acwr', d.tone]}>
-      <span class="label">Poměr zátěže 7 / 28 dní</span>
+      <span class="label">{t('Poměr zátěže 7 / 28 dní')}</span>
       <span class="big">{d.acwr == null ? '–' : num(d.acwr, 2)}</span>
-      <span class="state">{d.acwr_label ?? 'Na poměr je zatím málo tréninků za posledních 28 dní.'}</span>
-      <span class="muted small">akutní {num(d.acute)} · chronická {num(d.chronic)} TRIMP/den</span>
+      <span class="state">{d.acwr_label ? ts(d.acwr_label) : t('Na poměr je zatím málo tréninků za posledních 28 dní.')}</span>
+      <span class="muted small">{t('akutní {akutni} · chronická {chronicka} TRIMP/den', { akutni: num(d.acute), chronicka: num(d.chronic) })}</span>
     </div>
     <div class="card side">
-      {#if d.advice}<p class="advice">{d.advice}</p>{:else}<p class="okmsg">Regenerace drží krok se zátěží.</p>{/if}
-      {#each [['Dnes v plánu', d.plan_today], ['Zítra v plánu', d.plan_tomorrow]] as [l, p] (l)}
+      {#if d.advice}<p class="advice">{ts(d.advice)}</p>{:else}<p class="okmsg">{t('Regenerace drží krok se zátěží.')}</p>{/if}
+      {#each [[t('Dnes v plánu'), d.plan_today], [t('Zítra v plánu'), d.plan_tomorrow]] as [l, p] (l)}
         <div class="plan">
           <span class="label">{l}</span>
-          <span>{(p as string[]).length ? (p as string[]).join(' · ') : 'nic'}</span>
+          <span>{(p as string[]).length ? (p as string[]).join(' · ') : t('nic')}</span>
         </div>
       {/each}
     </div>
@@ -65,10 +66,10 @@
   <section class="metrics">
     {#each d.metrics as m (m.key)}
       <div class="card metric">
-        <span class="label">{m.label}</span>
-        <span class="v">{num(m.week, dec(m))}<small>{m.unit}</small></span>
+        <span class="label">{ts(m.label)}</span>
+        <span class="v">{num(m.week, dec(m))}<small>{ts(m.unit)}</small></span>
         <span class="muted small">
-          průměr 7 dní · základ 28 dní {num(m.base, dec(m))}
+          {t('průměr 7 dní · základ 28 dní {hodnota}', { hodnota: num(m.base, dec(m)) })}
           {#if change(m.week, m.base) != null}<b class={tone(m)}>{pct(m)}</b>{/if}
         </span>
       </div>
@@ -76,25 +77,25 @@
   </section>
 
   <section class="charts">
-    <div class="card"><h2>Zátěž po dnech</h2><TrendChart label="Denní zátěž TRIMP" kind="bar" points={series(d, 'load')} xfmt={dm} /></div>
+    <div class="card"><h2>{t('Zátěž po dnech')}</h2><TrendChart label={t('Denní zátěž TRIMP')} kind="bar" points={series(d, 'load')} xfmt={dm} /></div>
     <div class="card">
-      <h2>Poměr zátěže</h2>
-      <TrendChart label="Poměr akutní a chronické zátěže" points={series(d, 'acwr')} fmt={(v) => num(v, 2)} xfmt={dm} band={[0.8, 1.3]} color="var(--info)" />
-      <p class="muted small">Zelené pásmo 0,8–1,3 je obvyklé, nad 1,5 roste zátěž příliš rychle.</p>
+      <h2>{t('Poměr zátěže')}</h2>
+      <TrendChart label={t('Poměr akutní a chronické zátěže')} points={series(d, 'acwr')} fmt={(v) => num(v, 2)} xfmt={dm} band={[0.8, 1.3]} color="var(--info)" />
+      <p class="muted small">{t('Zelené pásmo 0,8–1,3 je obvyklé, nad 1,5 roste zátěž příliš rychle.')}</p>
     </div>
-    <div class="card"><h2>HRV</h2><TrendChart label="HRV v ms" points={series(d, 'hrv')} xfmt={dm} color="var(--ok)" /></div>
-    <div class="card"><h2>Klidový tep</h2><TrendChart label="Klidový tep" points={series(d, 'rhr')} xfmt={dm} color="var(--bad)" /></div>
-    <div class="card"><h2>Spánek</h2><TrendChart label="Spánek v hodinách" points={series(d, 'sleep_h')} fmt={(v) => num(v, 1)} xfmt={dm} color="#8b5cf6" /></div>
-    <div class="card"><h2>Body battery ráno</h2><TrendChart label="Body battery" points={series(d, 'body_battery')} xfmt={dm} color="var(--warn)" /></div>
+    <div class="card"><h2>HRV</h2><TrendChart label={t('HRV v ms')} points={series(d, 'hrv')} xfmt={dm} color="var(--ok)" /></div>
+    <div class="card"><h2>{t('Klidový tep')}</h2><TrendChart label={t('Klidový tep')} points={series(d, 'rhr')} xfmt={dm} color="var(--bad)" /></div>
+    <div class="card"><h2>{t('Spánek')}</h2><TrendChart label={t('Spánek v hodinách')} points={series(d, 'sleep_h')} fmt={(v) => num(v, 1)} xfmt={dm} color="#8b5cf6" /></div>
+    <div class="card"><h2>{t('Body battery ráno')}</h2><TrendChart label={t('Body battery')} points={series(d, 'body_battery')} xfmt={dm} color="var(--warn)" /></div>
   </section>
 
   <p class="muted small foot">
-    Zátěž je TRIMP z průměrného tepu (klidový {num(d.rest_hr)}, maximální {num(d.max_hr)} – {d.max_hr_source}, každá aktivita
-    s maximem platným v její den; <a href="/app/zony" onclick={link}>Zóny</a>). Aktivita bez tepu se počítá jako lehká.
-    Je to orientační ukazatel, ne lékařská rada.
+    {t('Zátěž je TRIMP z průměrného tepu (klidový {klidovy}, maximální {maximalni} – {zdroj}, každá aktivita s maximem platným v její den;', { klidovy: num(d.rest_hr), maximalni: num(d.max_hr), zdroj: ts(d.max_hr_source) })}
+    <a href="/app/zony" onclick={link}>{t('Zóny')}</a>). {t('Aktivita bez tepu se počítá jako lehká.')}
+    {t('Je to orientační ukazatel, ne lékařská rada.')}
   </p>
 {:catch e}
-  <div class="card err">Data nejdou načíst: {e.message}</div>
+  <div class="card err">{t('Data nejdou načíst: {chyba}', { chyba: e.message })}</div>
 {/await}
 
 <style>

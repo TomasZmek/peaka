@@ -29,7 +29,8 @@ pub fn router(rt: Arc<Runtime>) -> Router {
         .route("/api/v1/moduly/{id}/vypnout", post(disable))
         .route("/api/v1/moduly/{id}/nastaveni", post(save_config))
         .route("/api/v1/moduly/{id}/nastaveni/{key}", axum::routing::delete(clear_secret))
-        .route("/api/v1/tokeny/opravneni", get(permissions))
+        // ne pod /api/v1/tokeny/…: tam je v přihlašovací vrstvě /api/v1/tokeny/{id} a GET by skončil na 405 (#227)
+        .route("/api/v1/tokeny-opravneni", get(permissions))
         .route("/api/v1/joby", get(jobs_list))
         .route("/api/v1/joby/{module}/{job}", post(run_job))
         .with_state(rt)
@@ -173,7 +174,7 @@ async fn save_config(State(rt): State<Arc<Runtime>>, UrlPath(id): UrlPath<String
     if !known(&rt, &id) {
         return (StatusCode::NOT_FOUND, Json(json!({ "error": "modul neexistuje" }))).into_response();
     }
-    let Some(obj) = v.as_object() else { return bad("tělo musí být objekt {klíč: hodnota}".into()) };
+    let Some(obj) = v.as_object() else { return bad(crate::tr!("tělo musí být objekt {klíč: hodnota}").into()) };
     let values: BTreeMap<String, String> = obj
         .iter()
         .map(|(k, v)| (k.clone(), v.as_str().map(str::to_string).unwrap_or_else(|| if v.is_null() { String::new() } else { v.to_string() })))
@@ -190,7 +191,7 @@ async fn save_config(State(rt): State<Arc<Runtime>>, UrlPath(id): UrlPath<String
 
 /// Pořadí důvěry zdrojů: `{"trust": ["garmin-bridge", "manual"]}`.
 async fn save_trust(State(rt): State<Arc<Runtime>>, Json(v): Json<Value>) -> Response {
-    let Some(list) = v.get("trust").and_then(Value::as_array) else { return bad("chybí seznam trust".into()) };
+    let Some(list) = v.get("trust").and_then(Value::as_array) else { return bad(crate::tr!("chybí seznam trust").into()) };
     let order: Vec<String> = list.iter().filter_map(Value::as_str).map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect();
     let joined = order.join(", ");
     match rt.set_trust(order) {
@@ -276,7 +277,7 @@ async fn jobs_list(State(rt): State<Arc<Runtime>>) -> Response {
 async fn run_job(State(rt): State<Arc<Runtime>>, UrlPath((module, job)): UrlPath<(String, String)>) -> Response {
     let exists = rt.is_enabled(&module) && rt.jobs_of(&module).iter().any(|j| j.id == job);
     if !exists || rt.scheduler().is_running(&module, &job) {
-        return (StatusCode::CONFLICT, Json(json!({ "error": "job neběží: modul je vypnutý, job neexistuje nebo už běží" }))).into_response();
+        return (StatusCode::CONFLICT, Json(json!({ "error": crate::tr!("job neběží: modul je vypnutý, job neexistuje nebo už běží") }))).into_response();
     }
     audit("job-spusten", &format!("{module}/{job}"));
     tokio::spawn(async move {
@@ -289,21 +290,21 @@ async fn run_job(State(rt): State<Arc<Runtime>>, UrlPath((module, job)): UrlPath
 
 /// Oprávnění jádra s popisem (skupina, oprávnění, popis).
 const CORE_PERMISSIONS: &[(&str, &str, &str)] = &[
-    ("Data", "activities:read", "číst aktivity a přehled"),
-    ("Data", "activities:write", "zapisovat a mazat ruční aktivity"),
-    ("Data", "health:read", "číst denní zdraví (spánek, HRV, klidový tep)"),
-    ("Data", "plan:read", "číst plán, kalendář, závody a zóny"),
-    ("Data", "plan:write", "měnit plán, závody a zóny"),
-    ("Data", "comments:write", "psát komentáře"),
-    ("Data", "data:write", "zapisovat data"),
-    ("Data", "data:delete", "mazat data"),
-    ("Správa", "jobs:read", "číst joby a jejich běhy"),
-    ("Správa", "jobs:run", "spouštět joby (synchronizace)"),
-    ("Správa", "modules:read", "číst moduly"),
-    ("Správa", "modules:manage", "zapínat moduly a pořadí důvěry zdrojů"),
-    ("Správa", "modules:config", "nastavení modulů (adresy, klíče)"),
-    ("Správa", "users:manage", "spravovat uživatele a audit"),
-    ("Správa", "tokens:manage", "spravovat API tokeny"),
+    (crate::tr!("Data"), "activities:read", crate::tr!("číst aktivity a přehled")),
+    (crate::tr!("Data"), "activities:write", crate::tr!("zapisovat a mazat ruční aktivity")),
+    (crate::tr!("Data"), "health:read", crate::tr!("číst denní zdraví (spánek, HRV, klidový tep)")),
+    (crate::tr!("Data"), "plan:read", crate::tr!("číst plán, kalendář, závody a zóny")),
+    (crate::tr!("Data"), "plan:write", crate::tr!("měnit plán, závody a zóny")),
+    (crate::tr!("Data"), "comments:write", crate::tr!("psát komentáře")),
+    (crate::tr!("Data"), "data:write", crate::tr!("zapisovat data")),
+    (crate::tr!("Data"), "data:delete", crate::tr!("mazat data")),
+    (crate::tr!("Správa"), "jobs:read", crate::tr!("číst joby a jejich běhy")),
+    (crate::tr!("Správa"), "jobs:run", crate::tr!("spouštět joby (synchronizace)")),
+    (crate::tr!("Správa"), "modules:read", crate::tr!("číst moduly")),
+    (crate::tr!("Správa"), "modules:manage", crate::tr!("zapínat moduly a pořadí důvěry zdrojů")),
+    (crate::tr!("Správa"), "modules:config", crate::tr!("nastavení modulů (adresy, klíče)")),
+    (crate::tr!("Správa"), "users:manage", crate::tr!("spravovat uživatele a audit")),
+    (crate::tr!("Správa"), "tokens:manage", crate::tr!("spravovat API tokeny")),
 ];
 
 #[derive(Serialize, Debug, PartialEq)]
@@ -313,11 +314,14 @@ pub struct Permission {
     pub label: String,
     /// Smí ho přihlášený uživatel dát tokenu (token nesmí víc než jeho role)?
     pub allowed: bool,
+    /// Název modulu (`tr!`) u oprávnění modulu: web podle něj skládá přeloženou skupinu a popis (#220).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub module: Option<&'static str>,
 }
 
 /// Všechna oprávnění, která Peaka zná: jádro, moduly (z manifestů) a zápis do tabulek (`ingest:<tabulka>`).
 pub fn permission_list(rt: &Runtime) -> Vec<Permission> {
-    let p = |group: &str, perm: &str, label: String| Permission { group: group.into(), perm: perm.into(), allowed: may(perm), label };
+    let p = |group: &str, perm: &str, label: String| Permission { group: group.into(), perm: perm.into(), allowed: may(perm), label, module: None };
     let mut out: Vec<Permission> = CORE_PERMISSIONS.iter().map(|(g, perm, l)| p(g, perm, l.to_string())).collect();
     for m in rt.modules() {
         let man = m.manifest();
@@ -328,11 +332,11 @@ pub fn permission_list(rt: &Runtime) -> Vec<Permission> {
                 Some("sync") => "synchronizovat",
                 _ => "použít",
             };
-            out.push(p(&format!("Modul {}", man.name), perm, format!("{what} ({})", man.name)));
+            out.push(Permission { module: Some(man.name), ..p(&format!("Modul {}", man.name), perm, format!("{what} ({})", man.name)) });
         }
     }
     for t in crate::schema::TABLES.iter().filter(|t| t.name != "job_runs") {
-        out.push(p("Zápis do tabulek (ingest)", &format!("ingest:{}", t.name), format!("POST /api/ingest/{}", t.name)));
+        out.push(p(crate::tr!("Zápis do tabulek (ingest)"), &format!("ingest:{}", t.name), format!("POST /api/ingest/{}", t.name)));
     }
     out
 }

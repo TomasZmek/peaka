@@ -22,6 +22,7 @@ pub(super) fn router(cx: Arc<Ctx>) -> Router {
         .route("/api/v1/ucet", get(account))
         .route("/api/v1/ucet/heslo", post(password))
         .route("/api/v1/ucet/2fa", post(twofa))
+        .route("/api/v1/ucet/jazyk", post(set_lang))
         .route("/api/v1/ucet/spoluprace", get(links).post(link_request))
         .route("/api/v1/ucet/spoluprace/{id}/prijmout", post(link_accept))
         .route("/api/v1/ucet/spoluprace/{id}", axum::routing::delete(link_remove))
@@ -70,6 +71,8 @@ struct Account {
     backup_left: usize,
     pending: Option<Pending>,
     min_password: usize,
+    /// Zvolený jazyk rozhraní; `None` = podle prohlížeče (#216).
+    lang: Option<String>,
     /// záložní kódy, jen v odpovědi na potvrzení druhého faktoru
     #[serde(skip_serializing_if = "Option::is_none")]
     backup_codes: Option<Vec<String>>,
@@ -79,7 +82,7 @@ struct Account {
 fn session_user() -> Result<super::CurrentUser, Response> {
     match current() {
         Some(u) if u.token.is_none() => Ok(u),
-        Some(_) => Err((StatusCode::FORBIDDEN, Json(json!({ "error": "účet jde měnit jen po přihlášení, ne API tokenem" }))).into_response()),
+        Some(_) => Err((StatusCode::FORBIDDEN, Json(json!({ "error": crate::tr!("účet jde měnit jen po přihlášení, ne API tokenem") }))).into_response()),
         None => Err(StatusCode::UNAUTHORIZED.into_response()),
     }
 }
@@ -98,6 +101,7 @@ fn account_data(cx: &Ctx, name: &str, role: Role) -> Account {
         backup_left: user.as_ref().map(|u| u.backup_left()).unwrap_or(0),
         pending,
         min_password: MIN_PASSWORD,
+        lang: user.as_ref().and_then(|u| u.lang.clone()),
         backup_codes: None,
     }
 }
@@ -116,7 +120,7 @@ async fn password(State(cx): State<Arc<Ctx>>, Json(v): Json<Value>) -> Response 
         Err(r) => return r,
     };
     let res = if s(&v, "new") != s(&v, "new2") {
-        Err(anyhow!("nová hesla se neshodují"))
+        Err(anyhow!(crate::tr!("nová hesla se neshodují")))
     } else {
         cx.change_own_password(&u.name, s(&v, "old"), s(&v, "new"))
     };
@@ -130,6 +134,18 @@ async fn password(State(cx): State<Arc<Ctx>>, Json(v): Json<Value>) -> Response 
 }
 
 /// Druhý faktor: `{"action": "start" | "cancel" | "confirm" (+code) | "off" (+password)}`.
+/// Jazyk rozhraní (#216): `{"lang": "cs" | "en" | ""}`, prázdný = podle prohlížeče.
+async fn set_lang(State(cx): State<Arc<Ctx>>, Json(v): Json<Value>) -> Response {
+    let u = match session_user() {
+        Ok(u) => u,
+        Err(r) => return r,
+    };
+    match cx.set_lang(&u.name, s(&v, "lang")) {
+        Ok(()) => Json(account_data(&cx, &u.name, u.role)).into_response(),
+        Err(e) => bad(e),
+    }
+}
+
 async fn twofa(State(cx): State<Arc<Ctx>>, Json(v): Json<Value>) -> Response {
     let u = match session_user() {
         Ok(u) => u,
@@ -146,7 +162,7 @@ async fn twofa(State(cx): State<Arc<Ctx>>, Json(v): Json<Value>) -> Response {
             audit("2fa-vypnuto", "vlastní");
             None
         }),
-        _ => Err(anyhow!("neznámá akce")),
+        _ => Err(anyhow!(crate::tr!("neznámá akce"))),
     };
     match res {
         Ok(codes) => {
@@ -214,9 +230,9 @@ fn athlete_param(cx: &Ctx, v: &Value) -> anyhow::Result<i64> {
         None | Some(Value::Null) => Ok(1),
         Some(Value::String(x)) if x == "new" => Ok(cx.athletes().last().copied().unwrap_or(1) + 1),
         Some(x) => {
-            let n = x.as_i64().or_else(|| x.as_str().and_then(|t| t.parse().ok())).ok_or_else(|| anyhow!("neplatný sportovec"))?;
+            let n = x.as_i64().or_else(|| x.as_str().and_then(|t| t.parse().ok())).ok_or_else(|| anyhow!(crate::tr!("neplatný sportovec")))?;
             if !cx.athletes().contains(&n) {
-                bail!("sportovec {n} neexistuje (nový vytvoříš volbou „nový sportovec“)");
+                bail!(crate::trf!("sportovec {n} neexistuje (nový vytvoříš volbou „nový sportovec“)"));
             }
             Ok(n)
         }
@@ -226,7 +242,7 @@ fn athlete_param(cx: &Ctx, v: &Value) -> anyhow::Result<i64> {
 async fn user_create(State(cx): State<Arc<Ctx>>, Json(v): Json<Value>) -> Response {
     let name = s(&v, "name").trim();
     let res = athlete_param(&cx, &v).and_then(|a| {
-        let r = Role::parse(s(&v, "role")).ok_or_else(|| anyhow!("neznámá role"))?;
+        let r = Role::parse(s(&v, "role")).ok_or_else(|| anyhow!(crate::tr!("neznámá role")))?;
         cx.create_user_for(name, s(&v, "password"), r, a).map(|_| a)
     });
     match res {
@@ -247,21 +263,21 @@ async fn user_action(State(cx): State<Arc<Ctx>>, UrlPath((name, action)): UrlPat
     } else {
         match serde_json::from_slice(&body) {
             Ok(v) => v,
-            Err(e) => return bad(anyhow!("tělo není JSON: {e}")),
+            Err(e) => return bad(anyhow!(crate::trf!("tělo není JSON: {e}"))),
         }
     };
     let res: anyhow::Result<(String, Option<String>)> = match action.as_str() {
         "role" => Role::parse(s(&v, "role"))
-            .ok_or_else(|| anyhow!("neznámá role"))
+            .ok_or_else(|| anyhow!(crate::tr!("neznámá role")))
             .and_then(|r| cx.update_user(&name, Some(r), None))
-            .map(|_| (format!("Role uživatele {name} uložena."), None)),
+            .map(|_| (crate::trf!("Role uživatele {name} uložena."), None)),
         "sportovec" => athlete_param(&cx, &v)
             .and_then(|a| cx.set_athlete(&name, a).map(|_| a))
-            .map(|a| (format!("Uživatel {name} teď vidí data sportovce {a}."), None)),
-        "zablokovat" => cx.update_user(&name, None, Some(false)).map(|_| (format!("Uživatel {name} zablokován a odhlášen."), None)),
-        "odblokovat" => cx.update_user(&name, None, Some(true)).map(|_| (format!("Uživatel {name} odblokován."), None)),
-        "2fa-vypnout" => cx.totp_disable(&name, None).map(|_| (format!("Druhý faktor uživatele {name} vypnut."), None)),
-        "heslo" => cx.reset_password(&name).map(|pw| (format!("Nové heslo pro {name}."), Some(pw))),
+            .map(|a| (crate::trf!("Uživatel {name} teď vidí data sportovce {a}."), None)),
+        "zablokovat" => cx.update_user(&name, None, Some(false)).map(|_| (crate::trf!("Uživatel {name} zablokován a odhlášen."), None)),
+        "odblokovat" => cx.update_user(&name, None, Some(true)).map(|_| (crate::trf!("Uživatel {name} odblokován."), None)),
+        "2fa-vypnout" => cx.totp_disable(&name, None).map(|_| (crate::trf!("Druhý faktor uživatele {name} vypnut."), None)),
+        "heslo" => cx.reset_password(&name).map(|pw| (crate::trf!("Nové heslo pro {name}."), Some(pw))),
         _ => return StatusCode::NOT_FOUND.into_response(),
     };
     match res {
@@ -445,7 +461,7 @@ async fn select_athlete(State(cx): State<Arc<Ctx>>, Json(v): Json<Value>) -> Res
         Ok(u) => u,
         Err(r) => return r,
     };
-    let Some(a) = v.get("athlete").and_then(Value::as_i64) else { return bad(anyhow!("chybí sportovec")) };
+    let Some(a) = v.get("athlete").and_then(Value::as_i64) else { return bad(anyhow!(crate::tr!("chybí sportovec"))) };
     match cx.select_athlete(&u.name, a) {
         Ok(()) => {
             let mut u = u;

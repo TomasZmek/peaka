@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { locale, t, ts } from '../../lib/i18n.svelte';
   import { get, put, post, del } from '../../lib/api';
   import { dm } from '../../lib/format';
 
@@ -28,11 +29,11 @@
   async function save(e: SubmitEvent) {
     e.preventDefault();
     busy = true;
-    say('Ověřuji klíč u OpenAI…');
+    say(t('Ověřuji klíč u OpenAI…'));
     try {
       data = await put<Data>('/m/plan-ai/klic', { key });
       key = '';
-      say('Klíč funguje a je uložený. Převod běží na pozadí, za chvíli obnov stránku.');
+      say(t('Klíč funguje a je uložený. Převod běží na pozadí, za chvíli obnov stránku.'));
     } catch (err) {
       say((err as Error).message, true);
     }
@@ -40,10 +41,10 @@
   }
 
   async function remove() {
-    if (!confirm('Smazat uložený klíč k OpenAI? AI převod pak přestane fungovat.')) return;
+    if (!confirm(t('Smazat uložený klíč k OpenAI? AI převod pak přestane fungovat.'))) return;
     try {
       data = await del<Data>('/m/plan-ai/klic');
-      say('Klíč je smazaný. Nezapomeň ho zrušit i na platform.openai.com, pokud ho už nepotřebuješ.');
+      say(t('Klíč je smazaný. Nezapomeň ho zrušit i na platform.openai.com, pokud ho už nepotřebuješ.'));
     } catch (err) {
       say((err as Error).message, true);
     }
@@ -51,10 +52,10 @@
 
   async function runNow() {
     busy = true;
-    say('Převádím…');
+    say(t('Převádím…'));
     try {
       const r = await post<{ message: string }>('/m/plan-ai/prevest');
-      say(r.message);
+      say(ts(r.message));
       reload++;
     } catch (err) {
       say((err as Error).message, true);
@@ -62,49 +63,49 @@
     busy = false;
   }
 
-  const saved = (t: number) => new Date(t * 1000).toLocaleDateString('cs-CZ');
-  const label = { ok: 'převedeno', review: 'ke kontrole', waiting: 'čeká' } as const;
+  const saved = (t: number) => new Date(t * 1000).toLocaleDateString(locale());
+  const label = $derived({ ok: t('převedeno'), review: t('ke kontrole'), waiting: t('čeká') });
 </script>
 
 <header class="head">
-  <h1>Převod plánu přes AI</h1>
+  <h1>{t('Převod plánu přes AI')}</h1>
   <p class="muted">
-    Běhy, které lokální převod nezvládne (stav „ke kontrole“), převede OpenAI. Do modelu jde jen text plánu, nic dalšího.
-    Bez tvého klíče modul nic nedělá.
+    {t('Běhy, které lokální převod nezvládne (stav „ke kontrole“), převede OpenAI. Do modelu jde jen text plánu, nic dalšího.')}
+    {t('Bez tvého klíče modul nic nedělá.')}
   </p>
 </header>
 
 {#if error}
-  <div class="card err">Stránku nejde načíst: {error}</div>
+  <div class="card err">{t('Stránku nejde načíst: {chyba}', { chyba: error })}</div>
 {/if}
 
 {#if data}
   <section class="card">
-    <h2>Klíč k OpenAI</h2>
+    <h2>{t('Klíč k OpenAI')}</h2>
     {#if data.key}
-      <p>Uložený klíč <code>{data.key.tail}</code> (od {saved(data.key.saved)}), model <b>{data.model}</b>.</p>
+      <p>{t('Uložený klíč')} <code>{data.key.tail}</code> ({t('od {datum}', { datum: saved(data.key.saved) })}), {t('model')} <b>{data.model}</b>.</p>
       {#if data.can_write}
         <p class="row">
-          <button class="btn" onclick={runNow} disabled={busy}>Převést teď</button>
-          <button class="link" onclick={remove} disabled={busy}>Smazat klíč</button>
+          <button class="btn" onclick={runNow} disabled={busy}>{t('Převést teď')}</button>
+          <button class="link" onclick={remove} disabled={busy}>{t('Smazat klíč')}</button>
         </p>
       {/if}
     {:else}
       {#if data.other_key}
-        <p class="muted">Klíč zadal jiný uživatel, převod na pozadí běží s ním. Svůj klíč zadávat nemusíš.</p>
+        <p class="muted">{t('Klíč zadal jiný uživatel, převod na pozadí běží s ním. Svůj klíč zadávat nemusíš.')}</p>
       {/if}
       {#if data.can_write}
         <ol class="steps">
-          <li>Přihlas se na <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">platform.openai.com/api-keys</a> a vytvoř nový klíč (Create new secret key), třeba s názvem „Peaka“.</li>
-          <li>V Billing → Limits si nastav měsíční limit útraty. Jeden převod stojí zlomek centu, běží jen u běhů, které lokální převod nezvládne.</li>
-          <li>Klíč vlož sem. Peaka ho ověří u OpenAI a uloží jen k tvému účtu; zpátky se ukazuje jen jeho konec.</li>
+          <li>{t('Přihlas se na')} <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">platform.openai.com/api-keys</a> {t('a vytvoř nový klíč (Create new secret key), třeba s názvem „Peaka“.')}</li>
+          <li>{t('V Billing → Limits si nastav měsíční limit útraty. Jeden převod stojí zlomek centu, běží jen u běhů, které lokální převod nezvládne.')}</li>
+          <li>{t('Klíč vlož sem. Peaka ho ověří u OpenAI a uloží jen k tvému účtu; zpátky se ukazuje jen jeho konec.')}</li>
         </ol>
         <form class="row" onsubmit={save}>
-          <input class="input" type="password" autocomplete="off" spellcheck="false" placeholder="sk-…" bind:value={key} disabled={busy} aria-label="Klíč k OpenAI" />
-          <button class="btn" type="submit" disabled={busy || !key.trim()}>Ověřit a uložit</button>
+          <input class="input" type="password" autocomplete="off" spellcheck="false" placeholder="sk-…" bind:value={key} disabled={busy} aria-label={t('Klíč k OpenAI')} />
+          <button class="btn" type="submit" disabled={busy || !key.trim()}>{t('Ověřit a uložit')}</button>
         </form>
       {:else}
-        <p class="muted">Klíč může zadat jen uživatel s právem zápisu do tohoto modulu.</p>
+        <p class="muted">{t('Klíč může zadat jen uživatel s právem zápisu do tohoto modulu.')}</p>
       {/if}
     {/if}
     {#if msg}
@@ -113,17 +114,17 @@
   </section>
 
   <section class="card">
-    <h2>Běhy ke kontrole za poslední týden a dál</h2>
+    <h2>{t('Běhy ke kontrole za poslední týden a dál')}</h2>
     {#if data.items.length}
       <table class="table">
-        <thead><tr><th>Den</th><th>Plán</th><th>Výsledek</th></tr></thead>
+        <thead><tr><th>{t('Den')}</th><th>{t('Plán')}</th><th>{t('Výsledek')}</th></tr></thead>
         <tbody>
           {#each data.items as it, i (i)}
             <tr>
               <td>{dm(it.date)}</td>
               <td>
                 <div class="plan">{it.text}</div>
-                <div class="muted small">Lokální převod: {it.parser_reason}</div>
+                <div class="muted small">{t('Lokální převod: {duvod}', { duvod: ts(it.parser_reason) })}</div>
               </td>
               <td>
                 <span class="tag {it.status}">{label[it.status]}</span>
@@ -133,7 +134,7 @@
                     {#each it.lines as l, j (j)}<li>{l}</li>{/each}
                   </ul>
                 {:else if it.reason}
-                  <div class="small">{it.reason}</div>
+                  <div class="small">{ts(it.reason)}</div>
                 {/if}
               </td>
             </tr>
@@ -141,7 +142,7 @@
         </tbody>
       </table>
     {:else}
-      <p class="muted">Nic ke kontrole: lokální převod zvládl všechny běhy.</p>
+      <p class="muted">{t('Nic ke kontrole: lokální převod zvládl všechny běhy.')}</p>
     {/if}
   </section>
 {/if}

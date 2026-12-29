@@ -14,7 +14,7 @@ use chrono::{Datelike, Local, NaiveDate};
 use polars::prelude::*;
 use peaka_core::{
     audit::audit,
-    module::{Capability, Manifest, Module, NavEntry},
+    module::{Capability, ConfigField, Manifest, Module, NavEntry},
     runtime::Runtime,
     schema::{record_id, DEFAULT_ATHLETE, EXPENSES},
     web::{col_f64, col_str},
@@ -28,27 +28,48 @@ pub const ID: &str = "costs";
 
 static MANIFEST: Manifest = Manifest {
     id: ID,
-    name: "Náklady",
-    description: "Náklady na trénink po měsících a za rok (platby z tabulky trenérky a ručně zapsané vybavení, startovné…).",
+    name: peaka_core::tr!("Náklady"),
+    description: peaka_core::tr!("Náklady na trénink po měsících a za rok (platby z tabulky trenérky a ručně zapsané vybavení, startovné…)."),
     version: 1,
     capabilities: &[Capability::View],
-    config: &[],
+    config: &[ConfigField {
+        key: "currency",
+        label: peaka_core::tr!("Měna (kód ISO 4217, např. CZK, EUR, USD)"),
+        env: "COSTS_CURRENCY",
+        secret: false,
+        required: false,
+        default: Some(DEFAULT_CURRENCY),
+    }],
     permissions: &["costs:read", "costs:write"],
-    nav: &[NavEntry { label: "Náklady", path: "", place: peaka_core::module::NavPlace::Analysis, icon: "wallet" }],
+    nav: &[NavEntry { label: peaka_core::tr!("Náklady"), path: "", place: peaka_core::module::NavPlace::Analysis, icon: "wallet" }],
     default_enabled: true,
 };
 
 /// Kategorie výdajů: první tři plní modul `sheet`, ostatní jdou zapsat ručně.
 pub const CATEGORIES: &[(&str, &str)] = &[
-    ("plan", "tréninkový plán"),
-    ("osobni-trenink", "osobní tréninky"),
-    ("vyziva", "výživa"),
-    ("vybaveni", "vybavení"),
-    ("startovne", "startovné"),
-    ("cestovne", "cestovné a ubytování"),
-    ("jine", "jiné"),
+    ("plan", peaka_core::tr!("tréninkový plán")),
+    ("osobni-trenink", peaka_core::tr!("osobní tréninky")),
+    ("vyziva", peaka_core::tr!("výživa")),
+    ("vybaveni", peaka_core::tr!("vybavení")),
+    ("startovne", peaka_core::tr!("startovné")),
+    ("cestovne", peaka_core::tr!("cestovné a ubytování")),
+    ("jine", peaka_core::tr!("jiné")),
 ];
 const MANUAL_CATEGORIES: &[&str] = &["vybaveni", "startovne", "cestovne", "vyziva", "jine"];
+
+/// Měna, když v nastavení modulu žádná není (platby z tabulky trenérky jsou v korunách).
+pub const DEFAULT_CURRENCY: &str = "CZK";
+
+/// Platný kód měny (tři písmena ISO 4217, velkými) z nastavení, jinak [`DEFAULT_CURRENCY`] (#225).
+pub fn currency_code(v: Option<&str>) -> String {
+    let c = v.unwrap_or("").trim().to_uppercase();
+    if c.len() == 3 && c.chars().all(|ch| ch.is_ascii_uppercase()) { c } else { DEFAULT_CURRENCY.into() }
+}
+
+/// Měna sportovce podle nastavení modulu.
+pub fn currency(rt: &Runtime) -> String {
+    currency_code(rt.config(ID).get("currency"))
+}
 
 fn label(cat: &str) -> String {
     CATEGORIES.iter().find(|(k, _)| *k == cat).map(|(_, l)| l.to_string()).unwrap_or_else(|| cat.to_string())
@@ -99,7 +120,8 @@ pub fn load(rt: &Runtime) -> Result<Vec<Expense>> {
     Ok(out)
 }
 
-/// Souhrn roku v korunách: kategorie × měsíc. Výdaje v jiné měně se nesčítají, jen spočítají.
+/// Souhrn roku v měně sportovce: kategorie × měsíc. Výdaje v jiné měně se nesčítají, jen spočítají
+/// (bez převodních kurzů).
 #[derive(Debug, Default, PartialEq)]
 pub struct Summary {
     pub by_cat: BTreeMap<String, [f64; 12]>,
@@ -108,10 +130,10 @@ pub struct Summary {
     pub other_currency: usize,
 }
 
-pub fn summary(ex: &[Expense], year: i32) -> Summary {
+pub fn summary(ex: &[Expense], year: i32, currency: &str) -> Summary {
     let mut s = Summary::default();
     for e in ex.iter().filter(|e| e.date.year() == year) {
-        if e.currency != "CZK" {
+        if e.currency != currency {
             s.other_currency += 1;
             continue;
         }
@@ -135,40 +157,26 @@ pub fn month_totals(s: &Summary) -> [f64; 12] {
     m
 }
 
-/// Částka v korunách s mezerou po tisících („12 500 Kč“).
-pub fn czk(v: f64) -> String {
-    let n = v.round() as i64;
-    let digits = n.abs().to_string();
-    let mut out = String::new();
-    for (i, ch) in digits.chars().enumerate() {
-        if i > 0 && (digits.len() - i).is_multiple_of(3) {
-            out.push('\u{a0}');
-        }
-        out.push(ch);
-    }
-    format!("{}{out}\u{a0}Kč", if n < 0 { "-" } else { "" })
-}
-
-/// Řádek ručně zapsaného výdaje z formuláře.
-pub fn manual_row(f: &BTreeMap<String, String>, nonce: &str) -> Result<DataFrame> {
+/// Řádek ručně zapsaného výdaje z formuláře, v měně sportovce.
+pub fn manual_row(f: &BTreeMap<String, String>, nonce: &str, currency: &str) -> Result<DataFrame> {
     let get = |k: &str| f.get(k).map(|s| s.trim()).unwrap_or("");
-    let Ok(date) = NaiveDate::parse_from_str(get("date"), "%Y-%m-%d") else { bail!("chybí datum") };
+    let Ok(date) = NaiveDate::parse_from_str(get("date"), "%Y-%m-%d") else { bail!(peaka_core::tr!("chybí datum")) };
     let cat = get("category");
     if !MANUAL_CATEGORIES.contains(&cat) {
-        bail!("neznámá kategorie");
+        bail!(peaka_core::tr!("neznámá kategorie"));
     }
     let amount: f64 = match get("amount").replace([' ', '\u{a0}'], "").replace(',', ".").parse() {
         Ok(a) if a > 0.0 && a < 10_000_000.0 => a,
-        _ => bail!("částka musí být kladné číslo"),
+        _ => bail!(peaka_core::tr!("částka musí být kladné číslo")),
     };
     let note = get("note");
     if note.chars().count() > 200 {
-        bail!("poznámka je delší než 200 znaků");
+        bail!(peaka_core::tr!("poznámka je delší než 200 znaků"));
     }
     let ext = format!("{date}:{nonce}");
     Ok(df!(
         "id" => [record_id(ID, &ext)], "athlete_id" => [DEFAULT_ATHLETE], "source" => [ID], "external_id" => [ext],
-        "date" => [date.to_string()], "category" => [cat], "amount" => [amount], "currency" => ["CZK"],
+        "date" => [date.to_string()], "category" => [cat], "amount" => [amount], "currency" => [currency],
         "note" => [(!note.is_empty()).then_some(note)]
     )?)
 }
@@ -193,6 +201,7 @@ pub struct OwnExpense {
     pub category: String,
     pub label: String,
     pub amount: f64,
+    pub currency: String,
     pub note: String,
 }
 
@@ -201,6 +210,8 @@ pub struct OwnExpense {
 pub struct Data {
     pub year: i32,
     pub years: Vec<i32>,
+    /// Měna součtů a ručního zápisu (ISO 4217).
+    pub currency: String,
     pub total: f64,
     pub prev_total: f64,
     pub unpaid: f64,
@@ -212,16 +223,17 @@ pub struct Data {
     pub can_write: bool,
 }
 
-pub fn data(ex: &[Expense], year: Option<i32>, this_year: i32) -> Data {
+pub fn data(ex: &[Expense], year: Option<i32>, this_year: i32, currency: &str) -> Data {
     let mut years: BTreeSet<i32> = ex.iter().map(|e| e.date.year()).collect();
     years.insert(this_year);
     let year = year.filter(|y| years.contains(y)).unwrap_or(this_year);
-    let s = summary(ex, year);
+    let s = summary(ex, year, currency);
     Data {
         year,
         years: years.into_iter().collect(),
+        currency: currency.to_string(),
         total: s.total,
-        prev_total: summary(ex, year - 1).total,
+        prev_total: summary(ex, year - 1, currency).total,
         unpaid: s.unpaid,
         other_currency: s.other_currency,
         months: month_totals(&s),
@@ -240,6 +252,7 @@ pub fn data(ex: &[Expense], year: Option<i32>, this_year: i32) -> Data {
                 category: e.category.clone(),
                 label: label(&e.category),
                 amount: e.amount,
+                currency: e.currency.clone(),
                 note: e.note.clone(),
             })
             .collect(),
@@ -250,7 +263,7 @@ pub fn data(ex: &[Expense], year: Option<i32>, this_year: i32) -> Data {
 
 async fn data_route(State(rt): State<Arc<Runtime>>, Query(q): Query<YearQuery>) -> Response {
     match load(&rt) {
-        Ok(ex) => Json(data(&ex, q.rok, Local::now().year())).into_response(),
+        Ok(ex) => Json(data(&ex, q.rok, Local::now().year(), &currency(&rt))).into_response(),
         Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, format!("{e:#}")).into_response(),
     }
 }
@@ -270,7 +283,7 @@ async fn data_create(State(rt): State<Arc<Runtime>>, Json(v): Json<serde_json::V
         })
         .unwrap_or_default();
     let nonce = format!("{:x}", Local::now().timestamp_nanos_opt().unwrap_or_default());
-    match manual_row(&f, &nonce).and_then(|row| rt.store.upsert(&EXPENSES, row)) {
+    match manual_row(&f, &nonce, &currency(&rt)).and_then(|row| rt.store.upsert(&EXPENSES, row)) {
         Ok(_) => {
             audit("costs-create", f.get("category").map(String::as_str).unwrap_or(""));
             StatusCode::CREATED.into_response()
@@ -281,7 +294,7 @@ async fn data_create(State(rt): State<Arc<Runtime>>, Json(v): Json<serde_json::V
 
 async fn data_delete(State(rt): State<Arc<Runtime>>, UrlPath(id): UrlPath<String>) -> Response {
     if !id.starts_with(&format!("{ID}:")) {
-        return json_err("Smazat jde jen ručně zapsaný výdaj.".into());
+        return json_err(peaka_core::tr!("Smazat jde jen ručně zapsaný výdaj.").into());
     }
     match rt.store.delete_ids(&EXPENSES, std::slice::from_ref(&id)) {
         Ok(_) => {
@@ -327,23 +340,26 @@ mod tests {
     }
 
     #[test]
-    fn castky() {
-        assert_eq!(czk(0.0), "0\u{a0}Kč");
-        assert_eq!(czk(950.4), "950\u{a0}Kč");
-        assert_eq!(czk(12500.0), "12\u{a0}500\u{a0}Kč");
-        assert_eq!(czk(1234567.0), "1\u{a0}234\u{a0}567\u{a0}Kč");
-        assert_eq!(czk(-1500.0), "-1\u{a0}500\u{a0}Kč");
+    fn mena() {
+        assert_eq!(currency_code(None), "CZK");
+        assert_eq!(currency_code(Some(" eur ")), "EUR");
+        assert_eq!(currency_code(Some("€")), "CZK", "jen kód ISO 4217");
+        assert_eq!(currency_code(Some("EURO")), "CZK");
+        let (rt, dir) = rt("mena");
+        assert_eq!(currency(&rt), "CZK", "bez nastavení koruny");
+        let _ = std::fs::remove_dir_all(dir);
     }
 
     #[test]
     fn rucni_zapis() {
         let r =
-            manual_row(&form(&[("date", "2026-03-14"), ("category", "vybaveni"), ("amount", "3 490,50"), ("note", "boty")]), "a1").unwrap();
+            manual_row(&form(&[("date", "2026-03-14"), ("category", "vybaveni"), ("amount", "3 490,50"), ("note", "boty")]), "a1", "EUR").unwrap();
         assert_eq!(col_str(&r, "id"), ["costs:2026-03-14:a1"]);
         assert_eq!(col_f64(&r, "amount"), [Some(3490.5)]);
-        assert!(manual_row(&form(&[("date", "2026-03-14"), ("category", "plan"), ("amount", "1")]), "x").is_err());
-        assert!(manual_row(&form(&[("date", "2026-03-14"), ("category", "jine"), ("amount", "-5")]), "x").is_err());
-        assert!(manual_row(&form(&[("date", "14.3."), ("category", "jine"), ("amount", "5")]), "x").is_err());
+        assert_eq!(col_str(&r, "currency"), ["EUR"], "ruční zápis v měně sportovce");
+        assert!(manual_row(&form(&[("date", "2026-03-14"), ("category", "plan"), ("amount", "1")]), "x", "CZK").is_err());
+        assert!(manual_row(&form(&[("date", "2026-03-14"), ("category", "jine"), ("amount", "-5")]), "x", "CZK").is_err());
+        assert!(manual_row(&form(&[("date", "14.3."), ("category", "jine"), ("amount", "5")]), "x", "CZK").is_err());
     }
 
     #[test]
@@ -361,7 +377,7 @@ mod tests {
         .unwrap();
         rt.store.upsert(&EXPENSES, sheet).unwrap();
         rt.store
-            .upsert(&EXPENSES, manual_row(&form(&[("date", "2026-02-10"), ("category", "startovne"), ("amount", "650")]), "n").unwrap())
+            .upsert(&EXPENSES, manual_row(&form(&[("date", "2026-02-10"), ("category", "startovne"), ("amount", "650")]), "n", "CZK").unwrap())
             .unwrap();
         let eur = df!("id" => ["costs:e"], "athlete_id" => [1i64], "source" => ["costs"], "date" => ["2026-05-01"],
             "category" => ["startovne"], "amount" => [40.0], "currency" => ["eur"])
@@ -370,18 +386,23 @@ mod tests {
 
         let ex = load(&rt).unwrap();
         assert_eq!(ex.len(), 6, "řádek bez data se přeskočí");
-        let s = summary(&ex, 2026);
+        let s = summary(&ex, 2026, "CZK");
         assert_eq!(s.total, 4550.0);
         assert_eq!(s.unpaid, 1500.0, "únorový plán bez „zaplaceno“");
         assert_eq!(s.other_currency, 1);
         assert_eq!(s.by_cat["plan"][1], 1500.0);
         assert_eq!(month_totals(&s)[1], 3050.0);
-        assert_eq!(summary(&ex, 2025).total, 1400.0);
-        let d = data(&ex, Some(2026), 2027);
+        assert_eq!(summary(&ex, 2025, "CZK").total, 1400.0);
+        // v eurech se sečte jen eurový výdaj, koruny jsou „v jiné měně“
+        let e = summary(&ex, 2026, "EUR");
+        assert_eq!((e.total, e.other_currency), (40.0, 4));
+        let d = data(&ex, Some(2026), 2027, "CZK");
         assert_eq!((d.year, d.years.clone(), d.total, d.prev_total), (2026, vec![2025, 2026, 2027], 4550.0, 1400.0));
         assert_eq!(d.own.len(), 2, "ručně zapsané výdaje roku");
         assert_eq!(d.categories.iter().find(|c| c.key == "plan").map(|c| c.total), Some(3000.0));
-        assert_eq!(data(&ex, Some(1990), 2027).year, 2027, "neznámý rok = letošní");
+        assert_eq!(d.currency, "CZK");
+        assert_eq!(data(&ex, Some(1990), 2027, "CZK").year, 2027, "neznámý rok = letošní");
+        assert_eq!(d.own.iter().map(|o| o.currency.as_str()).collect::<Vec<_>>(), ["EUR", "CZK"], "vlastní výdaje všechny, každý ve své měně");
         let _ = std::fs::remove_dir_all(dir);
     }
 }

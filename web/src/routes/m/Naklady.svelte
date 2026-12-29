@@ -1,14 +1,16 @@
 <script lang="ts">
+  import { locale, t, tn, ts } from '../../lib/i18n.svelte';
   import { get, post, del } from '../../lib/api';
-  import { route, navigate } from '../../lib/router.svelte';
-  import { num, dm } from '../../lib/format';
+  import { route, navigate, link } from '../../lib/router.svelte';
+  import { num, dm, money } from '../../lib/format';
   import TrendChart from '../../components/TrendChart.svelte';
 
   type Row = { key: string; label: string; months: number[]; total: number };
-  type Own = { id: string; date: string; category: string; label: string; amount: number; note: string };
+  type Own = { id: string; date: string; category: string; label: string; amount: number; currency: string; note: string };
   type Data = {
     year: number;
     years: number[];
+    currency: string;
     total: number;
     prev_total: number;
     unpaid: number;
@@ -32,8 +34,10 @@
       .catch((e) => (error = e.message));
   });
 
-  const czk = (v: number) => num(v) + ' Kč';
-  const monthNames = ['led', 'úno', 'bře', 'dub', 'kvě', 'čvn', 'čvc', 'srp', 'zář', 'říj', 'lis', 'pro'];
+  // částky v měně sportovce (nastavení modulu, #225)
+  const czk = (v: number) => money(v, data?.currency ?? 'CZK');
+  // zkratky měsíců podle jazyka
+  const monthNames = $derived(Array.from({ length: 12 }, (_, i) => new Date(2026, i, 15).toLocaleDateString(locale(), { month: 'short' }).replace('.', '')));
   const today = new Date().toISOString().slice(0, 10);
   let f = $state({ date: today, category: 'vybaveni', amount: '', note: '' });
   let formError = $state('');
@@ -49,7 +53,7 @@
     }
   }
   async function remove(id: string) {
-    if (!confirm('Smazat výdaj?')) return;
+    if (!confirm(t('Smazat výdaj?'))) return;
     try {
       await del('/m/costs/data/' + encodeURIComponent(id));
       reload++;
@@ -61,11 +65,11 @@
 
 <header class="head">
   <div>
-    <h1>Náklady {data?.year ?? ''}</h1>
-    <p class="muted">Kolik stojí trénink: platby z tabulky trenérky a ručně zapsané výdaje.</p>
+    <h1>{t('Náklady {rok}', { rok: data?.year ?? '' })}</h1>
+    <p class="muted">{t('Kolik stojí trénink: platby z tabulky trenérky a ručně zapsané výdaje.')}</p>
   </div>
   {#if data && data.years.length > 1}
-    <div class="years" role="group" aria-label="Rok">
+    <div class="years" role="group" aria-label={t('Rok')}>
       {#each data.years as y (y)}
         <button class={['chip', { on: y === data.year }]} aria-pressed={y === data.year} onclick={() => navigate('/m/costs?rok=' + y, { replace: true, scroll: false })}>{y}</button>
       {/each}
@@ -74,60 +78,60 @@
 </header>
 
 {#if error}
-  <div class="card err">Náklady nejdou načíst: {error}</div>
+  <div class="card err">{t('Náklady nejdou načíst: {chyba}', { chyba: error })}</div>
 {:else if !data}
   <div class="card sk" aria-busy="true"></div>
 {:else}
   <section class="kpis">
-    <div class="card kpi"><span class="label">Celkem za rok</span><b>{czk(data.total)}</b></div>
-    <div class="card kpi"><span class="label">Loni</span><b>{data.prev_total ? czk(data.prev_total) : '–'}</b></div>
-    <div class="card kpi"><span class="label">Průměr za měsíc</span><b>{czk(data.total / Math.max(1, data.months.filter((m) => m > 0).length))}</b></div>
-    <div class={['card', 'kpi', { warn: data.unpaid > 0 }]}><span class="label">Nezaplaceno podle tabulky</span><b>{czk(data.unpaid)}</b></div>
+    <div class="card kpi"><span class="label">{t('Celkem za rok')}</span><b>{czk(data.total)}</b></div>
+    <div class="card kpi"><span class="label">{t('Loni')}</span><b>{data.prev_total ? czk(data.prev_total) : '–'}</b></div>
+    <div class="card kpi"><span class="label">{t('Průměr za měsíc')}</span><b>{czk(data.total / Math.max(1, data.months.filter((m) => m > 0).length))}</b></div>
+    <div class={['card', 'kpi', { warn: data.unpaid > 0 }]}><span class="label">{t('Nezaplaceno podle tabulky')}</span><b>{czk(data.unpaid)}</b></div>
   </section>
 
   {#if data.categories.length}
     <section class="card">
-      <h2>Po měsících</h2>
-      <TrendChart label="Náklady po měsících {data.year}" kind="bar" points={data.months.map((y, i) => ({ x: monthNames[i], y }))} fmt={(v) => num(v)} />
+      <h2>{t('Po měsících')}</h2>
+      <TrendChart label={t('Náklady po měsících {rok}', { rok: data.year })} kind="bar" points={data.months.map((y, i) => ({ x: monthNames[i], y }))} fmt={(v) => num(v)} />
     </section>
     <section class="card tbl">
-      <h2>Po kategoriích</h2>
+      <h2>{t('Po kategoriích')}</h2>
       <div class="scroll">
         <table>
           <thead>
-            <tr><th>Kategorie</th>{#each monthNames as m (m)}<th class="num">{m}</th>{/each}<th class="num">Celkem</th></tr>
+            <tr><th>{t('Kategorie')}</th>{#each monthNames as m (m)}<th class="num">{m}</th>{/each}<th class="num">{t('Celkem')}</th></tr>
           </thead>
           <tbody>
             {#each data.categories as c (c.key)}
               <tr>
-                <td>{c.label}</td>
+                <td>{ts(c.label)}</td>
                 {#each c.months as v, i (i)}<td class={['num', { zero: !v }]}>{v ? num(v) : '–'}</td>{/each}
                 <td class="num"><b>{czk(c.total)}</b></td>
               </tr>
             {/each}
           </tbody>
           <tfoot>
-            <tr><th>Celkem</th>{#each data.months as v, i (i)}<th class="num">{v ? num(v) : '–'}</th>{/each}<th class="num">{czk(data.total)}</th></tr>
+            <tr><th>{t('Celkem')}</th>{#each data.months as v, i (i)}<th class="num">{v ? num(v) : '–'}</th>{/each}<th class="num">{czk(data.total)}</th></tr>
           </tfoot>
         </table>
       </div>
-      {#if data.other_currency}<p class="muted small">{data.other_currency} výdajů v jiné měně než Kč není v součtech.</p>{/if}
+      {#if data.other_currency}<p class="muted small">{tn('{n} výdaj v jiné měně než {mena} není v součtech.', '{n} výdajů v jiné měně než {mena} není v součtech.', data.other_currency, { mena: data.currency })}</p>{/if}
     </section>
   {:else}
-    <div class="card empty muted">Za tento rok žádné výdaje. Platby přicházejí z tabulky trenérky (modul Tabulka), další jde zapsat níž.</div>
+    <div class="card empty muted">{t('Za tento rok žádné výdaje. Platby přicházejí z tabulky trenérky (modul Tabulka), další jde zapsat níž.')}</div>
   {/if}
 
   <section class="card">
-    <h2>Ručně zapsané výdaje</h2>
+    <h2>{t('Ručně zapsané výdaje')}</h2>
     {#if data.can_write}
       <form class="add" onsubmit={add}>
-        <label>Datum<input type="date" bind:value={f.date} required /></label>
-        <label>Kategorie
-          <select bind:value={f.category}>{#each data.manual_categories as [k, l] (k)}<option value={k}>{l}</option>{/each}</select>
+        <label>{t('Datum')}<input type="date" bind:value={f.date} required /></label>
+        <label>{t('Kategorie')}
+          <select bind:value={f.category}>{#each data.manual_categories as [k, l] (k)}<option value={k}>{ts(l)}</option>{/each}</select>
         </label>
-        <label>Částka (Kč)<input inputmode="decimal" bind:value={f.amount} required placeholder="0" /></label>
-        <label class="grow">Poznámka<input bind:value={f.note} maxlength="200" placeholder="např. boty" /></label>
-        <button class="btn btn-primary">Zapsat</button>
+        <label>{t('Částka ({mena})', { mena: data.currency })}<input inputmode="decimal" bind:value={f.amount} required placeholder="0" /></label>
+        <label class="grow">{t('Poznámka')}<input bind:value={f.note} maxlength="200" placeholder={t('např. boty')} /></label>
+        <button class="btn btn-primary">{t('Zapsat')}</button>
       </form>
       {#if formError}<p class="err" role="alert">{formError}</p>{/if}
     {/if}
@@ -136,15 +140,16 @@
         {#each data.own as e (e.id)}
           <li>
             <span class="muted">{dm(e.date)}</span>
-            <span class="pill">{e.label}</span>
+            <span class="pill">{ts(e.label)}</span>
             <span class="note">{e.note}</span>
-            <b>{czk(e.amount)}</b>
-            {#if data.can_write}<button class="link" onclick={() => remove(e.id)}>Smazat</button>{/if}
+            <b>{money(e.amount, e.currency, 2)}</b>
+            {#if data.can_write}<button class="link" onclick={() => remove(e.id)}>{t('Smazat')}</button>{/if}
           </li>
         {/each}
       </ul>
     {/if}
-    <p class="muted small">Platby z tabulky trenérky se mění jen v tabulce; tady jde mazat jen ručně zapsané výdaje.</p>
+    <p class="muted small">{t('Platby z tabulky trenérky se mění jen v tabulce; tady jde mazat jen ručně zapsané výdaje.')}</p>
+    <p class="muted small">{t('Částky jsou v měně {mena}; změníš ji v nastavení modulu Náklady.', { mena: data.currency })} <a href="/app/moduly" onclick={link}>{t('Moduly')}</a></p>
   </section>
 {/if}
 

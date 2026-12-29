@@ -85,10 +85,10 @@ impl Auth {
     /// Trenér si zvolí sportovce v přepínači.
     pub fn select_athlete(&self, coach: &str, athlete: i64) -> Result<()> {
         if !self.coach_athletes(coach).contains(&athlete) {
-            bail!("k tomuto sportovci nemáš přístup");
+            bail!(crate::tr!("k tomuto sportovci nemáš přístup"));
         }
         self.users.update(|users| {
-            let u = users.iter_mut().find(|u| u.name == coach).ok_or_else(|| anyhow!("neznámý uživatel"))?;
+            let u = users.iter_mut().find(|u| u.name == coach).ok_or_else(|| anyhow!(crate::tr!("neznámý uživatel")))?;
             u.selected = Some(athlete);
             Ok(())
         })
@@ -102,7 +102,7 @@ impl Auth {
             return Ok(vec![]);
         }
         let users = self.users.load()?;
-        let me = users.iter().find(|u| u.name == from).ok_or_else(|| anyhow!("neznámý uživatel"))?;
+        let me = users.iter().find(|u| u.name == from).ok_or_else(|| anyhow!(crate::tr!("neznámý uživatel")))?;
         let want = |r: Role| if me.role == Role::Coach { athlete_side(r) } else if athlete_side(me.role) { r == Role::Coach } else { false };
         Ok(users
             .iter()
@@ -115,22 +115,22 @@ impl Auth {
     /// Žádost o spolupráci od `from` pro účet `target`.
     pub fn link_request(&self, from: &str, target: &str) -> Result<Link> {
         let users = self.users.load()?;
-        let me = users.iter().find(|u| u.name == from && u.active).ok_or_else(|| anyhow!("neznámý uživatel"))?;
+        let me = users.iter().find(|u| u.name == from && u.active).ok_or_else(|| anyhow!(crate::tr!("neznámý uživatel")))?;
         let other = users.iter().find(|u| u.name == target.trim() && u.active && u.name != from);
         let (coach, athlete, by_coach) = match (me.role, other) {
             (Role::Coach, Some(o)) if athlete_side(o.role) => (me.name.clone(), o.athlete, true),
             (r, Some(o)) if athlete_side(r) && o.role == Role::Coach => (o.name.clone(), me.athlete, false),
-            (Role::Viewer, _) => bail!("role jen čtení nemůže žádat o spolupráci"),
-            _ => bail!(if me.role == Role::Coach { "takový sportovec neexistuje" } else { "takový trenér neexistuje" }),
+            (Role::Viewer, _) => bail!(crate::tr!("role jen čtení nemůže žádat o spolupráci")),
+            _ => bail!(if me.role == Role::Coach { crate::tr!("takový sportovec neexistuje") } else { crate::tr!("takový trenér neexistuje") }),
         };
         let coach_own = users.iter().find(|u| u.name == coach).map(|u| u.athlete);
         if coach_own == Some(athlete) {
-            bail!("trenér už data tohoto sportovce vidí (má ho přiřazeného správcem)");
+            bail!(crate::tr!("trenér už data tohoto sportovce vidí (má ho přiřazeného správcem)"));
         }
         let link = Link { id: random_hex(6), coach, athlete, active: false, by_coach, requested_by: from.to_string(), created: now() };
         self.links.update(|v| {
             if let Some(l) = v.iter().find(|l| l.coach == link.coach && l.athlete == link.athlete) {
-                bail!(if l.active { "spolupráce už trvá" } else { "žádost už čeká na schválení" });
+                bail!(if l.active { crate::tr!("spolupráce už trvá") } else { crate::tr!("žádost už čeká na schválení") });
             }
             v.push(link.clone());
             Ok(())
@@ -147,16 +147,16 @@ impl Auth {
 
     /// Přijetí žádosti; smí jen strana, která ji neposlala.
     pub fn link_accept(&self, name: &str, id: &str) -> Result<Link> {
-        let l = self.links.load()?.into_iter().find(|l| l.id == id).ok_or_else(|| anyhow!("žádost neexistuje"))?;
+        let l = self.links.load()?.into_iter().find(|l| l.id == id).ok_or_else(|| anyhow!(crate::tr!("žádost neexistuje")))?;
         let (coach_side, athlete_side) = self.link_sides(name, &l);
         if l.active {
-            bail!("spolupráce už trvá");
+            bail!(crate::tr!("spolupráce už trvá"));
         }
         if !(if l.by_coach { athlete_side } else { coach_side }) {
-            bail!("tuto žádost přijímá druhá strana");
+            bail!(crate::tr!("tuto žádost přijímá druhá strana"));
         }
         self.links.update(|v| {
-            let x = v.iter_mut().find(|x| x.id == id).ok_or_else(|| anyhow!("žádost neexistuje"))?;
+            let x = v.iter_mut().find(|x| x.id == id).ok_or_else(|| anyhow!(crate::tr!("žádost neexistuje")))?;
             x.active = true;
             Ok(x.clone())
         })
@@ -164,10 +164,10 @@ impl Auth {
 
     /// Ukončení spolupráce, odmítnutí nebo zrušení žádosti; smí kterákoli strana.
     pub fn link_remove(&self, name: &str, id: &str) -> Result<Link> {
-        let l = self.links.load()?.into_iter().find(|l| l.id == id).ok_or_else(|| anyhow!("spolupráce neexistuje"))?;
+        let l = self.links.load()?.into_iter().find(|l| l.id == id).ok_or_else(|| anyhow!(crate::tr!("spolupráce neexistuje")))?;
         let (c, a) = self.link_sides(name, &l);
         if !c && !a {
-            bail!("spolupráce neexistuje");
+            bail!(crate::tr!("spolupráce neexistuje"));
         }
         self.links.update(|v| {
             v.retain(|x| x.id != id);

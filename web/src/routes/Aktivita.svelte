@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { locale, t } from '../lib/i18n.svelte';
   import { get, del, ApiError } from '../lib/api';
   import { link, navigate } from '../lib/router.svelte';
   import { km, pace, duration, num, clock } from '../lib/format';
@@ -29,7 +30,7 @@
   const a = $derived(d?.activity);
   let delError = $state('');
   async function remove() {
-    if (!a || !confirm('Smazat tuto ručně zapsanou aktivitu?')) return;
+    if (!a || !confirm(t('Smazat tuto ručně zapsanou aktivitu?'))) return;
     try {
       await del('/api/v1/aktivity/' + encodeURIComponent(String(a.id)));
       navigate('/aktivity');
@@ -45,13 +46,13 @@
   const stats = $derived(
     a
       ? [
-          { l: 'Vzdálenost', v: km(n('distance_m'), 2), u: 'km', show: n('distance_m') != null },
-          { l: 'Čas', v: duration(n('duration_s')), u: '', show: true },
-          { l: run ? 'Tempo' : 'Rychlost', v: speed(n('avg_speed')), u: speedUnit, show: n('avg_speed') != null },
-          { l: 'Tep', v: num(n('avg_hr')), u: n('max_hr') ? `max ${num(n('max_hr'))}` : '', show: n('avg_hr') != null },
-          { l: 'Převýšení', v: num(n('elevation_m')), u: 'm', show: n('elevation_m') != null },
-          { l: 'Energie', v: num(n('kcal')), u: 'kcal', show: n('kcal') != null },
-          { l: 'Aerobní efekt', v: num(n('aerobic_te'), 1), u: '', show: n('aerobic_te') != null },
+          { l: t('Vzdálenost'), v: km(n('distance_m'), 2), u: 'km', show: n('distance_m') != null },
+          { l: t('Čas'), v: duration(n('duration_s')), u: '', show: true },
+          { l: run ? t('Tempo') : t('Rychlost'), v: speed(n('avg_speed')), u: speedUnit, show: n('avg_speed') != null },
+          { l: t('Tep'), v: num(n('avg_hr')), u: n('max_hr') ? t('max {tep}', { tep: num(n('max_hr')) }) : '', show: n('avg_hr') != null },
+          { l: t('Převýšení'), v: num(n('elevation_m')), u: 'm', show: n('elevation_m') != null },
+          { l: t('Energie'), v: num(n('kcal')), u: 'kcal', show: n('kcal') != null },
+          { l: t('Aerobní efekt'), v: num(n('aerobic_te'), 1), u: '', show: n('aerobic_te') != null },
         ].filter((s) => s.show)
       : [],
   );
@@ -85,7 +86,7 @@
       if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(text);
       else {
         ivArea?.select();
-        if (!document.execCommand('copy')) throw new Error('kopírování nejde');
+        if (!document.execCommand('copy')) throw new Error(t('kopírování nejde'));
       }
       copied = true;
       setTimeout(() => (copied = false), 2000);
@@ -96,16 +97,16 @@
 
   function dateLong(start: string) {
     const dt = new Date(start.replace(' ', 'T'));
-    return dt.toLocaleDateString('cs-CZ', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + ' · ' + start.slice(11, 16);
+    return dt.toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + ' · ' + start.slice(11, 16);
   }
 </script>
 
-<a class="back" href="/app/aktivity" onclick={link}>← Aktivity</a>
+<a class="back" href="/app/aktivity" onclick={link}>← {t('Aktivity')}</a>
 
 {#if missing}
-  <div class="card empty"><p>Aktivita neexistuje.</p><p class="muted">Možná byla sloučena s jiným záznamem téže aktivity.</p></div>
+  <div class="card empty"><p>{t('Aktivita neexistuje.')}</p><p class="muted">{t('Možná byla sloučena s jiným záznamem téže aktivity.')}</p></div>
 {:else if error}
-  <div class="card err">Aktivitu se nepodařilo načíst: {error}</div>
+  <div class="card err">{t('Aktivitu se nepodařilo načíst: {chyba}', { chyba: error })}</div>
 {:else if !d || !a}
   <div class="sk title"></div>
   <div class="sk block"></div>
@@ -119,7 +120,7 @@
   </header>
 
   {#if d.plan}
-    <div class="plan"><span class="label">Podle plánu</span>{d.plan}</div>
+    <div class="plan"><span class="label">{t('Podle plánu')}</span>{d.plan}</div>
   {/if}
 
   <section class="stats card">
@@ -134,19 +135,19 @@
   {#if iv}
     <section class="card intervals">
       <div class="ivhead">
-        <h2>Intervaly</h2>
-        <span class="muted small0">{iv.source === 'watch' ? 'úseky podle hodinek' : 'odhad podle tempa kol'}</span>
+        <h2>{t('Intervaly')}</h2>
+        <span class="muted small0">{iv.source === 'watch' ? t('úseky podle hodinek') : t('odhad podle tempa kol')}</span>
       </div>
       {#each iv.groups as g, gi (gi)}
         <table class="ivtable">
           <thead>
             <tr>
               <th>{iv.groups.length > 1 && g.label ? g.label : '#'}</th>
-              <th class="num">čas</th>
-              <th class="num">tempo</th>
-              <th class="num">tep</th>
-              <th class="num">max</th>
-              {#if ivHasCadence}<th class="num">kadence</th>{/if}
+              <th class="num">{t('čas')}</th>
+              <th class="num">{t('tempo')}</th>
+              <th class="num">{t('tep')}</th>
+              <th class="num">{t('max')}</th>
+              {#if ivHasCadence}<th class="num">{t('kadence')}</th>{/if}
             </tr>
           </thead>
           <tbody>
@@ -164,7 +165,7 @@
           {#if g.laps.length > 1}
             <tfoot>
               <tr>
-                <td class="muted">průměr</td>
+                <td class="muted">{t('průměr')}</td>
                 <td></td>
                 <td class="num ivpace"><b>{speed(g.avgSpeed)}</b></td>
                 <td class="num">{num(g.laps.reduce((s, l) => s + (l.avg_hr ?? 0), 0) / Math.max(1, g.laps.filter((l) => l.avg_hr != null).length))}</td>
@@ -176,9 +177,9 @@
         </table>
       {/each}
       <div class="sheet">
-        <span class="label">Zápis do tabulky</span>
-        <textarea bind:this={ivArea} readonly rows={ivText.split('\n').length} value={ivText} aria-label="Zápis intervalů do tabulky"></textarea>
-        <button class="btn sm" onclick={() => copySheet(ivText)}>{copied ? 'Zkopírováno' : 'Kopírovat'}</button>
+        <span class="label">{t('Zápis do tabulky')}</span>
+        <textarea bind:this={ivArea} readonly rows={ivText.split('\n').length} value={ivText} aria-label={t('Zápis intervalů do tabulky')}></textarea>
+        <button class="btn sm" onclick={() => copySheet(ivText)}>{copied ? t('Zkopírováno') : t('Kopírovat')}</button>
       </div>
     </section>
   {/if}
@@ -186,9 +187,9 @@
   {#if runText}
     <section class="card intervals">
       <div class="sheet">
-        <span class="label">Zápis do tabulky</span>
-        <textarea bind:this={ivArea} readonly rows={runText.split('\n').length} value={runText} aria-label="Zápis běhu do tabulky"></textarea>
-        <button class="btn sm" onclick={() => copySheet(runText)}>{copied ? 'Zkopírováno' : 'Kopírovat'}</button>
+        <span class="label">{t('Zápis do tabulky')}</span>
+        <textarea bind:this={ivArea} readonly rows={runText.split('\n').length} value={runText} aria-label={t('Zápis běhu do tabulky')}></textarea>
+        <button class="btn sm" onclick={() => copySheet(runText)}>{copied ? t('Zkopírováno') : t('Kopírovat')}</button>
       </div>
     </section>
   {/if}
@@ -204,14 +205,14 @@
     </section>
   {:else}
     <div class="card note muted">
-      {d.streams ? 'Zdroj k této aktivitě časovou řadu nedodal.' : 'Mapa a grafy se ještě nestáhly, modul je doplňuje postupně.'}
+      {d.streams ? t('Zdroj k této aktivitě časovou řadu nedodal.') : t('Mapa a grafy se ještě nestáhly, modul je doplňuje postupně.')}
     </div>
   {/if}
 
   <div class="cols">
     {#if d.zones}
       <section class="card">
-        <h2>Tepové zóny</h2>
+        <h2>{t('Tepové zóny')}</h2>
         <div class="zbar" aria-hidden="true">
           {#each d.zones.seconds as sec, i (i)}
             {#if sec > 0}<span style:width="{(sec / zoneTotal) * 100}%" style:background={zoneColors[i]}></span>{/if}
@@ -231,18 +232,18 @@
           </tbody>
         </table>
         <p class="muted small">
-          Zóny: {d.zones.source}{d.zones.lt1 ? ` · aerobní práh ${d.zones.lt1}` : ''}{d.zones.lt2 ? ` · anaerobní práh ${d.zones.lt2}` : ''}.
-          <a href="/app/zony" onclick={link}>{d.zones.kind === 'test' ? 'Zóny' : 'Zadat zóny z laktátového testu'}</a>
+          {t('Zóny: {zdroj}', { zdroj: d.zones.source })}{d.zones.lt1 ? ` · ${t('aerobní práh {tep}', { tep: d.zones.lt1 })}` : ''}{d.zones.lt2 ? ` · ${t('anaerobní práh {tep}', { tep: d.zones.lt2 })}` : ''}.
+          <a href="/app/zony" onclick={link}>{d.zones.kind === 'test' ? t('Zóny') : t('Zadat zóny z laktátového testu')}</a>
         </p>
       </section>
     {/if}
 
     {#if d.laps.length}
       <section class="card laps">
-        <h2>Kola</h2>
+        <h2>{t('Kola')}</h2>
         <table>
           <thead>
-            <tr><th>#</th><th class="num">km</th><th class="num">čas</th><th>{run ? 'tempo' : 'rychlost'}</th><th class="num">tep</th><th class="num">↑ m</th></tr>
+            <tr><th>#</th><th class="num">km</th><th class="num">{t('čas')}</th><th>{run ? t('tempo') : t('rychlost')}</th><th class="num">{t('tep')}</th><th class="num">↑ m</th></tr>
           </thead>
           <tbody>
             {#each d.laps as l (l.lap)}
@@ -263,8 +264,8 @@
 
   {#if a.source === 'manual'}
     <p class="legacy">
-      Ručně zapsaná aktivita.
-      <button class="btn btn-danger sm" onclick={remove}>Smazat</button>
+      {t('Ručně zapsaná aktivita.')}
+      <button class="btn btn-danger sm" onclick={remove}>{t('Smazat')}</button>
       {#if delError}<span class="msg-err">{delError}</span>{/if}
     </p>
   {/if}

@@ -1,14 +1,15 @@
 <script lang="ts">
   import type { WeekVolume } from '../lib/types';
-  import { num, dayMonth, duration } from '../lib/format';
+  import { num, dayMonth, dm, duration } from '../lib/format';
+  import { t, tn } from '../lib/i18n.svelte';
 
   let { weeks }: { weeks: WeekVolume[] } = $props();
 
-  const periods = [
-    { n: 8, label: '8 týdnů' },
-    { n: 16, label: '16 týdnů' },
-    { n: 52, label: 'Rok' },
-  ];
+  const periods = $derived([
+    { n: 8, label: tn('{n} týden', '{n} týdny', 8) },
+    { n: 16, label: tn('{n} týden', '{n} týdny', 16) },
+    { n: 52, label: t('Rok') },
+  ]);
   let n = $state(16);
   let width = $state(600);
   let hover = $state<number | null>(null);
@@ -34,16 +35,13 @@
   const every = $derived(Math.ceil(data.length / Math.max(1, Math.floor((width - PAD.left) / 64))));
   const tip = $derived(hover == null ? null : data[hover]);
 
-  function label(w: WeekVolume) {
-    const d = new Date(w.start + 'T12:00:00');
-    return `${d.getDate()}. ${d.getMonth() + 1}.`;
-  }
+  const label = (w: WeekVolume) => dm(w.start);
 
 </script>
 
 <div class="head">
-  <h2>Kilometry po týdnech</h2>
-  <div class="seg" role="group" aria-label="Období">
+  <h2>{t('Kilometry po týdnech')}</h2>
+  <div class="seg" role="group" aria-label={t('Období')}>
     {#each periods as p (p.n)}
       <button aria-pressed={n === p.n} onclick={() => ((n = p.n), (hover = null))}>{p.label}</button>
     {/each}
@@ -55,7 +53,7 @@
     {width}
     height={H}
     role="img"
-    aria-label={`Kilometry po týdnech, ${data.length} týdnů, průměr ${num(avg, 1)} km`}
+    aria-label={tn('Kilometry po týdnech, {n} týden, průměr {km} km', 'Kilometry po týdnech, {n} týdny, průměr {km} km', data.length, { km: num(avg, 1) })}
   >
     {#each grid as g (g)}
       <line x1={PAD.left} x2={width} y1={y(g)} y2={y(g)} class="grid" />
@@ -91,25 +89,25 @@
   </svg>
   {#if tip && hover != null}
     <div class="tip" style:left={`${Math.min(Math.max(bx(hover) + slot / 2, 80), width - 80)}px`}>
-      <b>Týden od {dayMonth(tip.start)}</b>
-      <span class="num">{num(tip.km, 1)} km · {tip.runs} {tip.runs === 1 ? 'běh' : tip.runs >= 2 && tip.runs <= 4 ? 'běhy' : 'běhů'}</span>
-      <span class="muted">{duration(tip.hours * 3600)}{hover === data.length - 1 ? ' · rozběhnutý týden' : ''}</span>
+      <b>{t('Týden od {datum}', { datum: dayMonth(tip.start) })}</b>
+      <span class="num">{num(tip.km, 1)} km · {tn('{n} běh', '{n} běhy', tip.runs)}</span>
+      <span class="muted">{duration(tip.hours * 3600)}{hover === data.length - 1 ? ` · ${t('rozběhnutý týden')}` : ''}</span>
     </div>
   {/if}
 </div>
 
 <table class="sr-only">
-  <caption>Kilometry po týdnech</caption>
-  <thead><tr><th>Týden od</th><th>km</th><th>běhy</th></tr></thead>
+  <caption>{t('Kilometry po týdnech')}</caption>
+  <thead><tr><th>{t('Týden od')}</th><th>km</th><th>{t('běhy')}</th></tr></thead>
   <tbody>
     {#each data as w (w.week)}<tr><td>{dayMonth(w.start)}</td><td>{num(w.km, 1)}</td><td>{w.runs}</td></tr>{/each}
   </tbody>
 </table>
 
 <div class="legend">
-  <span><i class="sw"></i>uběhnuto</span>
-  <span><i class="sw cur"></i>tento týden</span>
-  <span><i class="sw avgl"></i>průměr <b class="num">{num(avg, 1)} km</b></span>
+  <span><i class="sw"></i>{t('uběhnuto')}</span>
+  <span><i class="sw cur"></i>{t('tento týden')}</span>
+  <span><i class="sw avgl"></i>{t('průměr')} <b class="num">{num(avg, 1)} km</b></span>
 </div>
 
 <style>

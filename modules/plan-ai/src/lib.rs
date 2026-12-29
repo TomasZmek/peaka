@@ -47,13 +47,13 @@ const DEFAULT_MODEL: &str = "gpt-4o";
 
 static MANIFEST: Manifest = Manifest {
     id: ID,
-    name: "Převod plánu přes AI",
-    description: "Běhy, které lokální převod nezvládne, převede přes OpenAI. Funguje až po zadání vlastního klíče k OpenAI ve webu; do modelu jde jen text plánu.",
+    name: peaka_core::tr!("Převod plánu přes AI"),
+    description: peaka_core::tr!("Běhy, které lokální převod nezvládne, převede přes OpenAI. Funguje až po zadání vlastního klíče k OpenAI ve webu; do modelu jde jen text plánu."),
     version: 1,
     capabilities: &[Capability::PlanTransformer],
-    config: &[ConfigField { key: "model", label: "Model OpenAI", env: "OPENAI_MODEL", secret: false, required: false, default: Some(DEFAULT_MODEL) }],
+    config: &[ConfigField { key: "model", label: peaka_core::tr!("Model OpenAI"), env: "OPENAI_MODEL", secret: false, required: false, default: Some(DEFAULT_MODEL) }],
     permissions: &["plan-ai:read", "plan-ai:write"],
-    nav: &[peaka_core::module::NavEntry { label: "AI převod", path: "", place: peaka_core::module::NavPlace::Page("/kalendar"), icon: "sparkles" }],
+    nav: &[peaka_core::module::NavEntry { label: peaka_core::tr!("AI převod"), path: "", place: peaka_core::module::NavPlace::Page("/kalendar"), icon: "sparkles" }],
     default_enabled: true,
 };
 
@@ -221,16 +221,16 @@ fn job_key(rt: &Runtime) -> Result<Option<String>> {
 
 async fn job(rt: Arc<Runtime>, base: String) -> Result<JobOutcome> {
     let Some(key) = job_key(&rt)? else {
-        return Ok(JobOutcome { records: 0, message: "klíč k OpenAI není zadaný, AI převod nic nedělá".into() });
+        return Ok(JobOutcome { records: 0, message: peaka_core::tr!("klíč k OpenAI není zadaný, AI převod nic nedělá").into() });
     };
     let from = (Local::now().date_naive() - Duration::days(BACK_DAYS)).to_string();
     let st = convert(&rt, &base, &key, &from).await?;
     if let Some(e) = st.error {
-        anyhow::bail!("{e} (převedeno {}, ke kontrole {})", st.ok, st.review);
+        anyhow::bail!(peaka_core::trf!("{e} (převedeno {ok}, ke kontrole {review})", ok = st.ok, review = st.review));
     }
     Ok(JobOutcome {
         records: (st.ok + st.review) as i64,
-        message: format!("AI převedla {}, ke kontrole {}, beze změny {}, chyby {}", st.ok, st.review, st.cached, st.failed),
+        message: peaka_core::trf!("AI převedla {ok}, ke kontrole {review}, beze změny {cached}, chyby {failed}", ok = st.ok, review = st.review, cached = st.cached, failed = st.failed),
     })
 }
 
@@ -265,9 +265,9 @@ fn err(code: StatusCode, msg: impl Into<String>) -> Response {
 }
 
 fn user() -> Result<String, Response> {
-    let u = auth::current().ok_or_else(|| err(StatusCode::UNAUTHORIZED, "nepřihlášeno"))?;
+    let u = auth::current().ok_or_else(|| err(StatusCode::UNAUTHORIZED, peaka_core::tr!("nepřihlášeno")))?;
     if u.token.is_some() {
-        return Err(err(StatusCode::FORBIDDEN, "klíč k AI se spravuje jen z přihlášeného prohlížeče, ne API tokenem"));
+        return Err(err(StatusCode::FORBIDDEN, peaka_core::tr!("klíč k AI se spravuje jen z přihlášeného prohlížeče, ne API tokenem")));
     }
     Ok(u.name)
 }
@@ -362,11 +362,11 @@ async fn key_put(State(st): State<Web>, Json(inp): Json<KeyIn>) -> Response {
     };
     let key = inp.key.trim();
     if !plausible(key) {
-        return err(StatusCode::BAD_REQUEST, "tohle nevypadá jako klíč OpenAI (začíná „sk-“)");
+        return err(StatusCode::BAD_REQUEST, peaka_core::tr!("tohle nevypadá jako klíč OpenAI (začíná „sk-“)"));
     }
     let model = model(&st.rt);
     if let Err(e) = openai::verify(&openai::client(), &st.base, key, &model).await {
-        return err(StatusCode::BAD_REQUEST, format!("klíč se nepodařilo ověřit: {e}"));
+        return err(StatusCode::BAD_REQUEST, peaka_core::trf!("klíč se nepodařilo ověřit: {e}"));
     }
     if let Err(e) = st.rt.secrets.set(&name, SECRET, key) {
         return err(StatusCode::INTERNAL_SERVER_ERROR, format!("{e:#}"));
@@ -397,7 +397,7 @@ async fn run_now(State(st): State<Web>) -> Response {
     match jobs::run_job(&st.rt, ID, "prevod").await {
         RunResult::Ok(o) => Json(serde_json::json!({ "message": o.message })).into_response(),
         RunResult::Failed(e) => err(StatusCode::BAD_GATEWAY, e),
-        RunResult::Skipped => err(StatusCode::CONFLICT, "převod už běží nebo je modul vypnutý"),
+        RunResult::Skipped => err(StatusCode::CONFLICT, peaka_core::tr!("převod už běží nebo je modul vypnutý")),
     }
 }
 
@@ -424,7 +424,7 @@ impl Module for PlanAi {
 
     fn jobs(&self) -> Vec<JobSpec> {
         let base = self.base.clone();
-        vec![JobSpec::new("prevod", "Převod plánu přes AI", std::time::Duration::from_secs(3600), move |rt| job(rt, base.clone()))]
+        vec![JobSpec::new("prevod", peaka_core::tr!("Převod plánu přes AI"), std::time::Duration::from_secs(3600), move |rt| job(rt, base.clone()))]
     }
 
     fn on_event(&self, rt: &Arc<Runtime>, event: &Event) -> BoxFuture<()> {

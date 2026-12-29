@@ -26,13 +26,13 @@ pub const ID: &str = "race-prep";
 
 static MANIFEST: Manifest = Manifest {
     id: ID,
-    name: "Příprava na závody",
-    description: "Odpočet do závodů, cílové tempo z cílového času, objem a dlouhé běhy před závodem a výsledek proti cíli.",
+    name: peaka_core::tr!("Příprava na závody"),
+    description: peaka_core::tr!("Odpočet do závodů, cílové tempo z cílového času, objem a dlouhé běhy před závodem a výsledek proti cíli."),
     version: 1,
     capabilities: &[Capability::View],
     config: &[],
     permissions: &["race-prep:read"],
-    nav: &[NavEntry { label: "Příprava", path: "", place: peaka_core::module::NavPlace::Page("/zavody"), icon: "trending-up" }],
+    nav: &[NavEntry { label: peaka_core::tr!("Příprava"), path: "", place: peaka_core::module::NavPlace::Page("/zavody"), icon: "trending-up" }],
     default_enabled: true,
 };
 
@@ -72,7 +72,7 @@ pub fn races(rt: &Runtime) -> Result<Vec<Race>> {
             Some(Race {
                 id: id[i].clone(),
                 date: date(&d[i])?,
-                name: if name[i].is_empty() { "Závod".into() } else { name[i].clone() },
+                name: if name[i].is_empty() { peaka_core::tr!("Závod").into() } else { name[i].clone() },
                 distance_m: dist[i].filter(|v| *v > 0.0),
                 goal_s: goal[i].filter(|v| *v > 0.0),
                 note: note[i].clone(),
@@ -185,12 +185,12 @@ fn plan_left(rt: &Runtime, today: NaiveDate, race: NaiveDate) -> usize {
 fn countdown(days: i64) -> String {
     match days {
         0 => "dnes".into(),
-        1 => "zítra".into(),
+        1 => peaka_core::tr!("zítra").into(),
         2..=4 => format!("za {days} dny"),
-        5..=13 => format!("za {days} dní"),
+        5..=13 => peaka_core::trf!("za {days} dní"),
         _ => {
             let w = days / 7;
-            format!("za {days} dní ({w} {})", if (2..=4).contains(&w) { "týdny" } else { "týdnů" })
+            if (2..=4).contains(&w) { peaka_core::trf!("za {days} dní ({w} týdny)") } else { peaka_core::trf!("za {days} dní ({w} týdnů)") }
         }
     }
 }
