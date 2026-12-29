@@ -26,13 +26,13 @@ pub const ID: &str = "race-prep";
 
 static MANIFEST: Manifest = Manifest {
     id: ID,
-    name: "Příprava na závody",
-    description: "Odpočet do závodů, cílové tempo z cílového času, objem a dlouhé běhy před závodem a výsledek proti cíli.",
+    name: peaka_core::tr!("Příprava na závody"),
+    description: peaka_core::tr!("Odpočet do závodů, cílové tempo z cílového času, objem a dlouhé běhy před závodem a výsledek proti cíli."),
     version: 1,
     capabilities: &[Capability::View],
     config: &[],
     permissions: &["race-prep:read"],
-    nav: &[NavEntry { label: "Příprava", path: "", place: peaka_core::module::NavPlace::Page("/zavody"), icon: "trending-up" }],
+    nav: &[NavEntry { label: peaka_core::tr!("Příprava"), path: "", place: peaka_core::module::NavPlace::Page("/zavody"), icon: "trending-up" }],
     default_enabled: true,
 };
 

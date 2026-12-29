@@ -4,6 +4,7 @@
 //   node scripts/i18n.mjs check     ověří, že .po sedí s kódem a jsou přeložené (npm run check, CI)
 //
 // Texty v kódu: t('…'), tn('jeden', 'víc', n), tc('kontext', '…'), tcn('kontext', 'jeden', 'víc', n).
+// Texty ze serveru (#220): tr!("…") a tr!("kontext", "…") v Rustu (crates/, modules/); web je zobrazí přes ts().
 // Zdrojový jazyk je čeština: msgid je český text. cs.po proto potřebuje jen plurály (čeština má tři tvary),
 // ostatní jazyky musí mít přeložené všechno.
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync } from 'node:fs';
@@ -13,6 +14,8 @@ import gettext from 'gettext-parser';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(root, 'src');
+/** Rust jádro a moduly (v Dockeru zkopírované vedle /web). */
+const RUST = ['crates', 'modules'].map((d) => join(root, '..', d));
 const LOCALE = join(root, 'locale');
 /** Jazyky a jejich plurálová pravidla (stejná jako v src/lib/i18n.svelte.ts). */
 export const LANGS = {
@@ -23,12 +26,13 @@ const SOURCE_LANG = 'cs';
 
 // ---------- vytažení textů z kódu ----------
 
-function files(dir) {
+function files(dir, re = /\.(svelte|ts)$/) {
   return readdirSync(dir)
     .sort()
     .flatMap((f) => {
       const p = join(dir, f);
-      return statSync(p).isDirectory() ? files(p) : /\.(svelte|ts)$/.test(f) && !f.endsWith('.d.ts') ? [p] : [];
+      if (statSync(p).isDirectory()) return f === 'target' || f === 'node_modules' ? [] : files(p, re);
+      return re.test(f) && !f.endsWith('.d.ts') ? [p] : [];
     });
 }
 
@@ -60,6 +64,10 @@ const skipWs = (s, i) => {
 
 const CALLS = { t: ['id'], tn: ['id', 'plural'], tc: ['ctx', 'id'], tcn: ['ctx', 'id', 'plural'] };
 const CALL_RE = /(?<![\w$.])(tcn|tc|tn|t)\(/g;
+/** tr!("…") nebo tr!("kontext", "…") v Rustu; řetězec bez escape mimo \" a \\. */
+const TR_RE = /(?<![\w])tr!\(\s*"((?:[^"\\]|\\.)*)"\s*(?:,\s*"((?:[^"\\]|\\.)*)"\s*)?\)/g;
+const TR_ANY = /(?<![\w])tr!\(/g;
+const unescapeRs = (s) => s.replace(/\\(.)/g, (_, c) => (c === 'n' ? '\n' : c));
 
 export function extract() {
   const entries = new Map(); // klíč ctx\u0004id → { ctx, id, plural, refs }
@@ -95,18 +103,46 @@ export function extract() {
         errors.push(`${ref}:${line}: ${m[1]}() potřebuje pevný text v uvozovkách (hodnoty přes parametry {jméno})`);
         continue;
       }
-      const ctx = got.ctx ?? '';
-      const key = ctx + '\u0004' + got.id;
-      const e = entries.get(key);
-      if (e) {
-        if ((e.plural ?? null) !== (got.plural ?? null)) errors.push(`${ref}: „${got.id}“ má jinde jiný tvar množného čísla`);
-        if (!e.refs.includes(ref)) e.refs.push(ref);
-      } else {
-        entries.set(key, { ctx, id: got.id, plural: got.plural, refs: [ref] });
+      add(got, ref);
+    }
+  }
+  for (const dir of RUST) {
+    if (!existsSync(dir)) {
+      errors.push(`chybí ${relative(root, dir)}: texty ze serveru (tr!) se hledají v Rust zdrojích`);
+      continue;
+    }
+    for (const file of files(dir, /\.rs$/)) {
+      const raw = readFileSync(file, 'utf8');
+      if (!raw.includes('tr!(')) continue;
+      // komentáře (i dokumentační) se nečtou: řádky začínající // vyprázdnit, čísla řádků zůstanou
+      const src = raw.replace(/^[ \t]*\/\/.*$/gm, '');
+      const ref = relative(join(root, '..'), file);
+      const ok = new Set();
+      for (const m of src.matchAll(TR_RE)) {
+        ok.add(m.index);
+        const [a, b] = [unescapeRs(m[1]), m[2] === undefined ? undefined : unescapeRs(m[2])];
+        add(b === undefined ? { id: a } : { ctx: a, id: b }, ref);
+      }
+      for (const m of src.matchAll(TR_ANY)) {
+        if (ok.has(m.index)) continue;
+        const line = src.slice(0, m.index).split('\n').length;
+        errors.push(`${ref}:${line}: tr!() potřebuje pevný text v uvozovkách`);
       }
     }
   }
   return { entries, errors };
+
+  function add(got, ref) {
+    const ctx = got.ctx ?? '';
+    const key = ctx + '\u0004' + got.id;
+    const e = entries.get(key);
+    if (e) {
+      if ((e.plural ?? null) !== (got.plural ?? null)) errors.push(`${ref}: „${got.id}“ má jinde jiný tvar množného čísla`);
+      if (!e.refs.includes(ref)) e.refs.push(ref);
+    } else {
+      entries.set(key, { ctx, id: got.id, plural: got.plural, refs: [ref] });
+    }
+  }
 }
 
 // ---------- .po ----------

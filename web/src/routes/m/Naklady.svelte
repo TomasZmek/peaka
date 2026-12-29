@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { locale, t, tn } from '../../lib/i18n.svelte';
+  import { locale, t, tn, ts } from '../../lib/i18n.svelte';
   import { get, post, del } from '../../lib/api';
   import { route, navigate, link } from '../../lib/router.svelte';
   import { num, dm, money } from '../../lib/format';
@@ -104,7 +104,7 @@
           <tbody>
             {#each data.categories as c (c.key)}
               <tr>
-                <td>{c.label}</td>
+                <td>{ts(c.label)}</td>
                 {#each c.months as v, i (i)}<td class={['num', { zero: !v }]}>{v ? num(v) : '–'}</td>{/each}
                 <td class="num"><b>{czk(c.total)}</b></td>
               </tr>
@@ -127,7 +127,7 @@
       <form class="add" onsubmit={add}>
         <label>{t('Datum')}<input type="date" bind:value={f.date} required /></label>
         <label>{t('Kategorie')}
-          <select bind:value={f.category}>{#each data.manual_categories as [k, l] (k)}<option value={k}>{l}</option>{/each}</select>
+          <select bind:value={f.category}>{#each data.manual_categories as [k, l] (k)}<option value={k}>{ts(l)}</option>{/each}</select>
         </label>
         <label>{t('Částka ({mena})', { mena: data.currency })}<input inputmode="decimal" bind:value={f.amount} required placeholder="0" /></label>
         <label class="grow">{t('Poznámka')}<input bind:value={f.note} maxlength="200" placeholder={t('např. boty')} /></label>
@@ -140,7 +140,7 @@
         {#each data.own as e (e.id)}
           <li>
             <span class="muted">{dm(e.date)}</span>
-            <span class="pill">{e.label}</span>
+            <span class="pill">{ts(e.label)}</span>
             <span class="note">{e.note}</span>
             <b>{money(e.amount, e.currency, 2)}</b>
             {#if data.can_write}<button class="link" onclick={() => remove(e.id)}>{t('Smazat')}</button>{/if}

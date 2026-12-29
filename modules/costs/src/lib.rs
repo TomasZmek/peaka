@@ -28,32 +28,32 @@ pub const ID: &str = "costs";
 
 static MANIFEST: Manifest = Manifest {
     id: ID,
-    name: "Náklady",
-    description: "Náklady na trénink po měsících a za rok (platby z tabulky trenérky a ručně zapsané vybavení, startovné…).",
+    name: peaka_core::tr!("Náklady"),
+    description: peaka_core::tr!("Náklady na trénink po měsících a za rok (platby z tabulky trenérky a ručně zapsané vybavení, startovné…)."),
     version: 1,
     capabilities: &[Capability::View],
     config: &[ConfigField {
         key: "currency",
-        label: "Měna (kód ISO 4217, např. CZK, EUR, USD)",
+        label: peaka_core::tr!("Měna (kód ISO 4217, např. CZK, EUR, USD)"),
         env: "COSTS_CURRENCY",
         secret: false,
         required: false,
         default: Some(DEFAULT_CURRENCY),
     }],
     permissions: &["costs:read", "costs:write"],
-    nav: &[NavEntry { label: "Náklady", path: "", place: peaka_core::module::NavPlace::Analysis, icon: "wallet" }],
+    nav: &[NavEntry { label: peaka_core::tr!("Náklady"), path: "", place: peaka_core::module::NavPlace::Analysis, icon: "wallet" }],
     default_enabled: true,
 };
 
 /// Kategorie výdajů: první tři plní modul `sheet`, ostatní jdou zapsat ručně.
 pub const CATEGORIES: &[(&str, &str)] = &[
-    ("plan", "tréninkový plán"),
-    ("osobni-trenink", "osobní tréninky"),
-    ("vyziva", "výživa"),
-    ("vybaveni", "vybavení"),
-    ("startovne", "startovné"),
-    ("cestovne", "cestovné a ubytování"),
-    ("jine", "jiné"),
+    ("plan", peaka_core::tr!("tréninkový plán")),
+    ("osobni-trenink", peaka_core::tr!("osobní tréninky")),
+    ("vyziva", peaka_core::tr!("výživa")),
+    ("vybaveni", peaka_core::tr!("vybavení")),
+    ("startovne", peaka_core::tr!("startovné")),
+    ("cestovne", peaka_core::tr!("cestovné a ubytování")),
+    ("jine", peaka_core::tr!("jiné")),
 ];
 const MANUAL_CATEGORIES: &[&str] = &["vybaveni", "startovne", "cestovne", "vyziva", "jine"];
 

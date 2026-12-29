@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { locale, t } from '../../lib/i18n.svelte';
+  import { locale, t, ts } from '../../lib/i18n.svelte';
   import { get, post } from '../../lib/api';
   import SettingsTabs from '../../components/SettingsTabs.svelte';
   import { num } from '../../lib/format';
@@ -71,8 +71,8 @@
         {#each data.jobs as j (j.module + '/' + j.job)}
           <li>
             <div class="what">
-              <b>{j.label}</b>
-              <span class="muted small">{j.module_name} · {t('každých {interval}', { interval: every(j.interval_min) })}</span>
+              <b>{ts(j.label)}</b>
+              <span class="muted small">{ts(j.module_name)} · {t('každých {interval}', { interval: every(j.interval_min) })}</span>
             </div>
             <span class="muted small last">{j.running ? '' : t('naposledy {kdy}', { kdy: ago(j.last_start) })}</span>
             {#if j.running}

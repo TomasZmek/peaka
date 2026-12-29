@@ -38,13 +38,13 @@ const MAX_BYTES: usize = 30 * 1024 * 1024;
 
 static MANIFEST: Manifest = Manifest {
     id: ID,
-    name: "Import souboru",
-    description: "Aktivita ze souboru FIT (z hodinek) nebo GPX (trasa) bez Garmin účtu: souhrn, časová řada a kola.",
+    name: peaka_core::tr!("Import souboru"),
+    description: peaka_core::tr!("Aktivita ze souboru FIT (z hodinek) nebo GPX (trasa) bez Garmin účtu: souhrn, časová řada a kola."),
     version: 1,
     capabilities: &[Capability::ActivitySource],
     config: &[],
     permissions: &["fit-import:read", "fit-import:write"],
-    nav: &[NavEntry { label: "Import souboru", path: "", place: peaka_core::module::NavPlace::Page("/activities"), icon: "upload" }],
+    nav: &[NavEntry { label: peaka_core::tr!("Import souboru"), path: "", place: peaka_core::module::NavPlace::Page("/activities"), icon: "upload" }],
     default_enabled: true,
 };
 

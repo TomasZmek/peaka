@@ -290,21 +290,21 @@ async fn run_job(State(rt): State<Arc<Runtime>>, UrlPath((module, job)): UrlPath
 
 /// Oprávnění jádra s popisem (skupina, oprávnění, popis).
 const CORE_PERMISSIONS: &[(&str, &str, &str)] = &[
-    ("Data", "activities:read", "číst aktivity a přehled"),
-    ("Data", "activities:write", "zapisovat a mazat ruční aktivity"),
-    ("Data", "health:read", "číst denní zdraví (spánek, HRV, klidový tep)"),
-    ("Data", "plan:read", "číst plán, kalendář, závody a zóny"),
-    ("Data", "plan:write", "měnit plán, závody a zóny"),
-    ("Data", "comments:write", "psát komentáře"),
-    ("Data", "data:write", "zapisovat data"),
-    ("Data", "data:delete", "mazat data"),
-    ("Správa", "jobs:read", "číst joby a jejich běhy"),
-    ("Správa", "jobs:run", "spouštět joby (synchronizace)"),
-    ("Správa", "modules:read", "číst moduly"),
-    ("Správa", "modules:manage", "zapínat moduly a pořadí důvěry zdrojů"),
-    ("Správa", "modules:config", "nastavení modulů (adresy, klíče)"),
-    ("Správa", "users:manage", "spravovat uživatele a audit"),
-    ("Správa", "tokens:manage", "spravovat API tokeny"),
+    (crate::tr!("Data"), "activities:read", crate::tr!("číst aktivity a přehled")),
+    (crate::tr!("Data"), "activities:write", crate::tr!("zapisovat a mazat ruční aktivity")),
+    (crate::tr!("Data"), "health:read", crate::tr!("číst denní zdraví (spánek, HRV, klidový tep)")),
+    (crate::tr!("Data"), "plan:read", crate::tr!("číst plán, kalendář, závody a zóny")),
+    (crate::tr!("Data"), "plan:write", crate::tr!("měnit plán, závody a zóny")),
+    (crate::tr!("Data"), "comments:write", crate::tr!("psát komentáře")),
+    (crate::tr!("Data"), "data:write", crate::tr!("zapisovat data")),
+    (crate::tr!("Data"), "data:delete", crate::tr!("mazat data")),
+    (crate::tr!("Správa"), "jobs:read", crate::tr!("číst joby a jejich běhy")),
+    (crate::tr!("Správa"), "jobs:run", crate::tr!("spouštět joby (synchronizace)")),
+    (crate::tr!("Správa"), "modules:read", crate::tr!("číst moduly")),
+    (crate::tr!("Správa"), "modules:manage", crate::tr!("zapínat moduly a pořadí důvěry zdrojů")),
+    (crate::tr!("Správa"), "modules:config", crate::tr!("nastavení modulů (adresy, klíče)")),
+    (crate::tr!("Správa"), "users:manage", crate::tr!("spravovat uživatele a audit")),
+    (crate::tr!("Správa"), "tokens:manage", crate::tr!("spravovat API tokeny")),
 ];
 
 #[derive(Serialize, Debug, PartialEq)]
@@ -314,11 +314,14 @@ pub struct Permission {
     pub label: String,
     /// Smí ho přihlášený uživatel dát tokenu (token nesmí víc než jeho role)?
     pub allowed: bool,
+    /// Název modulu (`tr!`) u oprávnění modulu: web podle něj skládá přeloženou skupinu a popis (#220).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub module: Option<&'static str>,
 }
 
 /// Všechna oprávnění, která Peaka zná: jádro, moduly (z manifestů) a zápis do tabulek (`ingest:<tabulka>`).
 pub fn permission_list(rt: &Runtime) -> Vec<Permission> {
-    let p = |group: &str, perm: &str, label: String| Permission { group: group.into(), perm: perm.into(), allowed: may(perm), label };
+    let p = |group: &str, perm: &str, label: String| Permission { group: group.into(), perm: perm.into(), allowed: may(perm), label, module: None };
     let mut out: Vec<Permission> = CORE_PERMISSIONS.iter().map(|(g, perm, l)| p(g, perm, l.to_string())).collect();
     for m in rt.modules() {
         let man = m.manifest();
@@ -329,11 +332,11 @@ pub fn permission_list(rt: &Runtime) -> Vec<Permission> {
                 Some("sync") => "synchronizovat",
                 _ => "použít",
             };
-            out.push(p(&format!("Modul {}", man.name), perm, format!("{what} ({})", man.name)));
+            out.push(Permission { module: Some(man.name), ..p(&format!("Modul {}", man.name), perm, format!("{what} ({})", man.name)) });
         }
     }
     for t in crate::schema::TABLES.iter().filter(|t| t.name != "job_runs") {
-        out.push(p("Zápis do tabulek (ingest)", &format!("ingest:{}", t.name), format!("POST /api/ingest/{}", t.name)));
+        out.push(p(crate::tr!("Zápis do tabulek (ingest)"), &format!("ingest:{}", t.name), format!("POST /api/ingest/{}", t.name)));
     }
     out
 }

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { get, post } from '../../lib/api';
   import Spoluprace from '../../components/Spoluprace.svelte';
-  import { LANGS, applyUserLang, t, tn } from '../../lib/i18n.svelte';
+  import { LANGS, applyUserLang, t, tn, ts } from '../../lib/i18n.svelte';
 
   type Account = {
     name: string;
@@ -81,7 +81,7 @@
 {:else if !a}
   <div class="card sk" aria-busy="true"></div>
 {:else}
-  <p class="muted lead">{t('Přihlášen jako')} <b>{a.name}</b> · {a.role_label}</p>
+  <p class="muted lead">{t('Přihlášen jako')} <b>{a.name}</b> · {ts(a.role_label)}</p>
 
   <section class="card">
     <h2>{t('Jazyk')}</h2>

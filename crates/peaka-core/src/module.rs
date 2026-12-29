@@ -21,13 +21,13 @@ pub enum Capability {
 impl fmt::Display for Capability {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let s = match self {
-            Capability::ActivitySource => "aktivity",
-            Capability::HealthSource => "zdraví",
-            Capability::PlanSource => "plán",
-            Capability::WorkoutTarget => "zápis tréninků",
-            Capability::PlanTransformer => "převod plánu",
-            Capability::Mirror => "zrcadlo",
-            Capability::View => "pohled",
+            Capability::ActivitySource => crate::tr!("aktivity"),
+            Capability::HealthSource => crate::tr!("zdraví"),
+            Capability::PlanSource => crate::tr!("plán"),
+            Capability::WorkoutTarget => crate::tr!("zápis tréninků"),
+            Capability::PlanTransformer => crate::tr!("převod plánu"),
+            Capability::Mirror => crate::tr!("zrcadlo"),
+            Capability::View => crate::tr!("pohled"),
         };
         f.write_str(s)
     }

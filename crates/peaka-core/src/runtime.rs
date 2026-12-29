@@ -279,11 +279,11 @@ impl Runtime {
 
     pub fn nav(&self) -> Nav {
         let mut nav: Nav = vec![
-            ("Přehled".into(), "/".into()),
-            ("Aktivity".into(), "/activities".into()),
-            ("Kalendář".into(), "/kalendar".into()),
-            ("Závody".into(), "/zavody".into()),
-            ("Zóny".into(), "/zony".into()),
+            (crate::tr!("Přehled").into(), "/".into()),
+            (crate::tr!("Aktivity").into(), "/activities".into()),
+            (crate::tr!("Kalendář").into(), "/kalendar".into()),
+            (crate::tr!("Závody").into(), "/zavody".into()),
+            (crate::tr!("Zóny").into(), "/zony".into()),
         ];
         for m in self.enabled() {
             let mf = m.manifest();
@@ -293,8 +293,8 @@ impl Runtime {
                 nav.push((e.label.into(), format!("/m/{}{path}", mf.id)));
             }
         }
-        nav.push(("Joby".into(), "/joby".into()));
-        nav.push(("Moduly".into(), "/moduly".into()));
+        nav.push((crate::tr!("Joby").into(), "/joby".into()));
+        nav.push((crate::tr!("Moduly").into(), "/moduly".into()));
         // odkazy, na které uživatel nemá oprávnění, se nezobrazí (vynucuje to auth::protect)
         nav.retain(|(_, path)| auth::required_permission(&Method::GET, path).is_none_or(|p| auth::may(&p)));
         nav

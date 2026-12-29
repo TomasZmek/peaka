@@ -47,13 +47,13 @@ const DEFAULT_MODEL: &str = "gpt-4o";
 
 static MANIFEST: Manifest = Manifest {
     id: ID,
-    name: "Převod plánu přes AI",
-    description: "Běhy, které lokální převod nezvládne, převede přes OpenAI. Funguje až po zadání vlastního klíče k OpenAI ve webu; do modelu jde jen text plánu.",
+    name: peaka_core::tr!("Převod plánu přes AI"),
+    description: peaka_core::tr!("Běhy, které lokální převod nezvládne, převede přes OpenAI. Funguje až po zadání vlastního klíče k OpenAI ve webu; do modelu jde jen text plánu."),
     version: 1,
     capabilities: &[Capability::PlanTransformer],
-    config: &[ConfigField { key: "model", label: "Model OpenAI", env: "OPENAI_MODEL", secret: false, required: false, default: Some(DEFAULT_MODEL) }],
+    config: &[ConfigField { key: "model", label: peaka_core::tr!("Model OpenAI"), env: "OPENAI_MODEL", secret: false, required: false, default: Some(DEFAULT_MODEL) }],
     permissions: &["plan-ai:read", "plan-ai:write"],
-    nav: &[peaka_core::module::NavEntry { label: "AI převod", path: "", place: peaka_core::module::NavPlace::Page("/kalendar"), icon: "sparkles" }],
+    nav: &[peaka_core::module::NavEntry { label: peaka_core::tr!("AI převod"), path: "", place: peaka_core::module::NavPlace::Page("/kalendar"), icon: "sparkles" }],
     default_enabled: true,
 };
 
@@ -424,7 +424,7 @@ impl Module for PlanAi {
 
     fn jobs(&self) -> Vec<JobSpec> {
         let base = self.base.clone();
-        vec![JobSpec::new("prevod", "Převod plánu přes AI", std::time::Duration::from_secs(3600), move |rt| job(rt, base.clone()))]
+        vec![JobSpec::new("prevod", peaka_core::tr!("Převod plánu přes AI"), std::time::Duration::from_secs(3600), move |rt| job(rt, base.clone()))]
     }
 
     fn on_event(&self, rt: &Arc<Runtime>, event: &Event) -> BoxFuture<()> {

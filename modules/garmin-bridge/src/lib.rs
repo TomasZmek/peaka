@@ -28,23 +28,23 @@ const INTERVAL: StdDuration = StdDuration::from_secs(30 * 60);
 
 static MANIFEST: Manifest = Manifest {
     id: SOURCE,
-    name: "Garmin (Python most)",
-    description: "Aktivity, denní zdraví a tréninky v kalendáři z Garmin Connect přes službu garmin-connect (knihovna garminconnect).",
+    name: peaka_core::tr!("Garmin (Python most)"),
+    description: peaka_core::tr!("Aktivity, denní zdraví a tréninky v kalendáři z Garmin Connect přes službu garmin-connect (knihovna garminconnect)."),
     version: 1,
     capabilities: &[Capability::ActivitySource, Capability::HealthSource, Capability::WorkoutTarget],
     config: &[
         ConfigField {
             key: "url",
-            label: "Adresa mostu",
+            label: peaka_core::tr!("Adresa mostu"),
             env: "GARMIN_URL",
             secret: false,
             required: true,
             default: Some("http://garmin-connect:8000"),
         },
-        ConfigField { key: "api_key", label: "API klíč mostu", env: "GARMIN_API_KEY", secret: true, required: true, default: None },
+        ConfigField { key: "api_key", label: peaka_core::tr!("API klíč mostu"), env: "GARMIN_API_KEY", secret: true, required: true, default: None },
         ConfigField {
             key: "sync_from",
-            label: "Historie od (RRRR-MM-DD, jen první synchronizace)",
+            label: peaka_core::tr!("Historie od (RRRR-MM-DD, jen první synchronizace)"),
             env: "SYNC_FROM",
             secret: false,
             required: false,
@@ -52,7 +52,7 @@ static MANIFEST: Manifest = Manifest {
         },
         ConfigField {
             key: "push",
-            label: "Tréninky do hodinek (vypnuto / nasucho / zapisovat)",
+            label: peaka_core::tr!("Tréninky do hodinek (vypnuto / nasucho / zapisovat)"),
             env: "GARMIN_PUSH",
             secret: false,
             required: false,
@@ -60,7 +60,7 @@ static MANIFEST: Manifest = Manifest {
         },
         ConfigField {
             key: "device_id",
-            label: "Hodinky pro odeslání (deviceId; prázdné = jediné nebo hlavní zařízení)",
+            label: peaka_core::tr!("Hodinky pro odeslání (deviceId; prázdné = jediné nebo hlavní zařízení)"),
             env: "GARMIN_DEVICE_ID",
             secret: false,
             required: false,
@@ -544,35 +544,35 @@ impl Module for GarminBridge {
         let http8 = self.http.clone();
         let fails = self.fails.clone();
         vec![
-            JobSpec::new("aktivity", "Aktivity z Garminu", INTERVAL, move |rt| {
+            JobSpec::new("aktivity", peaka_core::tr!("Aktivity z Garminu"), INTERVAL, move |rt| {
                 let sc = client(&http, &rt.config(SOURCE));
                 sync_activities(rt, sc)
             }),
-            JobSpec::new("zdravi", "Denní zdraví z Garminu", INTERVAL, move |rt| {
+            JobSpec::new("zdravi", peaka_core::tr!("Denní zdraví z Garminu"), INTERVAL, move |rt| {
                 let sc = client(&http2, &rt.config(SOURCE));
                 sync_health(rt, sc, pause)
             }),
-            JobSpec::new("detaily", "Kola a časové řady aktivit", INTERVAL, move |rt| {
+            JobSpec::new("detaily", peaka_core::tr!("Kola a časové řady aktivit"), INTERVAL, move |rt| {
                 let sc = client(&http3, &rt.config(SOURCE));
                 sync_details(rt, sc, pause, fails.clone())
             }),
-            JobSpec::new("predikce", "Predikce závodních časů z Garminu", INTERVAL * 12, move |rt| {
+            JobSpec::new("predikce", peaka_core::tr!("Predikce závodních časů z Garminu"), INTERVAL * 12, move |rt| {
                 let sc = client(&http4, &rt.config(SOURCE));
                 sync_predictions(rt, sc)
             }),
-            JobSpec::new("zony", "Tepové zóny z nastavení Garminu", INTERVAL * 12, move |rt| {
+            JobSpec::new("zony", peaka_core::tr!("Tepové zóny z nastavení Garminu"), INTERVAL * 12, move |rt| {
                 let sc = client(&http6, &rt.config(SOURCE));
                 sync_hr_zones(rt, sc)
             }),
-            JobSpec::new("kalendar", "Tréninky v kalendáři Garminu", INTERVAL, move |rt| {
+            JobSpec::new("kalendar", peaka_core::tr!("Tréninky v kalendáři Garminu"), INTERVAL, move |rt| {
                 let sc = client(&http5, &rt.config(SOURCE));
                 sync_calendar(rt, sc)
             }),
-            JobSpec::new("zavody", "Závody z kalendáře Garminu", INTERVAL * 4, move |rt| {
+            JobSpec::new("zavody", peaka_core::tr!("Závody z kalendáře Garminu"), INTERVAL * 4, move |rt| {
                 let sc = client(&http8, &rt.config(SOURCE));
                 sync_races(rt, sc)
             }),
-            JobSpec::new("hodinky", "Tréninky z plánu do hodinek", INTERVAL, move |rt| {
+            JobSpec::new("hodinky", peaka_core::tr!("Tréninky z plánu do hodinek"), INTERVAL, move |rt| {
                 let cfg = rt.config(SOURCE);
                 let sc = client(&http7, &cfg);
                 let (mode, device) = (cfg.get("push").unwrap_or("nasucho").trim().to_lowercase(), cfg.get("device_id").and_then(|d| d.trim().parse().ok()));

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { locale, t, tn } from '../lib/i18n.svelte';
+  import { locale, t, tn, ts } from '../lib/i18n.svelte';
   import { link } from '../lib/router.svelte';
   import { get, post, type Me } from '../lib/api';
   import type { Overview, Day } from '../lib/types';
@@ -178,7 +178,7 @@
       </div>
       {#each data.cards as c (c.module + c.title)}
         <a class="card kpi link" href={c.href || undefined}>
-          <span class="k-label">{c.title}</span>
+          <span class="k-label">{ts(c.title)}</span>
           <span class="k-value num">{c.value} {#if c.unit}<small>{c.unit}</small>{/if}</span>
           <span class={['k-note', c.tone]}>{c.note}</span>
         </a>

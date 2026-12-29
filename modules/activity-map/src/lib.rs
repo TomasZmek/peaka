@@ -44,14 +44,14 @@ const MAX_POINTS: usize = 1500;
 
 static MANIFEST: Manifest = Manifest {
     id: ID,
-    name: "Mapa trasy",
-    description: "Mapa trasy v detailu aktivity. Podklady OpenStreetMap (Peaka je stahuje a drží v mezipaměti) nebo Mapy.com (přes Peaku, s API klíčem); prohlížeč s cizím serverem nemluví.",
+    name: peaka_core::tr!("Mapa trasy"),
+    description: peaka_core::tr!("Mapa trasy v detailu aktivity. Podklady OpenStreetMap (Peaka je stahuje a drží v mezipaměti) nebo Mapy.com (přes Peaku, s API klíčem); prohlížeč s cizím serverem nemluví."),
     version: 1,
     capabilities: &[Capability::View],
     config: &[
         ConfigField {
             key: "provider",
-            label: "Mapové podklady (osm, seznam = Mapy.com; google připravujeme)",
+            label: peaka_core::tr!("Mapové podklady (osm, seznam = Mapy.com; google připravujeme)"),
             env: "MAP_PROVIDER",
             secret: false,
             required: true,
@@ -59,7 +59,7 @@ static MANIFEST: Manifest = Manifest {
         },
         ConfigField {
             key: "tile_url",
-            label: "Adresa dlaždic OSM ({z}/{x}/{y})",
+            label: peaka_core::tr!("Adresa dlaždic OSM ({z}/{x}/{y})"),
             env: "MAP_TILE_URL",
             secret: false,
             required: true,
@@ -67,7 +67,7 @@ static MANIFEST: Manifest = Manifest {
         },
         ConfigField {
             key: "mapy_key",
-            label: "API klíč Mapy.com (pro podklady seznam)",
+            label: peaka_core::tr!("API klíč Mapy.com (pro podklady seznam)"),
             env: "MAPY_API_KEY",
             secret: true,
             required: false,
@@ -75,7 +75,7 @@ static MANIFEST: Manifest = Manifest {
         },
         ConfigField {
             key: "mapy_set",
-            label: "Mapová sada Mapy.com (outdoor, basic, winter, aerial)",
+            label: peaka_core::tr!("Mapová sada Mapy.com (outdoor, basic, winter, aerial)"),
             env: "MAPY_MAPSET",
             secret: false,
             required: false,

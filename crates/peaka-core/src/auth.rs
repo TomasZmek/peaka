@@ -76,10 +76,10 @@ impl Role {
 
     pub fn label(self) -> &'static str {
         match self {
-            Role::Admin => "správce",
-            Role::Athlete => "sportovec",
-            Role::Coach => "trenér",
-            Role::Viewer => "jen čtení",
+            Role::Admin => crate::tr!("správce"),
+            Role::Athlete => crate::tr!("sportovec"),
+            Role::Coach => crate::tr!("trenér"),
+            Role::Viewer => crate::tr!("jen čtení"),
         }
     }
 
