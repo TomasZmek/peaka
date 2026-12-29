@@ -1,5 +1,6 @@
 <script lang="ts">
   import { get, post, del } from '../../lib/api';
+  import SettingsTabs from '../../components/SettingsTabs.svelte';
 
   type Token = { id: string; name: string; owner: string; scope: string[]; created: number; expires: number | null; last_used: number };
 
@@ -59,6 +60,8 @@
     copied = true;
   }
 </script>
+
+<SettingsTabs />
 
 <h1>API tokeny</h1>
 <p class="muted lead">Pro stroje (n8n, skripty): hlavička <code>Authorization: Bearer &lt;token&gt;</code>. Token nesmí víc než role uživatele, který ho vytvořil, a jen v rozsahu svých oprávnění.</p>

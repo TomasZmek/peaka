@@ -1,5 +1,6 @@
 <script lang="ts">
   import { get, post, del, type NavItem } from '../lib/api';
+  import PageLinks from '../components/PageLinks.svelte';
   import { link } from '../lib/router.svelte';
   import { num, clock, dm, plural } from '../lib/format';
 
@@ -8,7 +9,6 @@
 
   let data = $state<Data | null>(null);
   let error = $state('');
-  let prep = $state(false);
   async function load() {
     try {
       data = await get<Data>('/api/v1/zavody');
@@ -18,7 +18,6 @@
     }
   }
   load();
-  get<NavItem[]>('/api/v1/nav').then((n) => (prep = n.some((i) => i.href.endsWith('/m/race-prep'))), () => {});
 
   const dist = (m: number | null) => (m == null ? '–' : num(m / 1000, Math.abs(m / 1000 - Math.round(m / 1000)) < 0.05 ? 0 : 1) + ' km');
   const pace = (r: Race) => (r.goal_s && r.distance_m ? clock(r.goal_s / (r.distance_m / 1000)) + ' /km' : '');
@@ -59,7 +58,7 @@
     <h1>Závody</h1>
     <p class="muted">Nadcházející a proběhlé závody. Berou se z kalendáře Garmin Connect, další jde zapsat tady. Jeden den = jeden závod.</p>
   </div>
-  {#if prep}<a class="btn" href="/app/m/race-prep" onclick={link}>Příprava na závody</a>{/if}
+  <div class="tools"><PageLinks parent="/app/zavody" /></div>
 </header>
 
 {#if error}

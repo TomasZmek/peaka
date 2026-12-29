@@ -1,7 +1,8 @@
 // Volání JSON API jádra. Relace je v cookie; zápisy nesou hlavičku X-CSRF-Token.
 
 export type Me = { name: string; role: string; csrf: string; can: { sync: boolean; users: boolean; tokens: boolean }; athlete: number };
-export type NavItem = { label: string; href: string; group: 'trenink' | 'analyza' | 'sprava'; legacy: boolean };
+/** Položka menu (#194): `stranka` = odkaz na stránce `parent` (Import souboru u Aktivit…), ne v menu. */
+export type NavItem = { label: string; href: string; group: 'hlavni' | 'analyza' | 'nastaveni' | 'stranka'; legacy: boolean; parent?: string };
 
 let csrf = '';
 

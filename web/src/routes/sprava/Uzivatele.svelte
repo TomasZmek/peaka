@@ -1,5 +1,6 @@
 <script lang="ts">
   import { get, post } from '../../lib/api';
+  import SettingsTabs from '../../components/SettingsTabs.svelte';
 
   type User = { name: string; role: string; role_label: string; active: boolean; locked: boolean; totp: boolean; me: boolean; athlete: number };
   type Data = { users: User[]; roles: { id: string; label: string }[]; min_password: number; athletes: number[] };
@@ -47,6 +48,8 @@
   }
   const stav = (u: User) => (!u.active ? 'zablokovaný' : u.locked ? 'dočasně zamčený' : 'aktivní');
 </script>
+
+<SettingsTabs />
 
 <h1>Uživatelé</h1>
 <p class="muted lead">Kdo se smí přihlásit a co smí. Role: správce = vše; sportovec = vlastní data a synchronizace; trenér = čtení a zápis do plánu; jen čtení = prohlížení.

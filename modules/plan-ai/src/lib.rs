@@ -53,7 +53,7 @@ static MANIFEST: Manifest = Manifest {
     capabilities: &[Capability::PlanTransformer],
     config: &[ConfigField { key: "model", label: "Model OpenAI", env: "OPENAI_MODEL", secret: false, required: false, default: Some(DEFAULT_MODEL) }],
     permissions: &["plan-ai:read", "plan-ai:write"],
-    nav: &[runlab_core::module::NavEntry { label: "AI převod", path: "" }],
+    nav: &[runlab_core::module::NavEntry { label: "AI převod", path: "", place: runlab_core::module::NavPlace::Page("/kalendar") }],
     default_enabled: true,
 };
 
