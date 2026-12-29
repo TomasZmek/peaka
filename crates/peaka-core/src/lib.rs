@@ -16,6 +16,18 @@ macro_rules! tr {
     };
 }
 
+/// Zpráva s hodnotami ze serveru, kterou přeloží až web (#220): `trf!("dny zdraví: {n}, chyb: {chyb}")`.
+///
+/// Je to `format!` s pevnou šablonou (parametry jen pojmenované, i zachycené proměnné, i s formátem `{v:.1}`).
+/// Šablona jde do `web/locale/*.po` (formát se vynechá: `{v}`); web v hotové české zprávě pozná šablonu,
+/// vytáhne z ní hodnoty a dosadí je do překladu. Funguje tak i pro zprávy uložené dřív (běhy jobů).
+#[macro_export]
+macro_rules! trf {
+    ($s:literal $(, $($a:tt)*)?) => {
+        format!($s $(, $($a)*)?)
+    };
+}
+
 pub mod activities;
 pub mod activity_api;
 pub mod api;
@@ -27,6 +39,7 @@ pub mod detail;
 pub mod easy_pace;
 pub mod auth;
 pub mod health;
+pub mod i18n;
 pub mod ingest;
 pub mod jobs;
 pub mod lactate;

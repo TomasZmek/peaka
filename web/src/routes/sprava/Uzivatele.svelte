@@ -19,7 +19,7 @@
     busy = true;
     try {
       const r = await post<{ message: string; password: string | null }>(`/api/v1/uzivatele/${encodeURIComponent(u.name)}/${action}`, body);
-      msg = { text: r.message, ok: true, password: r.password ?? undefined };
+      msg = { text: ts(r.message), ok: true, password: r.password ?? undefined };
       await load();
     } catch (e) {
       msg = { text: (e as Error).message, ok: false };

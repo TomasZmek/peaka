@@ -29,24 +29,24 @@ const fn fd(key: &'static str, label: &'static str, area: (f64, f64, f64, f64), 
 /// Pole protokolu ioi 353. U sloupcových grafů (BMI, % tuku, viscerální tuk) se hodnota posouvá
 /// s délkou sloupce, proto je oblast celý řádek grafu (bez stupnice nad ním).
 pub static FIELDS: &[Field] = &[
-    fd("height_cm", "výška", (125.0, 178.0, 175.0, 198.0), 1, (100.0, 250.0)),
-    fd("weight_kg", "hmotnost", (125.0, 200.0, 175.0, 220.0), 1, (30.0, 300.0)),
-    fd("lean_mass_kg", "hmota bez tuku (LBM)", (44.0, 338.0, 100.0, 358.0), 1, (20.0, 200.0)),
-    fd("fat_mass_kg", "tělesný tuk", (380.0, 338.0, 425.0, 358.0), 1, (1.0, 150.0)),
-    fd("muscle_mass_kg", "svalová hmota (SLM)", (44.0, 391.0, 100.0, 411.0), 1, (10.0, 150.0)),
-    fd("minerals_kg", "minerály", (265.0, 391.0, 305.0, 411.0), 1, (1.0, 15.0)),
-    fd("water_kg", "voda (TBW)", (44.0, 444.0, 100.0, 464.0), 1, (10.0, 120.0)),
-    fd("protein_kg", "proteiny", (152.0, 444.0, 200.0, 464.0), 1, (2.0, 40.0)),
-    fd("bmi", "BMI", (225.0, 621.0, 480.0, 641.0), 1, (10.0, 70.0)),
-    fd("body_fat_pct", "% tuku", (225.0, 653.0, 480.0, 673.0), 1, (2.0, 70.0)),
-    fd("visceral_level", "viscerální tuk (hladina)", (225.0, 771.0, 480.0, 793.0), 0, (1.0, 30.0)),
-    fd("visceral_area_cm2", "viscerální tuk (plocha)", (225.0, 797.0, 480.0, 819.0), 0, (10.0, 400.0)),
-    fd("waist_cm", "obvod pasu", (105.0, 818.0, 160.0, 838.0), 1, (40.0, 200.0)),
-    fd("whr", "WHR", (340.0, 818.0, 385.0, 838.0), 2, (0.5, 1.5)),
-    fd("bmr_kcal", "bazální metabolismus", (170.0, 1004.0, 215.0, 1026.0), 0, (800.0, 4000.0)),
-    fd("tee_kcal", "celkový výdej (TEE)", (395.0, 1004.0, 440.0, 1026.0), 0, (800.0, 6000.0)),
-    fd("body_age", "metabolický věk", (118.0, 1035.0, 148.0, 1057.0), 0, (10.0, 100.0)),
-    fd("impedance", "impedance", (265.0, 1035.0, 302.0, 1057.0), 0, (100.0, 1500.0)),
+    fd("height_cm", peaka_core::tr!("výška"), (125.0, 178.0, 175.0, 198.0), 1, (100.0, 250.0)),
+    fd("weight_kg", peaka_core::tr!("hmotnost"), (125.0, 200.0, 175.0, 220.0), 1, (30.0, 300.0)),
+    fd("lean_mass_kg", peaka_core::tr!("hmota bez tuku (LBM)"), (44.0, 338.0, 100.0, 358.0), 1, (20.0, 200.0)),
+    fd("fat_mass_kg", peaka_core::tr!("tělesný tuk"), (380.0, 338.0, 425.0, 358.0), 1, (1.0, 150.0)),
+    fd("muscle_mass_kg", peaka_core::tr!("svalová hmota (SLM)"), (44.0, 391.0, 100.0, 411.0), 1, (10.0, 150.0)),
+    fd("minerals_kg", peaka_core::tr!("minerály"), (265.0, 391.0, 305.0, 411.0), 1, (1.0, 15.0)),
+    fd("water_kg", peaka_core::tr!("voda (TBW)"), (44.0, 444.0, 100.0, 464.0), 1, (10.0, 120.0)),
+    fd("protein_kg", peaka_core::tr!("proteiny"), (152.0, 444.0, 200.0, 464.0), 1, (2.0, 40.0)),
+    fd("bmi", peaka_core::tr!("BMI"), (225.0, 621.0, 480.0, 641.0), 1, (10.0, 70.0)),
+    fd("body_fat_pct", peaka_core::tr!("% tuku"), (225.0, 653.0, 480.0, 673.0), 1, (2.0, 70.0)),
+    fd("visceral_level", peaka_core::tr!("viscerální tuk (hladina)"), (225.0, 771.0, 480.0, 793.0), 0, (1.0, 30.0)),
+    fd("visceral_area_cm2", peaka_core::tr!("viscerální tuk (plocha)"), (225.0, 797.0, 480.0, 819.0), 0, (10.0, 400.0)),
+    fd("waist_cm", peaka_core::tr!("obvod pasu"), (105.0, 818.0, 160.0, 838.0), 1, (40.0, 200.0)),
+    fd("whr", peaka_core::tr!("WHR"), (340.0, 818.0, 385.0, 838.0), 2, (0.5, 1.5)),
+    fd("bmr_kcal", peaka_core::tr!("bazální metabolismus"), (170.0, 1004.0, 215.0, 1026.0), 0, (800.0, 4000.0)),
+    fd("tee_kcal", peaka_core::tr!("celkový výdej (TEE)"), (395.0, 1004.0, 440.0, 1026.0), 0, (800.0, 6000.0)),
+    fd("body_age", peaka_core::tr!("metabolický věk"), (118.0, 1035.0, 148.0, 1057.0), 0, (10.0, 100.0)),
+    fd("impedance", peaka_core::tr!("impedance"), (265.0, 1035.0, 302.0, 1057.0), 0, (100.0, 1500.0)),
 ];
 
 /// Oblast data měření (řádek „Datum“).
@@ -128,13 +128,13 @@ fn tmp_png(img: &GrayImage) -> Result<Tmp> {
     static SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
     let n = SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     let p = std::env::temp_dir().join(format!("peaka-ocr-{}-{n}.png", std::process::id()));
-    img.save(&p).context("dočasný obrázek pro OCR")?;
+    img.save(&p).context(peaka_core::tr!("dočasný obrázek pro OCR"))?;
     Ok(Tmp(p))
 }
 
 fn tesseract(img: &GrayImage, args: &[&str]) -> Result<String> {
     let f = tmp_png(img)?;
-    let out = Command::new("tesseract").arg(&f.0).arg("stdout").args(args).output().context("OCR (tesseract) není k dispozici")?;
+    let out = Command::new("tesseract").arg(&f.0).arg("stdout").args(args).output().context(peaka_core::tr!("OCR (tesseract) není k dispozici"))?;
     if !out.status.success() {
         bail!("OCR selhalo: {}", String::from_utf8_lossy(&out.stderr).lines().last().unwrap_or(""));
     }
@@ -157,15 +157,15 @@ fn crop_text(img: &GrayImage, area: (f64, f64, f64, f64)) -> Result<String> {
 
 /// Rozpozná protokol z obrázku (JPEG nebo PNG).
 pub fn recognize(bytes: &[u8]) -> Result<Imported> {
-    let img: DynamicImage = image::load_from_memory(bytes).context("soubor není obrázek JPEG ani PNG")?;
+    let img: DynamicImage = image::load_from_memory(bytes).context(peaka_core::tr!("soubor není obrázek JPEG ani PNG"))?;
     let gray = img.to_luma8();
     let (w, h) = (gray.width() as f64, gray.height() as f64);
     if w < 400.0 || h < 560.0 {
-        bail!("obrázek je moc malý ({w}×{h}), potřeba aspoň 400×560 bodů");
+        bail!(peaka_core::trf!("obrázek je moc malý ({w}×{h}), potřeba aspoň 400×560 bodů"));
     }
     let mut warnings = vec![];
     if ((w / h) - TPL.0 / TPL.1).abs() > 0.05 {
-        warnings.push("obrázek nemá poměr stran stránky A4, hodnoty pečlivě zkontroluj (fotku ořízni na stránku)".into());
+        warnings.push(peaka_core::tr!("obrázek nemá poměr stran stránky A4, hodnoty pečlivě zkontroluj (fotku ořízni na stránku)").into());
     }
     let (sx, sy) = (w / TPL.0, h / TPL.1);
     let px = |a: (f64, f64, f64, f64)| (a.0 * sx, a.1 * sy, a.2 * sx, a.3 * sy);
@@ -177,7 +177,7 @@ pub fn recognize(bytes: &[u8]) -> Result<Imported> {
     let words = parse_tsv(&tsv, scale);
     let all: String = words.iter().map(|w| w.text.to_lowercase()).collect::<Vec<_>>().join(" ");
     if !(all.contains("složení") || all.contains("analýza") || all.contains("hmotnost") || all.contains("b.m.i")) {
-        warnings.push("nevypadá to jako protokol složení těla ioi 353, hodnoty pečlivě zkontroluj".into());
+        warnings.push(peaka_core::tr!("nevypadá to jako protokol složení těla ioi 353, hodnoty pečlivě zkontroluj").into());
     }
 
     let mut values = BTreeMap::new();
@@ -191,7 +191,7 @@ pub fn recognize(bytes: &[u8]) -> Result<Imported> {
             Some(v) => {
                 values.insert(f.key, v);
             }
-            None => warnings.push(format!("nepřečteno: {}", f.label)),
+            None => warnings.push(peaka_core::trf!("nepřečteno: {pole}", pole = f.label)),
         }
     }
 
@@ -208,7 +208,7 @@ pub fn recognize(bytes: &[u8]) -> Result<Imported> {
         .and_then(|c| chrono::NaiveDate::from_ymd_opt(c[3].parse().ok()?, c[2].parse().ok()?, c[1].parse().ok()?))
         .map(|d| d.to_string());
     if date.is_none() {
-        warnings.push("nepřečteno: datum měření".into());
+        warnings.push(peaka_core::tr!("nepřečteno: datum měření").into());
     }
     Ok(Imported { date, values, warnings })
 }

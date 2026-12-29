@@ -59,7 +59,7 @@ fn deg(v: Option<f64>) -> Option<f64> {
 }
 
 pub fn parse(bytes: &[u8]) -> Result<Parsed> {
-    let recs = fitparser::from_bytes(bytes).map_err(|e| anyhow!("FIT nejde přečíst: {e}"))?;
+    let recs = fitparser::from_bytes(bytes).map_err(|e| anyhow!(peaka_core::trf!("FIT nejde přečíst: {e}")))?;
     let session = recs.iter().find(|r| r.kind() == MesgNum::Session).map(Msg::new);
     let records: Vec<Msg> = recs.iter().filter(|r| r.kind() == MesgNum::Record).map(Msg::new).collect();
     let laps: Vec<Msg> = recs.iter().filter(|r| r.kind() == MesgNum::Lap).map(Msg::new).collect();
@@ -67,9 +67,9 @@ pub fn parse(bytes: &[u8]) -> Result<Parsed> {
         .as_ref()
         .and_then(|s| s.time("start_time"))
         .or_else(|| records.iter().find_map(|r| r.time("timestamp")))
-        .ok_or_else(|| anyhow!("FIT nemá čas začátku (session ani záznamy)"))?;
+        .ok_or_else(|| anyhow!(peaka_core::tr!("FIT nemá čas začátku (session ani záznamy)")))?;
     if session.is_none() && records.is_empty() {
-        bail!("FIT neobsahuje aktivitu (žádná session ani záznamy)");
+        bail!(peaka_core::tr!("FIT neobsahuje aktivitu (žádná session ani záznamy)"));
     }
     let points: Vec<Point> = records
         .iter()

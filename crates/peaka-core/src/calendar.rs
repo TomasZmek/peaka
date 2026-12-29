@@ -164,18 +164,18 @@ pub fn block_row(f: &BTreeMap<String, String>) -> Result<DataFrame> {
     let g = |k: &str| f.get(k).map(|s| s.trim()).unwrap_or("");
     let (s, e) = (parse_date(g("start_date"))?, parse_date(g("end_date"))?);
     if e < s {
-        bail!("konec blokace je před začátkem");
+        bail!(crate::tr!("konec blokace je před začátkem"));
     }
     if (e - s).num_days() > 366 {
-        bail!("blokace delší než rok");
+        bail!(crate::tr!("blokace delší než rok"));
     }
     let kind = g("kind");
     if !BLOCK_KINDS.iter().any(|(k, _)| *k == kind) {
-        bail!("neznámý druh blokace");
+        bail!(crate::tr!("neznámý druh blokace"));
     }
     let note = g("note");
     if note.chars().count() > 500 {
-        bail!("poznámka je delší než 500 znaků");
+        bail!(crate::tr!("poznámka je delší než 500 znaků"));
     }
     let mut b = [0u8; 6];
     OsRng.fill_bytes(&mut b);

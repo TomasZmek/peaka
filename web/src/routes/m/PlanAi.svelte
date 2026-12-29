@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { locale, t } from '../../lib/i18n.svelte';
+  import { locale, t, ts } from '../../lib/i18n.svelte';
   import { get, put, post, del } from '../../lib/api';
   import { dm } from '../../lib/format';
 
@@ -55,7 +55,7 @@
     say(t('Převádím…'));
     try {
       const r = await post<{ message: string }>('/m/plan-ai/prevest');
-      say(r.message);
+      say(ts(r.message));
       reload++;
     } catch (err) {
       say((err as Error).message, true);
@@ -124,7 +124,7 @@
               <td>{dm(it.date)}</td>
               <td>
                 <div class="plan">{it.text}</div>
-                <div class="muted small">{t('Lokální převod: {duvod}', { duvod: it.parser_reason })}</div>
+                <div class="muted small">{t('Lokální převod: {duvod}', { duvod: ts(it.parser_reason) })}</div>
               </td>
               <td>
                 <span class="tag {it.status}">{label[it.status]}</span>
@@ -134,7 +134,7 @@
                     {#each it.lines as l, j (j)}<li>{l}</li>{/each}
                   </ul>
                 {:else if it.reason}
-                  <div class="small">{it.reason}</div>
+                  <div class="small">{ts(it.reason)}</div>
                 {/if}
               </td>
             </tr>

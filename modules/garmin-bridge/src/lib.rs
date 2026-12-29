@@ -112,7 +112,7 @@ async fn sync_calendar(rt: Arc<Runtime>, sc: Garmin) -> Result<JobOutcome> {
         .and(col("date").gt_eq(lit(f.as_str())))
         .and(col("date").lt_eq(lit(t.as_str())));
     rt.store.replace(&WORKOUT_STATUS, old, scheduled_df(&items)?)?;
-    Ok(JobOutcome { records: items.len() as i64, message: format!("tréninky v kalendáři Garminu {from} až {to}: {}", items.len()) })
+    Ok(JobOutcome { records: items.len() as i64, message: peaka_core::trf!("tréninky v kalendáři Garminu {from} až {to}: {n}", n = items.len()) })
 }
 
 /// Aktivity: první běh stáhne historii (od `sync_from`, jinak rok zpět), další jen posledních 14 dní.
@@ -144,12 +144,12 @@ async fn sync_predictions(rt: Arc<Runtime>, sc: Garmin) -> Result<JobOutcome> {
     let today = Local::now().date_naive();
     let v = sc.get("/race-predictions").await?;
     let Some((day, vals)) = client::predictions(&v, today) else {
-        return Ok(JobOutcome { records: 0, message: "Garmin predikce nevrátil".into() });
+        return Ok(JobOutcome { records: 0, message: peaka_core::tr!("Garmin predikce nevrátil").into() });
     };
     let latest = latest_profile(&rt)?;
     let changed: Vec<(&str, f64)> = vals.into_iter().filter(|(k, s)| latest.get(*k).is_none_or(|old| (old - s).abs() >= 1.0)).collect();
     if changed.is_empty() {
-        return Ok(JobOutcome { records: 0, message: "predikce beze změny".into() });
+        return Ok(JobOutcome { records: 0, message: peaka_core::tr!("predikce beze změny").into() });
     }
     let n = changed.len();
     let df = polars::df!(
@@ -158,7 +158,7 @@ async fn sync_predictions(rt: Arc<Runtime>, sc: Garmin) -> Result<JobOutcome> {
         "value_json" => changed.iter().map(|(_, s)| format!("{s:.0}")).collect::<Vec<_>>()
     )?;
     rt.store.upsert(&PROFILE, df)?;
-    Ok(JobOutcome { records: n as i64, message: format!("změněné predikce: {n} (k {day})") })
+    Ok(JobOutcome { records: n as i64, message: peaka_core::trf!("změněné predikce: {n} (k {day})") })
 }
 
 /// Závody z kalendáře Garminu (#144): rok zpět a rok dopředu, jediný zdroj závodů, na které se člověk připravuje.
@@ -175,7 +175,7 @@ async fn sync_races(rt: Arc<Runtime>, sc: Garmin) -> Result<JobOutcome> {
     let note = |e: &client::RaceEvent| {
         let mut parts = vec![];
         if e.primary {
-            parts.push("hlavní závod v Garminu".to_string());
+            parts.push(peaka_core::tr!("hlavní závod v Garminu").to_string());
         }
         if let Some(l) = &e.location {
             parts.push(l.clone());
@@ -199,8 +199,8 @@ async fn sync_races(rt: Arc<Runtime>, sc: Garmin) -> Result<JobOutcome> {
     Ok(JobOutcome {
         records: n as i64,
         message: match next {
-            Some(e) => format!("{n} závodů, nejbližší {} {}", e.date, e.name),
-            None => format!("{n} závodů, žádný nadcházející"),
+            Some(e) => peaka_core::trf!("{n} závodů, nejbližší {datum} {nazev}", datum = e.date, nazev = e.name),
+            None => peaka_core::trf!("{n} závodů, žádný nadcházející"),
         },
     })
 }
@@ -214,10 +214,10 @@ async fn sync_push(rt: Arc<Runtime>, sc: Garmin, mode: String, device: Option<i6
     use polars::prelude::*;
     use peaka_core::{schema::WORKOUTS, watch_api, workout::Workout, zones::Timeline};
     let write = match mode.as_str() {
-        "vypnuto" | "off" => return Ok(JobOutcome { records: 0, message: "odesílání do hodinek je vypnuté".into() }),
+        "vypnuto" | "off" => return Ok(JobOutcome { records: 0, message: peaka_core::tr!("odesílání do hodinek je vypnuté").into() }),
         "zapisovat" | "zapis" | "on" => true,
         "nasucho" | "dry" | "" => false,
-        x => anyhow::bail!("neznámý režim odesílání {x:?} (vypnuto / nasucho / zapisovat)"),
+        x => anyhow::bail!(peaka_core::trf!("neznámý režim odesílání {x:?} (vypnuto / nasucho / zapisovat)")),
     };
     let today = Local::now().date_naive();
     let (from, to) = ((today + Duration::days(1)).to_string(), (today + Duration::days(PUSH_AHEAD)).to_string());
@@ -227,7 +227,7 @@ async fn sync_push(rt: Arc<Runtime>, sc: Garmin, mode: String, device: Option<i6
         .map(|i| (i.id.clone(), i))
         .collect();
     let Some(wdf) = rt.store.read(&WORKOUTS)? else {
-        return Ok(JobOutcome { records: 0, message: "žádné převedené tréninky".into() });
+        return Ok(JobOutcome { records: 0, message: peaka_core::tr!("žádné převedené tréninky").into() });
     };
     let tl = Timeline::load(&rt);
     let (wid, pid, name, steps, status, reason, phash) = (
@@ -292,9 +292,9 @@ async fn sync_push(rt: Arc<Runtime>, sc: Garmin, mode: String, device: Option<i6
             _ if !write => {
                 if matches!(a, push::Action::Create { .. }) { n_create += 1 } else { n_update += 1 }
                 let what = match a {
-                    push::Action::Create { .. } => "vytvořit".to_string(),
-                    push::Action::Update { move_to: Some(d), .. } => format!("přepsat a přesunout na {d}"),
-                    _ => "přepsat".to_string(),
+                    push::Action::Create { .. } => peaka_core::tr!("vytvořit").to_string(),
+                    push::Action::Update { move_to: Some(d), .. } => peaka_core::trf!("přepsat a přesunout na {d}"),
+                    _ => peaka_core::tr!("přepsat").to_string(),
                 };
                 ("pending", None, Some(format!("nasucho: {what}")))
             }
@@ -341,24 +341,29 @@ async fn sync_push(rt: Arc<Runtime>, sc: Garmin, mode: String, device: Option<i6
         // kalendář v aplikaci Peaka hned ukáže, co je v hodinkách
         let _ = sync_calendar(rt.clone(), sc).await;
     }
-    let prefix = if write { "" } else { "nasucho: " };
-    let mut msg = format!("{prefix}vytvořit {n_create}, přepsat {n_update}, beze změny {n_same}");
+    // části odděluje „; “: web každou přeloží zvlášť (#220)
+    let mut parts = vec![if write {
+        peaka_core::trf!("vytvořit {n_create}, přepsat {n_update}, beze změny {n_same}")
+    } else {
+        peaka_core::trf!("nasucho: vytvořit {n_create}, přepsat {n_update}, beze změny {n_same}")
+    }];
     if n_fail > 0 {
-        msg += &format!(", nejde {n_fail}");
+        parts.push(peaka_core::trf!("nejde {n_fail}"));
     }
     if !review.is_empty() {
-        msg += &format!(", ke kontrole {} ({})", review.len(), review.iter().map(|r| r.0.as_str()).collect::<Vec<_>>().join(", "));
+        let dates = review.iter().map(|r| r.0.as_str()).collect::<Vec<_>>().join(", ");
+        parts.push(peaka_core::trf!("ke kontrole {n} ({dates})", n = review.len()));
     }
     if write && device.is_none() && n_create + n_update > 0 {
-        msg += "; hodinky neurčené, trénink je jen v kalendáři Garminu";
+        parts.push(peaka_core::tr!("hodinky neurčené, trénink je jen v kalendáři Garminu").into());
     }
-    Ok(JobOutcome { records: (n_create + n_update) as i64, message: msg })
+    Ok(JobOutcome { records: (n_create + n_update) as i64, message: parts.join("; ") })
 }
 
 async fn push_create(sc: &Garmin, p: &push::Ready, date: &str, device: Option<i64>) -> Result<i64> {
     use reqwest::Method;
     let created = sc.send(Method::POST, "/workouts", &push::with_marker(p)).await?;
-    let id = created.get("workoutId").and_then(|v| v.as_i64().or_else(|| v.as_str()?.parse().ok())).ok_or_else(|| anyhow::anyhow!("most nevrátil workoutId"))?;
+    let id = created.get("workoutId").and_then(|v| v.as_i64().or_else(|| v.as_str()?.parse().ok())).ok_or_else(|| anyhow::anyhow!(peaka_core::tr!("most nevrátil workoutId")))?;
     sc.send(Method::POST, &format!("/workouts/{id}/schedule"), &serde_json::json!({ "date": date })).await?;
     if let Some(d) = device {
         sc.send(Method::POST, &format!("/workouts/{id}/push"), &serde_json::json!({ "deviceId": d })).await?;
@@ -383,14 +388,14 @@ async fn push_update(sc: &Garmin, p: &push::Ready, workout_id: i64, schedule_id:
 async fn sync_hr_zones(rt: Arc<Runtime>, sc: Garmin) -> Result<JobOutcome> {
     let v = sc.get("/hr-zones").await?;
     let Some((from, max, note)) = client::hr_zones(&v) else {
-        return Ok(JobOutcome { records: 0, message: "Garmin nevrátil použitelné zóny".into() });
+        return Ok(JobOutcome { records: 0, message: peaka_core::tr!("Garmin nevrátil použitelné zóny").into() });
     };
     let z = peaka_core::zones::ZoneSet { from, max, note, ..Default::default() };
     let today = Local::now().date_naive().to_string();
     Ok(if peaka_core::zones::save_garmin(&rt, SOURCE, &today, &z)? {
-        JobOutcome { records: 1, message: format!("nové nastavení zón od {today}") }
+        JobOutcome { records: 1, message: peaka_core::trf!("nové nastavení zón od {today}") }
     } else {
-        JobOutcome { records: 0, message: "zóny beze změny".into() }
+        JobOutcome { records: 0, message: peaka_core::tr!("zóny beze změny").into() }
     })
 }
 
@@ -424,10 +429,10 @@ async fn sync_health(rt: Arc<Runtime>, sc: Garmin, pause: StdDuration) -> Result
         tokio::time::sleep(pause).await;
     }
     if ok == 0 {
-        anyhow::bail!("žádný den zdraví se nepodařilo načíst ({failed} chyb)");
+        anyhow::bail!(peaka_core::trf!("žádný den zdraví se nepodařilo načíst ({failed} chyb)"));
     }
     rt.publish(Event::HealthUpdated { source: SOURCE.into(), count: ok });
-    Ok(JobOutcome { records: ok as i64, message: format!("dny zdraví: {ok}, chyb: {failed}") })
+    Ok(JobOutcome { records: ok as i64, message: peaka_core::trf!("dny zdraví: {ok}, chyb: {failed}") })
 }
 
 /// Kolik aktivit za jeden běh jobu `detaily` (Garmin nezahlcovat; zbytek doběhne příště).
@@ -443,7 +448,7 @@ type Fails = Arc<Mutex<HashMap<String, u32>>>;
 /// celá historie. Zapsaná řada (i prázdná) značí „staženo“, takže se aktivita nestahuje znovu.
 async fn sync_details(rt: Arc<Runtime>, sc: Garmin, pause: StdDuration, fails: Fails) -> Result<JobOutcome> {
     let Some(df) = rt.store.read(&ACTIVITIES)? else {
-        return Ok(JobOutcome { records: 0, message: "zatím žádné aktivity".into() });
+        return Ok(JobOutcome { records: 0, message: peaka_core::tr!("zatím žádné aktivity").into() });
     };
     use polars::prelude::*;
     let df = df
@@ -494,17 +499,18 @@ async fn sync_details(rt: Arc<Runtime>, sc: Garmin, pause: StdDuration, fails: F
         }
     }
     if ok == 0 && failed > 0 {
-        anyhow::bail!("žádný detail aktivity se nepodařilo stáhnout ({failed} chyb, poslední {last_err})");
+        anyhow::bail!(peaka_core::trf!("žádný detail aktivity se nepodařilo stáhnout ({failed} chyb, poslední {last_err})"));
     }
     let left = missing.len() - ok;
-    let mut msg = format!("detaily aktivit: {ok}, chyb: {failed}, zbývá: {left}");
+    // části odděluje „; “: web každou přeloží zvlášť (#220)
+    let mut parts = vec![peaka_core::trf!("detaily aktivit: {ok}, chyb: {failed}, zbývá: {left}")];
     if flaky > 0 {
-        msg += &format!(" (z toho opakovaně selhává: {flaky})");
+        parts.push(peaka_core::trf!("opakovaně selhává: {flaky}"));
     }
     if failed > 0 {
-        msg += &format!(", poslední chyba {last_err}");
+        parts.push(peaka_core::trf!("poslední chyba: {last_err}"));
     }
-    Ok(JobOutcome { records: ok as i64, message: msg })
+    Ok(JobOutcome { records: ok as i64, message: parts.join("; ") })
 }
 
 impl Module for GarminBridge {
@@ -515,13 +521,13 @@ impl Module for GarminBridge {
     fn check(&self, cfg: &ModuleConfig) -> Result<()> {
         let missing = cfg.missing(&MANIFEST);
         if !missing.is_empty() {
-            anyhow::bail!("chybí nastavení: {}", missing.join(", "));
+            anyhow::bail!(peaka_core::trf!("chybí nastavení: {pole}", pole = missing.join(", ")));
         }
         if cfg.get("api_key").is_some_and(|k| k.len() < MIN_KEY_LEN) {
-            anyhow::bail!("GARMIN_API_KEY je kratší než {MIN_KEY_LEN} znaků, most ho odmítne");
+            anyhow::bail!(peaka_core::trf!("GARMIN_API_KEY je kratší než {MIN_KEY_LEN} znaků, most ho odmítne"));
         }
         if let Some(d) = cfg.get("sync_from") {
-            NaiveDate::parse_from_str(d, "%Y-%m-%d").map_err(|_| anyhow::anyhow!("sync_from není datum RRRR-MM-DD: {d}"))?;
+            NaiveDate::parse_from_str(d, "%Y-%m-%d").map_err(|_| anyhow::anyhow!(peaka_core::trf!("sync_from není datum RRRR-MM-DD: {d}")))?;
         }
         Ok(())
     }

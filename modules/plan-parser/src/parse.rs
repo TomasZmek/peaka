@@ -134,18 +134,18 @@ fn recovery(rest: &str) -> Option<Step> {
     if let Some(c) = T_REC.captures(rest) {
         let t = secs(&c[1]).or_else(|| c[1].trim().parse::<f64>().ok().map(|m| m * 60.0))?;
         let note = match c[2].to_lowercase().as_str() {
-            "mch" => "chůze",
-            "chkl" => "chůze/klus",
-            x if x.starts_with("voln") => "volně",
+            "mch" => peaka_core::tr!("chůze"),
+            "chkl" => peaka_core::tr!("chůze/klus"),
+            x if x.starts_with("voln") => peaka_core::tr!("volně"),
             _ => "",
         };
         return Some(Step::time(Kind::Recovery, t).note(note));
     }
     if let Some(c) = LAP_REC.captures(rest) {
         let note = match c[1].to_lowercase().as_str() {
-            "mch" => "chůze",
+            "mch" => peaka_core::tr!("chůze"),
             "mkl" => "",
-            _ => "chůze/klus",
+            _ => peaka_core::tr!("chůze/klus"),
         };
         let base = match c.get(2).and_then(|m| m.as_str().parse::<f64>().ok()) {
             Some(m) if m >= 50.0 => Step::distance(Kind::Recovery, m),
@@ -195,13 +195,13 @@ impl Group {
     fn pause_after(&mut self, len: f64, step: Step) -> R<()> {
         let i = (0..self.items.len())
             .find(|&i| self.pauses[i].is_none() && self.items[i].meters.is_some_and(|m| (m - len).abs() < 1.0))
-            .ok_or_else(|| format!("pauza po {len} m, ale takový úsek v opakování není"))?;
+            .ok_or_else(|| peaka_core::trf!("pauza po {len} m, ale takový úsek v opakování není"))?;
         self.pauses[i] = Some(step);
         Ok(())
     }
     fn build(self) -> R<Step> {
         if !self.plus && self.end.is_none() && self.pauses.iter().all(Option::is_none) {
-            return Err("chybí pauza ve složeném opakování".into());
+            return Err(peaka_core::tr!("chybí pauza ve složeném opakování").into());
         }
         let mut steps = vec![];
         for (it, p) in self.items.into_iter().zip(self.pauses) {
@@ -283,7 +283,7 @@ fn group(seg: &str, st: &mut State) -> R<bool> {
         return Ok(false); // jen tempo v závorce, např. 6x1km (@5:45)
     }
     if !(1..=50).contains(&reps) {
-        return Err(format!("neplatný počet opakování: {reps}"));
+        return Err(peaka_core::trf!("neplatný počet opakování: {reps}"));
     }
     let mut items = vec![];
     for p in &parts {
@@ -291,7 +291,7 @@ fn group(seg: &str, st: &mut State) -> R<bool> {
         let v = num(&ic["len"]);
         let r = ic.name("rest").map(|m| m.as_str()).unwrap_or("");
         if r.contains('@') && pace(r).is_none() {
-            return Err(format!("tempo bez čísla: «{}»", p.trim()));
+            return Err(peaka_core::trf!("tempo bez čísla: «{zapis}»", zapis = p.trim()));
         }
         let step = match ic.name("unit").map(|m| m.as_str().to_lowercase()).as_deref() {
             Some("km") => Step::distance(Kind::Interval, v * 1000.0),
@@ -304,7 +304,7 @@ fn group(seg: &str, st: &mut State) -> R<bool> {
     let n = items.len();
     let mut g = Group { reps, items, pauses: vec![None; n], end: None, series: None, note: None, plus };
     if let Some(pc) = PO_LEN.captures(&rest) {
-        let t = pause_secs(&pc[1]).ok_or_else(|| format!("neznámá pauza «{}»", &pc[0]))?;
+        let t = pause_secs(&pc[1]).ok_or_else(|| peaka_core::trf!("neznámá pauza «{zapis}»", zapis = &pc[0]))?;
         g.pause_after(len_m(&pc[2]), Step::time(Kind::Rest, t))?;
     } else if let Some(r) = recovery(&rest) {
         let notes = paren_notes(&rest);
@@ -319,7 +319,7 @@ fn group(seg: &str, st: &mut State) -> R<bool> {
         let what = if label.contains("kop") { "Kopce" } else { "Intervaly" };
         st.name = Some(match (c.name("len"), c.name("unit")) {
             (Some(l), Some(u)) => format!("{what} {reps}×{}{}", l.as_str(), u.as_str()),
-            _ => format!("{what} {reps}× složené"),
+            _ => peaka_core::trf!("{what} {reps}× složené"),
         });
     }
     flush_group(st)?;
@@ -341,9 +341,9 @@ fn interval(seg: &str, st: &mut State, inner: bool) -> R<Option<Vec<Step>>> {
     let rest = c.name("rest").map(|m| m.as_str()).unwrap_or("");
     let rest_l = rest.to_lowercase();
     let rov = rest_l.contains("rov") || label.contains("rovink");
-    let reps: u32 = c["reps"].parse().map_err(|_| "neplatný počet opakování".to_string())?;
+    let reps: u32 = c["reps"].parse().map_err(|_| peaka_core::tr!("neplatný počet opakování").to_string())?;
     if !(1..=50).contains(&reps) {
-        return Err(format!("neplatný počet opakování: {reps}"));
+        return Err(peaka_core::trf!("neplatný počet opakování: {reps}"));
     }
     let mut note = vec![];
     if let Some(b) = c.name("reps2") {
@@ -361,10 +361,10 @@ fn interval(seg: &str, st: &mut State, inner: bool) -> R<Option<Vec<Step>>> {
         _ => return Ok(None),
     };
     if rest.contains('+') && PAREN.is_match(rest) {
-        return Err(format!("složený úsek: «{seg}»"));
+        return Err(peaka_core::trf!("složený úsek: «{seg}»"));
     }
     if rest.contains('@') && pace(rest).is_none() {
-        return Err(format!("tempo bez čísla: «{seg}»"));
+        return Err(peaka_core::trf!("tempo bez čísla: «{seg}»"));
     }
     work = with_pace(work, rest);
     if rov {
@@ -374,14 +374,14 @@ fn interval(seg: &str, st: &mut State, inner: bool) -> R<Option<Vec<Step>>> {
         work = work.note("do kopce");
     }
     if rest_l.contains("dle pocitu") || rest_l.contains("podle pocitu") {
-        work = work.note("zrychlení dle pocitu");
+        work = work.note(peaka_core::tr!("zrychlení dle pocitu"));
     }
     let rec = match recovery(rest) {
         Some(r) => r,
         None if rov => Step::lap(Kind::Recovery),
         // „Long run 20km a v tom 4x10min tempově“: klus mezi úseky dopočítá `head` z celkové délky
         None if inner => Step::lap(Kind::Recovery).note(GAP),
-        None => return Err(format!("chybí pauza nebo meziklus: «{seg}»")),
+        None => return Err(peaka_core::trf!("chybí pauza nebo meziklus: «{seg}»")),
     };
     let mut rep = Step::repeat(reps, vec![work, rec]);
     if label.contains("bonus") {
@@ -399,12 +399,12 @@ fn interval(seg: &str, st: &mut State, inner: bool) -> R<Option<Vec<Step>>> {
     }
     let sets: u32 = c.name("sets").and_then(|m| m.as_str().parse().ok()).unwrap_or(1);
     if !(1..=10).contains(&sets) {
-        return Err(format!("neplatný počet sérií: {sets}"));
+        return Err(peaka_core::trf!("neplatný počet sérií: {sets}"));
     }
     let mut out = vec![];
     for i in 0..sets {
         if i > 0 {
-            out.push(Step::lap(Kind::Rest).note("po sérii"));
+            out.push(Step::lap(Kind::Rest).note(peaka_core::tr!("po sérii")));
         }
         out.push(rep.clone());
     }
@@ -415,16 +415,16 @@ fn interval(seg: &str, st: &mut State, inner: bool) -> R<Option<Vec<Step>>> {
 fn gap_step(what: &str) -> R<Step> {
     let w = what.trim().to_lowercase();
     if w.starts_with("mch") || w.contains("chůz") {
-        return Ok(Step::lap(Kind::Rest).note("chůze po sérii"));
+        return Ok(Step::lap(Kind::Rest).note(peaka_core::tr!("chůze po sérii")));
     }
     if let Some((a, b)) = w.split_once('-') {
-        let t = secs(&format!("{}min", a.trim())).ok_or_else(|| format!("neznámá pauza po sérii: «{what}»"))?;
-        return Ok(Step::time(Kind::Rest, t).note(format!("po sérii {}-{} min", a.trim(), b.trim().trim_end_matches("min").trim())));
+        let t = secs(&format!("{}min", a.trim())).ok_or_else(|| peaka_core::trf!("neznámá pauza po sérii: «{what}»"))?;
+        return Ok(Step::time(Kind::Rest, t).note(peaka_core::trf!("po sérii {od}-{do_} min", od = a.trim(), do_ = b.trim().trim_end_matches("min").trim())));
     }
     let walk = w.ends_with("mch") || w.ends_with("chůze");
     let w = w.trim_end_matches("mch").trim_end_matches("chůze").trim();
-    let t = pause_secs(w).ok_or_else(|| format!("neznámá pauza po sérii: «{what}»"))?;
-    Ok(Step::time(Kind::Rest, t).note(if walk { "chůze po sérii" } else { "po sérii" }))
+    let t = pause_secs(w).ok_or_else(|| peaka_core::trf!("neznámá pauza po sérii: «{what}»"))?;
+    Ok(Step::time(Kind::Rest, t).note(if walk { peaka_core::tr!("chůze po sérii") } else { peaka_core::tr!("po sérii") }))
 }
 
 /// Úseky za dvojtečkou: `2km volně - 5km tempo (@6:20) - …`, `1km volně (cca 6:45+) - 1km tempo (5:40-5:35) a takhle střídat 6x a končit volným km`.
@@ -435,26 +435,26 @@ fn sequence(s: &str) -> R<Vec<Step>> {
     };
     let mut items = vec![];
     for part in body.split(" - ").map(str::trim).filter(|p| !p.is_empty()) {
-        let c = SEQ_ITEM.captures(part).ok_or_else(|| format!("nerozumím úseku «{part}»"))?;
+        let c = SEQ_ITEM.captures(part).ok_or_else(|| peaka_core::trf!("nerozumím úseku «{part}»"))?;
         let a = c.name("a").map(|m| num(m.as_str())).unwrap_or(1.0);
         let what = c.name("what").map(|m| m.as_str().to_lowercase()).unwrap_or_default();
         let kind = if what.starts_with("voln") || what.starts_with("lehce") { Kind::Recovery } else if what.starts_with("tempo") || what.starts_with("tempov") { Kind::Interval } else {
-            return Err(format!("nevím, jestli je úsek volně nebo v tempu: «{part}»"));
+            return Err(peaka_core::trf!("nevím, jestli je úsek volně nebo v tempu: «{part}»"));
         };
         let step = if c["unit"].eq_ignore_ascii_case("km") { Step::distance(kind, a * 1000.0) } else { Step::time(kind, a * 60.0) };
-        let step = with_pace(step, part).note(if kind == Kind::Recovery { "volně" } else { "tempo" });
+        let step = with_pace(step, part).note(if kind == Kind::Recovery { peaka_core::tr!("volně") } else { peaka_core::tr!("tempo") });
         items.push(step);
     }
     if items.is_empty() {
-        return Err("prázdný střídavý běh".into());
+        return Err(peaka_core::tr!("prázdný střídavý běh").into());
     }
     if let Some((n, end)) = alt {
         if !(1..=50).contains(&n) {
-            return Err(format!("neplatný počet střídání: {n}"));
+            return Err(peaka_core::trf!("neplatný počet střídání: {n}"));
         }
         let mut out = vec![Step::repeat(n, items.clone())];
         if end.contains("končit") || end.contains("koncit") {
-            let easy = items.iter().find(|s| s.kind == Kind::Recovery).cloned().ok_or("chybí volný úsek na konec")?;
+            let easy = items.iter().find(|s| s.kind == Kind::Recovery).cloned().ok_or(peaka_core::tr!("chybí volný úsek na konec"))?;
             out.push(Step { kind: Kind::Cooldown, ..easy });
         }
         return Ok(out);
@@ -475,7 +475,7 @@ fn sequence(s: &str) -> R<Vec<Step>> {
 }
 
 /// Značka meziklusu, který v zápisu chybí a dopočítá se z celkové délky běhu.
-const GAP: &str = "klus mezi úseky";
+const GAP: &str = peaka_core::tr!("klus mezi úseky");
 
 /// „Long run 20km a v tom 4x10min tempově“ bez meziklusu: zbytek délky v Z2 rovnoměrně
 /// před úseky a mezi ně (poslední klus je zároveň výklus).
@@ -485,7 +485,7 @@ fn spread_gaps(total_m: f64, mut steps: Vec<Step>, total_label: &str) -> R<Vec<S
     let rest = total_m - est;
     let gap = (rest / (reps + 1) as f64 / 100.0).round() * 100.0;
     if reps == 0 || gap < 400.0 {
-        return Err(format!("úseky se do {total_label} nevejdou s klusem mezi nimi"));
+        return Err(peaka_core::trf!("úseky se do {total_label} nevejdou s klusem mezi nimi"));
     }
     for r in steps.iter_mut() {
         for x in r.steps.iter_mut().filter(|x| x.note.as_deref() == Some(GAP)) {
@@ -493,7 +493,7 @@ fn spread_gaps(total_m: f64, mut steps: Vec<Step>, total_label: &str) -> R<Vec<S
         }
     }
     let wu = ((rest - gap * reps as f64) / 100.0).round() * 100.0;
-    let mut out = vec![Step::distance(Kind::Warmup, wu).note(format!("Z2 rozklus, klus dopočten do {total_label}"))];
+    let mut out = vec![Step::distance(Kind::Warmup, wu).note(peaka_core::trf!("Z2 rozklus, klus dopočten do {total_label}"))];
     out.extend(steps);
     Ok(out)
 }
@@ -511,7 +511,7 @@ fn fill_total(total_m: f64, inner: Vec<Step>, total_label: &str) -> Vec<Step> {
     let mut out = vec![Step::distance(Kind::Warmup, wu).note("Z2 rozklus")];
     out.extend(inner);
     if cd >= 100.0 {
-        out.push(Step::distance(Kind::Cooldown, cd).note(format!("Z2 výklus, dopočteno do {total_label}")));
+        out.push(Step::distance(Kind::Cooldown, cd).note(peaka_core::trf!("Z2 výklus, dopočteno do {total_label}")));
     }
     out
 }
@@ -521,10 +521,10 @@ fn head(seg: &str, st: &mut State) -> R<bool> {
         // „Volný běh“ bez délky: 10 km (jako v n8n)
         let label = c["label"].trim().to_string();
         if !label.to_lowercase().contains("voln") {
-            return Err(format!("chybí délka běhu: «{seg}»"));
+            return Err(peaka_core::trf!("chybí délka běhu: «{seg}»"));
         }
         let optional = seg.trim_end().ends_with('?');
-        let mut s = Step::distance(Kind::Warmup, 10000.0).note(format!("Z2 volný běh{}, délka 10 km doplněna", if optional { ", volitelný" } else { "" }));
+        let mut s = Step::distance(Kind::Warmup, 10000.0).note(if optional { peaka_core::tr!("Z2 volný běh, volitelný, délka 10 km doplněna") } else { peaka_core::tr!("Z2 volný běh, délka 10 km doplněna") });
         for n in c.name("rest").map(|r| paren_notes(r.as_str())).unwrap_or_default() {
             s = s.note(n);
         }
@@ -554,15 +554,15 @@ fn head(seg: &str, st: &mut State) -> R<bool> {
     };
     if let Some(inner) = inner {
         if !km {
-            return Err(format!("celková délka v minutách s úseky uvnitř: «{seg}»"));
+            return Err(peaka_core::trf!("celková délka v minutách s úseky uvnitř: «{seg}»"));
         }
         let mut sub = State::default();
-        let steps = interval(&inner, &mut sub, true)?.ok_or_else(|| format!("nerozumím části «{inner}»"))?;
+        let steps = interval(&inner, &mut sub, true)?.ok_or_else(|| peaka_core::trf!("nerozumím části «{inner}»"))?;
         let fartlek = label_l.contains("fartlek");
         let rov = steps.iter().any(|s| s.steps.iter().any(|x| x.note.as_deref().is_some_and(|n| n.contains("rovinka"))));
         let gap = steps.iter().any(|s| s.steps.iter().any(|x| x.note.as_deref() == Some(GAP)));
         if gap && fartlek {
-            return Err(format!("chybí meziklus: «{inner}»"));
+            return Err(peaka_core::trf!("chybí meziklus: «{inner}»"));
         }
         let steps: Vec<Step> = if fartlek {
             // meziklus ve fartleku je lehký klus v Z2, nikdy zastavení
@@ -610,21 +610,21 @@ fn head(seg: &str, st: &mut State) -> R<bool> {
     let kind = if tempo { Kind::Interval } else { Kind::Warmup };
     let mut s = if km { Step::distance(kind, amount * 1000.0) } else { Step::time(kind, amount * 60.0) };
     if main_rest.contains('@') && pace(&main_rest).is_none() {
-        return Err(format!("tempo bez čísla: «{seg}»"));
+        return Err(peaka_core::trf!("tempo bez čísla: «{seg}»"));
     }
     s = with_pace(s, &main_rest);
     if let Some(n) = range_note(&a, b.as_deref(), &unit, c.name("upto").is_some()) {
         s = s.note(n);
     }
     if label_l.contains("stupňovan") || label_l.contains("stupnovan") {
-        s = s.note("stupňovaně");
+        s = s.note(peaka_core::tr!("stupňovaně"));
     }
     for n in paren_notes(&main_rest) {
         s = s.note(n);
     }
     let leftover = PAREN.replace_all(&main_rest, "").trim().trim_end_matches('?').trim().to_string();
     if !leftover.is_empty() && !(leftover.len() <= 3 && leftover.chars().all(|c| !c.is_alphanumeric())) {
-        return Err(format!("nerozumím části «{leftover}» v «{seg}»"));
+        return Err(peaka_core::trf!("nerozumím části «{leftover}» v «{seg}»"));
     }
     if label_l.contains("voln") {
         st.free_run = true;
@@ -649,13 +649,13 @@ fn segment(seg: &str, st: &mut State) -> R<()> {
     }
     if let Some(r) = lower.strip_prefix("rozcvičení:").or_else(|| lower.strip_prefix("rozcviceni:")) {
         let start = seg.len() - r.len();
-        st.name.get_or_insert_with(|| "Rozcvičení".into());
+        st.name.get_or_insert_with(|| peaka_core::tr!("Rozcvičení").into());
         return segment(&seg[start..], st);
     }
     if STRETCH.is_match(seg) {
         let mut what = vec![];
         if lower.starts_with("prot") {
-            what.push("protažení".to_string());
+            what.push(peaka_core::tr!("protažení").to_string());
         } else if lower.starts_with("abc") {
             let mut t = "ABC".to_string();
             if let Some(m) = Regex::new(r"(\d+)\s*min").unwrap().captures(&lower) {
@@ -687,10 +687,10 @@ fn segment(seg: &str, st: &mut State) -> R<()> {
         return Ok(());
     }
     if let Some(c) = PO_SEG.captures(seg) {
-        let t = pause_secs(&c[1]).ok_or_else(|| format!("neznámá pauza «{seg}»"))?;
-        let g = st.group.as_mut().ok_or_else(|| format!("pauza «{seg}» bez složeného opakování"))?;
+        let t = pause_secs(&c[1]).ok_or_else(|| peaka_core::trf!("neznámá pauza «{seg}»"))?;
+        let g = st.group.as_mut().ok_or_else(|| peaka_core::trf!("pauza «{seg}» bez složeného opakování"))?;
         if c[2].to_lowercase().starts_with("s") {
-            g.series = Some(Step::time(Kind::Rest, t).note("po sérii"));
+            g.series = Some(Step::time(Kind::Rest, t).note(peaka_core::tr!("po sérii")));
         } else {
             g.pause_after(len_m(&c[2]), Step::time(Kind::Rest, t))?;
         }
@@ -718,7 +718,7 @@ fn segment(seg: &str, st: &mut State) -> R<()> {
             Some((a, b)) => (secs(&format!("{}min", a.trim())), Some(format!("{}-{} min", a.trim(), b.trim().trim_end_matches("min").trim()))),
             None => (secs(&w), None),
         };
-        let t = t.ok_or_else(|| format!("neznámá pauza «{seg}»"))?;
+        let t = t.ok_or_else(|| peaka_core::trf!("neznámá pauza «{seg}»"))?;
         let mut s = Step::time(Kind::Rest, t);
         if let Some(n) = note {
             s = s.note(n);
@@ -727,7 +727,7 @@ fn segment(seg: &str, st: &mut State) -> R<()> {
         return Ok(());
     }
     if REVIEW.is_match(seg) {
-        return Err(format!("nejde převést automaticky: «{seg}»"));
+        return Err(peaka_core::trf!("nejde převést automaticky: «{seg}»"));
     }
     if head(seg, st)? {
         return Ok(());
@@ -759,7 +759,7 @@ fn segment(seg: &str, st: &mut State) -> R<()> {
     if let Some(c) = Regex::new(r"(?i)^(\d+)\s*x\s*(rov\.?|rovinky)$").unwrap().captures(seg) {
         let n: u32 = c[1].parse().unwrap_or(0);
         if !(1..=50).contains(&n) {
-            return Err(format!("neplatný počet rovinek: {n}"));
+            return Err(peaka_core::trf!("neplatný počet rovinek: {n}"));
         }
         st.steps.push(Step::repeat(n, vec![Step::distance(Kind::Interval, 100.0).note("rovinka"), Step::lap(Kind::Recovery)]));
         return Ok(());
@@ -768,7 +768,7 @@ fn segment(seg: &str, st: &mut State) -> R<()> {
         st.push_note_last(&format!("pak {}", seg.trim_end_matches('.')));
         return Ok(());
     }
-    Err(format!("nerozumím části «{seg}»"))
+    Err(peaka_core::trf!("nerozumím části «{seg}»"))
 }
 
 /// Každý časový údaj ve tvaru tempa (2:30–11:59) musí být cílem některého kroku.
@@ -800,7 +800,7 @@ fn check_paces(text: &str, steps: &[Step]) -> R<()> {
         let c = ANY_TIME.captures(m.as_str()).unwrap();
         let sec = c[1].parse::<u32>().unwrap_or(0) * 60 + c[2].parse::<u32>().unwrap_or(0);
         if (150..720).contains(&sec) && !used.contains(&sec) {
-            return Err(format!("tempo {} z plánu není cílem žádného kroku", m.as_str()));
+            return Err(peaka_core::trf!("tempo {tempo} z plánu není cílem žádného kroku", tempo = m.as_str()));
         }
     }
     Ok(())
@@ -810,12 +810,12 @@ fn check_ranges(steps: &[Step]) -> R<()> {
     for s in steps {
         if let Some(m) = s.meters.filter(|_| s.end == End::Distance) {
             if !(50.0..=60000.0).contains(&m) {
-                return Err(format!("vzdálenost mimo rozsah: {m} m"));
+                return Err(peaka_core::trf!("vzdálenost mimo rozsah: {m} m"));
             }
         }
         if let Some(t) = s.seconds.filter(|_| s.end == End::Time) {
             if !(5.0..=14400.0).contains(&t) {
-                return Err(format!("čas mimo rozsah: {t} s"));
+                return Err(peaka_core::trf!("čas mimo rozsah: {t} s"));
             }
         }
         for p in [s.pace_fast, s.pace_slow].into_iter().flatten() {
@@ -832,14 +832,14 @@ fn check_ranges(steps: &[Step]) -> R<()> {
 pub fn parse(text: &str) -> R<Parsed> {
     let text = text.trim();
     if text.is_empty() {
-        return Err("prázdný plán".into());
+        return Err(peaka_core::tr!("prázdný plán").into());
     }
     if ALT.is_match(text) {
-        return Err("plán nabízí víc možností (lomítko)".into());
+        return Err(peaka_core::tr!("plán nabízí víc možností (lomítko)").into());
     }
     let first = text.lines().next().unwrap_or("");
     if REVIEW.is_match(first) && !first.to_lowercase().starts_with("rozcvi") {
-        return Err(format!("nejde převést automaticky: «{}»", first.trim()));
+        return Err(peaka_core::trf!("nejde převést automaticky: «{zapis}»", zapis = first.trim()));
     }
     let mut st = State::default();
     for (i, line) in text.lines().enumerate() {
@@ -854,10 +854,10 @@ pub fn parse(text: &str) -> R<Parsed> {
     }
     flush_group(&mut st)?;
     for &i in &st.gaps {
-        st.steps[i] = Step::lap(Kind::Rest).note("pauza po sérii");
+        st.steps[i] = Step::lap(Kind::Rest).note(peaka_core::tr!("pauza po sérii"));
     }
     if st.steps.is_empty() {
-        return Err("v plánu není žádný běh".into());
+        return Err(peaka_core::tr!("v plánu není žádný běh").into());
     }
     if st.free_run {
         if let Some(s) = st.steps.iter_mut().find(|s| s.kind != Kind::Repeat && s.kind != Kind::Other) {
@@ -874,9 +874,9 @@ pub fn parse(text: &str) -> R<Parsed> {
     check_paces(text, &st.steps)?;
     let w = Workout { name: String::new(), steps: st.steps };
     if w.est_meters() > 60000.0 {
-        return Err("celková vzdálenost přesahuje 60 km".into());
+        return Err(peaka_core::tr!("celková vzdálenost přesahuje 60 km").into());
     }
-    let mut name = st.name.unwrap_or_else(|| "Běh".into());
+    let mut name = st.name.unwrap_or_else(|| peaka_core::tr!("Běh").into());
     if let Some(f) = name.chars().next() {
         name = f.to_uppercase().collect::<String>() + &name[f.len_utf8()..];
     }

@@ -160,18 +160,18 @@ pub fn month_totals(s: &Summary) -> [f64; 12] {
 /// Řádek ručně zapsaného výdaje z formuláře, v měně sportovce.
 pub fn manual_row(f: &BTreeMap<String, String>, nonce: &str, currency: &str) -> Result<DataFrame> {
     let get = |k: &str| f.get(k).map(|s| s.trim()).unwrap_or("");
-    let Ok(date) = NaiveDate::parse_from_str(get("date"), "%Y-%m-%d") else { bail!("chybí datum") };
+    let Ok(date) = NaiveDate::parse_from_str(get("date"), "%Y-%m-%d") else { bail!(peaka_core::tr!("chybí datum")) };
     let cat = get("category");
     if !MANUAL_CATEGORIES.contains(&cat) {
-        bail!("neznámá kategorie");
+        bail!(peaka_core::tr!("neznámá kategorie"));
     }
     let amount: f64 = match get("amount").replace([' ', '\u{a0}'], "").replace(',', ".").parse() {
         Ok(a) if a > 0.0 && a < 10_000_000.0 => a,
-        _ => bail!("částka musí být kladné číslo"),
+        _ => bail!(peaka_core::tr!("částka musí být kladné číslo")),
     };
     let note = get("note");
     if note.chars().count() > 200 {
-        bail!("poznámka je delší než 200 znaků");
+        bail!(peaka_core::tr!("poznámka je delší než 200 znaků"));
     }
     let ext = format!("{date}:{nonce}");
     Ok(df!(
@@ -294,7 +294,7 @@ async fn data_create(State(rt): State<Arc<Runtime>>, Json(v): Json<serde_json::V
 
 async fn data_delete(State(rt): State<Arc<Runtime>>, UrlPath(id): UrlPath<String>) -> Response {
     if !id.starts_with(&format!("{ID}:")) {
-        return json_err("Smazat jde jen ručně zapsaný výdaj.".into());
+        return json_err(peaka_core::tr!("Smazat jde jen ručně zapsaný výdaj.").into());
     }
     match rt.store.delete_ids(&EXPENSES, std::slice::from_ref(&id)) {
         Ok(_) => {

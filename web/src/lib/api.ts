@@ -1,4 +1,6 @@
 // Volání JSON API jádra. Relace je v cookie; zápisy nesou hlavičku X-CSRF-Token.
+// Chybové hlášky serveru se překládají přes ts() (#220).
+import { ts } from './i18n.svelte';
 
 export type Me = { name: string; role: string; csrf: string; can: { sync: boolean; users: boolean; tokens: boolean }; athlete: number; lang: string | null };
 /** Položka menu (#194): `stranka` = odkaz na stránce `parent` (Import souboru u Aktivit…), ne v menu. */
@@ -35,7 +37,7 @@ async function request<T>(method: string, url: string, body?: unknown): Promise<
     } catch {
       /* odpověď není JSON */
     }
-    throw new ApiError(r.status, msg);
+    throw new ApiError(r.status, ts(msg));
   }
   const type = r.headers.get('content-type') ?? '';
   return (type.includes('application/json') ? await r.json() : await r.text()) as T;
@@ -60,7 +62,7 @@ export async function upload<T>(url: string, file: File): Promise<T> {
     } catch {
       /* odpověď není JSON */
     }
-    throw new ApiError(r.status, msg);
+    throw new ApiError(r.status, ts(msg));
   }
   return JSON.parse(text) as T;
 }

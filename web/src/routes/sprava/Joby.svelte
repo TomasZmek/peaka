@@ -105,7 +105,7 @@
                 <td class="nw">{r.module}/{r.job}</td>
                 <td class={['nw', resultClass(r.result)]}>{resultLabel(r.result)}</td>
                 <td class="num">{r.records == null ? '–' : num(r.records)}</td>
-                <td class="msg" title={r.message}>{r.message}</td>
+                <td class="msg" title={r.message}>{ts(r.message)}</td>
               </tr>
             {/each}
           </tbody>

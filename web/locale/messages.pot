@@ -20,6 +20,7 @@ msgid "Smazat tuto položku plánu?"
 msgstr ""
 
 #: src/components/PlanDialog.svelte
+#: crates/peaka-core/src/calendar_api.rs
 msgid "Trénink"
 msgstr ""
 
@@ -423,6 +424,7 @@ msgid "tento týden"
 msgstr ""
 
 #: src/lib/activity.ts
+#: modules/plan-parser/src/parse.rs
 msgid "Běh"
 msgstr ""
 
@@ -572,6 +574,7 @@ msgid "čas"
 msgstr ""
 
 #: src/routes/Aktivita.svelte
+#: modules/plan-parser/src/parse.rs
 msgid "tempo"
 msgstr ""
 
@@ -757,6 +760,7 @@ msgid "nemoc"
 msgstr ""
 
 #: src/routes/Kalendar.svelte
+#: crates/peaka-core/src/workout.rs
 #: modules/costs/src/lib.rs
 msgid "jiné"
 msgstr ""
@@ -1242,6 +1246,8 @@ msgstr ""
 
 #: src/routes/Zavody.svelte
 #: src/routes/m/Priprava.svelte
+#: modules/garmin-bridge/src/client.rs
+#: modules/race-prep/src/lib.rs
 msgid "Závod"
 msgstr ""
 
@@ -2580,6 +2586,7 @@ msgid "Uživatele nejde načíst: {chyba}"
 msgstr ""
 
 #: src/routes/sprava/Uzivatele.svelte
+#: crates/peaka-core/src/auth.rs
 msgid "Jméno"
 msgstr ""
 
@@ -2661,6 +2668,22 @@ msgid_plural "Heslo (aspoň {n} znaků)"
 msgstr[0] ""
 msgstr[1] ""
 
+#: crates/peaka-app/src/main.rs
+msgid "použití: peaka admin reset-password <jméno> | disable-2fa <jméno> | users"
+msgstr ""
+
+#: crates/peaka-core/src/admin_api.rs
+msgid "tělo musí být objekt {klíč: hodnota}"
+msgstr ""
+
+#: crates/peaka-core/src/admin_api.rs
+msgid "chybí seznam trust"
+msgstr ""
+
+#: crates/peaka-core/src/admin_api.rs
+msgid "job neběží: modul je vypnutý, job neexistuje nebo už běží"
+msgstr ""
+
 #: crates/peaka-core/src/admin_api.rs
 msgid "Data"
 msgstr ""
@@ -2737,6 +2760,117 @@ msgstr ""
 msgid "Tokeny"
 msgstr ""
 
+#: crates/peaka-core/src/api.rs
+#: crates/peaka-core/src/auth.rs
+#: modules/plan-ai/src/lib.rs
+msgid "nepřihlášeno"
+msgstr ""
+
+#: crates/peaka-core/src/api.rs
+msgid "webová aplikace není sestavená (adresář PEAKA_WEB)"
+msgstr ""
+
+#: crates/peaka-core/src/auth/api.rs
+msgid "účet jde měnit jen po přihlášení, ne API tokenem"
+msgstr ""
+
+#: crates/peaka-core/src/auth/api.rs
+msgid "nová hesla se neshodují"
+msgstr ""
+
+#: crates/peaka-core/src/auth/api.rs
+msgid "neznámá akce"
+msgstr ""
+
+#: crates/peaka-core/src/auth/api.rs
+msgid "neplatný sportovec"
+msgstr ""
+
+#: crates/peaka-core/src/auth/api.rs
+msgid "neznámá role"
+msgstr ""
+
+#: crates/peaka-core/src/auth/api.rs
+msgid "chybí sportovec"
+msgstr ""
+
+#: crates/peaka-core/src/auth/api.rs
+msgid "sportovec {n} neexistuje (nový vytvoříš volbou „nový sportovec“)"
+msgstr ""
+
+#: crates/peaka-core/src/auth/api.rs
+msgid "tělo není JSON: {e}"
+msgstr ""
+
+#: crates/peaka-core/src/auth/api.rs
+msgid "Role uživatele {name} uložena."
+msgstr ""
+
+#: crates/peaka-core/src/auth/api.rs
+msgid "Uživatel {name} teď vidí data sportovce {a}."
+msgstr ""
+
+#: crates/peaka-core/src/auth/api.rs
+msgid "Uživatel {name} zablokován a odhlášen."
+msgstr ""
+
+#: crates/peaka-core/src/auth/api.rs
+msgid "Uživatel {name} odblokován."
+msgstr ""
+
+#: crates/peaka-core/src/auth/api.rs
+msgid "Druhý faktor uživatele {name} vypnut."
+msgstr ""
+
+#: crates/peaka-core/src/auth/api.rs
+msgid "Nové heslo pro {name}."
+msgstr ""
+
+#: crates/peaka-core/src/auth/links.rs
+msgid "k tomuto sportovci nemáš přístup"
+msgstr ""
+
+#: crates/peaka-core/src/auth/links.rs
+#: crates/peaka-core/src/auth.rs
+msgid "neznámý uživatel"
+msgstr ""
+
+#: crates/peaka-core/src/auth/links.rs
+msgid "role jen čtení nemůže žádat o spolupráci"
+msgstr ""
+
+#: crates/peaka-core/src/auth/links.rs
+msgid "takový sportovec neexistuje"
+msgstr ""
+
+#: crates/peaka-core/src/auth/links.rs
+msgid "takový trenér neexistuje"
+msgstr ""
+
+#: crates/peaka-core/src/auth/links.rs
+msgid "trenér už data tohoto sportovce vidí (má ho přiřazeného správcem)"
+msgstr ""
+
+#: crates/peaka-core/src/auth/links.rs
+msgid "spolupráce už trvá"
+msgstr ""
+
+#: crates/peaka-core/src/auth/links.rs
+msgid "žádost už čeká na schválení"
+msgstr ""
+
+#: crates/peaka-core/src/auth/links.rs
+msgid "žádost neexistuje"
+msgstr ""
+
+#: crates/peaka-core/src/auth/links.rs
+msgid "tuto žádost přijímá druhá strana"
+msgstr ""
+
+#: crates/peaka-core/src/auth/links.rs
+msgid "spolupráce neexistuje"
+msgstr ""
+
 #: crates/peaka-core/src/auth.rs
 msgid "správce"
 msgstr ""
@@ -2751,6 +2885,402 @@ msgstr ""
 
 #: crates/peaka-core/src/auth.rs
 msgid "jen čtení"
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "token musí mít aspoň jedno oprávnění"
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "jméno: 1–32 znaků, malá písmena bez diakritiky, číslice, . _ -"
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "název tokenu: 1–64 znaků"
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "neznámý token"
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "správce už existuje"
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "neplatný jednorázový kód"
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "musí zůstat aspoň jeden aktivní správce"
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "současné heslo nesouhlasí"
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "nejdřív zahaj zapnutí druhého faktoru"
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "kód nesouhlasí, zkontroluj čas v telefonu"
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "heslo nesouhlasí"
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "Zpět"
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "Přístup odepřen"
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "nejdřív vytvoř správce na /prvni-spusteni"
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "neplatný nebo prošlý token"
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "Formulář vypršel nebo nepochází z této aplikace (CSRF). Načti stránku znovu."
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "formulář je moc velký"
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "Přihlášení"
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "Přihlas se ke svému tréninkovému deníku."
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "Heslo"
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "Přihlásit"
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "chybný formulář"
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "Kód nesouhlasí nebo přihlášení vypršelo. Přihlas se znovu."
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "Špatné jméno nebo heslo."
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "Účet je po opakovaných pokusech dočasně zablokovaný, zkus to za 15 minut."
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "Účet je zablokovaný."
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "Příliš mnoho neúspěšných pokusů, zkus to za 15 minut."
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "Ověřovací kód"
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "Opiš kód z aplikace v telefonu, nebo použij záložní kód."
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "Kód"
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "Ověřit"
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "První spuštění"
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "Vítej v aplikaci Peaka"
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "První spuštění: vytvoř účet správce."
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "Jednorázový kód"
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "Heslo znovu"
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "Vytvořit správce"
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "Kód najdeš v logu kontejneru peaka (řádek „jednorázový kód“)."
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "hesla se neshodují"
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "neplatné oprávnění „{s}“ (tvar oblast:akce, oblast:* nebo *)"
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "heslo musí mít aspoň {MIN_PASSWORD} znaků"
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "neznámý nebo zablokovaný uživatel {owner}"
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "neplatný sportovec {athlete}"
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "uživatel {name} už existuje"
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "neznámý uživatel {name}"
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "nepodporovaný jazyk {lang}"
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "token nemá oprávnění {p}"
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "Role {role} nemá oprávnění {p}."
+msgstr ""
+
+#: crates/peaka-core/src/auth.rs
+msgid "Heslo (aspoň {MIN_PASSWORD} znaků)"
+msgstr ""
+
+#: crates/peaka-core/src/calendar.rs
+msgid "konec blokace je před začátkem"
+msgstr ""
+
+#: crates/peaka-core/src/calendar.rs
+msgid "blokace delší než rok"
+msgstr ""
+
+#: crates/peaka-core/src/calendar.rs
+msgid "neznámý druh blokace"
+msgstr ""
+
+#: crates/peaka-core/src/calendar.rs
+msgid "poznámka je delší než 500 znaků"
+msgstr ""
+
+#: crates/peaka-core/src/calendar_api.rs
+msgid "trénink nejde převést"
+msgstr ""
+
+#: crates/peaka-core/src/calendar_api.rs
+msgid "položka plánu neexistuje"
+msgstr ""
+
+#: crates/peaka-core/src/calendar_api.rs
+msgid "smazat jde jen ručně zapsanou blokaci"
+msgstr ""
+
+#: crates/peaka-core/src/calendar_api.rs
+msgid "zapsaný ručně"
+msgstr ""
+
+#: crates/peaka-core/src/calendar_api.rs
+msgid "Na {date} už je závod „{name}“ ({zdroj}). Druhý závod ve stejný den Peaka nepřidá."
+msgstr ""
+
+#: crates/peaka-core/src/detail.rs
+msgid "nejvyšší naměřený"
+msgstr ""
+
+#: crates/peaka-core/src/detail.rs
+msgid "výchozí odhad"
+msgstr ""
+
+#: crates/peaka-core/src/easy_pace.rs
+msgid "bez dat z běhů, 6:00/km"
+msgstr ""
+
+#: crates/peaka-core/src/easy_pace.rs
+msgid "medián {n} lehkých běhů (tep do {m}) za 8 týdnů"
+msgstr ""
+
+#: crates/peaka-core/src/easy_pace.rs
+msgid "pomalejší polovina {n} běhů za 8 týdnů"
+msgstr ""
+
+#: crates/peaka-core/src/ingest.rs
+msgid "source: 1–40 znaků a-z, 0-9, -"
+msgstr ""
+
+#: crates/peaka-core/src/ingest.rs
+msgid "rows je prázdné"
+msgstr ""
+
+#: crates/peaka-core/src/ingest.rs
+msgid "text (do 10 000 znaků)"
+msgstr ""
+
+#: crates/peaka-core/src/ingest.rs
+msgid "celé číslo"
+msgstr ""
+
+#: crates/peaka-core/src/ingest.rs
+msgid "číslo"
+msgstr ""
+
+#: crates/peaka-core/src/ingest.rs
+msgid "source {source} patří jádru nebo modulu, zvol vlastní (např. n8n-sheet)"
+msgstr ""
+
+#: crates/peaka-core/src/ingest.rs
+msgid "nejvýš {MAX_ROWS} řádků v jednom požadavku"
+msgstr ""
+
+#: crates/peaka-core/src/ingest.rs
+msgid "řádek {i}: chybí external_id"
+msgstr ""
+
+#: crates/peaka-core/src/ingest.rs
+msgid "řádek {i}: sloupec {k} nejde zapsat do {tabulka}"
+msgstr ""
+
+#: crates/peaka-core/src/ingest.rs
+msgid "klíčový sloupec {k} musí být vyplněný ve všech řádcích"
+msgstr ""
+
+#: crates/peaka-core/src/ingest.rs
+msgid "duplicitní klíč ({klic}) v jednom požadavku"
+msgstr ""
+
+#: crates/peaka-core/src/ingest.rs
+msgid "řádek {i}: {name} musí být {what}"
+msgstr ""
+
+#: crates/peaka-core/src/ingest.rs
+msgid "neznámá tabulka {name}"
+msgstr ""
+
+#: crates/peaka-core/src/ingest.rs
+msgid "tělo musí být JSON {source, rows}: {e}"
+msgstr ""
+
+#: crates/peaka-core/src/lactate.rs
+msgid "soubor není PDF"
+msgstr ""
+
+#: crates/peaka-core/src/lactate.rs
+msgid "PDF se nepodařilo přečíst"
+msgstr ""
+
+#: crates/peaka-core/src/lactate.rs
+msgid "v PDF nejsou tréninkové zóny (tabulka „Z 1 … Z 5“); umím zatím protokol VitMed"
+msgstr ""
+
+#: crates/peaka-core/src/lactate.rs
+msgid "prahy (aerobní a anaerobní) se nepodařilo přečíst"
+msgstr ""
+
+#: crates/peaka-core/src/lactate.rs
+msgid "datum vyšetření se nepodařilo přečíst"
+msgstr ""
+
+#: crates/peaka-core/src/lactate.rs
+msgid "laktátový test (import z PDF)"
+msgstr ""
+
+#: crates/peaka-core/src/lactate.rs
+msgid "chybí začátek zóny Z{z}"
+msgstr ""
+
+#: crates/peaka-core/src/manual.rs
+msgid "záznam neexistuje"
+msgstr ""
+
+#: crates/peaka-core/src/manual.rs
+msgid "smazat jde jen ručně zapsaný záznam"
+msgstr ""
+
+#: crates/peaka-core/src/manual.rs
+msgid "čas ve tvaru HH:MM"
+msgstr ""
+
+#: crates/peaka-core/src/manual.rs
+msgid "neznámý typ aktivity"
+msgstr ""
+
+#: crates/peaka-core/src/manual.rs
+msgid "vzdálenost"
+msgstr ""
+
+#: crates/peaka-core/src/manual.rs
+msgid "vyplň aspoň vzdálenost nebo dobu"
+msgstr ""
+
+#: crates/peaka-core/src/manual.rs
+msgid "průměrný tep"
+msgstr ""
+
+#: crates/peaka-core/src/manual.rs
+msgid "maximální tep"
+msgstr ""
+
+#: crates/peaka-core/src/manual.rs
+msgid "převýšení"
+msgstr ""
+
+#: crates/peaka-core/src/manual.rs
+msgid "neznámý stav"
+msgstr ""
+
+#: crates/peaka-core/src/manual.rs
+msgid "vyplň text tréninku"
+msgstr ""
+
+#: crates/peaka-core/src/manual.rs
+msgid "vyplň název závodu"
+msgstr ""
+
+#: crates/peaka-core/src/manual.rs
+msgid "{what}: neplatné číslo"
+msgstr ""
+
+#: crates/peaka-core/src/manual.rs
+msgid "text je delší než {max} znaků"
+msgstr ""
+
+#: crates/peaka-core/src/migrate.rs
+msgid "migrace: wellness → health_daily ({n} řádků)"
 msgstr ""
 
 #: crates/peaka-core/src/module.rs
@@ -2777,6 +3307,135 @@ msgstr ""
 msgid "pohled"
 msgstr ""
 
+#: crates/peaka-core/src/module.rs
+#: modules/garmin-bridge/src/lib.rs
+msgid "chybí nastavení: {pole}"
+msgstr ""
+
+#: crates/peaka-core/src/runtime.rs
+msgid "modul je vypnutý"
+msgstr ""
+
+#: crates/peaka-core/src/runtime.rs
+msgid "už běží"
+msgstr ""
+
+#: crates/peaka-core/src/runtime.rs
+msgid "neplatné nebo duplicitní id modulu: {id}"
+msgstr ""
+
+#: crates/peaka-core/src/runtime.rs
+msgid "neznámý modul {id}"
+msgstr ""
+
+#: crates/peaka-core/src/runtime.rs
+msgid "modul {id} nemá tajné nastavení {key}"
+msgstr ""
+
+#: crates/peaka-core/src/runtime.rs
+msgid "modul {id} nemá nastavení {k}"
+msgstr ""
+
+#: crates/peaka-core/src/runtime.rs
+msgid "{k}: neplatná hodnota"
+msgstr ""
+
+#: crates/peaka-core/src/store.rs
+msgid "časová řada patří jiné aktivitě"
+msgstr ""
+
+#: crates/peaka-core/src/watch_api.rs
+msgid "rozsah from–to nejvýš 120 dní"
+msgstr ""
+
+#: crates/peaka-core/src/watch_api.rs
+msgid "neplatné datum {s} (RRRR-MM-DD)"
+msgstr ""
+
+#: crates/peaka-core/src/workout.rs
+msgid "rozklus"
+msgstr ""
+
+#: crates/peaka-core/src/workout.rs
+msgid "úsek"
+msgstr ""
+
+#: crates/peaka-core/src/workout.rs
+msgid "meziklus"
+msgstr ""
+
+#: crates/peaka-core/src/workout.rs
+msgid "pauza"
+msgstr ""
+
+#: crates/peaka-core/src/workout.rs
+msgid "výklus"
+msgstr ""
+
+#: crates/peaka-core/src/workout.rs
+msgid "opakuj"
+msgstr ""
+
+#: crates/peaka-core/src/zones.rs
+msgid "hranice zón musí být tepy mezi 30 a 250"
+msgstr ""
+
+#: crates/peaka-core/src/zones.rs
+msgid "hranice zón musí od Z1 do Z5 stoupat"
+msgstr ""
+
+#: crates/peaka-core/src/zones.rs
+msgid "maximální tep musí být vyšší než začátek Z5"
+msgstr ""
+
+#: crates/peaka-core/src/zones.rs
+msgid "LT1 musí být nižší než LT2"
+msgstr ""
+
+#: crates/peaka-core/src/zones.rs
+msgid "příliš mnoho kroků testu"
+msgstr ""
+
+#: crates/peaka-core/src/zones.rs
+msgid "poznámka je delší než 300 znaků"
+msgstr ""
+
+#: crates/peaka-core/src/zones.rs
+msgid "datum musí být ve tvaru RRRR-MM-DD"
+msgstr ""
+
+#: crates/peaka-core/src/zones.rs
+msgid "zóny neexistují"
+msgstr ""
+
+#: crates/peaka-core/src/zones.rs
+msgid "{l} musí být tep mezi 30 a 250"
+msgstr ""
+
+#: crates/peaka-core/src/zones.rs
+msgid "laktátový test od {vf}"
+msgstr ""
+
+#: crates/peaka-core/src/zones.rs
+msgid "nastavení Garminu od {vf}"
+msgstr ""
+
+#: crates/peaka-core/src/zones.rs
+msgid "po 10 % z max. tepu {m} ({src})"
+msgstr ""
+
+#: crates/peaka-core/src/zones.rs
+msgid "Z2 z {zdroj}"
+msgstr ""
+
+#: crates/peaka-core/src/zones.rs
+msgid "70–80 % z max. tepu {m} ({src})"
+msgstr ""
+
+#: crates/peaka-core/src/zones.rs
+msgid "laktátového testu od {od}"
+msgstr ""
+
 #: modules/activity-map/src/lib.rs
 msgid "Mapa trasy v detailu aktivity. Podklady OpenStreetMap (Peaka je stahuje a drží v mezipaměti) nebo Mapy.com (přes Peaku, s API klíčem); prohlížeč s cizím serverem nemluví."
 msgstr ""
@@ -2795,6 +3454,82 @@ msgstr ""
 
 #: modules/activity-map/src/lib.rs
 msgid "Mapová sada Mapy.com (outdoor, basic, winter, aerial)"
+msgstr ""
+
+#: modules/activity-map/src/lib.rs
+msgid "adresa dlaždic musí začínat https:// nebo http://"
+msgstr ""
+
+#: modules/activity-map/src/lib.rs
+msgid "dlaždice je moc velká"
+msgstr ""
+
+#: modules/activity-map/src/lib.rs
+msgid "cesta dlaždice"
+msgstr ""
+
+#: modules/activity-map/src/lib.rs
+msgid "server map neodpověděl včas"
+msgstr ""
+
+#: modules/activity-map/src/lib.rs
+msgid "server map neodpověděl"
+msgstr ""
+
+#: modules/activity-map/src/lib.rs
+msgid "server map nevrátil obrázek"
+msgstr ""
+
+#: modules/activity-map/src/lib.rs
+msgid "přenos dlaždice se přerušil"
+msgstr ""
+
+#: modules/activity-map/src/lib.rs
+msgid "neplatná dlaždice"
+msgstr ""
+
+#: modules/activity-map/src/lib.rs
+msgid "podklady Mapy.com potřebují API klíč (MAPY_API_KEY)"
+msgstr ""
+
+#: modules/activity-map/src/lib.rs
+msgid "podklady Google ještě nejsou hotové (#59)"
+msgstr ""
+
+#: modules/activity-map/src/lib.rs
+msgid "adresa dlaždic musí obsahovat {p}"
+msgstr ""
+
+#: modules/activity-map/src/lib.rs
+msgid "dlaždicový server vrátil {stav}"
+msgstr ""
+
+#: modules/activity-map/src/lib.rs
+msgid "dlaždicový server nevrátil obrázek ({ct})"
+msgstr ""
+
+#: modules/activity-map/src/lib.rs
+msgid "server map vrátil {stav}"
+msgstr ""
+
+#: modules/activity-map/src/lib.rs
+msgid "logo Mapy.com se nepodařilo načíst: {e}"
+msgstr ""
+
+#: modules/activity-map/src/lib.rs
+msgid "dlaždici Mapy.com se nepodařilo načíst: {e}"
+msgstr ""
+
+#: modules/activity-map/src/lib.rs
+msgid "dlaždici se nepodařilo načíst: {e}"
+msgstr ""
+
+#: modules/activity-map/src/lib.rs
+msgid "neznámá mapová sada Mapy.com {set} ({sady})"
+msgstr ""
+
+#: modules/activity-map/src/lib.rs
+msgid "neznámý poskytovatel map {p} (osm, seznam, google)"
 msgstr ""
 
 #: modules/body/src/lib.rs
@@ -2834,6 +3569,7 @@ msgid "Minerály"
 msgstr ""
 
 #: modules/body/src/lib.rs
+#: modules/body/src/ocr.rs
 msgid "BMI"
 msgstr ""
 
@@ -2873,6 +3609,134 @@ msgstr ""
 msgid "Impedance"
 msgstr ""
 
+#: modules/body/src/lib.rs
+msgid "Datum měření ve tvaru RRRR-MM-DD."
+msgstr ""
+
+#: modules/body/src/lib.rs
+msgid "Poznámka je delší než 300 znaků."
+msgstr ""
+
+#: modules/body/src/lib.rs
+msgid "Vyplň aspoň jednu hodnotu."
+msgstr ""
+
+#: modules/body/src/lib.rs
+msgid "Smazat jde jen měření zapsané tady."
+msgstr ""
+
+#: modules/body/src/lib.rs
+msgid "Chybí obrázek."
+msgstr ""
+
+#: modules/body/src/lib.rs
+msgid "{label}: není číslo."
+msgstr ""
+
+#: modules/body/src/lib.rs
+msgid "{label}: nesmyslná hodnota."
+msgstr ""
+
+#: modules/body/src/ocr.rs
+msgid "výška"
+msgstr ""
+
+#: modules/body/src/ocr.rs
+msgid "hmotnost"
+msgstr ""
+
+#: modules/body/src/ocr.rs
+msgid "hmota bez tuku (LBM)"
+msgstr ""
+
+#: modules/body/src/ocr.rs
+msgid "tělesný tuk"
+msgstr ""
+
+#: modules/body/src/ocr.rs
+msgid "svalová hmota (SLM)"
+msgstr ""
+
+#: modules/body/src/ocr.rs
+msgid "minerály"
+msgstr ""
+
+#: modules/body/src/ocr.rs
+msgid "voda (TBW)"
+msgstr ""
+
+#: modules/body/src/ocr.rs
+msgid "proteiny"
+msgstr ""
+
+#: modules/body/src/ocr.rs
+msgid "% tuku"
+msgstr ""
+
+#: modules/body/src/ocr.rs
+msgid "viscerální tuk (hladina)"
+msgstr ""
+
+#: modules/body/src/ocr.rs
+msgid "viscerální tuk (plocha)"
+msgstr ""
+
+#: modules/body/src/ocr.rs
+msgid "obvod pasu"
+msgstr ""
+
+#: modules/body/src/ocr.rs
+msgid "WHR"
+msgstr ""
+
+#: modules/body/src/ocr.rs
+msgid "bazální metabolismus"
+msgstr ""
+
+#: modules/body/src/ocr.rs
+msgid "celkový výdej (TEE)"
+msgstr ""
+
+#: modules/body/src/ocr.rs
+msgid "metabolický věk"
+msgstr ""
+
+#: modules/body/src/ocr.rs
+msgid "impedance"
+msgstr ""
+
+#: modules/body/src/ocr.rs
+msgid "dočasný obrázek pro OCR"
+msgstr ""
+
+#: modules/body/src/ocr.rs
+msgid "OCR (tesseract) není k dispozici"
+msgstr ""
+
+#: modules/body/src/ocr.rs
+msgid "soubor není obrázek JPEG ani PNG"
+msgstr ""
+
+#: modules/body/src/ocr.rs
+msgid "obrázek nemá poměr stran stránky A4, hodnoty pečlivě zkontroluj (fotku ořízni na stránku)"
+msgstr ""
+
+#: modules/body/src/ocr.rs
+msgid "nevypadá to jako protokol složení těla ioi 353, hodnoty pečlivě zkontroluj"
+msgstr ""
+
+#: modules/body/src/ocr.rs
+msgid "nepřečteno: datum měření"
+msgstr ""
+
+#: modules/body/src/ocr.rs
+msgid "obrázek je moc malý ({w}×{h}), potřeba aspoň 400×560 bodů"
+msgstr ""
+
+#: modules/body/src/ocr.rs
+msgid "nepřečteno: {pole}"
+msgstr ""
+
 #: modules/costs/src/lib.rs
 msgid "Náklady"
 msgstr ""
@@ -2909,8 +3773,60 @@ msgstr ""
 msgid "cestovné a ubytování"
 msgstr ""
 
+#: modules/costs/src/lib.rs
+msgid "chybí datum"
+msgstr ""
+
+#: modules/costs/src/lib.rs
+msgid "neznámá kategorie"
+msgstr ""
+
+#: modules/costs/src/lib.rs
+msgid "částka musí být kladné číslo"
+msgstr ""
+
+#: modules/costs/src/lib.rs
+msgid "poznámka je delší než 200 znaků"
+msgstr ""
+
+#: modules/costs/src/lib.rs
+msgid "Smazat jde jen ručně zapsaný výdaj."
+msgstr ""
+
+#: modules/fit-import/src/fit.rs
+msgid "FIT nemá čas začátku (session ani záznamy)"
+msgstr ""
+
+#: modules/fit-import/src/fit.rs
+msgid "FIT neobsahuje aktivitu (žádná session ani záznamy)"
+msgstr ""
+
+#: modules/fit-import/src/fit.rs
+msgid "FIT nejde přečíst: {e}"
+msgstr ""
+
+#: modules/fit-import/src/gpx.rs
+msgid "GPX nemá trasu s časem (aspoň dva body trkpt s <time>)"
+msgstr ""
+
+#: modules/fit-import/src/gpx.rs
+msgid "GPX nejde přečíst: {e}"
+msgstr ""
+
 #: modules/fit-import/src/lib.rs
 msgid "Aktivita ze souboru FIT (z hodinek) nebo GPX (trasa) bez Garmin účtu: souhrn, časová řada a kola."
+msgstr ""
+
+#: modules/fit-import/src/lib.rs
+msgid "soubor je prázdný"
+msgstr ""
+
+#: modules/fit-import/src/lib.rs
+msgid "neznámý formát: nahraj .fit z hodinek nebo .gpx s trasou"
+msgstr ""
+
+#: modules/fit-import/src/lib.rs
+msgid "tahle aktivita není ze souboru"
 msgstr ""
 
 #: modules/garmin-bridge/src/lib.rs
@@ -2939,6 +3855,54 @@ msgstr ""
 
 #: modules/garmin-bridge/src/lib.rs
 msgid "Hodinky pro odeslání (deviceId; prázdné = jediné nebo hlavní zařízení)"
+msgstr ""
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "Garmin predikce nevrátil"
+msgstr ""
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "predikce beze změny"
+msgstr ""
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "hlavní závod v Garminu"
+msgstr ""
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "odesílání do hodinek je vypnuté"
+msgstr ""
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "žádné převedené tréninky"
+msgstr ""
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "vytvořit"
+msgstr ""
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "přepsat"
+msgstr ""
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "hodinky neurčené, trénink je jen v kalendáři Garminu"
+msgstr ""
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "most nevrátil workoutId"
+msgstr ""
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "Garmin nevrátil použitelné zóny"
+msgstr ""
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "zóny beze změny"
+msgstr ""
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "zatím žádné aktivity"
 msgstr ""
 
 #: modules/garmin-bridge/src/lib.rs
@@ -2973,6 +3937,130 @@ msgstr ""
 msgid "Tréninky z plánu do hodinek"
 msgstr ""
 
+#: modules/garmin-bridge/src/lib.rs
+msgid "tréninky v kalendáři Garminu {from} až {to}: {n}"
+msgstr ""
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "změněné predikce: {n} (k {day})"
+msgstr ""
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "{n} závodů, nejbližší {datum} {nazev}"
+msgstr ""
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "{n} závodů, žádný nadcházející"
+msgstr ""
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "neznámý režim odesílání {x} (vypnuto / nasucho / zapisovat)"
+msgstr ""
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "přepsat a přesunout na {d}"
+msgstr ""
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "vytvořit {n_create}, přepsat {n_update}, beze změny {n_same}"
+msgstr ""
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "nasucho: vytvořit {n_create}, přepsat {n_update}, beze změny {n_same}"
+msgstr ""
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "nejde {n_fail}"
+msgstr ""
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "ke kontrole {n} ({dates})"
+msgstr ""
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "nové nastavení zón od {today}"
+msgstr ""
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "žádný den zdraví se nepodařilo načíst ({failed} chyb)"
+msgstr ""
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "dny zdraví: {ok}, chyb: {failed}"
+msgstr ""
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "žádný detail aktivity se nepodařilo stáhnout ({failed} chyb, poslední {last_err})"
+msgstr ""
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "detaily aktivit: {ok}, chyb: {failed}, zbývá: {left}"
+msgstr ""
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "opakovaně selhává: {flaky}"
+msgstr ""
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "poslední chyba: {last_err}"
+msgstr ""
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "GARMIN_API_KEY je kratší než {MIN_KEY_LEN} znaků, most ho odmítne"
+msgstr ""
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "sync_from není datum RRRR-MM-DD: {d}"
+msgstr ""
+
+#: modules/garmin-bridge/src/push.rs
+msgid "opakování uvnitř opakování"
+msgstr ""
+
+#: modules/garmin-bridge/src/push.rs
+msgid "trénink bez kroků"
+msgstr ""
+
+#: modules/garmin-bridge/src/push.rs
+msgid "neplatné opakování"
+msgstr ""
+
+#: modules/garmin-bridge/src/push.rs
+#: modules/plan-ai/src/openai.rs
+#: modules/plan-parser/src/parse.rs
+msgid "celková vzdálenost přesahuje 60 km"
+msgstr ""
+
+#: modules/garmin-bridge/src/push.rs
+msgid "beze změny"
+msgstr ""
+
+#: modules/garmin-bridge/src/push.rs
+msgid "limit tepu {bpm} je mimo zóny"
+msgstr ""
+
+#: modules/garmin-bridge/src/push.rs
+msgid "{low}-{bpm} tepů"
+msgstr ""
+
+#: modules/garmin-bridge/src/push.rs
+#: modules/plan-ai/src/openai.rs
+msgid "vzdálenost mimo rozsah: {m}"
+msgstr ""
+
+#: modules/garmin-bridge/src/push.rs
+#: modules/plan-ai/src/openai.rs
+msgid "čas mimo rozsah: {t}"
+msgstr ""
+
+#: modules/garmin-bridge/src/push.rs
+msgid "v Garminu je víc tréninků pro {datum}, zkontroluj kalendář"
+msgstr ""
+
+#: modules/garmin-bridge/src/push.rs
+msgid "v Garminu je víc tréninků {datum} a nejde poznat, který je z plánu"
+msgstr ""
+
 #: modules/plan-ai/src/lib.rs
 msgid "Běhy, které lokální převod nezvládne, převede přes OpenAI. Funguje až po zadání vlastního klíče k OpenAI ve webu; do modelu jde jen text plánu."
 msgstr ""
@@ -2985,6 +4073,114 @@ msgstr ""
 msgid "AI převod"
 msgstr ""
 
+#: modules/plan-ai/src/lib.rs
+msgid "klíč k OpenAI není zadaný, AI převod nic nedělá"
+msgstr ""
+
+#: modules/plan-ai/src/lib.rs
+msgid "klíč k AI se spravuje jen z přihlášeného prohlížeče, ne API tokenem"
+msgstr ""
+
+#: modules/plan-ai/src/lib.rs
+msgid "tohle nevypadá jako klíč OpenAI (začíná „sk-“)"
+msgstr ""
+
+#: modules/plan-ai/src/lib.rs
+msgid "převod už běží nebo je modul vypnutý"
+msgstr ""
+
+#: modules/plan-ai/src/lib.rs
+msgid "{e} (převedeno {ok}, ke kontrole {review})"
+msgstr ""
+
+#: modules/plan-ai/src/lib.rs
+msgid "AI převedla {ok}, ke kontrole {review}, beze změny {cached}, chyby {failed}"
+msgstr ""
+
+#: modules/plan-ai/src/lib.rs
+msgid "klíč se nepodařilo ověřit: {e}"
+msgstr ""
+
+#: modules/plan-ai/src/openai.rs
+msgid "OpenAI klíč odmítl (neplatný nebo zrušený klíč)"
+msgstr ""
+
+#: modules/plan-ai/src/openai.rs
+msgid "OpenAI odmítl přístup (klíč nemá oprávnění k modelu nebo API)"
+msgstr ""
+
+#: modules/plan-ai/src/openai.rs
+msgid "OpenAI hlásí limit požadavků nebo došel kredit"
+msgstr ""
+
+#: modules/plan-ai/src/openai.rs
+msgid "OpenAI není dostupné (síť)"
+msgstr ""
+
+#: modules/plan-ai/src/openai.rs
+msgid "OpenAI vrátilo neplatnou odpověď"
+msgstr ""
+
+#: modules/plan-ai/src/openai.rs
+msgid "odpověď AI bez zprávy"
+msgstr ""
+
+#: modules/plan-ai/src/openai.rs
+msgid "odpověď AI bez obsahu"
+msgstr ""
+
+#: modules/plan-ai/src/openai.rs
+msgid "odpověď AI neodpovídá schématu"
+msgstr ""
+
+#: modules/plan-ai/src/openai.rs
+msgid "AI trénink jednoznačně nepřevedla"
+msgstr ""
+
+#: modules/plan-ai/src/openai.rs
+msgid "AI nevrátila název nebo kroky"
+msgstr ""
+
+#: modules/plan-ai/src/openai.rs
+msgid "opakování bez kroků"
+msgstr ""
+
+#: modules/plan-ai/src/openai.rs
+msgid "model {model} není pro tento klíč dostupný"
+msgstr ""
+
+#: modules/plan-ai/src/openai.rs
+msgid "OpenAI je dočasně nedostupné (HTTP {c})"
+msgstr ""
+
+#: modules/plan-ai/src/openai.rs
+msgid "OpenAI vrátilo HTTP {c}"
+msgstr ""
+
+#: modules/plan-ai/src/openai.rs
+msgid "AI převod odmítla: {r}"
+msgstr ""
+
+#: modules/plan-ai/src/openai.rs
+msgid "neplatné tempo {v}"
+msgstr ""
+
+#: modules/plan-ai/src/openai.rs
+msgid "neznámý typ kroku {k}"
+msgstr ""
+
+#: modules/plan-ai/src/openai.rs
+msgid "neznámá délka kroku {e}"
+msgstr ""
+
+#: modules/plan-ai/src/openai.rs
+msgid "neplatný počet opakování: {n}"
+msgstr ""
+
+#: modules/plan-ai/src/openai.rs
+msgid "tempo {t} z plánu není cílem žádného kroku"
+msgstr ""
+
 #: modules/plan-parser/src/lib.rs
 msgid "Převod plánu"
 msgstr ""
@@ -2995,6 +4191,214 @@ msgstr ""
 
 #: modules/plan-parser/src/lib.rs
 msgid "Převod plánu na tréninky"
+msgstr ""
+
+#: modules/plan-parser/src/lib.rs
+msgid "převedeno {ok}, ke kontrole {review}"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "chůze"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "chůze/klus"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "volně"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "chybí pauza ve složeném opakování"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "neplatný počet opakování"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "zrychlení dle pocitu"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "po sérii"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "chůze po sérii"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "prázdný střídavý běh"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "chybí volný úsek na konec"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "klus mezi úseky"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "Z2 volný běh, volitelný, délka 10 km doplněna"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "Z2 volný běh, délka 10 km doplněna"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "stupňovaně"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "Rozcvičení"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "protažení"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "prázdný plán"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "plán nabízí víc možností (lomítko)"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "pauza po sérii"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "v plánu není žádný běh"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "pauza po {len} m, ale takový úsek v opakování není"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "neplatný počet opakování: {reps}"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "tempo bez čísla: «{zapis}»"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "neznámá pauza «{zapis}»"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "{what} {reps}× složené"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "složený úsek: «{seg}»"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "tempo bez čísla: «{seg}»"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "chybí pauza nebo meziklus: «{seg}»"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "neplatný počet sérií: {sets}"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "neznámá pauza po sérii: «{what}»"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "po sérii {od}-{do_} min"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "nerozumím úseku «{part}»"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "nevím, jestli je úsek volně nebo v tempu: «{part}»"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "neplatný počet střídání: {n}"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "úseky se do {total_label} nevejdou s klusem mezi nimi"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "Z2 rozklus, klus dopočten do {total_label}"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "Z2 výklus, dopočteno do {total_label}"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "chybí délka běhu: «{seg}»"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "celková délka v minutách s úseky uvnitř: «{seg}»"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "nerozumím části «{inner}»"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "chybí meziklus: «{inner}»"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "nerozumím části «{leftover}» v «{seg}»"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "neznámá pauza «{seg}»"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "pauza «{seg}» bez složeného opakování"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "nejde převést automaticky: «{seg}»"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "neplatný počet rovinek: {n}"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "nerozumím části «{seg}»"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "tempo {tempo} z plánu není cílem žádného kroku"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "vzdálenost mimo rozsah: {m} m"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "čas mimo rozsah: {t} s"
+msgstr ""
+
+#: modules/plan-parser/src/parse.rs
+msgid "nejde převést automaticky: «{zapis}»"
 msgstr ""
 
 #: modules/progress/src/lib.rs
@@ -3013,12 +4417,48 @@ msgstr ""
 msgid "maraton"
 msgstr ""
 
+#: modules/progress/src/lib.rs
+msgid "beze změny za 3 měsíce"
+msgstr ""
+
+#: modules/progress/src/lib.rs
+msgid "z posledních běhů"
+msgstr ""
+
+#: modules/progress/src/lib.rs
+msgid "+{d} za 3 měsíce"
+msgstr ""
+
+#: modules/progress/src/lib.rs
+msgid "{d} za 3 měsíce"
+msgstr ""
+
+#: modules/progress/src/lib.rs
+msgid "{note} · půlmaraton {cas}"
+msgstr ""
+
 #: modules/race-prep/src/lib.rs
 msgid "Odpočet do závodů, cílové tempo z cílového času, objem a dlouhé běhy před závodem a výsledek proti cíli."
 msgstr ""
 
 #: modules/race-prep/src/lib.rs
 msgid "Příprava"
+msgstr ""
+
+#: modules/race-prep/src/lib.rs
+msgid "zítra"
+msgstr ""
+
+#: modules/race-prep/src/lib.rs
+msgid "za {days} dní"
+msgstr ""
+
+#: modules/race-prep/src/lib.rs
+msgid "za {days} dní ({w} týdny)"
+msgstr ""
+
+#: modules/race-prep/src/lib.rs
+msgid "za {days} dní ({w} týdnů)"
 msgstr ""
 
 #: modules/readiness/src/lib.rs
@@ -3039,6 +4479,18 @@ msgstr ""
 
 #: modules/readiness/src/lib.rs
 msgid "vysoká – riziko přetížení"
+msgstr ""
+
+#: modules/readiness/src/lib.rs
+msgid "Regenerace zaostává a zátěž roste rychle: zvaž lehčí den nebo volno a domluv se s trenérkou."
+msgstr ""
+
+#: modules/readiness/src/lib.rs
+msgid "Regenerace zaostává (HRV nebo klidový tep): dnešní trénink spíš lehčeji."
+msgstr ""
+
+#: modules/readiness/src/lib.rs
+msgid "Zátěž roste rychle; regenerace zatím drží, hlídej spánek a lehké dny."
 msgstr ""
 
 #: modules/readiness/src/lib.rs
@@ -3063,6 +4515,18 @@ msgstr ""
 
 #: modules/sheet/src/lib.rs
 msgid "Tabulka"
+msgstr ""
+
+#: modules/sheet/src/lib.rs
+msgid "žádné listy (sheets ani valueRanges)"
+msgstr ""
+
+#: modules/sheet/src/lib.rs
+msgid "Skutečnost: {skutecnost}"
+msgstr ""
+
+#: modules/sheet/src/lib.rs
+msgid "tělo musí být JSON {sheets} nebo {valueRanges}: {e}"
 msgstr ""
 
 #: src/routes/Zavody.svelte

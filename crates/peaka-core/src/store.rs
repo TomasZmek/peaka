@@ -140,7 +140,7 @@ impl Store {
         let df = conform(&ACTIVITY_STREAMS, df)?;
         let ok = df.column("activity_id")?.str()?.into_iter().all(|v| v == Some(activity_id));
         if !ok {
-            bail!("časová řada patří jiné aktivitě");
+            bail!(crate::tr!("časová řada patří jiné aktivitě"));
         }
         let path = self.stream_path(activity_id);
         std::fs::create_dir_all(path.parent().unwrap())?;

@@ -28,9 +28,9 @@ pub fn max_hr(rt: &Runtime) -> (f64, &'static str) {
         .map(|df| col_f64(&df, "max_hr").into_iter().flatten().filter(|v| *v < 230.0).fold(0.0, f64::max))
         .unwrap_or(0.0);
     if measured > 100.0 {
-        (measured, "nejvyšší naměřený")
+        (measured, crate::tr!("nejvyšší naměřený"))
     } else {
-        (190.0, "výchozí odhad")
+        (190.0, crate::tr!("výchozí odhad"))
     }
 }
 

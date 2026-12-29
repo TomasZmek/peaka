@@ -53,7 +53,7 @@
       <span class="muted small">{t('akutní {akutni} · chronická {chronicka} TRIMP/den', { akutni: num(d.acute), chronicka: num(d.chronic) })}</span>
     </div>
     <div class="card side">
-      {#if d.advice}<p class="advice">{d.advice}</p>{:else}<p class="okmsg">{t('Regenerace drží krok se zátěží.')}</p>{/if}
+      {#if d.advice}<p class="advice">{ts(d.advice)}</p>{:else}<p class="okmsg">{t('Regenerace drží krok se zátěží.')}</p>{/if}
       {#each [[t('Dnes v plánu'), d.plan_today], [t('Zítra v plánu'), d.plan_tomorrow]] as [l, p] (l)}
         <div class="plan">
           <span class="label">{l}</span>
@@ -90,7 +90,7 @@
   </section>
 
   <p class="muted small foot">
-    {t('Zátěž je TRIMP z průměrného tepu (klidový {klidovy}, maximální {maximalni} – {zdroj}, každá aktivita s maximem platným v její den;', { klidovy: num(d.rest_hr), maximalni: num(d.max_hr), zdroj: d.max_hr_source })}
+    {t('Zátěž je TRIMP z průměrného tepu (klidový {klidovy}, maximální {maximalni} – {zdroj}, každá aktivita s maximem platným v její den;', { klidovy: num(d.rest_hr), maximalni: num(d.max_hr), zdroj: ts(d.max_hr_source) })}
     <a href="/app/zony" onclick={link}>{t('Zóny')}</a>). {t('Aktivita bez tepu se počítá jako lehká.')}
     {t('Je to orientační ukazatel, ne lékařská rada.')}
   </p>

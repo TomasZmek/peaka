@@ -50,12 +50,12 @@ fn hr_from_note(note: &str, zones: &[Zone]) -> Result<(Option<Value>, String, Op
         .find_map(|w| w.strip_prefix('Z').and_then(|n| n.parse::<usize>().ok()).filter(|n| (1..=5).contains(n)));
     let (target, label) = if let Some(bpm) = limit {
         let Some(z) = zones.iter().find(|z| (bpm as f64) >= z.low && (bpm as f64) <= z.high) else {
-            bail!("limit tepu {bpm} je mimo zóny");
+            bail!(peaka_core::trf!("limit tepu {bpm} je mimo zóny"));
         };
         if (bpm as f64 - z.high).abs() < 0.5 {
             (Some(json!({"zone": z.n})), format!("Z{}", z.n))
         } else {
-            (Some(json!({"low": z.low, "high": bpm})), format!("{}-{bpm} tepů", z.low))
+            (Some(json!({"low": z.low, "high": bpm})), peaka_core::trf!("{low}-{bpm} tepů", low = z.low))
         }
     } else if let Some(n) = named {
         (Some(json!({"zone": n})), format!("Z{n}"))
@@ -108,7 +108,7 @@ impl Builder<'_> {
             End::Lap => (1, "lap.button"),
             End::Time => (2, "time"),
             End::Distance => (3, "distance"),
-            End::Iterations => bail!("opakování uvnitř opakování"),
+            End::Iterations => bail!(peaka_core::tr!("opakování uvnitř opakování")),
         };
         self.order += 1;
         let (hr, note, _) = hr_from_note(s.note.as_deref().unwrap_or(""), self.zones)?;
@@ -126,7 +126,7 @@ impl Builder<'_> {
             End::Distance => {
                 let m = s.meters.unwrap_or(0.0);
                 if !(50.0..=60000.0).contains(&m) {
-                    bail!("vzdálenost mimo rozsah: {m}");
+                    bail!(peaka_core::trf!("vzdálenost mimo rozsah: {m}"));
                 }
                 v["endConditionValue"] = json!(m);
                 v["preferredEndConditionUnit"] =
@@ -136,7 +136,7 @@ impl Builder<'_> {
             End::Time => {
                 let t = s.seconds.unwrap_or(0.0);
                 if !(5.0..=14400.0).contains(&t) {
-                    bail!("čas mimo rozsah: {t}");
+                    bail!(peaka_core::trf!("čas mimo rozsah: {t}"));
                 }
                 v["endConditionValue"] = json!(t);
             }
@@ -170,7 +170,7 @@ impl Builder<'_> {
 /// JSON tréninku pro most (`POST /workouts`) z převedeného tréninku. Popis doplní `decide`.
 pub fn garmin_workout(w: &Workout, zones: &[Zone]) -> Result<Value> {
     if w.steps.is_empty() {
-        bail!("trénink bez kroků");
+        bail!(peaka_core::tr!("trénink bez kroků"));
     }
     let mut b = Builder { zones, order: 0, group: 0, total: 0.0 };
     let mut steps = vec![];
@@ -181,7 +181,7 @@ pub fn garmin_workout(w: &Workout, zones: &[Zone]) -> Result<Value> {
         }
         let n = s.repeats.unwrap_or(0);
         if !(1..=50).contains(&n) || s.steps.is_empty() {
-            bail!("neplatné opakování");
+            bail!(peaka_core::tr!("neplatné opakování"));
         }
         b.group += 1;
         b.order += 1;
@@ -197,7 +197,7 @@ pub fn garmin_workout(w: &Workout, zones: &[Zone]) -> Result<Value> {
         }));
     }
     if b.total > 60000.0 {
-        bail!("celková vzdálenost přesahuje 60 km");
+        bail!(peaka_core::tr!("celková vzdálenost přesahuje 60 km"));
     }
     let run = json!({"sportTypeId": 1, "sportTypeKey": "running", "displayOrder": 1});
     Ok(json!({
@@ -300,7 +300,7 @@ pub fn decide(plans: &[Ready], cal: &[CalEntry]) -> Vec<Action> {
             let key = hash(&p.plan_id);
             let own: Vec<&CalEntry> = cal.iter().filter(|e| parse_marker(&e.description).is_some_and(|m| m.0 == key)).collect();
             if own.len() > 1 {
-                return Action::Skip(format!("v Garminu je víc tréninků pro {}, zkontroluj kalendář", p.date));
+                return Action::Skip(peaka_core::trf!("v Garminu je víc tréninků pro {datum}, zkontroluj kalendář", datum = p.date));
             }
             let found = match own.first() {
                 Some(e) => Some((*e, parse_marker(&e.description).unwrap())),
@@ -318,7 +318,7 @@ pub fn decide(plans: &[Ready], cal: &[CalEntry]) -> Vec<Action> {
                         })
                         .collect();
                     if cands.len() > 1 {
-                        return Action::Skip(format!("v Garminu je víc tréninků {} a nejde poznat, který je z plánu", p.date));
+                        return Action::Skip(peaka_core::trf!("v Garminu je víc tréninků {datum} a nejde poznat, který je z plánu", datum = p.date));
                     }
                     cands.first().map(|e| (*e, (key.clone(), String::new(), p.date.clone())))
                 }
@@ -326,7 +326,7 @@ pub fn decide(plans: &[Ready], cal: &[CalEntry]) -> Vec<Action> {
             let Some((e, (_, h, d))) = found else { return Action::Create { date: p.date.clone() } };
             used.insert(e.schedule_id);
             if h == p.hash && d == p.date {
-                return Action::Skip("beze změny".into());
+                return Action::Skip(peaka_core::tr!("beze změny").into());
             }
             Action::Update { workout_id: e.workout_id, schedule_id: e.schedule_id, move_to: (d != p.date && e.date != p.date).then(|| p.date.clone()) }
         })

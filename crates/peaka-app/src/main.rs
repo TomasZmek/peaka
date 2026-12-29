@@ -146,7 +146,7 @@ fn admin(args: &[String]) -> Result<()> {
             }
             Ok(())
         }
-        _ => anyhow::bail!("použití: peaka admin reset-password <jméno> | disable-2fa <jméno> | users"),
+        _ => anyhow::bail!(peaka_core::tr!("použití: peaka admin reset-password <jméno> | disable-2fa <jméno> | users")),
     }
 }
 

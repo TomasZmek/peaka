@@ -56,7 +56,7 @@ pub fn parse_num(s: &str, what: &str, min: f64, max: f64) -> Result<Option<f64>>
     if s.is_empty() {
         return Ok(None);
     }
-    let v: f64 = s.parse().map_err(|_| anyhow!("{what}: neplatné číslo"))?;
+    let v: f64 = s.parse().map_err(|_| anyhow!(crate::trf!("{what}: neplatné číslo")))?;
     if !(min..=max).contains(&v) {
         bail!("{what}: mimo rozsah {min}–{max}");
     }
@@ -86,7 +86,7 @@ pub fn parse_duration(s: &str) -> Result<Option<f64>> {
 fn text(f: &F, k: &str, max: usize) -> Result<String> {
     let v = f.get(k).map(|s| s.trim()).unwrap_or("").to_string();
     if v.chars().count() > max {
-        bail!("text je delší než {max} znaků");
+        bail!(crate::trf!("text je delší než {max} znaků"));
     }
     Ok(v)
 }
@@ -110,9 +110,9 @@ pub(crate) fn find(rt: &Runtime, table: &Table, id: &str) -> Result<Option<DataF
 
 /// Smaže ručně zapsaný záznam; záznam z jiného zdroje smazat nejde (přepsal by ho další import).
 pub(crate) fn delete_manual(rt: &Runtime, table: &Table, id: &str) -> Result<()> {
-    let row = find(rt, table, id)?.ok_or_else(|| anyhow!("záznam neexistuje"))?;
+    let row = find(rt, table, id)?.ok_or_else(|| anyhow!(crate::tr!("záznam neexistuje")))?;
     if col_str(&row, "source").first().map(String::as_str) != Some(SOURCE_MANUAL) {
-        bail!("smazat jde jen ručně zapsaný záznam");
+        bail!(crate::tr!("smazat jde jen ručně zapsaný záznam"));
     }
     rt.store.delete_ids(table, &[id.to_string()])?;
     Ok(())
@@ -122,16 +122,16 @@ pub fn activity_row(f: &F) -> Result<DataFrame> {
     let d = parse_date(fv(f, "date"))?;
     let time = match fv(f, "time").trim() {
         "" => NaiveTime::from_hms_opt(12, 0, 0).unwrap(),
-        t => NaiveTime::parse_from_str(t, "%H:%M").map_err(|_| anyhow!("čas ve tvaru HH:MM"))?,
+        t => NaiveTime::parse_from_str(t, "%H:%M").map_err(|_| anyhow!(crate::tr!("čas ve tvaru HH:MM")))?,
     };
     let typ = fv(f, "type");
     if !ACTIVITY_TYPES.iter().any(|(k, _)| *k == typ) {
-        bail!("neznámý typ aktivity");
+        bail!(crate::tr!("neznámý typ aktivity"));
     }
-    let dist = parse_num(fv(f, "distance_km"), "vzdálenost", 0.0, 1000.0)?.map(|km| km * 1000.0);
+    let dist = parse_num(fv(f, "distance_km"), crate::tr!("vzdálenost"), 0.0, 1000.0)?.map(|km| km * 1000.0);
     let dur = parse_duration(fv(f, "duration"))?;
     if dist.is_none() && dur.is_none() {
-        bail!("vyplň aspoň vzdálenost nebo dobu");
+        bail!(crate::tr!("vyplň aspoň vzdálenost nebo dobu"));
     }
     let speed = match (dist, dur) {
         (Some(m), Some(s)) if m > 0.0 => Some(m / s),
@@ -148,9 +148,9 @@ pub fn activity_row(f: &F) -> Result<DataFrame> {
         "start" => [format!("{d} {}", time.format("%H:%M:%S"))], "date" => [d.to_string()],
         "week" => [format!("{}-W{:02}", w.year(), w.week())], "month" => [format!("{}-{:02}", d.year(), d.month())],
         "name" => [name], "type" => [typ.to_string()], "distance_m" => [dist], "duration_s" => [dur],
-        "avg_hr" => [parse_num(fv(f, "avg_hr"), "průměrný tep", 30.0, 250.0)?],
-        "max_hr" => [parse_num(fv(f, "max_hr"), "maximální tep", 30.0, 250.0)?],
-        "elevation_m" => [parse_num(fv(f, "elevation_m"), "převýšení", 0.0, 20000.0)?],
+        "avg_hr" => [parse_num(fv(f, "avg_hr"), crate::tr!("průměrný tep"), 30.0, 250.0)?],
+        "max_hr" => [parse_num(fv(f, "max_hr"), crate::tr!("maximální tep"), 30.0, 250.0)?],
+        "elevation_m" => [parse_num(fv(f, "elevation_m"), crate::tr!("převýšení"), 0.0, 20000.0)?],
         "kcal" => [parse_num(fv(f, "kcal"), "kcal", 0.0, 20000.0)?],
         "avg_speed" => [speed]
     )?)
@@ -162,7 +162,7 @@ fn plan_status(f: &F) -> Result<String> {
         return Ok("planned".into());
     }
     if !PLAN_STATUS.iter().any(|(k, _)| *k == s) {
-        bail!("neznámý stav");
+        bail!(crate::tr!("neznámý stav"));
     }
     Ok(s.into())
 }
@@ -171,7 +171,7 @@ pub fn plan_row(f: &F) -> Result<DataFrame> {
     let d = parse_date(fv(f, "date"))?;
     let txt = text(f, "text", 2000)?;
     if txt.is_empty() {
-        bail!("vyplň text tréninku");
+        bail!(crate::tr!("vyplň text tréninku"));
     }
     let (id, ext) = new_id();
     Ok(df!(
@@ -186,13 +186,13 @@ pub fn race_row(f: &F) -> Result<DataFrame> {
     let d = parse_date(fv(f, "date"))?;
     let name = text(f, "name", 120)?;
     if name.is_empty() {
-        bail!("vyplň název závodu");
+        bail!(crate::tr!("vyplň název závodu"));
     }
     let (id, ext) = new_id();
     Ok(df!(
         "id" => [id], "athlete_id" => [DEFAULT_ATHLETE], "source" => [SOURCE_MANUAL], "external_id" => [ext],
         "date" => [d.to_string()], "name" => [name],
-        "distance_m" => [parse_num(fv(f, "distance_km"), "vzdálenost", 0.0, 1000.0)?.map(|km| km * 1000.0)],
+        "distance_m" => [parse_num(fv(f, "distance_km"), crate::tr!("vzdálenost"), 0.0, 1000.0)?.map(|km| km * 1000.0)],
         "goal_time_s" => [parse_duration(fv(f, "goal_time"))?], "note" => [opt(text(f, "note", 2000)?)]
     )?)
 }
@@ -209,7 +209,7 @@ pub fn plan_update_row(old: &DataFrame, f: &F) -> Result<DataFrame> {
         set_str("date", Some(parse_date(fv(f, "date"))?.to_string()))?;
         let txt = text(f, "text", 2000)?;
         if txt.is_empty() {
-            bail!("vyplň text tréninku");
+            bail!(crate::tr!("vyplň text tréninku"));
         }
         set_str("text", Some(txt))?;
     }

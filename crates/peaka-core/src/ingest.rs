@@ -47,10 +47,10 @@ pub fn check_source(source: &str, module_ids: &[&str]) -> Result<()> {
         && source.len() <= 40
         && source.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-');
     if !ok {
-        bail!("source: 1–40 znaků a-z, 0-9, -");
+        bail!(crate::tr!("source: 1–40 znaků a-z, 0-9, -"));
     }
     if source == SOURCE_MANUAL || module_ids.contains(&source) {
-        bail!("source {source} patří jádru nebo modulu, zvol vlastní (např. n8n-sheet)");
+        bail!(crate::trf!("source {source} patří jádru nebo modulu, zvol vlastní (např. n8n-sheet)"));
     }
     Ok(())
 }
@@ -58,10 +58,10 @@ pub fn check_source(source: &str, module_ids: &[&str]) -> Result<()> {
 /// Převede řádky JSON na DataFrame podle schématu tabulky.
 pub fn rows_df(t: &Table, source: &str, rows: &[Map<String, Value>]) -> Result<DataFrame> {
     if rows.is_empty() {
-        bail!("rows je prázdné");
+        bail!(crate::tr!("rows je prázdné"));
     }
     if rows.len() > MAX_ROWS {
-        bail!("nejvýš {MAX_ROWS} řádků v jednom požadavku");
+        bail!(crate::trf!("nejvýš {MAX_ROWS} řádků v jednom požadavku"));
     }
     let has = |c: &str| t.column(c).is_some();
     let mut cols = vec![];
@@ -72,7 +72,7 @@ pub fn rows_df(t: &Table, source: &str, rows: &[Map<String, Value>]) -> Result<D
                 "athlete_id" => json!(DEFAULT_ATHLETE),
                 "source" => json!(source),
                 "id" if has("external_id") => {
-                    let ext = r.get("external_id").and_then(value_text).ok_or_else(|| anyhow!("řádek {i}: chybí external_id"))?;
+                    let ext = r.get("external_id").and_then(value_text).ok_or_else(|| anyhow!(crate::trf!("řádek {i}: chybí external_id")))?;
                     json!(record_id(source, &ext))
                 }
                 name => r.get(name).cloned().unwrap_or(Value::Null),
@@ -84,19 +84,19 @@ pub fn rows_df(t: &Table, source: &str, rows: &[Map<String, Value>]) -> Result<D
     for (i, r) in rows.iter().enumerate() {
         for k in r.keys() {
             if !has(k) || matches!(k.as_str(), "athlete_id" | "source") || (k == "id" && has("external_id")) {
-                bail!("řádek {i}: sloupec {k} nejde zapsat do {}", t.name);
+                bail!(crate::trf!("řádek {i}: sloupec {k} nejde zapsat do {tabulka}", tabulka = t.name));
             }
         }
     }
     let df = DataFrame::new(cols)?;
     for k in t.key {
         if df.column(k)?.null_count() > 0 {
-            bail!("klíčový sloupec {k} musí být vyplněný ve všech řádcích");
+            bail!(crate::trf!("klíčový sloupec {k} musí být vyplněný ve všech řádcích"));
         }
     }
     let keys: Vec<String> = t.key.iter().map(|k| k.to_string()).collect();
     if df.select(keys.clone())?.is_duplicated()?.any() {
-        bail!("duplicitní klíč ({}) v jednom požadavku", keys.join(", "));
+        bail!(crate::trf!("duplicitní klíč ({klic}) v jednom požadavku", klic = keys.join(", ")));
     }
     Ok(df)
 }
@@ -110,7 +110,7 @@ fn value_text(v: &Value) -> Option<String> {
 }
 
 fn series(name: &str, kind: Kind, vals: &[Value]) -> Result<Series> {
-    let bad = |i: usize, what: &str| anyhow!("řádek {i}: {name} musí být {what}");
+    let bad = |i: usize, what: &str| anyhow!(crate::trf!("řádek {i}: {name} musí být {what}"));
     Ok(match kind {
         Kind::Text => {
             let mut v: Vec<Option<String>> = Vec::with_capacity(vals.len());
@@ -119,7 +119,7 @@ fn series(name: &str, kind: Kind, vals: &[Value]) -> Result<Series> {
                     Value::Null => None,
                     Value::String(s) if s.chars().count() <= 10_000 => Some(s.clone()),
                     Value::Number(n) => Some(n.to_string()),
-                    _ => return Err(bad(i, "text (do 10 000 znaků)")),
+                    _ => return Err(bad(i, crate::tr!("text (do 10 000 znaků)"))),
                 });
             }
             Series::new(name.into(), v)
@@ -129,8 +129,8 @@ fn series(name: &str, kind: Kind, vals: &[Value]) -> Result<Series> {
             for (i, x) in vals.iter().enumerate() {
                 v.push(match x {
                     Value::Null => None,
-                    Value::Number(n) => Some(n.as_i64().ok_or_else(|| bad(i, "celé číslo"))?),
-                    _ => return Err(bad(i, "celé číslo")),
+                    Value::Number(n) => Some(n.as_i64().ok_or_else(|| bad(i, crate::tr!("celé číslo")))?),
+                    _ => return Err(bad(i, crate::tr!("celé číslo"))),
                 });
             }
             Series::new(name.into(), v)
@@ -140,8 +140,8 @@ fn series(name: &str, kind: Kind, vals: &[Value]) -> Result<Series> {
             for (i, x) in vals.iter().enumerate() {
                 v.push(match x {
                     Value::Null => None,
-                    Value::Number(n) => Some(n.as_f64().filter(|f| f.is_finite()).ok_or_else(|| bad(i, "číslo"))?),
-                    _ => return Err(bad(i, "číslo")),
+                    Value::Number(n) => Some(n.as_f64().filter(|f| f.is_finite()).ok_or_else(|| bad(i, crate::tr!("číslo")))?),
+                    _ => return Err(bad(i, crate::tr!("číslo"))),
                 });
             }
             Series::new(name.into(), v)
@@ -154,10 +154,10 @@ fn err(status: StatusCode, msg: impl std::fmt::Display) -> Response {
 }
 
 async fn ingest(State(rt): State<Arc<Runtime>>, UrlPath(name): UrlPath<String>, body: Result<Json<Body>, axum::extract::rejection::JsonRejection>) -> Response {
-    let Some(t) = table(&name) else { return err(StatusCode::NOT_FOUND, format!("neznámá tabulka {name}")) };
+    let Some(t) = table(&name) else { return err(StatusCode::NOT_FOUND, crate::trf!("neznámá tabulka {name}")) };
     let Json(body) = match body {
         Ok(b) => b,
-        Err(e) => return err(StatusCode::BAD_REQUEST, format!("tělo musí být JSON {{source, rows}}: {e}")),
+        Err(e) => return err(StatusCode::BAD_REQUEST, crate::trf!("tělo musí být JSON {{source, rows}}: {e}")),
     };
     let ids: Vec<&str> = rt.modules().iter().map(|m| m.manifest().id).collect();
     if let Err(e) = check_source(&body.source, &ids) {

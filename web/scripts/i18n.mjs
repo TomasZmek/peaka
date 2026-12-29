@@ -67,6 +67,9 @@ const CALL_RE = /(?<![\w$.])(tcn|tc|tn|t)\(/g;
 /** tr!("…") nebo tr!("kontext", "…") v Rustu; řetězec bez escape mimo \" a \\. */
 const TR_RE = /(?<![\w])tr!\(\s*"((?:[^"\\]|\\.)*)"\s*(?:,\s*"((?:[^"\\]|\\.)*)"\s*)?\)/g;
 const TR_ANY = /(?<![\w])tr!\(/g;
+/** trf!("šablona {jméno}", …): zpráva s hodnotami; formát {v:.1} se v katalogu zkrátí na {v}. */
+const TRF_RE = /(?<![\w])trf!\(\s*"((?:[^"\\]|\\.)*)"\s*[,)]/g;
+const TRF_ANY = /(?<![\w])trf!\(/g;
 const unescapeRs = (s) => s.replace(/\\(.)/g, (_, c) => (c === 'n' ? '\n' : c));
 
 export function extract() {
@@ -113,7 +116,7 @@ export function extract() {
     }
     for (const file of files(dir, /\.rs$/)) {
       const raw = readFileSync(file, 'utf8');
-      if (!raw.includes('tr!(')) continue;
+      if (!raw.includes('tr!(') && !raw.includes('trf!(')) continue;
       // komentáře (i dokumentační) se nečtou: řádky začínající // vyprázdnit, čísla řádků zůstanou
       const src = raw.replace(/^[ \t]*\/\/.*$/gm, '');
       const ref = relative(join(root, '..'), file);
@@ -123,10 +126,20 @@ export function extract() {
         const [a, b] = [unescapeRs(m[1]), m[2] === undefined ? undefined : unescapeRs(m[2])];
         add(b === undefined ? { id: a } : { ctx: a, id: b }, ref);
       }
-      for (const m of src.matchAll(TR_ANY)) {
-        if (ok.has(m.index)) continue;
+      for (const m of src.matchAll(TRF_RE)) {
+        ok.add(m.index);
         const line = src.slice(0, m.index).split('\n').length;
-        errors.push(`${ref}:${line}: tr!() potřebuje pevný text v uvozovkách`);
+        const raw = unescapeRs(m[1]);
+        if (/\{\d*(:[^}]*)?\}/.test(raw.replace(/\{\{|\}\}/g, ''))) errors.push(`${ref}:${line}: trf!() potřebuje pojmenované parametry {jméno}`);
+        else if (/\}\{/.test(raw)) errors.push(`${ref}:${line}: trf!(): dva parametry hned za sebou nejdou rozlišit`);
+        else add({ id: raw.replace(/\{(\w+):[^}]*\}/g, '{$1}').replace(/\{\{/g, '{').replace(/\}\}/g, '}') }, ref);
+      }
+      for (const re of [TR_ANY, TRF_ANY]) {
+        for (const m of src.matchAll(re)) {
+          if (ok.has(m.index)) continue;
+          const line = src.slice(0, m.index).split('\n').length;
+          errors.push(`${ref}:${line}: tr!() / trf!() potřebuje pevný text v uvozovkách`);
+        }
       }
     }
   }

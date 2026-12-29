@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { locale, t, tn } from '../lib/i18n.svelte';
+  import { locale, t, tn, ts } from '../lib/i18n.svelte';
   import { get, post, del, upload } from '../lib/api';
   import { num, clock } from '../lib/format';
   import type { Zones, ZoneSet, LactateStep } from '../lib/types';
@@ -133,7 +133,7 @@
 {:else}
   <section class="card">
     <h2>{t('Platí dnes')}</h2>
-    <p class="muted small">{data.current.source}</p>
+    <p class="muted small">{ts(data.current.source)}</p>
     <ul class="zl">
       {#each data.current.bounds as [lo, hi], i (i)}
         <li style:--c={colors[i]}>
@@ -178,7 +178,7 @@
       {#if fromImport}
         <div class="notice msg-ok" role="status">
           {extra.steps.length ? tn('Načteno z PDF, {n} krok testu.', 'Načteno z PDF, {n} kroky testu.', extra.steps.length) : t('Načteno z PDF.')} {t('Zkontroluj hodnoty a ulož.')}
-          {#each warnings as w (w)}<br />⚠ {w}{/each}
+          {#each warnings as w (w)}<br />⚠ {ts(w)}{/each}
         </div>
       {/if}
       <form onsubmit={save}>

@@ -150,7 +150,7 @@ pub fn nav(rt: &Runtime) -> Vec<NavItem> {
 
 async fn me() -> Response {
     let Some(u) = auth::current() else {
-        return (StatusCode::UNAUTHORIZED, "nepřihlášeno").into_response();
+        return (StatusCode::UNAUTHORIZED, crate::tr!("nepřihlášeno")).into_response();
     };
     let can = Can { sync: u.allows("jobs:run"), users: u.allows("users:manage"), tokens: u.allows("tokens:manage") };
     Json(Me { name: u.name.clone(), role: u.role.label().to_string(), csrf: u.csrf.clone(), can, athlete: u.athlete, lang: u.lang.clone() }).into_response()
@@ -266,7 +266,7 @@ async fn file(dir: &Path, rel: &str) -> Response {
             r
         }
         Err(_) if rel == "index.html" => {
-            (StatusCode::SERVICE_UNAVAILABLE, "webová aplikace není sestavená (adresář PEAKA_WEB)").into_response()
+            (StatusCode::SERVICE_UNAVAILABLE, crate::tr!("webová aplikace není sestavená (adresář PEAKA_WEB)")).into_response()
         }
         Err(_) => StatusCode::NOT_FOUND.into_response(),
     }

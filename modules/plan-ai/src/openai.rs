@@ -110,12 +110,12 @@ impl std::fmt::Display for CallError {
 
 fn status_error(code: u16, model: &str) -> CallError {
     let (message, transient) = match code {
-        401 => ("OpenAI klíč odmítl (neplatný nebo zrušený klíč)".to_string(), false),
-        403 => ("OpenAI odmítl přístup (klíč nemá oprávnění k modelu nebo API)".to_string(), false),
-        404 => (format!("model {model} není pro tento klíč dostupný"), false),
-        429 => ("OpenAI hlásí limit požadavků nebo došel kredit".to_string(), true),
-        c if c >= 500 => (format!("OpenAI je dočasně nedostupné (HTTP {c})"), true),
-        c => (format!("OpenAI vrátilo HTTP {c}"), false),
+        401 => (peaka_core::tr!("OpenAI klíč odmítl (neplatný nebo zrušený klíč)").to_string(), false),
+        403 => (peaka_core::tr!("OpenAI odmítl přístup (klíč nemá oprávnění k modelu nebo API)").to_string(), false),
+        404 => (peaka_core::trf!("model {model} není pro tento klíč dostupný"), false),
+        429 => (peaka_core::tr!("OpenAI hlásí limit požadavků nebo došel kredit").to_string(), true),
+        c if c >= 500 => (peaka_core::trf!("OpenAI je dočasně nedostupné (HTTP {c})"), true),
+        c => (peaka_core::trf!("OpenAI vrátilo HTTP {c}"), false),
     };
     CallError { message, transient }
 }
@@ -127,7 +127,7 @@ pub fn client() -> reqwest::Client {
 /// Ověří klíč: model musí být pro klíč dostupný (`GET /models/{model}`, nic se neplatí).
 pub async fn verify(http: &reqwest::Client, base: &str, key: &str, model: &str) -> Result<(), CallError> {
     let url = format!("{}/models/{}", base.trim_end_matches('/'), model);
-    let r = http.get(url).bearer_auth(key).send().await.map_err(|_| CallError { message: "OpenAI není dostupné (síť)".into(), transient: true })?;
+    let r = http.get(url).bearer_auth(key).send().await.map_err(|_| CallError { message: peaka_core::tr!("OpenAI není dostupné (síť)").into(), transient: true })?;
     if r.status().is_success() {
         Ok(())
     } else {
@@ -138,30 +138,30 @@ pub async fn verify(http: &reqwest::Client, base: &str, key: &str, model: &str) 
 /// Převede jeden text plánu. Chyby nikdy neobsahují klíč ani tělo požadavku.
 pub async fn convert(http: &reqwest::Client, base: &str, key: &str, model: &str, text: &str) -> Result<AiOut, CallError> {
     let url = format!("{}/chat/completions", base.trim_end_matches('/'));
-    let net = |_| CallError { message: "OpenAI není dostupné (síť)".into(), transient: true };
+    let net = |_| CallError { message: peaka_core::tr!("OpenAI není dostupné (síť)").into(), transient: true };
     let r = http.post(url).bearer_auth(key).json(&request_body(model, text)).send().await.map_err(net)?;
     if !r.status().is_success() {
         return Err(status_error(r.status().as_u16(), model));
     }
-    let v: Value = r.json().await.map_err(|_| CallError { message: "OpenAI vrátilo neplatnou odpověď".into(), transient: true })?;
+    let v: Value = r.json().await.map_err(|_| CallError { message: peaka_core::tr!("OpenAI vrátilo neplatnou odpověď").into(), transient: true })?;
     parse_response(&v).map_err(|e| CallError { message: e.to_string(), transient: false })
 }
 
 /// Obsah zprávy z odpovědi Chat Completions.
 pub fn parse_response(v: &Value) -> Result<AiOut> {
-    let msg = v.pointer("/choices/0/message").context("odpověď AI bez zprávy")?;
+    let msg = v.pointer("/choices/0/message").context(peaka_core::tr!("odpověď AI bez zprávy"))?;
     if let Some(r) = msg.get("refusal").and_then(Value::as_str).filter(|r| !r.is_empty()) {
-        bail!("AI převod odmítla: {r}");
+        bail!(peaka_core::trf!("AI převod odmítla: {r}"));
     }
-    let content = msg.get("content").and_then(Value::as_str).context("odpověď AI bez obsahu")?;
-    serde_json::from_str(content).context("odpověď AI neodpovídá schématu")
+    let content = msg.get("content").and_then(Value::as_str).context(peaka_core::tr!("odpověď AI bez obsahu"))?;
+    serde_json::from_str(content).context(peaka_core::tr!("odpověď AI neodpovídá schématu"))
 }
 
 fn pace(v: &str) -> Result<u32> {
-    let (m, s) = v.split_once(':').with_context(|| format!("neplatné tempo {v}"))?;
-    let (m, s): (u32, u32) = (m.parse().with_context(|| format!("neplatné tempo {v}"))?, s.parse().with_context(|| format!("neplatné tempo {v}"))?);
+    let (m, s) = v.split_once(':').with_context(|| peaka_core::trf!("neplatné tempo {v}"))?;
+    let (m, s): (u32, u32) = (m.parse().with_context(|| peaka_core::trf!("neplatné tempo {v}"))?, s.parse().with_context(|| peaka_core::trf!("neplatné tempo {v}"))?);
     if s > 59 || v.split_once(':').is_some_and(|(_, s)| s.len() != 2) {
-        bail!("neplatné tempo {v}");
+        bail!(peaka_core::trf!("neplatné tempo {v}"));
     }
     let t = m * 60 + s;
     if !(150..=720).contains(&t) {
@@ -178,25 +178,25 @@ fn step(s: &AiStep, used: &mut HashSet<String>) -> Result<Step> {
         "rest" => Kind::Rest,
         "cooldown" => Kind::Cooldown,
         "other" => Kind::Other,
-        k => bail!("neznámý typ kroku {k}"),
+        k => bail!(peaka_core::trf!("neznámý typ kroku {k}")),
     };
     let mut out = match s.end.as_str() {
         "distance" => {
             let m = s.meters.unwrap_or(0.0);
             if !(50.0..=60000.0).contains(&m) {
-                bail!("vzdálenost mimo rozsah: {m}");
+                bail!(peaka_core::trf!("vzdálenost mimo rozsah: {m}"));
             }
             Step::distance(kind, m)
         }
         "time" => {
             let t = s.seconds.unwrap_or(0.0);
             if !(5.0..=14400.0).contains(&t) {
-                bail!("čas mimo rozsah: {t}");
+                bail!(peaka_core::trf!("čas mimo rozsah: {t}"));
             }
             Step::time(kind, t)
         }
         "lap" => Step::lap(kind),
-        e => bail!("neznámá délka kroku {e}"),
+        e => bail!(peaka_core::trf!("neznámá délka kroku {e}")),
     };
     if s.pace_fast.is_some() || s.pace_slow.is_some() {
         let f = s.pace_fast.as_deref().or(s.pace_slow.as_deref()).unwrap_or_default();
@@ -222,11 +222,11 @@ static PACE_IN_TEXT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(^|[^\d:])(
 pub fn to_workout(ai: &AiOut, text: &str) -> Result<Workout, String> {
     if ai.status != "OK" {
         let r = ai.reason.trim();
-        return Err(if r.is_empty() { "AI trénink jednoznačně nepřevedla".into() } else { format!("AI: {r}") });
+        return Err(if r.is_empty() { peaka_core::tr!("AI trénink jednoznačně nepřevedla").into() } else { format!("AI: {r}") });
     }
     let name: String = ai.name.trim().chars().take(80).collect();
     if name.is_empty() || ai.steps.is_empty() {
-        return Err("AI nevrátila název nebo kroky".into());
+        return Err(peaka_core::tr!("AI nevrátila název nebo kroky").into());
     }
     let mut used = HashSet::new();
     let mut steps = vec![];
@@ -234,11 +234,11 @@ pub fn to_workout(ai: &AiOut, text: &str) -> Result<Workout, String> {
         let st = if s.kind == "repeat" {
             let n = s.repeats.unwrap_or(0.0);
             if n.fract() != 0.0 || !(1.0..=50.0).contains(&n) {
-                return Err(format!("neplatný počet opakování: {n}"));
+                return Err(peaka_core::trf!("neplatný počet opakování: {n}"));
             }
             let inner = s.steps.as_deref().unwrap_or_default();
             if inner.is_empty() {
-                return Err("opakování bez kroků".into());
+                return Err(peaka_core::tr!("opakování bez kroků").into());
             }
             let inner = inner.iter().map(|x| step(x, &mut used)).collect::<Result<Vec<_>>>().map_err(|e| e.to_string())?;
             let mut r = Step::repeat(n as u32, inner);
@@ -253,14 +253,14 @@ pub fn to_workout(ai: &AiOut, text: &str) -> Result<Workout, String> {
     }
     let w = Workout { name, steps };
     if w.est_meters() > 60000.0 {
-        return Err("celková vzdálenost přesahuje 60 km".into());
+        return Err(peaka_core::tr!("celková vzdálenost přesahuje 60 km").into());
     }
     // Každé tempo z textu (m:ss v rozsahu 2:30–11:59) musí být cílem některého kroku.
     for c in PACE_IN_TEXT.captures_iter(text) {
         let t = format!("{}:{}", &c[2], &c[3]);
         let sec = c[2].parse::<u32>().unwrap_or(0) * 60 + c[3].parse::<u32>().unwrap_or(0);
         if (150..720).contains(&sec) && !used.contains(&t) {
-            return Err(format!("tempo {t} z plánu není cílem žádného kroku"));
+            return Err(peaka_core::trf!("tempo {t} z plánu není cílem žádného kroku"));
         }
     }
     Ok(w)

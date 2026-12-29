@@ -168,7 +168,7 @@ pub fn plan_df(days: &[parse::PlanDay], old: &Existing) -> Result<DataFrame> {
         let e = d.original.to_string();
         let id = record_id(SOURCE, &e);
         let prev = old.get(&id);
-        let sheet_feel = [d.comment.clone(), if d.actual.is_empty() { String::new() } else { format!("Skutečnost: {}", d.actual) }]
+        let sheet_feel = [d.comment.clone(), if d.actual.is_empty() { String::new() } else { peaka_core::trf!("Skutečnost: {skutecnost}", skutecnost = d.actual) }]
             .into_iter()
             .filter(|s| !s.is_empty())
             .collect::<Vec<_>>()
@@ -369,11 +369,11 @@ async fn import_route(State(rt): State<Arc<Runtime>>, body: Result<Json<Body>, a
     let err = |s: StatusCode, m: String| (s, Json(json!({ "error": m }))).into_response();
     let Json(body) = match body {
         Ok(b) => b,
-        Err(e) => return err(StatusCode::BAD_REQUEST, format!("tělo musí být JSON {{sheets}} nebo {{valueRanges}}: {e}")),
+        Err(e) => return err(StatusCode::BAD_REQUEST, peaka_core::trf!("tělo musí být JSON {{sheets}} nebo {{valueRanges}}: {e}")),
     };
     let sheets = body.into_sheets();
     if sheets.is_empty() {
-        return err(StatusCode::BAD_REQUEST, "žádné listy (sheets ani valueRanges)".into());
+        return err(StatusCode::BAD_REQUEST, peaka_core::tr!("žádné listy (sheets ani valueRanges)").into());
     }
     match import(&rt, sheets, Local::now().date_naive()) {
         Ok(rep) => {

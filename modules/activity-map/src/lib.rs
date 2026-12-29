@@ -105,11 +105,11 @@ impl ActivityMap {
 /// Kontrola adresy dlaždic: http(s) a všechny tři zástupné značky.
 pub fn check_tile_url(url: &str) -> Result<()> {
     if !(url.starts_with("https://") || url.starts_with("http://")) {
-        bail!("adresa dlaždic musí začínat https:// nebo http://");
+        bail!(peaka_core::tr!("adresa dlaždic musí začínat https:// nebo http://"));
     }
     for p in ["{z}", "{x}", "{y}"] {
         if !url.contains(p) {
-            bail!("adresa dlaždic musí obsahovat {p}");
+            bail!(peaka_core::trf!("adresa dlaždic musí obsahovat {p}"));
         }
     }
     Ok(())
@@ -146,22 +146,22 @@ pub async fn tile(http: &reqwest::Client, gate: &Semaphore, cache: &Path, url: &
         let _permit = gate.acquire().await?;
         let r = http.get(&src).send().await?;
         if !r.status().is_success() {
-            bail!("dlaždicový server vrátil {}", r.status());
+            bail!(peaka_core::trf!("dlaždicový server vrátil {stav}", stav = r.status()));
         }
         let ct = r.headers().get(header::CONTENT_TYPE).and_then(|v| v.to_str().ok()).unwrap_or("").to_string();
         if !ct.starts_with("image/") {
-            bail!("dlaždicový server nevrátil obrázek ({ct})");
+            bail!(peaka_core::trf!("dlaždicový server nevrátil obrázek ({ct})"));
         }
         let b = r.bytes().await?;
         if b.len() > MAX_TILE_BYTES {
-            bail!("dlaždice je moc velká");
+            bail!(peaka_core::tr!("dlaždice je moc velká"));
         }
         Ok(b.to_vec())
     }
     .await;
     match fetched {
         Ok(b) => {
-            let dir = path.parent().context("cesta dlaždice")?;
+            let dir = path.parent().context(peaka_core::tr!("cesta dlaždice"))?;
             std::fs::create_dir_all(dir)?;
             let tmp = dir.join(format!(".{y}.{}.tmp", std::process::id()));
             std::fs::write(&tmp, &b)?;
@@ -181,17 +181,17 @@ pub fn mapy_url(base: &str, set: &str, key: &str, z: u32, x: u32, y: u32) -> Str
 /// Obrázek ze serveru dlaždic (bez mezipaměti na disku): data a typ. Chyba neobsahuje adresu (je v ní klíč).
 pub async fn fetch_image(http: &reqwest::Client, gate: &Semaphore, src: &str) -> Result<(Vec<u8>, String)> {
     let _permit = gate.acquire().await?;
-    let r = http.get(src).send().await.map_err(|e| anyhow::anyhow!("server map neodpověděl{}", if e.is_timeout() { " včas" } else { "" }))?;
+    let r = http.get(src).send().await.map_err(|e| if e.is_timeout() { anyhow::anyhow!(peaka_core::tr!("server map neodpověděl včas")) } else { anyhow::anyhow!(peaka_core::tr!("server map neodpověděl")) })?;
     if !r.status().is_success() {
-        bail!("server map vrátil {}", r.status());
+        bail!(peaka_core::trf!("server map vrátil {stav}", stav = r.status()));
     }
     let ct = r.headers().get(header::CONTENT_TYPE).and_then(|v| v.to_str().ok()).unwrap_or("").to_string();
     if !ct.starts_with("image/") {
-        bail!("server map nevrátil obrázek");
+        bail!(peaka_core::tr!("server map nevrátil obrázek"));
     }
-    let b = r.bytes().await.map_err(|_| anyhow::anyhow!("přenos dlaždice se přerušil"))?;
+    let b = r.bytes().await.map_err(|_| anyhow::anyhow!(peaka_core::tr!("přenos dlaždice se přerušil")))?;
     if b.len() > MAX_TILE_BYTES {
-        bail!("dlaždice je moc velká");
+        bail!(peaka_core::tr!("dlaždice je moc velká"));
     }
     Ok((b.to_vec(), ct))
 }
@@ -238,27 +238,27 @@ async fn logo_route(State(c): State<Ctx>) -> Response {
             }
             svg(b)
         }
-        Err(e) => (StatusCode::BAD_GATEWAY, format!("logo Mapy.com se nepodařilo načíst: {e:#}")).into_response(),
+        Err(e) => (StatusCode::BAD_GATEWAY, peaka_core::trf!("logo Mapy.com se nepodařilo načíst: {e:#}")).into_response(),
     }
 }
 
 async fn tile_route(State(c): State<Ctx>, UrlPath((z, x, y)): UrlPath<(u32, u32, u32)>) -> Response {
     if !valid_tile(z, x, y) {
-        return (StatusCode::NOT_FOUND, "neplatná dlaždice").into_response();
+        return (StatusCode::NOT_FOUND, peaka_core::tr!("neplatná dlaždice")).into_response();
     }
     let cfg = c.rt.config(ID);
     if cfg.get("provider") == Some("seznam") {
         let (set, key) = (cfg.get("mapy_set").unwrap_or("outdoor"), cfg.get("mapy_key").unwrap_or(""));
         return match fetch_image(&c.http, &c.gate, &mapy_url(&c.mapy_base, set, key, z, x, y)).await {
             Ok((b, ct)) => ([(header::CONTENT_TYPE, ct), (header::CACHE_CONTROL, "private, max-age=86400".to_string())], b).into_response(),
-            Err(e) => (StatusCode::BAD_GATEWAY, format!("dlaždici Mapy.com se nepodařilo načíst: {e:#}")).into_response(),
+            Err(e) => (StatusCode::BAD_GATEWAY, peaka_core::trf!("dlaždici Mapy.com se nepodařilo načíst: {e:#}")).into_response(),
         };
     }
     let url = c.rt.config(ID).get("tile_url").unwrap_or(OSM_TILES).to_string();
     let cache = c.rt.store.dir().join("cache").join(ID);
     match tile(&c.http, &c.gate, &cache, &url, z, x, y).await {
         Ok(b) => ([(header::CONTENT_TYPE, "image/png"), (header::CACHE_CONTROL, "private, max-age=86400")], b).into_response(),
-        Err(e) => (StatusCode::BAD_GATEWAY, format!("dlaždici se nepodařilo načíst: {e:#}")).into_response(),
+        Err(e) => (StatusCode::BAD_GATEWAY, peaka_core::trf!("dlaždici se nepodařilo načíst: {e:#}")).into_response(),
     }
 }
 
@@ -272,16 +272,16 @@ impl Module for ActivityMap {
             "osm" => {}
             "seznam" => {
                 if cfg.get("mapy_key").is_none_or(|k| k.trim().is_empty()) {
-                    bail!("podklady Mapy.com potřebují API klíč (MAPY_API_KEY)");
+                    bail!(peaka_core::tr!("podklady Mapy.com potřebují API klíč (MAPY_API_KEY)"));
                 }
                 let set = cfg.get("mapy_set").unwrap_or("outdoor");
                 if !MAPY_SETS.contains(&set) {
-                    bail!("neznámá mapová sada Mapy.com {set} ({})", MAPY_SETS.join(", "));
+                    bail!(peaka_core::trf!("neznámá mapová sada Mapy.com {set} ({sady})", sady = MAPY_SETS.join(", ")));
                 }
                 return Ok(());
             }
-            "google" => bail!("podklady Google ještě nejsou hotové (#59)"),
-            p => bail!("neznámý poskytovatel map {p} (osm, seznam, google)"),
+            "google" => bail!(peaka_core::tr!("podklady Google ještě nejsou hotové (#59)")),
+            p => bail!(peaka_core::trf!("neznámý poskytovatel map {p} (osm, seznam, google)")),
         }
         check_tile_url(cfg.get("tile_url").unwrap_or(OSM_TILES))
     }
