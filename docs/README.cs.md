@@ -177,6 +177,7 @@ Tréninkový plán od trenérky se čte z českých zápisů; to je obsah, ne ro
 |---|---|
 | [TECHNICAL.md](TECHNICAL.md) | technický popis: endpointy mostu, úložiště, moduly, HTTP API, přístup, konfigurace |
 | [BLUEPRINT.md](BLUEPRINT.md) | cílová architektura: jádro a moduly |
+| [DESIGN.md](DESIGN.md) | systém vzhledu: tokeny, komponenty, pravidla (živě v Nastavení → Vzhled) |
 | [ROADMAP.md](ROADMAP.md) | co je na řadě |
 | [sheet-format.md](sheet-format.md) | formát Google tabulky od trenérky |
 | [releases/](releases) | poznámky k vydáním |

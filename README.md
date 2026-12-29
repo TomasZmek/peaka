@@ -178,6 +178,7 @@ The coach's training plan is parsed from Czech notation; that is content, not in
 |---|---|
 | [docs/TECHNICAL.md](docs/TECHNICAL.md) | technical reference: bridge endpoints, storage, modules, HTTP API, access, configuration |
 | [docs/BLUEPRINT.md](docs/BLUEPRINT.md) | target architecture: core and modules |
+| [docs/DESIGN.md](docs/DESIGN.md) | design system: tokens, components, rules (live in Settings → Appearance) |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | what is next |
 | [docs/sheet-format.md](docs/sheet-format.md) | the coach's Google Sheet format |
 | [docs/releases/](docs/releases) | release notes |
