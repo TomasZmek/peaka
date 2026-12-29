@@ -52,6 +52,8 @@ pub struct NavEntry {
     pub path: &'static str,
     /// Kam položka patří (#194).
     pub place: NavPlace,
+    /// Ikona ze sady Lucide (`trending-up`, `heart-pulse`…), kterou webová aplikace zná (`web/src/lib/icons.ts`) (#199).
+    pub icon: &'static str,
 }
 
 /// Místo položky modulu v menu webové aplikace.

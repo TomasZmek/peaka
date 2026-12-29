@@ -44,7 +44,7 @@ static MANIFEST: Manifest = Manifest {
     capabilities: &[Capability::ActivitySource],
     config: &[],
     permissions: &["fit-import:read", "fit-import:write"],
-    nav: &[NavEntry { label: "Import souboru", path: "", place: runlab_core::module::NavPlace::Page("/activities") }],
+    nav: &[NavEntry { label: "Import souboru", path: "", place: runlab_core::module::NavPlace::Page("/activities"), icon: "upload" }],
     default_enabled: true,
 };
 
