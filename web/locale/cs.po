@@ -6,6 +6,8 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
 
 #: src/App.svelte
+#: src/routes/Zony.svelte
+#: src/routes/m/ImportSouboru.svelte
 msgid "Načítám…"
 msgstr ""
 
@@ -26,6 +28,8 @@ msgid "Nový trénink"
 msgstr ""
 
 #: src/components/PlanDialog.svelte
+#: src/routes/m/ImportSouboru.svelte
+#: src/routes/m/PlanAi.svelte
 msgid "Den"
 msgstr ""
 
@@ -103,6 +107,10 @@ msgstr ""
 #: src/routes/Aktivita.svelte
 #: src/routes/Kalendar.svelte
 #: src/routes/Zavody.svelte
+#: src/routes/Zony.svelte
+#: src/routes/m/ImportSouboru.svelte
+#: src/routes/m/Naklady.svelte
+#: src/routes/m/Telo.svelte
 msgid "Smazat"
 msgstr ""
 
@@ -182,11 +190,14 @@ msgstr ""
 
 #: src/components/StreamCharts.svelte
 #: src/routes/Aktivita.svelte
+#: src/routes/Zony.svelte
+#: src/routes/m/Priprava.svelte
 msgid "Tempo"
 msgstr ""
 
 #: src/components/StreamCharts.svelte
 #: src/routes/Aktivita.svelte
+#: src/routes/Zony.svelte
 msgid "Tep"
 msgstr ""
 
@@ -222,6 +233,7 @@ msgstr ""
 
 #: src/components/StreamCharts.svelte
 #: src/routes/Aktivita.svelte
+#: src/routes/Zony.svelte
 msgid "max"
 msgstr ""
 
@@ -241,11 +253,13 @@ msgstr[1] "{n} týdny"
 msgstr[2] "{n} týdnů"
 
 #: src/components/VolumeChart.svelte
+#: src/routes/m/Naklady.svelte
 msgid "Rok"
 msgstr ""
 
 #: src/components/VolumeChart.svelte
 #: src/routes/Prehled.svelte
+#: src/routes/m/Priprava.svelte
 msgid "Kilometry po týdnech"
 msgstr ""
 
@@ -265,6 +279,7 @@ msgid "Týden od {datum}"
 msgstr ""
 
 #: src/components/VolumeChart.svelte
+#: src/routes/m/Priprava.svelte
 msgid "{n} běh"
 msgid_plural "{n} běhy"
 msgstr[0] "{n} běh"
@@ -365,14 +380,18 @@ msgstr ""
 
 #: src/routes/Aktivita.svelte
 #: src/routes/Zavody.svelte
+#: src/routes/m/ImportSouboru.svelte
+#: src/routes/m/Priprava.svelte
 msgid "Vzdálenost"
 msgstr ""
 
 #: src/routes/Aktivita.svelte
+#: src/routes/m/ImportSouboru.svelte
 msgid "Čas"
 msgstr ""
 
 #: src/routes/Aktivita.svelte
+#: src/routes/Zony.svelte
 msgid "Rychlost"
 msgstr ""
 
@@ -477,6 +496,7 @@ msgid "Mapa a grafy se ještě nestáhly, modul je doplňuje postupně."
 msgstr ""
 
 #: src/routes/Aktivita.svelte
+#: src/routes/Zony.svelte
 msgid "Tepové zóny"
 msgstr ""
 
@@ -493,6 +513,8 @@ msgid "anaerobní práh {tep}"
 msgstr ""
 
 #: src/routes/Aktivita.svelte
+#: src/routes/m/Regenerace.svelte
+#: src/routes/m/Vykonnost.svelte
 msgid "Zóny"
 msgstr ""
 
@@ -637,6 +659,7 @@ msgstr[1] "splněno {hotovo} z {n} tréninků"
 msgstr[2] "splněno {hotovo} z {n} tréninků"
 
 #: src/routes/Kalendar.svelte
+#: src/routes/m/Vykonnost.svelte
 msgid "Měsíc"
 msgstr ""
 
@@ -683,6 +706,7 @@ msgstr ""
 
 #: src/routes/Kalendar.svelte
 #: src/routes/Prehled.svelte
+#: src/routes/m/PlanAi.svelte
 msgid "ke kontrole"
 msgstr ""
 
@@ -761,6 +785,9 @@ msgstr ""
 
 #: src/routes/Kalendar.svelte
 #: src/routes/Zavody.svelte
+#: src/routes/Zony.svelte
+#: src/routes/m/Naklady.svelte
+#: src/routes/m/Telo.svelte
 msgid "Poznámka"
 msgstr ""
 
@@ -790,6 +817,9 @@ msgstr ""
 
 #: src/routes/NovaAktivita.svelte
 #: src/routes/Zavody.svelte
+#: src/routes/m/Naklady.svelte
+#: src/routes/m/Priprava.svelte
+#: src/routes/m/Telo.svelte
 msgid "Datum"
 msgstr ""
 
@@ -847,6 +877,7 @@ msgid "Synchronizace selhala: {chyba}"
 msgstr ""
 
 #: src/routes/Prehled.svelte
+#: src/routes/m/Tabulka.svelte
 msgid "dnes"
 msgstr ""
 
@@ -906,6 +937,7 @@ msgid "Načítám přehled"
 msgstr ""
 
 #: src/routes/Prehled.svelte
+#: src/routes/m/Regenerace.svelte
 msgid "Dnes v plánu"
 msgstr ""
 
@@ -926,10 +958,12 @@ msgid "HRV (7 dní)"
 msgstr ""
 
 #: src/routes/Prehled.svelte
+#: src/routes/m/Regenerace.svelte
 msgid "Klidový tep"
 msgstr ""
 
 #: src/routes/Prehled.svelte
+#: src/routes/m/Regenerace.svelte
 msgid "Spánek"
 msgstr ""
 
@@ -963,6 +997,7 @@ msgstr ""
 
 #: src/routes/Prehled.svelte
 #: src/routes/Zavody.svelte
+#: src/routes/m/Priprava.svelte
 msgid "den"
 msgid_plural "dny"
 msgstr[0] "den"
@@ -978,6 +1013,7 @@ msgid "Plán a skutečnost"
 msgstr ""
 
 #: src/routes/Prehled.svelte
+#: src/routes/m/ImportSouboru.svelte
 msgid "Aktivita"
 msgstr ""
 
@@ -1026,6 +1062,7 @@ msgid "Smazat závod {nazev}?"
 msgstr ""
 
 #: src/routes/Zavody.svelte
+#: src/routes/m/Priprava.svelte
 msgid "Závody"
 msgstr ""
 
@@ -1042,6 +1079,7 @@ msgid "Nadcházející"
 msgstr ""
 
 #: src/routes/Zavody.svelte
+#: src/routes/m/Priprava.svelte
 msgid "Žádný nadcházející závod."
 msgstr ""
 
@@ -1058,6 +1096,7 @@ msgid "např. Jarní desítka"
 msgstr ""
 
 #: src/routes/Zavody.svelte
+#: src/routes/m/Priprava.svelte
 msgid "Cílový čas"
 msgstr ""
 
@@ -1066,6 +1105,7 @@ msgid "h:mm:ss"
 msgstr ""
 
 #: src/routes/Zavody.svelte
+#: src/routes/m/Naklady.svelte
 msgid "Zapsat"
 msgstr ""
 
@@ -1078,7 +1118,789 @@ msgid "Proběhlé"
 msgstr ""
 
 #: src/routes/Zavody.svelte
+#: src/routes/m/Priprava.svelte
 msgid "Závod"
+msgstr ""
+
+#: src/routes/Zony.svelte
+msgid "Smazat zóny platné od {datum}?"
+msgstr ""
+
+#: src/routes/Zony.svelte
+msgid "Zóny z laktátového testu. Každá aktivita se počítá podle zón platných v její den: čas v zónách v detailu aktivity, tempo v aerobním pásmu (Z2) ve Výkonnosti a max. tep pro zátěž v Regeneraci. Bez testu se použije nastavení zón z Garmin Connect (stahuje ho synchronizace), a když ani to není, po 10 % z maximálního tepu."
+msgstr ""
+
+#: src/routes/Zony.svelte
+msgid "Zóny nejdou načíst: {chyba}"
+msgstr ""
+
+#: src/routes/Zony.svelte
+msgid "Platí dnes"
+msgstr ""
+
+#: src/routes/Zony.svelte
+msgid "Aerobní práh"
+msgstr ""
+
+#: src/routes/Zony.svelte
+msgid "Anaerobní práh"
+msgstr ""
+
+#: src/routes/Zony.svelte
+msgid "Nastavení v Garminu"
+msgstr ""
+
+#: src/routes/Zony.svelte
+msgid "Načteno {datum}"
+msgstr ""
+
+#: src/routes/Zony.svelte
+msgid "Platí, dokud nezadáš laktátový test."
+msgstr ""
+
+#: src/routes/Zony.svelte
+msgid "Hodinky mají jiné zóny než poslední laktátový test. Peaka počítá podle testu; aby sedělo i to, co ukazují hodinky, přepiš je v Garmin Connect v nastavení zón srdečního tepu."
+msgstr ""
+
+#: src/routes/Zony.svelte
+msgid "Nový test"
+msgstr ""
+
+#: src/routes/Zony.svelte
+msgid "Načíst z PDF protokolu"
+msgstr ""
+
+#: src/routes/Zony.svelte
+msgid "PDF protokol laktátového testu (zatím program VitMed) vyplní formulář; před uložením ho zkontroluj. Jinak hranice opiš ručně."
+msgstr ""
+
+#: src/routes/Zony.svelte
+msgid "Načteno z PDF, {n} krok testu."
+msgid_plural "Načteno z PDF, {n} kroky testu."
+msgstr[0] "Načteno z PDF, {n} krok testu."
+msgstr[1] "Načteno z PDF, {n} kroky testu."
+msgstr[2] "Načteno z PDF, {n} kroků testu."
+
+#: src/routes/Zony.svelte
+msgid "Načteno z PDF."
+msgstr ""
+
+#: src/routes/Zony.svelte
+msgid "Zkontroluj hodnoty a ulož."
+msgstr ""
+
+#: src/routes/Zony.svelte
+msgid "Platí od"
+msgstr ""
+
+#: src/routes/Zony.svelte
+msgid "Max. tep"
+msgstr ""
+
+#: src/routes/Zony.svelte
+msgid "nepovinné"
+msgstr ""
+
+#: src/routes/Zony.svelte
+msgid "Z{z} od"
+msgstr ""
+
+#: src/routes/Zony.svelte
+msgid "Aerobní práh (tep)"
+msgstr ""
+
+#: src/routes/Zony.svelte
+msgid "rychlost (km/h)"
+msgstr ""
+
+#: src/routes/Zony.svelte
+msgid "Anaerobní práh (tep)"
+msgstr ""
+
+#: src/routes/Zony.svelte
+msgid "např. kde test proběhl"
+msgstr ""
+
+#: src/routes/Zony.svelte
+msgid "Ukládám…"
+msgstr ""
+
+#: src/routes/Zony.svelte
+msgid "Uložit zóny"
+msgstr ""
+
+#: src/routes/Zony.svelte
+msgid "Testy"
+msgstr ""
+
+#: src/routes/Zony.svelte
+#: src/routes/m/PlanAi.svelte
+msgid "od {datum}"
+msgstr ""
+
+#: src/routes/Zony.svelte
+msgid "při {rychlost} km/h ({tempo})"
+msgstr ""
+
+#: src/routes/Zony.svelte
+msgid "Kroky testu ({pocet})"
+msgstr ""
+
+#: src/routes/Zony.svelte
+msgid "klidový laktát {hodnota}"
+msgstr ""
+
+#: src/routes/Zony.svelte
+msgid "Laktát"
+msgstr ""
+
+#: src/routes/Zony.svelte
+msgid "Zatím žádný test."
+msgstr ""
+
+#: src/routes/m/ImportSouboru.svelte
+msgid "Smazat aktivitu „{nazev}“ z {datum}?"
+msgstr ""
+
+#: src/routes/m/ImportSouboru.svelte
+msgid "Import souboru"
+msgstr ""
+
+#: src/routes/m/ImportSouboru.svelte
+msgid "Aktivita ze souboru .fit (z hodinek) nebo .gpx (trasa), i bez Garmin účtu. Stejný soubor podruhé nic nezdvojí."
+msgstr ""
+
+#: src/routes/m/ImportSouboru.svelte
+msgid "Import nejde načíst: {chyba}"
+msgstr ""
+
+#: src/routes/m/ImportSouboru.svelte
+msgid "Nahrát soubor"
+msgstr ""
+
+#: src/routes/m/ImportSouboru.svelte
+msgid "Vyber jeden nebo víc souborů .fit / .gpx"
+msgstr ""
+
+#: src/routes/m/ImportSouboru.svelte
+msgid "už byla nahraná, aktualizováno"
+msgstr ""
+
+#: src/routes/m/ImportSouboru.svelte
+msgid "uloženo"
+msgstr ""
+
+#: src/routes/m/ImportSouboru.svelte
+msgid "{n} bod trasy"
+msgid_plural "{n} bodů trasy"
+msgstr[0] "{n} bod trasy"
+msgstr[1] "{n} body trasy"
+msgstr[2] "{n} bodů trasy"
+
+#: src/routes/m/ImportSouboru.svelte
+msgid "{n} kolo"
+msgid_plural "{n} kol"
+msgstr[0] "{n} kolo"
+msgstr[1] "{n} kola"
+msgstr[2] "{n} kol"
+
+#: src/routes/m/ImportSouboru.svelte
+msgid "Když stejnou aktivitu stáhne i Garmin, v přehledech se ukáže jen jednou (vyhrává zdroj výš v pořadí důvěry v Modulech)."
+msgstr ""
+
+#: src/routes/m/ImportSouboru.svelte
+msgid "Nahrané aktivity"
+msgstr ""
+
+#: src/routes/m/ImportSouboru.svelte
+msgid "Zatím nic. Nahraj soubor výš."
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "Smazat výdaj?"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "Náklady {rok}"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "Kolik stojí trénink: platby z tabulky trenérky a ručně zapsané výdaje."
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "Náklady nejdou načíst: {chyba}"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "Celkem za rok"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "Loni"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "Průměr za měsíc"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "Nezaplaceno podle tabulky"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "Po měsících"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "Náklady po měsících {rok}"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "Po kategoriích"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "Kategorie"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "Celkem"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "{n} výdaj v jiné měně než Kč není v součtech."
+msgid_plural "{n} výdajů v jiné měně než Kč není v součtech."
+msgstr[0] "{n} výdaj v jiné měně než Kč není v součtech."
+msgstr[1] "{n} výdaje v jiné měně než Kč nejsou v součtech."
+msgstr[2] "{n} výdajů v jiné měně než Kč není v součtech."
+
+#: src/routes/m/Naklady.svelte
+msgid "Za tento rok žádné výdaje. Platby přicházejí z tabulky trenérky (modul Tabulka), další jde zapsat níž."
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "Ručně zapsané výdaje"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "Částka (Kč)"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "např. boty"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "Platby z tabulky trenérky se mění jen v tabulce; tady jde mazat jen ručně zapsané výdaje."
+msgstr ""
+
+#: src/routes/m/PlanAi.svelte
+msgid "Ověřuji klíč u OpenAI…"
+msgstr ""
+
+#: src/routes/m/PlanAi.svelte
+msgid "Klíč funguje a je uložený. Převod běží na pozadí, za chvíli obnov stránku."
+msgstr ""
+
+#: src/routes/m/PlanAi.svelte
+msgid "Smazat uložený klíč k OpenAI? AI převod pak přestane fungovat."
+msgstr ""
+
+#: src/routes/m/PlanAi.svelte
+msgid "Klíč je smazaný. Nezapomeň ho zrušit i na platform.openai.com, pokud ho už nepotřebuješ."
+msgstr ""
+
+#: src/routes/m/PlanAi.svelte
+msgid "Převádím…"
+msgstr ""
+
+#: src/routes/m/PlanAi.svelte
+msgid "převedeno"
+msgstr ""
+
+#: src/routes/m/PlanAi.svelte
+msgid "čeká"
+msgstr ""
+
+#: src/routes/m/PlanAi.svelte
+msgid "Převod plánu přes AI"
+msgstr ""
+
+#: src/routes/m/PlanAi.svelte
+msgid "Běhy, které lokální převod nezvládne (stav „ke kontrole“), převede OpenAI. Do modelu jde jen text plánu, nic dalšího."
+msgstr ""
+
+#: src/routes/m/PlanAi.svelte
+msgid "Bez tvého klíče modul nic nedělá."
+msgstr ""
+
+#: src/routes/m/PlanAi.svelte
+msgid "Stránku nejde načíst: {chyba}"
+msgstr ""
+
+#: src/routes/m/PlanAi.svelte
+msgid "Klíč k OpenAI"
+msgstr ""
+
+#: src/routes/m/PlanAi.svelte
+msgid "Uložený klíč"
+msgstr ""
+
+#: src/routes/m/PlanAi.svelte
+msgid "model"
+msgstr ""
+
+#: src/routes/m/PlanAi.svelte
+msgid "Převést teď"
+msgstr ""
+
+#: src/routes/m/PlanAi.svelte
+msgid "Smazat klíč"
+msgstr ""
+
+#: src/routes/m/PlanAi.svelte
+msgid "Klíč zadal jiný uživatel, převod na pozadí běží s ním. Svůj klíč zadávat nemusíš."
+msgstr ""
+
+#: src/routes/m/PlanAi.svelte
+msgid "Přihlas se na"
+msgstr ""
+
+#: src/routes/m/PlanAi.svelte
+msgid "a vytvoř nový klíč (Create new secret key), třeba s názvem „Peaka“."
+msgstr ""
+
+#: src/routes/m/PlanAi.svelte
+msgid "V Billing → Limits si nastav měsíční limit útraty. Jeden převod stojí zlomek centu, běží jen u běhů, které lokální převod nezvládne."
+msgstr ""
+
+#: src/routes/m/PlanAi.svelte
+msgid "Klíč vlož sem. Peaka ho ověří u OpenAI a uloží jen k tvému účtu; zpátky se ukazuje jen jeho konec."
+msgstr ""
+
+#: src/routes/m/PlanAi.svelte
+msgid "Ověřit a uložit"
+msgstr ""
+
+#: src/routes/m/PlanAi.svelte
+msgid "Klíč může zadat jen uživatel s právem zápisu do tohoto modulu."
+msgstr ""
+
+#: src/routes/m/PlanAi.svelte
+msgid "Běhy ke kontrole za poslední týden a dál"
+msgstr ""
+
+#: src/routes/m/PlanAi.svelte
+msgid "Plán"
+msgstr ""
+
+#: src/routes/m/PlanAi.svelte
+#: src/routes/m/Priprava.svelte
+msgid "Výsledek"
+msgstr ""
+
+#: src/routes/m/PlanAi.svelte
+msgid "Lokální převod: {duvod}"
+msgstr ""
+
+#: src/routes/m/PlanAi.svelte
+msgid "Nic ke kontrole: lokální převod zvládl všechny běhy."
+msgstr ""
+
+#: src/routes/m/Priprava.svelte
+msgid "vzdálenost neuvedena"
+msgstr ""
+
+#: src/routes/m/Priprava.svelte
+msgid "Příprava na závody"
+msgstr ""
+
+#: src/routes/m/Priprava.svelte
+msgid "Odpočet, cílové tempo a jak vypadá objem posledních týdnů před závodem."
+msgstr ""
+
+#: src/routes/m/Priprava.svelte
+msgid "Závody přicházejí z tabulky trenérky (list Poznámky) nebo je zapíšeš na stránce"
+msgstr ""
+
+#: src/routes/m/Priprava.svelte
+msgid "Cílové tempo"
+msgstr ""
+
+#: src/routes/m/Priprava.svelte
+msgid "Tempo od trenérky"
+msgstr ""
+
+#: src/routes/m/Priprava.svelte
+msgid "Nejdelší běh ({n} týden)"
+msgid_plural "Nejdelší běh ({n} týdnů)"
+msgstr[0] "Nejdelší běh ({n} týden)"
+msgstr[1] "Nejdelší běh ({n} týdny)"
+msgstr[2] "Nejdelší běh ({n} týdnů)"
+
+#: src/routes/m/Priprava.svelte
+msgid "{procent} % závodu"
+msgstr ""
+
+#: src/routes/m/Priprava.svelte
+msgid "Zbývá v plánu"
+msgstr ""
+
+#: src/routes/m/Priprava.svelte
+msgid "kalendář"
+msgstr ""
+
+#: src/routes/m/Priprava.svelte
+msgid "Kilometry po týdnech před závodem {nazev}"
+msgstr ""
+
+#: src/routes/m/Priprava.svelte
+msgid "za poslední {n} týden."
+msgid_plural "za posledních {n} týdnů."
+msgstr[0] "za poslední {n} týden."
+msgstr[1] "za poslední {n} týdny."
+msgstr[2] "za posledních {n} týdnů."
+
+#: src/routes/m/Priprava.svelte
+msgid "Cíle z dotazníku"
+msgstr ""
+
+#: src/routes/m/Priprava.svelte
+msgid "Proběhlé závody"
+msgstr ""
+
+#: src/routes/m/Priprava.svelte
+msgid "Proti cíli"
+msgstr ""
+
+#: src/routes/m/Priprava.svelte
+msgid "Výsledek je běh ze dne závodu s nejbližší vzdáleností (±15 %)."
+msgstr ""
+
+#: src/routes/m/Priprava.svelte
+#: src/routes/m/Regenerace.svelte
+#: src/routes/m/Tabulka.svelte
+#: src/routes/m/Vykonnost.svelte
+msgid "Data nejdou načíst: {chyba}"
+msgstr ""
+
+#: src/routes/m/Regenerace.svelte
+msgid "Zátěž a regenerace"
+msgstr ""
+
+#: src/routes/m/Regenerace.svelte
+msgid "Jestli tělo stíhá trénink: poměr zátěže posledního týdne a měsíce a regenerace podle HRV, klidového tepu a spánku."
+msgstr ""
+
+#: src/routes/m/Regenerace.svelte
+msgid "Poměr zátěže 7 / 28 dní"
+msgstr ""
+
+#: src/routes/m/Regenerace.svelte
+msgid "Na poměr je zatím málo tréninků za posledních 28 dní."
+msgstr ""
+
+#: src/routes/m/Regenerace.svelte
+msgid "akutní {akutni} · chronická {chronicka} TRIMP/den"
+msgstr ""
+
+#: src/routes/m/Regenerace.svelte
+msgid "Regenerace drží krok se zátěží."
+msgstr ""
+
+#: src/routes/m/Regenerace.svelte
+msgid "Zítra v plánu"
+msgstr ""
+
+#: src/routes/m/Regenerace.svelte
+msgid "nic"
+msgstr ""
+
+#: src/routes/m/Regenerace.svelte
+msgid "průměr 7 dní · základ 28 dní {hodnota}"
+msgstr ""
+
+#: src/routes/m/Regenerace.svelte
+msgid "Zátěž po dnech"
+msgstr ""
+
+#: src/routes/m/Regenerace.svelte
+msgid "Denní zátěž TRIMP"
+msgstr ""
+
+#: src/routes/m/Regenerace.svelte
+msgid "Poměr zátěže"
+msgstr ""
+
+#: src/routes/m/Regenerace.svelte
+msgid "Poměr akutní a chronické zátěže"
+msgstr ""
+
+#: src/routes/m/Regenerace.svelte
+msgid "Zelené pásmo 0,8–1,3 je obvyklé, nad 1,5 roste zátěž příliš rychle."
+msgstr ""
+
+#: src/routes/m/Regenerace.svelte
+msgid "HRV v ms"
+msgstr ""
+
+#: src/routes/m/Regenerace.svelte
+msgid "Spánek v hodinách"
+msgstr ""
+
+#: src/routes/m/Regenerace.svelte
+msgid "Body battery ráno"
+msgstr ""
+
+#: src/routes/m/Regenerace.svelte
+msgid "Body battery"
+msgstr ""
+
+#: src/routes/m/Regenerace.svelte
+msgid "Zátěž je TRIMP z průměrného tepu (klidový {klidovy}, maximální {maximalni} – {zdroj}, každá aktivita s maximem platným v její den;"
+msgstr ""
+
+#: src/routes/m/Regenerace.svelte
+msgid "Aktivita bez tepu se počítá jako lehká."
+msgstr ""
+
+#: src/routes/m/Regenerace.svelte
+msgid "Je to orientační ukazatel, ne lékařská rada."
+msgstr ""
+
+#: src/routes/m/Tabulka.svelte
+msgid "včera"
+msgstr ""
+
+#: src/routes/m/Tabulka.svelte
+msgid "před {n} dnem"
+msgid_plural "před {n} dny"
+msgstr[0] "před {n} dnem"
+msgstr[1] "před {n} dny"
+msgstr[2] "před {n} dny"
+
+#: src/routes/m/Tabulka.svelte
+msgid "Tabulka trenérky"
+msgstr ""
+
+#: src/routes/m/Tabulka.svelte
+msgid "Plán, tempa, závody a platby přicházejí z tabulky přes n8n. Tady je, co přineslo poslední načtení."
+msgstr ""
+
+#: src/routes/m/Tabulka.svelte
+msgid "Zatím žádný import."
+msgstr ""
+
+#: src/routes/m/Tabulka.svelte
+msgid "Až n8n pošle tabulku, objeví se tu souhrn."
+msgstr ""
+
+#: src/routes/m/Tabulka.svelte
+msgid "Poslední import"
+msgstr ""
+
+#: src/routes/m/Tabulka.svelte
+msgid "dní plánu"
+msgstr ""
+
+#: src/routes/m/Tabulka.svelte
+msgid "změn v profilu (tempa, PB, cíle)"
+msgstr ""
+
+#: src/routes/m/Tabulka.svelte
+msgid "závodů"
+msgstr ""
+
+#: src/routes/m/Tabulka.svelte
+msgid "blokací"
+msgstr ""
+
+#: src/routes/m/Tabulka.svelte
+msgid "měsíčních plateb"
+msgstr ""
+
+#: src/routes/m/Tabulka.svelte
+msgid "smazáno (z tabulky zmizelo)"
+msgstr ""
+
+#: src/routes/m/Tabulka.svelte
+msgid "nepřečtených řádků"
+msgstr ""
+
+#: src/routes/m/Tabulka.svelte
+msgid "Neimportované listy: {listy}"
+msgstr ""
+
+#: src/routes/m/Tabulka.svelte
+msgid "Tabulku posílá n8n na"
+msgstr ""
+
+#: src/routes/m/Tabulka.svelte
+msgid "s API tokenem s oprávněním"
+msgstr ""
+
+#: src/routes/m/Tabulka.svelte
+msgid "(stránka Tokeny). Úpravy plánu v aplikaci Peaka (stav, RPE, vazba na aktivitu) další import nepřepíše."
+msgstr ""
+
+#: src/routes/m/Telo.svelte
+msgid "import z obrázku protokolu"
+msgstr ""
+
+#: src/routes/m/Telo.svelte
+msgid "Přečtena {n} hodnota. Zkontroluj ji proti protokolu a ulož."
+msgid_plural "Přečteno {n} hodnot. Zkontroluj je proti protokolu a ulož."
+msgstr[0] "Přečtena {n} hodnota. Zkontroluj ji proti protokolu a ulož."
+msgstr[1] "Přečteny {n} hodnoty. Zkontroluj je proti protokolu a ulož."
+msgstr[2] "Přečteno {n} hodnot. Zkontroluj je proti protokolu a ulož."
+
+#: src/routes/m/Telo.svelte
+msgid "Měření uloženo."
+msgstr ""
+
+#: src/routes/m/Telo.svelte
+msgid "Smazat měření z {datum}?"
+msgstr ""
+
+#: src/routes/m/Telo.svelte
+msgid "Složení těla"
+msgstr ""
+
+#: src/routes/m/Telo.svelte
+msgid "Měření z bioimpedanční váhy (např. ioi 353) a jejich vývoj. Zapiš ručně, nebo načti obrázek protokolu."
+msgstr ""
+
+#: src/routes/m/Telo.svelte
+msgid "Měření nejdou načíst: {chyba}"
+msgstr ""
+
+#: src/routes/m/Telo.svelte
+msgid "Vývoj"
+msgstr ""
+
+#: src/routes/m/Telo.svelte
+msgid "Ukazatel"
+msgstr ""
+
+#: src/routes/m/Telo.svelte
+msgid "Vývoj: {ukazatel}"
+msgstr ""
+
+#: src/routes/m/Telo.svelte
+msgid "Na graf jsou potřeba aspoň dvě měření s touto hodnotou."
+msgstr ""
+
+#: src/routes/m/Telo.svelte
+msgid "Zatím žádné měření."
+msgstr ""
+
+#: src/routes/m/Telo.svelte
+msgid "Nové měření"
+msgstr ""
+
+#: src/routes/m/Telo.svelte
+msgid "Čtu obrázek…"
+msgstr ""
+
+#: src/routes/m/Telo.svelte
+msgid "Načíst z obrázku protokolu"
+msgstr ""
+
+#: src/routes/m/Telo.svelte
+msgid "Obrázek protokolu ioi 353 (sken nebo export stránky, JPEG/PNG) vyplní formulář přes OCR; fotku ořízni na stránku. Před uložením hodnoty zkontroluj."
+msgstr ""
+
+#: src/routes/m/Telo.svelte
+msgid "OCR (Tesseract) tu není nainstalované, hodnoty zapiš ručně."
+msgstr ""
+
+#: src/routes/m/Telo.svelte
+msgid "Uložit měření"
+msgstr ""
+
+#: src/routes/m/Telo.svelte
+msgid "Měření"
+msgstr ""
+
+#: src/routes/m/Vykonnost.svelte
+msgid "Vývoj výkonnosti"
+msgstr ""
+
+#: src/routes/m/Vykonnost.svelte
+msgid "Jak se zlepšuješ: predikce závodních časů, VO2max, tempo při stejném tepu a objem po měsících."
+msgstr ""
+
+#: src/routes/m/Vykonnost.svelte
+msgid "{zmena} za 3 měsíce"
+msgstr ""
+
+#: src/routes/m/Vykonnost.svelte
+msgid "predikce Garminu"
+msgstr ""
+
+#: src/routes/m/Vykonnost.svelte
+msgid "tempo od trenérky {tempo} /km"
+msgstr ""
+
+#: src/routes/m/Vykonnost.svelte
+msgid "Predikce: {zavod}"
+msgstr ""
+
+#: src/routes/m/Vykonnost.svelte
+msgid "Vývoj predikce"
+msgstr ""
+
+#: src/routes/m/Vykonnost.svelte
+msgid "Níž = rychlejší."
+msgstr ""
+
+#: src/routes/m/Vykonnost.svelte
+msgid "Historie predikce se teprve sbírá (job „predikce“ v modulu Garmin, jednou za 6 hodin)."
+msgstr ""
+
+#: src/routes/m/Vykonnost.svelte
+msgid "VO2max z běhů"
+msgstr ""
+
+#: src/routes/m/Vykonnost.svelte
+msgid "Tempo při stejném tepu"
+msgstr ""
+
+#: src/routes/m/Vykonnost.svelte
+msgid "Tempo v aerobním pásmu"
+msgstr ""
+
+#: src/routes/m/Vykonnost.svelte
+msgid "Průměrné tempo běhů s průměrným tepem {od}–{do} ({zdroj})."
+msgstr ""
+
+#: src/routes/m/Vykonnost.svelte
+msgid "Každý běh se počítá podle zón platných v jeho den."
+msgstr ""
+
+#: src/routes/m/Vykonnost.svelte
+msgid "Rychlejší tempo při stejném tepu = lepší aerobní kondice."
+msgstr ""
+
+#: src/routes/m/Vykonnost.svelte
+msgid "Kilometry po měsících"
+msgstr ""
+
+#: src/routes/m/Vykonnost.svelte
+msgid "Objem a dlouhé běhy"
+msgstr ""
+
+#: src/routes/m/Vykonnost.svelte
+msgid "běhy od {km} km"
+msgstr ""
+
+#: src/routes/m/Vykonnost.svelte
+msgid "nejdelší"
+msgstr ""
+
+#: src/routes/m/Vykonnost.svelte
+msgid "aerobní tempo"
 msgstr ""
 
 #: src/routes/sprava/Ucet.svelte
@@ -1098,6 +1920,7 @@ msgid "rozpracováno"
 msgstr ""
 
 #: src/routes/Zavody.svelte
+#: src/routes/m/Priprava.svelte
 msgctxt "cílový čas"
 msgid "Cíl"
 msgstr ""

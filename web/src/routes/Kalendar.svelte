@@ -3,7 +3,7 @@
   import { get, post, del } from '../lib/api';
   import PageLinks from '../components/PageLinks.svelte';
   import { route, navigate, link } from '../lib/router.svelte';
-  import { num } from '../lib/format';
+  import { num, dm } from '../lib/format';
   import { icons } from '../lib/activity';
   import type { CalMonth, CalPlan } from '../lib/types';
   import PlanDialog from '../components/PlanDialog.svelte';
@@ -85,7 +85,7 @@
   const blockLabel = (k: string, fallback: string) =>
     ({ vacation: t('dovolená'), travel: t('služebka'), illness: t('nemoc'), other: t('jiné') })[k] ?? fallback;
   const dayNum = (d: string) => Number(d.slice(8));
-  const fmtDate = (d: string) => `${dayNum(d)}. ${Number(d.slice(5, 7))}.`;
+  const fmtDate = (d: string) => dm(d);
   const dayName = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'numeric' });
   // zkratky dnů v týdnu podle jazyka (pondělí 5. 1. 2026)
   const weekdays = $derived(
