@@ -36,7 +36,7 @@ static MANIFEST: Manifest = Manifest {
     capabilities: &[Capability::View],
     config: &[],
     permissions: &["readiness:read"],
-    nav: &[NavEntry { label: "Regenerace", path: "", place: runlab_core::module::NavPlace::Analysis }],
+    nav: &[NavEntry { label: "Regenerace", path: "", place: runlab_core::module::NavPlace::Analysis, icon: "heart-pulse" }],
     default_enabled: true,
 };
 

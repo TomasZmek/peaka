@@ -1,10 +1,11 @@
 <script lang="ts">
-  // Menu (#194): přepínač sportovce, hlavní menu, rozbalovací Analýza, Nastavení a nabídka účtu.
+  // Menu (#194): přepínač sportovce, hlavní menu, rozbalovací Analýza, Nastavení a nabídka účtu; ikony (#199).
   import type { Me, NavItem } from '../lib/api';
   import { get, logout, post } from '../lib/api';
   import { link, route } from '../lib/router.svelte';
   import { isActive } from '../lib/nav.svelte';
   import { theme, setMode } from '../lib/theme.svelte';
+  import Icon from './Icon.svelte';
 
   let { me, nav }: { me: Me; nav: NavItem[] } = $props();
   let open = $state(false);
@@ -86,20 +87,22 @@
 </header>
 
 <nav id="hlavni-menu" class={{ open }} aria-label="Hlavní menu">
-  {#if sw && sw.athletes.length > 1}
-    <label class="athlete">
-      <span class="label">Sportovec</span>
-      <select value={String(sw.current)} onchange={pick} aria-label="Zobrazený sportovec">
-        {#each sw.athletes as a (a.id)}<option value={String(a.id)}>{a.label}</option>{/each}
-      </select>
+  {#if sw && currentLabel}
+    <label class={["athlete", { multi: sw.athletes.length > 1 }]}>
+      <span class="avatar sm" aria-hidden="true">{currentLabel.slice(0, 1).toUpperCase()}</span>
+      <span class="who"><small>Sportovec</small><b>{currentLabel}</b></span>
+      {#if sw.athletes.length > 1}
+        <Icon name="chevrons-up-down" size={16} />
+        <select value={String(sw.current)} onchange={pick} aria-label="Zobrazený sportovec">
+          {#each sw.athletes as a (a.id)}<option value={String(a.id)}>{a.label}</option>{/each}
+        </select>
+      {/if}
     </label>
-  {:else if sw && currentLabel}
-    <div class="athlete"><span class="label">Sportovec</span><b class="small">{currentLabel}</b></div>
   {/if}
 
   <div class="group">
     {#each main as item (item.href)}
-      <a href={item.href} onclick={item.legacy ? undefined : go} aria-current={active(item) ? 'page' : undefined}>{item.label}</a>
+      <a href={item.href} onclick={item.legacy ? undefined : go} aria-current={active(item) ? 'page' : undefined}><Icon name={item.icon} /><span>{item.label}</span></a>
     {/each}
   </div>
 
@@ -107,12 +110,12 @@
     <div class="group">
       <button class="grp" aria-expanded={analysisOpen || analysisActive} aria-controls="menu-analyza" onclick={toggleAnalysis}>
         <span class="label">Analýza</span>
-        <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
+        <span class="chev"><Icon name="chevron-down" size={16} /></span>
       </button>
       {#if analysisOpen || analysisActive}
         <div id="menu-analyza" class="group">
           {#each analysis as item (item.href)}
-            <a href={item.href} onclick={item.legacy ? undefined : go} aria-current={active(item) ? 'page' : undefined}>{item.label}</a>
+            <a href={item.href} onclick={item.legacy ? undefined : go} aria-current={active(item) ? 'page' : undefined}><Icon name={item.icon} /><span>{item.label}</span></a>
           {/each}
         </div>
       {/if}
@@ -122,15 +125,14 @@
   <div class="foot">
     {#if settings.length}
       <a href={settings[0].href} onclick={go} aria-current={settingsActive && !isActive('/app/ucet') ? 'page' : undefined}>
-        <span>Nastavení</span>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>
+        <Icon name="settings" /><span>Nastavení</span>
       </a>
     {/if}
     <details class="usermenu" bind:this={userMenu}>
       <summary aria-label="Nabídka účtu">
         <span class="avatar" aria-hidden="true">{me.name.slice(0, 1).toUpperCase()}</span>
         <span class="who"><b>{me.name}</b><span class="muted">{me.role}</span></span>
-        <svg class="chev up" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6"></path></svg>
+        <span class="chev up"><Icon name="chevron-up" size={16} /></span>
       </summary>
       <div class="pop">
         <a href="/app/ucet" onclick={go} aria-current={isActive('/app/ucet') ? 'page' : undefined}>Účet a spolupráce</a>
@@ -194,9 +196,8 @@
   nav a {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 6px 12px;
+    gap: 11px;
+    padding: 7px 12px;
     border-radius: var(--radius-sm);
     color: var(--text-2);
     text-decoration: none;
@@ -207,9 +208,19 @@
     background: var(--line-soft);
     color: var(--text);
   }
+  nav a :global(.icon) {
+    color: var(--muted);
+  }
+  nav a:hover :global(.icon) {
+    color: var(--text-2);
+  }
   nav a[aria-current='page'] {
     background: var(--accent-soft);
     color: var(--accent-strong);
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+  nav a[aria-current='page'] :global(.icon) {
+    color: var(--accent);
   }
   .foot {
     margin-top: auto;
@@ -220,15 +231,34 @@
     gap: 8px;
   }
   .athlete {
+    position: relative;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 0 12px 10px;
-    border-bottom: 1px solid var(--line);
+    gap: 10px;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    color: var(--muted);
   }
-  .small {
-    font-size: 14px;
+  .athlete.multi:hover {
+    background: var(--line-soft);
+  }
+  .athlete .who {
+    flex: 1;
+    color: var(--text);
+  }
+  .athlete small {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  /* neviditelný select přes celou kartičku: nativní výběr i na mobilu */
+  .athlete select {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
   }
   .grp {
     display: flex;
@@ -249,10 +279,11 @@
     padding: 0;
   }
   .chev {
+    display: inline-flex;
     transition: transform 0.15s;
   }
-  .grp[aria-expanded='true'] .chev {
-    transform: rotate(90deg);
+  .grp[aria-expanded='false'] .chev {
+    transform: rotate(-90deg);
   }
   .usermenu {
     position: relative;
@@ -291,6 +322,11 @@
     justify-content: center;
     font-weight: 700;
     font-size: 14px;
+  }
+  .avatar.sm {
+    width: 26px;
+    height: 26px;
+    font-size: 13px;
   }
   .pop {
     position: absolute;

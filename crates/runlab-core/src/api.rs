@@ -28,6 +28,8 @@ pub struct NavItem {
     pub legacy: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub parent: Option<String>,
+    /// ikona ze sady Lucide (#199)
+    pub icon: &'static str,
 }
 
 #[derive(Serialize)]
@@ -87,18 +89,28 @@ pub fn nav(rt: &Runtime) -> Vec<NavItem> {
     let mut settings: Vec<NavItem> = vec![];
     for (label, path) in rt.nav() {
         let (href, legacy) = ported(&path);
+        let (place, module_icon) = rt.nav_place(&path);
         let (group, parent) = if settings_core.contains(&path.as_str()) {
             ("nastaveni", None)
         } else if analysis_core.contains(&path.as_str()) {
             ("analyza", None)
         } else {
-            match rt.nav_place(&path) {
+            match place {
                 NavPlace::Main => ("hlavni", None),
                 NavPlace::Analysis => ("analyza", None),
                 NavPlace::Page(p) => ("stranka", Some(ported(p).0)),
             }
         };
-        let item = NavItem { label, href, group, legacy, parent };
+        let icon = match path.as_str() {
+            "/" => "layout-dashboard",
+            "/activities" => "activity",
+            "/kalendar" => "calendar-days",
+            "/zavody" => "flag",
+            "/zony" => "gauge",
+            _ if module_icon.is_empty() => "circle-dot",
+            _ => module_icon,
+        };
+        let item = NavItem { label, href, group, legacy, parent, icon };
         if group == "nastaveni" {
             settings.push(item);
         } else {
@@ -108,7 +120,7 @@ pub fn nav(rt: &Runtime) -> Vec<NavItem> {
     if let Some(u) = auth::current() {
         let mut extra = |label: &str, path: &str| {
             let (href, legacy) = ported(path);
-            settings.push(NavItem { label: label.into(), href, group: "nastaveni", legacy, parent: None });
+            settings.push(NavItem { label: label.into(), href, group: "nastaveni", legacy, parent: None, icon: "settings" });
         };
         if u.allows("users:manage") {
             extra("Uživatelé", "/uzivatele");
@@ -270,6 +282,8 @@ mod tests {
         assert_eq!(g("/app/"), Some("hlavni"));
         assert_eq!(g("/app/aktivity"), Some("hlavni"));
         assert_eq!(g("/app/zony"), Some("analyza"));
+        assert_eq!(items.iter().find(|i| i.href == "/app/aktivity").map(|i| i.icon), Some("activity"));
+        assert!(items.iter().all(|i| !i.icon.is_empty()), "každá položka má ikonu");
         assert_eq!(g("/app/moduly"), Some("nastaveni"));
         assert_eq!(g("/app/joby"), Some("nastaveni"));
         assert!(items.iter().all(|i| i.href != "/app/ucet"), "účet je v nabídce účtu, ne v menu");

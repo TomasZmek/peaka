@@ -300,18 +300,18 @@ impl Runtime {
         nav
     }
 
-    /// Místo položky menu s cestou `path` (u modulů podle manifestu, u jádra hlavní menu).
-    pub fn nav_place(&self, path: &str) -> crate::module::NavPlace {
+    /// Místo a ikona položky menu s cestou `path` (u modulů podle manifestu; jinak hlavní menu bez ikony).
+    pub fn nav_place(&self, path: &str) -> (crate::module::NavPlace, &'static str) {
         for m in self.enabled() {
             let mf = m.manifest();
             for e in mf.nav {
                 let p = if e.path == "/" { "" } else { e.path };
                 if format!("/m/{}{p}", mf.id) == path {
-                    return e.place;
+                    return (e.place, e.icon);
                 }
             }
         }
-        crate::module::NavPlace::Main
+        (crate::module::NavPlace::Main, "")
     }
 
     /// Karty modulů pro přehled webové aplikace, jen ty, na které má uživatel oprávnění.
@@ -412,7 +412,7 @@ mod tests {
             ConfigField { key: "key", label: "Klíč", env: "TEST_KEY", secret: true, required: true, default: None },
         ],
         permissions: &["test:read"],
-        nav: &[NavEntry { label: "Test", path: "/", place: crate::module::NavPlace::Main }],
+        nav: &[NavEntry { label: "Test", path: "/", place: crate::module::NavPlace::Main, icon: "circle-dot" }],
         default_enabled: false,
     };
 
