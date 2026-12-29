@@ -15,7 +15,7 @@ Projekt se přejmenoval. Data, Garmin most a n8n zůstávají, přihlášení i 
 
 1. Ve stacku vyměň obsah `docker-compose.yml` za nový (obrazy `peaka-core` a `peaka-garmin`, kontejner `peaka`).
 2. Proměnné můžeš nechat: `RUNLAB_VERSION`, `RUNLAB_DATA_DIR` a `RUNLAB_PORT` fungují dál. Nové názvy
-   `PEAKA_*` mají přednost; verzi nastav na `v0.17.0`.
+   `PEAKA_*` mají přednost; verzi nastav na `v0.17.0` nebo novější.
 3. Nasaď znovu. Pokud stack spouštíš z příkazové řádky, nejdřív zastav starý (`docker compose -p runlab down`),
    jinak se nový nespustí kvůli obsazenému jménu `garmin-connect`. Složka s daty zůstává stejná.
 4. Příkazy v terminálu kontejneru jsou `peaka admin …` (starý `runlab admin …` funguje dál).
@@ -33,7 +33,7 @@ Staré obrazy `runlab-core` a `runlab-garmin` na ghcr.io zůstanou, jen se už n
 
 | Proměnná | Příklad | Význam |
 |---|---|---|
-| `PEAKA_VERSION` | `v0.17.0` | verze obrazů; aktualizace = změnit a znovu nasadit |
+| `PEAKA_VERSION` | `v0.18.0` | verze obrazů; aktualizace = změnit a znovu nasadit |
 | `GARMIN_API_KEY` | (tajné) | klíč mostu, aspoň 32 znaků, **stejný jako v n8n** |
 | `GARMIN_TOKENS_DIR` | `/volume1/docker/garmin-connect/tokens` | složka s Garmin tokenem |
 | `GARMINTOKENS` | `/data/tokens` | cesta k tokenu v kontejneru, měň jen podle starého kontejneru |
@@ -104,7 +104,7 @@ a n8n zůstávají beze změny, nový most se jen přidá.
 
    ```yaml
      garmin-connect-2:
-       image: ghcr.io/tomaszmek/peaka-garmin:${PEAKA_VERSION:-v0.17.0}
+       image: ghcr.io/tomaszmek/peaka-garmin:${PEAKA_VERSION:-v0.18.0}
        container_name: garmin-connect-2
        restart: unless-stopped
        environment:
