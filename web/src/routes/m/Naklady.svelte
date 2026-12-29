@@ -1,15 +1,16 @@
 <script lang="ts">
   import { locale, t, tn } from '../../lib/i18n.svelte';
   import { get, post, del } from '../../lib/api';
-  import { route, navigate } from '../../lib/router.svelte';
-  import { num, dm } from '../../lib/format';
+  import { route, navigate, link } from '../../lib/router.svelte';
+  import { num, dm, money } from '../../lib/format';
   import TrendChart from '../../components/TrendChart.svelte';
 
   type Row = { key: string; label: string; months: number[]; total: number };
-  type Own = { id: string; date: string; category: string; label: string; amount: number; note: string };
+  type Own = { id: string; date: string; category: string; label: string; amount: number; currency: string; note: string };
   type Data = {
     year: number;
     years: number[];
+    currency: string;
     total: number;
     prev_total: number;
     unpaid: number;
@@ -33,7 +34,8 @@
       .catch((e) => (error = e.message));
   });
 
-  const czk = (v: number) => num(v) + ' Kč';
+  // částky v měně sportovce (nastavení modulu, #225)
+  const czk = (v: number) => money(v, data?.currency ?? 'CZK');
   // zkratky měsíců podle jazyka
   const monthNames = $derived(Array.from({ length: 12 }, (_, i) => new Date(2026, i, 15).toLocaleDateString(locale(), { month: 'short' }).replace('.', '')));
   const today = new Date().toISOString().slice(0, 10);
@@ -113,7 +115,7 @@
           </tfoot>
         </table>
       </div>
-      {#if data.other_currency}<p class="muted small">{tn('{n} výdaj v jiné měně než Kč není v součtech.', '{n} výdajů v jiné měně než Kč není v součtech.', data.other_currency)}</p>{/if}
+      {#if data.other_currency}<p class="muted small">{tn('{n} výdaj v jiné měně než {mena} není v součtech.', '{n} výdajů v jiné měně než {mena} není v součtech.', data.other_currency, { mena: data.currency })}</p>{/if}
     </section>
   {:else}
     <div class="card empty muted">{t('Za tento rok žádné výdaje. Platby přicházejí z tabulky trenérky (modul Tabulka), další jde zapsat níž.')}</div>
@@ -127,7 +129,7 @@
         <label>{t('Kategorie')}
           <select bind:value={f.category}>{#each data.manual_categories as [k, l] (k)}<option value={k}>{l}</option>{/each}</select>
         </label>
-        <label>{t('Částka (Kč)')}<input inputmode="decimal" bind:value={f.amount} required placeholder="0" /></label>
+        <label>{t('Částka ({mena})', { mena: data.currency })}<input inputmode="decimal" bind:value={f.amount} required placeholder="0" /></label>
         <label class="grow">{t('Poznámka')}<input bind:value={f.note} maxlength="200" placeholder={t('např. boty')} /></label>
         <button class="btn btn-primary">{t('Zapsat')}</button>
       </form>
@@ -140,13 +142,14 @@
             <span class="muted">{dm(e.date)}</span>
             <span class="pill">{e.label}</span>
             <span class="note">{e.note}</span>
-            <b>{czk(e.amount)}</b>
+            <b>{money(e.amount, e.currency, 2)}</b>
             {#if data.can_write}<button class="link" onclick={() => remove(e.id)}>{t('Smazat')}</button>{/if}
           </li>
         {/each}
       </ul>
     {/if}
     <p class="muted small">{t('Platby z tabulky trenérky se mění jen v tabulce; tady jde mazat jen ručně zapsané výdaje.')}</p>
+    <p class="muted small">{t('Částky jsou v měně {mena}; změníš ji v nastavení modulu Náklady.', { mena: data.currency })} <a href="/app/moduly" onclick={link}>{t('Moduly')}</a></p>
   </section>
 {/if}
 

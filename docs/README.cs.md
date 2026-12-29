@@ -124,6 +124,7 @@ další sportovec): [deploy/README.md](../deploy/README.md).
 | `SYNC_FROM` | před rokem | odkud stáhnout historii při první synchronizaci |
 | `GARMIN_PUSH` | `nasucho` | tréninky do hodinek: `vypnuto`, `nasucho` (jen ukáže, co by poslal), `zapisovat` |
 | `MAP_PROVIDER` | `osm` | mapy trasy: `osm`, nebo `seznam` (Mapy.com, potřebuje `MAPY_API_KEY`) |
+| `COSTS_CURRENCY` | `CZK` | měna modulu Náklady (kód ISO 4217, např. `EUR`); nastavení na stránce Moduly má přednost |
 | `TZ` | `Europe/Prague` | časové pásmo |
 
 Většinu nastavení modulů jde měnit i ve webu (Nastavení → Moduly). Úplný seznam:
