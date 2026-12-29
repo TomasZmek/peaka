@@ -155,6 +155,11 @@
 {/if}
 
 <style>
+  /* dlouhé cesty endpointů (POST /api/ingest/…) se na telefonu zalomí */
+  .perm .muted {
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
   h1 {
     margin: 0 0 4px;
   }

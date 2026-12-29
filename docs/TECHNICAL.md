@@ -171,7 +171,9 @@ Při sestavení se `.po` převede na JSON (plugin ve `web/vite.config.ts`) a pro
 - Jazyk volí uživatel v Nastavení → Účet (uloží se u účtu, `POST /api/v1/ucet/jazyk`), jinak podle prohlížeče
   (jen jazyky označené `complete` v `LANGS`).
 - Nový jazyk: položka v `LANGS` (`web/src/lib/i18n.svelte.ts` a `web/scripts/i18n.mjs`, s plurálovým pravidlem),
-  `auth::LANGS` v jádře, `npm run i18n` a přeložit `locale/<jazyk>.po`.
+  `auth::LANGS` a `CATALOGS` v `crates/peaka-core/src/i18n.rs`, `npm run i18n` a přeložit `locale/<jazyk>.po`;
+  `complete: true` až je přeložené všechno (#221).
+- Hodnota karty modulu na Přehledu (`Card::value`) je desetinné číslo s tečkou, web ho naformátuje podle jazyka.
 
 Design tokeny (barvy, mezery, písmo, světlý a tmavý režim) jsou v `web/src/app.css`. Písma Inter a Space Grotesk
 jsou součástí buildu, aplikace nic nestahuje z cizích serverů.
@@ -287,7 +289,8 @@ a `cargo test` + `cargo clippy` celého workspace, kontroly modularity, kontrolu
 
 ## Snímky obrazovky
 
-`docs/screenshots/` vytváří `dev/screenshots.sh` jen z vymyšlených dat: mock mostu v režimu `MOCK_DEMO=1`
+`docs/screenshots/{en,cs}/` vytváří `dev/screenshots.sh [en|cs]` jen z vymyšlených dat: mock mostu v režimu `MOCK_DEMO=1`
+(`MOCK_LANG=en` = anglické názvy aktivit a závodů)
 (týdenní rytmus běhů, kolo, posilování) a ukázková tabulka trenérky z `dev/demo_sheet.py`, v dočasné složce.
 Potřebuje sestavený web, Python s `fastapi` a `uvicorn` a Playwright pro Node (`NO_MAP=1`, když nejsou dostupné
 dlaždice OpenStreetMap).

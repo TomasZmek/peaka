@@ -294,7 +294,7 @@ impl Module for Readiness {
         vec![Card {
             module: "",
             title: peaka_core::tr!("Poměr zátěže 7/28 dní").into(),
-            value: format!("{v:.2}").replace('.', ","),
+            value: format!("{v:.2}"),
             unit: String::new(),
             note: advice(&s).map_or_else(|| txt.to_string(), |a| format!("{txt}. {a}")),
             tone,

@@ -11,7 +11,7 @@
 /** Jazyky rozhraní. `complete` = přeložené celé; jen ty se volí automaticky podle prohlížeče. */
 export const LANGS = [
   { code: 'cs', name: 'Čeština', locale: 'cs-CZ', complete: true },
-  { code: 'en', name: 'English', locale: 'en-GB', complete: false },
+  { code: 'en', name: 'English', locale: 'en-GB', complete: true },
 ] as const;
 export type Lang = (typeof LANGS)[number]['code'];
 

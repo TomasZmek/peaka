@@ -16,12 +16,13 @@ Garmin Connect slouží jen jako zdroj dat a cesta k hodinkám.
 
 [English](../README.md) · **Česky**
 
-<img src="screenshots/dashboard.png" alt="Přehled Peaky: dnešní plán, km za týden, VO2max, zátěž a plán týdne proti skutečnosti" width="900">
+<img src="screenshots/cs/dashboard.png" alt="Přehled Peaky: dnešní plán, km za týden, VO2max, zátěž a plán týdne proti skutečnosti" width="900">
 
 </div>
 
 > [!NOTE]
-> Peaka je osobní projekt, rozhraní je česky. Nijak nesouvisí se společností Garmin.
+> Peaka je osobní projekt, rozhraní je česky a anglicky (podle prohlížeče nebo volby v Nastavení → Účet).
+> Nijak nesouvisí se společností Garmin.
 > Všechny snímky ukazují vymyšlená ukázková data.
 
 ## Co umí
@@ -64,12 +65,12 @@ Garmin Connect slouží jen jako zdroj dat a cesta k hodinkám.
 
 | | |
 |---|---|
-| <img src="screenshots/activities.png" alt="Seznam aktivit"> <br> **Aktivity**: seznam s filtry a součty | <img src="screenshots/activity.png" alt="Detail aktivity"> <br> **Detail aktivity**: mapa trasy, grafy, kola a zóny |
-| <img src="screenshots/calendar.png" alt="Kalendář"> <br> **Kalendář**: plán od trenérky proti skutečnosti | <img src="screenshots/progress.png" alt="Výkonnost"> <br> **Výkonnost**: predikce, VO2max, tempo při stejném tepu |
-| <img src="screenshots/readiness.png" alt="Regenerace"> <br> **Regenerace**: zátěž, HRV, klidový tep | <img src="screenshots/race-prep.png" alt="Příprava na závod"> <br> **Příprava na závod**: cílové tempo a objem |
-| <img src="screenshots/dashboard-dark.png" alt="Tmavý vzhled"> <br> **Tmavý vzhled** | <img src="screenshots/modules.png" alt="Moduly"> <br> **Nastavení**: moduly s vlastním nastavením |
+| <img src="screenshots/cs/activities.png" alt="Seznam aktivit"> <br> **Aktivity**: seznam s filtry a součty | <img src="screenshots/cs/activity.png" alt="Detail aktivity"> <br> **Detail aktivity**: mapa trasy, grafy, kola a zóny |
+| <img src="screenshots/cs/calendar.png" alt="Kalendář"> <br> **Kalendář**: plán od trenérky proti skutečnosti | <img src="screenshots/cs/progress.png" alt="Výkonnost"> <br> **Výkonnost**: predikce, VO2max, tempo při stejném tepu |
+| <img src="screenshots/cs/readiness.png" alt="Regenerace"> <br> **Regenerace**: zátěž, HRV, klidový tep | <img src="screenshots/cs/race-prep.png" alt="Příprava na závod"> <br> **Příprava na závod**: cílové tempo a objem |
+| <img src="screenshots/cs/dashboard-dark.png" alt="Tmavý vzhled"> <br> **Tmavý vzhled** | <img src="screenshots/cs/modules.png" alt="Moduly"> <br> **Nastavení**: moduly s vlastním nastavením |
 
-<p align="center"><img src="screenshots/mobile.png" alt="Peaka na telefonu" width="280"></p>
+<p align="center"><img src="screenshots/cs/mobile.png" alt="Peaka na telefonu" width="280"></p>
 
 ## Jak to funguje
 
@@ -154,7 +155,21 @@ cd services/garmin-bridge && python -m unittest -v
 scripts/check-modules.sh        # jádro ani modul nezávisí na jiném modulu
 ```
 
-Snímky obrazovky z ukázkových dat obnoví `dev/screenshots.sh` (potřebuje Playwright pro Node).
+Snímky obrazovky z ukázkových dat obnoví `dev/screenshots.sh` (anglické do `docs/screenshots/en`, české do
+`docs/screenshots/cs`; potřebuje Playwright pro Node).
+
+### Přidání jazyka
+
+Texty rozhraní jsou v souborech gettext `web/locale/<jazyk>.po`, zdrojovým jazykem je čeština (msgid = český text).
+
+1. Přidej jazyk do `LANGS` ve `web/src/lib/i18n.svelte.ts` a `web/scripts/i18n.mjs` (s pravidlem pro množné číslo),
+   do `auth::LANGS` a do `CATALOGS` v `crates/peaka-core/src/i18n.rs` (přihlašovací stránky).
+2. `npm run i18n` ve `web/` založí `locale/<jazyk>.po` se všemi texty, pak je přelož (Poedit, Weblate nebo ručně).
+   Zástupné hodnoty `{…}` nech beze změny.
+3. `npm run check` selže, dokud nejsou přeložené všechny texty. `complete: true` dovolí jazyk volit automaticky
+   podle prohlížeče.
+
+Tréninkový plán od trenérky se čte z českých zápisů; to je obsah, ne rozhraní.
 
 ## Dokumentace
 

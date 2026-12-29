@@ -16,12 +16,13 @@ Garmin Connect is only the data source and the way to your watch.
 
 **English** · [Česky](docs/README.cs.md)
 
-<img src="docs/screenshots/dashboard.png" alt="Peaka dashboard: today's plan, weekly distance, VO2max, training load and the week's plan vs. reality" width="900">
+<img src="docs/screenshots/en/dashboard.png" alt="Peaka dashboard: today's plan, weekly distance, VO2max, training load and the week's plan vs. reality" width="900">
 
 </div>
 
 > [!NOTE]
-> Peaka is a personal project. The user interface is in **Czech**. It is not affiliated with Garmin.
+> Peaka is a personal project. The user interface is in **English and Czech** (it follows the browser, or the choice
+> in Settings → Account). It is not affiliated with Garmin.
 > All screenshots show made-up demo data.
 
 ## Features
@@ -65,12 +66,12 @@ Garmin Connect is only the data source and the way to your watch.
 
 | | |
 |---|---|
-| <img src="docs/screenshots/activities.png" alt="Activity list"> <br> **Activities**: list with filters and totals | <img src="docs/screenshots/activity.png" alt="Activity detail"> <br> **Activity detail**: route map, charts, laps and zones |
-| <img src="docs/screenshots/calendar.png" alt="Calendar"> <br> **Calendar**: coach's plan vs. what you did | <img src="docs/screenshots/progress.png" alt="Fitness"> <br> **Fitness**: predictions, VO2max, pace at the same HR |
-| <img src="docs/screenshots/readiness.png" alt="Recovery"> <br> **Recovery**: training load, HRV, resting HR | <img src="docs/screenshots/race-prep.png" alt="Race preparation"> <br> **Race preparation**: target pace and volume |
-| <img src="docs/screenshots/dashboard-dark.png" alt="Dark theme"> <br> **Dark theme** | <img src="docs/screenshots/modules.png" alt="Modules"> <br> **Settings**: modules with their own settings |
+| <img src="docs/screenshots/en/activities.png" alt="Activity list"> <br> **Activities**: list with filters and totals | <img src="docs/screenshots/en/activity.png" alt="Activity detail"> <br> **Activity detail**: route map, charts, laps and zones |
+| <img src="docs/screenshots/en/calendar.png" alt="Calendar"> <br> **Calendar**: coach's plan vs. what you did | <img src="docs/screenshots/en/progress.png" alt="Fitness"> <br> **Fitness**: predictions, VO2max, pace at the same HR |
+| <img src="docs/screenshots/en/readiness.png" alt="Recovery"> <br> **Recovery**: training load, HRV, resting HR | <img src="docs/screenshots/en/race-prep.png" alt="Race preparation"> <br> **Race preparation**: target pace and volume |
+| <img src="docs/screenshots/en/dashboard-dark.png" alt="Dark theme"> <br> **Dark theme** | <img src="docs/screenshots/en/modules.png" alt="Modules"> <br> **Settings**: modules with their own settings |
 
-<p align="center"><img src="docs/screenshots/mobile.png" alt="Peaka on a phone" width="280"></p>
+<p align="center"><img src="docs/screenshots/en/mobile.png" alt="Peaka on a phone" width="280"></p>
 
 ## How it works
 
@@ -155,7 +156,21 @@ cd services/garmin-bridge && python -m unittest -v
 scripts/check-modules.sh        # the core and modules never depend on another module
 ```
 
-To refresh the screenshots from demo data, run `dev/screenshots.sh`. It needs Playwright for Node.
+To refresh the screenshots from demo data, run `dev/screenshots.sh` (English into `docs/screenshots/en`, Czech into
+`docs/screenshots/cs`). It needs Playwright for Node.
+
+### Adding a language
+
+Interface texts live in gettext files `web/locale/<lang>.po`; the source language is Czech (the msgid is the Czech text).
+
+1. Add the language to `LANGS` in `web/src/lib/i18n.svelte.ts` and `web/scripts/i18n.mjs` (with its plural rule),
+   to `auth::LANGS` and to `CATALOGS` in `crates/peaka-core/src/i18n.rs` (sign-in pages).
+2. Run `npm run i18n` in `web/` to create `locale/<lang>.po` with every text, then translate it
+   (Poedit, Weblate or by hand). Keep the `{placeholders}` as they are.
+3. `npm run check` fails until every text is translated. Mark the language `complete: true` to let browsers pick it
+   automatically.
+
+The coach's training plan is parsed from Czech notation; that is content, not interface.
 
 ## Documentation
 
@@ -167,7 +182,7 @@ To refresh the screenshots from demo data, run `dev/screenshots.sh`. It needs Pl
 | [docs/sheet-format.md](docs/sheet-format.md) | the coach's Google Sheet format |
 | [docs/releases/](docs/releases) | release notes |
 
-Detailed documentation is in Czech.
+Detailed documentation is in Czech. A Czech version of this README is in [docs/README.cs.md](docs/README.cs.md).
 
 ## Acknowledgements
 

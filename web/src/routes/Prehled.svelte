@@ -8,6 +8,8 @@
   import { label } from '../lib/activity';
 
   let { me }: { me: Me } = $props();
+  // hodnota karty modulu: desetinné číslo s tečkou naformátovat podle jazyka (1.04 → 1,04 v češtině)
+  const cardValue = (v: string) => (/^-?\d+\.\d+$/.test(v) ? num(Number(v), v.split('.')[1].length) : v);
   let data = $state<Overview | null>(null);
   let error = $state('');
   let syncing = $state(false);
@@ -179,7 +181,7 @@
       {#each data.cards as c (c.module + c.title)}
         <a class="card kpi link" href={c.href || undefined}>
           <span class="k-label">{ts(c.title)}</span>
-          <span class="k-value num">{c.value} {#if c.unit}<small>{c.unit}</small>{/if}</span>
+          <span class="k-value num">{cardValue(c.value)} {#if c.unit}<small>{c.unit}</small>{/if}</span>
           <span class={['k-note', c.tone]}>{ts(c.note)}</span>
         </a>
       {/each}

@@ -138,7 +138,7 @@ pub struct Card {
     /// Modul, který kartu vyrobil (doplní jádro).
     pub module: &'static str,
     pub title: String,
-    /// Hlavní hodnota už naformátovaná (`1,04`, `54`, `1:50:52`).
+    /// Hlavní hodnota (`1.04`, `54`, `1:50:52`); desetinné číslo s tečkou, web ho naformátuje podle jazyka.
     pub value: String,
     /// Jednotka za hodnotou (`ms`, `dní`); prázdná = žádná.
     pub unit: String,
