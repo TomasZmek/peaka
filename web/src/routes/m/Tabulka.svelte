@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { locale } from '../../lib/i18n.svelte';
   import { get } from '../../lib/api';
   import { link } from '../../lib/router.svelte';
   import { num } from '../../lib/format';
@@ -22,7 +23,7 @@
     if (isNaN(+d)) return at;
     const days = Math.floor((Date.now() - +d) / 86400000);
     const rel = days <= 0 ? 'dnes' : days === 1 ? 'včera' : `před ${days} dny`;
-    return `${rel}, ${d.toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' })}`;
+    return `${rel}, ${d.toLocaleString(locale(), { day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' })}`;
   };
 </script>
 

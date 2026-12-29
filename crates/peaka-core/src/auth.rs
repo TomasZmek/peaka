@@ -34,6 +34,9 @@ use std::{
 };
 
 pub const COOKIE: &str = "runlab_session";
+
+/// Jazyky rozhraní, které web umí (#216).
+pub const LANGS: &[&str] = &["cs", "en"];
 const SESSION_SECS: i64 = 30 * 24 * 3600;
 const MAX_FAILED: u32 = 5;
 const LOCK_SECS: i64 = 15 * 60;
@@ -146,12 +149,14 @@ pub struct CurrentUser {
     pub ip: String,
     /// Sportovec, jehož data uživatel vidí (u tokenu sportovec vlastníka).
     pub athlete: i64,
+    /// Zvolený jazyk rozhraní (jen u relace z prohlížeče), jinak `None` (#216).
+    pub lang: Option<String>,
     pub(crate) audit: Option<Arc<AuditLog>>,
 }
 
 impl CurrentUser {
     fn new(name: String, role: Role, csrf: String, athlete: i64) -> Self {
-        CurrentUser { name, role, csrf, token: None, ip: String::new(), athlete, audit: None }
+        CurrentUser { name, role, csrf, token: None, ip: String::new(), athlete, lang: None, audit: None }
     }
 
     /// Oprávnění: role uživatele, u tokenu navíc jeho rozsah.
@@ -238,6 +243,9 @@ pub struct User {
     /// Trenér: sportovec, kterého si zvolil v přepínači (platí, jen dokud spolupráce trvá) (#189).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub selected: Option<i64>,
+    /// Jazyk rozhraní (`cs`, `en`); `None` = podle prohlížeče (#216).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lang: Option<String>,
 }
 
 fn first_athlete() -> i64 {
@@ -562,6 +570,7 @@ impl Auth {
                 backup: vec![],
                 athlete,
                 selected: None,
+                lang: None,
             });
             Ok(())
         })
@@ -577,6 +586,24 @@ impl Auth {
             u.athlete = athlete;
             Ok(())
         })
+    }
+
+    /// Jazyk rozhraní uživatele (#216); prázdný = podle prohlížeče.
+    pub fn set_lang(&self, name: &str, lang: &str) -> Result<()> {
+        let lang = lang.trim();
+        if !lang.is_empty() && !LANGS.contains(&lang) {
+            bail!("nepodporovaný jazyk {lang}");
+        }
+        self.users.update(|users| {
+            let u = users.iter_mut().find(|u| u.name == name).ok_or_else(|| anyhow!("neznámý uživatel {name}"))?;
+            u.lang = (!lang.is_empty()).then(|| lang.to_string());
+            Ok(())
+        })
+    }
+
+    /// Zvolený jazyk rozhraní uživatele `name`, nebo `None` (podle prohlížeče).
+    pub fn lang_of(&self, name: &str) -> Option<String> {
+        self.users.load().ok()?.into_iter().find(|u| u.name == name).and_then(|u| u.lang)
     }
 
     /// Sportovci, kteří existují: 1 a každý, ke kterému je přiřazený nějaký účet. Seřazení.
@@ -859,7 +886,10 @@ impl Auth {
         }
         let u = self.users.load().ok()?.into_iter().find(|u| u.name == s.user && u.active)?;
         let athlete = self.effective_athlete(&u);
-        Some(CurrentUser::new(u.name, u.role, s.csrf, athlete))
+        let lang = u.lang.clone();
+        let mut cu = CurrentUser::new(u.name, u.role, s.csrf, athlete);
+        cu.lang = lang;
+        Some(cu)
     }
 }
 
@@ -1323,6 +1353,14 @@ mod tests {
         assert_eq!(a.athletes(), vec![1]);
         assert_eq!(a.athlete_of("admin"), Some(1));
         assert_eq!(a.athlete_of("nikdo"), None);
+        // jazyk rozhraní (#216)
+        assert_eq!(a.lang_of("petr"), None);
+        a.set_lang("petr", "en").unwrap();
+        assert_eq!(a.lang_of("petr").as_deref(), Some("en"));
+        assert_eq!(a.session(&t).unwrap().lang.as_deref(), Some("en"), "relace hned vidí nový jazyk");
+        assert!(a.set_lang("petr", "xx").is_err());
+        a.set_lang("petr", "").unwrap();
+        assert_eq!(a.lang_of("petr"), None);
         // starší users.json bez pole athlete patří sportovci 1
         let raw = std::fs::read_to_string(dir.0.join("auth/users.json")).unwrap().replace("\"athlete\": 1", "\"x\": 0").replace("\"athlete\":1", "\"x\":0");
         std::fs::write(dir.0.join("auth/users.json"), raw).unwrap();

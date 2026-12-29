@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { locale } from '../../lib/i18n.svelte';
   import { get, post, del } from '../../lib/api';
   import SettingsTabs from '../../components/SettingsTabs.svelte';
 
@@ -14,7 +15,7 @@
   const load = () => get<{ tokens: Token[] }>('/api/v1/tokeny').then((d) => (tokens = d.tokens), (e) => (error = e.message));
   load();
 
-  const when = (ts: number | null) => (!ts ? '–' : new Date(ts * 1000).toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' }));
+  const when = (ts: number | null) => (!ts ? '–' : new Date(ts * 1000).toLocaleString(locale(), { day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' }));
   const expired = (t: Token) => t.expires != null && t.expires * 1000 < Date.now();
 
   type Perm = { group: string; perm: string; label: string; allowed: boolean };

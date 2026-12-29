@@ -40,6 +40,8 @@ struct Me {
     can: Can,
     /// Sportovec, jehož data uživatel vidí (#185).
     athlete: i64,
+    /// Zvolený jazyk rozhraní; `None` = podle prohlížeče (#216).
+    lang: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -151,7 +153,7 @@ async fn me() -> Response {
         return (StatusCode::UNAUTHORIZED, "nepřihlášeno").into_response();
     };
     let can = Can { sync: u.allows("jobs:run"), users: u.allows("users:manage"), tokens: u.allows("tokens:manage") };
-    Json(Me { name: u.name.clone(), role: u.role.label().to_string(), csrf: u.csrf.clone(), can, athlete: u.athlete }).into_response()
+    Json(Me { name: u.name.clone(), role: u.role.label().to_string(), csrf: u.csrf.clone(), can, athlete: u.athlete, lang: u.lang.clone() }).into_response()
 }
 
 async fn overview(State(rt): State<Arc<Runtime>>) -> Response {

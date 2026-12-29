@@ -148,6 +148,22 @@ npm run check        # typy a Svelte kontroly
 npm run build        # web/dist, odkud ho Peaka servíruje (cargo run v kořeni repozitáře)
 ```
 
+#### Překlady (#216)
+
+Texty rozhraní jsou v souborech gettext `web/locale/<jazyk>.po`, zdrojovým jazykem je čeština (msgid = český text).
+Při sestavení se `.po` převede na JSON (plugin ve `web/vite.config.ts`) a prohlížeč načte jen zvolený jazyk.
+
+- V kódu: `t('Text')`, s hodnotou `t('Hotovo: {aktivita}', { aktivita })`, množné číslo
+  `tn('{n} běh', '{n} běhy', n)` (třetí český tvar je v `cs.po`), stejný text v jiném významu `tc('kontext', 'Text')`.
+  Text musí být pevný řetězec v uvozovkách. Data a čísla přes `locale()` (`web/src/lib/i18n.svelte.ts`) a `lib/format.ts`.
+- `npm run i18n` vytáhne texty z kódu do `messages.pot` a doplní je do všech `.po`. Pak doplň překlady
+  (Poedit, Weblate nebo ručně). `cs.po` potřebuje jen plurály, ostatní jazyky všechno.
+- `npm run check` (i v CI) selže, když `.po` nesedí s kódem, překlad chybí nebo má jiné zástupné hodnoty `{…}`.
+- Jazyk volí uživatel v Nastavení → Účet (uloží se u účtu, `POST /api/v1/ucet/jazyk`), jinak podle prohlížeče
+  (jen jazyky označené `complete` v `LANGS`).
+- Nový jazyk: položka v `LANGS` (`web/src/lib/i18n.svelte.ts` a `web/scripts/i18n.mjs`, s plurálovým pravidlem),
+  `auth::LANGS` v jádře, `npm run i18n` a přeložit `locale/<jazyk>.po`.
+
 Design tokeny (barvy, mezery, písmo, světlý a tmavý režim) jsou v `web/src/app.css`. Písma Inter a Space Grotesk
 jsou součástí buildu, aplikace nic nestahuje z cizích serverů.
 

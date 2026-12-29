@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { locale } from '../lib/i18n.svelte';
   import { get, post, del } from '../lib/api';
   import PageLinks from '../components/PageLinks.svelte';
   import { route, navigate, link } from '../lib/router.svelte';
@@ -32,7 +33,7 @@
   const title = $derived.by(() => {
     if (!data) return '';
     const [y, m] = data.month.split('-').map(Number);
-    const s = new Date(y, m - 1, 1).toLocaleDateString('cs-CZ', { month: 'long', year: 'numeric' });
+    const s = new Date(y, m - 1, 1).toLocaleDateString(locale(), { month: 'long', year: 'numeric' });
     return s.charAt(0).toUpperCase() + s.slice(1);
   });
 
@@ -80,7 +81,7 @@
   };
   const dayNum = (d: string) => Number(d.slice(8));
   const fmtDate = (d: string) => `${dayNum(d)}. ${Number(d.slice(5, 7))}.`;
-  const dayName = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString('cs-CZ', { weekday: 'long', day: 'numeric', month: 'numeric' });
+  const dayName = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'numeric' });
   const weekdays = ['Po', 'Út', 'St', 'Čt', 'Pá', 'So', 'Ne'];
 </script>
 
