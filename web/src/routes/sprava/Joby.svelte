@@ -1,5 +1,6 @@
 <script lang="ts">
   import { get, post } from '../../lib/api';
+  import SettingsTabs from '../../components/SettingsTabs.svelte';
   import { num } from '../../lib/format';
 
   type Job = { module: string; module_name: string; job: string; label: string; interval_min: number; last_start: string | null; running: boolean };
@@ -50,6 +51,8 @@
   const resultClass = (r: string) => (r === 'ok' ? 'ok' : r === 'chyba' ? 'bad' : 'muted');
   const resultLabel = (r: string) => (r === 'ok' ? 'v pořádku' : r);
 </script>
+
+<SettingsTabs />
 
 <h1>Joby</h1>
 <p class="muted lead">Úlohy modulů, které běží samy v intervalu: stahování z Garminu, mapy, predikce. Tady je jde spustit hned.</p>

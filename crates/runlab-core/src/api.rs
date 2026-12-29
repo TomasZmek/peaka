@@ -19,12 +19,15 @@ use std::{
 };
 
 /// Položka menu webové aplikace. `legacy` = stránka zatím existuje jen ve staré HTML verzi.
+/// `group`: `hlavni` | `analyza` | `nastaveni` | `stranka` (odkaz na stránce `parent`, ne v menu) (#194).
 #[derive(Serialize, Debug, PartialEq)]
 pub struct NavItem {
     pub label: String,
     pub href: String,
     pub group: &'static str,
     pub legacy: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub parent: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -67,44 +70,67 @@ const PORTED: &[(&str, &str)] = &[
     ("/m/plan-ai", "/app/m/plan-ai"),
 ];
 
-/// Menu podle zapnutých modulů a oprávnění, rozdělené do skupin Trénink, Analýza a Správa.
+fn ported(path: &str) -> (String, bool) {
+    match PORTED.iter().find(|(old, _)| *old == path) {
+        Some((_, new)) => (new.to_string(), false),
+        None => (path.to_string(), true),
+    }
+}
+
+/// Menu podle zapnutých modulů a oprávnění (#194): hlavní menu, Analýza, Nastavení
+/// a odkazy modulů na stránkách jádra (Import souboru u Aktivit, AI převod v Kalendáři…).
 pub fn nav(rt: &Runtime) -> Vec<NavItem> {
-    let core = ["/", "/activities", "/kalendar", "/plan", "/zavody", "/zony"];
-    let admin = ["/joby", "/moduly"];
-    let mut items: Vec<NavItem> = rt
-        .nav()
-        .into_iter()
-        .map(|(label, path)| {
-            let group = if core.contains(&path.as_str()) {
-                "trenink"
-            } else if admin.contains(&path.as_str()) {
-                "sprava"
-            } else {
-                "analyza"
-            };
-            let ported = PORTED.iter().find(|(old, _)| *old == path);
-            NavItem { label, href: ported.map_or(path.clone(), |(_, new)| new.to_string()), group, legacy: ported.is_none() }
-        })
-        .collect();
+    use crate::module::NavPlace;
+    let analysis_core = ["/zony"];
+    let settings_core = ["/moduly", "/joby"];
+    let mut items: Vec<NavItem> = vec![];
+    let mut settings: Vec<NavItem> = vec![];
+    for (label, path) in rt.nav() {
+        let (href, legacy) = ported(&path);
+        let (group, parent) = if settings_core.contains(&path.as_str()) {
+            ("nastaveni", None)
+        } else if analysis_core.contains(&path.as_str()) {
+            ("analyza", None)
+        } else {
+            match rt.nav_place(&path) {
+                NavPlace::Main => ("hlavni", None),
+                NavPlace::Analysis => ("analyza", None),
+                NavPlace::Page(p) => ("stranka", Some(ported(p).0)),
+            }
+        };
+        let item = NavItem { label, href, group, legacy, parent };
+        if group == "nastaveni" {
+            settings.push(item);
+        } else {
+            items.push(item);
+        }
+    }
     if let Some(u) = auth::current() {
-        let mut extra = |label: &str, href: &str| {
-            let ported = PORTED.iter().find(|(old, _)| *old == href);
-            items.push(NavItem {
-                label: label.into(),
-                href: ported.map_or(href.to_string(), |(_, new)| new.to_string()),
-                group: "sprava",
-                legacy: ported.is_none(),
-            });
+        let mut extra = |label: &str, path: &str| {
+            let (href, legacy) = ported(path);
+            settings.push(NavItem { label: label.into(), href, group: "nastaveni", legacy, parent: None });
         };
         if u.allows("users:manage") {
             extra("Uživatelé", "/uzivatele");
-            extra("Audit", "/audit");
         }
         if u.allows("tokens:manage") {
             extra("Tokeny", "/tokeny");
         }
-        extra("Účet", "/ucet");
+        if u.allows("users:manage") {
+            extra("Audit", "/audit");
+        }
     }
+    items.extend(settings);
+    // pořadí v rámci skupiny: nejčastěji používané nahoře, neznámé (nové moduly) na konci skupiny
+    const ORDER: &[&str] = &[
+        "/app/m/progress", "/app/m/readiness", "/app/zony", "/app/m/body", "/app/m/sheet", "/app/m/costs",
+        "/app/moduly", "/app/joby", "/app/uzivatele", "/app/tokeny", "/app/audit",
+    ];
+    let rank = |i: &NavItem| {
+        let g = ["hlavni", "analyza", "stranka", "nastaveni"].iter().position(|x| *x == i.group).unwrap_or(9);
+        (g, if g == 0 { 0 } else { ORDER.iter().position(|h| *h == i.href).unwrap_or(ORDER.len()) })
+    };
+    items.sort_by_key(rank);
     items
 }
 
@@ -234,6 +260,24 @@ async fn file(dir: &Path, rel: &str) -> Response {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn menu_podle_mista() {
+        let dir = std::env::temp_dir().join(format!("runlab-nav-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let rt = crate::runtime::Runtime::new(crate::store::Store::open(&dir).unwrap(), vec![]).unwrap();
+        let items = super::nav(&rt);
+        let g = |href: &str| items.iter().find(|i| i.href == href).map(|i| i.group);
+        assert_eq!(g("/app/"), Some("hlavni"));
+        assert_eq!(g("/app/aktivity"), Some("hlavni"));
+        assert_eq!(g("/app/zony"), Some("analyza"));
+        assert_eq!(g("/app/moduly"), Some("nastaveni"));
+        assert_eq!(g("/app/joby"), Some("nastaveni"));
+        assert!(items.iter().all(|i| i.href != "/app/ucet"), "účet je v nabídce účtu, ne v menu");
+        let pos = |grp: &str| items.iter().position(|i| i.group == grp).unwrap();
+        assert!(pos("hlavni") < pos("nastaveni") && pos("analyza") < pos("nastaveni"), "nastavení na konci");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
     #[test]
     fn stare_adresy_do_aplikace() {
         use super::app_path;

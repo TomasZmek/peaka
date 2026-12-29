@@ -50,6 +50,19 @@ pub struct ConfigField {
 pub struct NavEntry {
     pub label: &'static str,
     pub path: &'static str,
+    /// Kam položka patří (#194).
+    pub place: NavPlace,
+}
+
+/// Místo položky modulu v menu webové aplikace.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NavPlace {
+    /// hlavní menu (Přehled, Aktivity, Kalendář, Závody…)
+    Main,
+    /// rozbalovací skupina Analýza
+    Analysis,
+    /// není v menu; odkaz se ukáže na stránce jádra s touto starou cestou (`/activities`, `/kalendar`, `/zavody`)
+    Page(&'static str),
 }
 
 #[derive(Debug)]

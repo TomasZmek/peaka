@@ -34,7 +34,7 @@ static MANIFEST: Manifest = Manifest {
     capabilities: &[Capability::View],
     config: &[],
     permissions: &["progress:read"],
-    nav: &[NavEntry { label: "Výkonnost", path: "" }],
+    nav: &[NavEntry { label: "Výkonnost", path: "", place: runlab_core::module::NavPlace::Analysis }],
     default_enabled: true,
 };
 

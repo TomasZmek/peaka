@@ -1,5 +1,6 @@
 <script lang="ts">
   import { del, get, post } from '../../lib/api';
+  import SettingsTabs from '../../components/SettingsTabs.svelte';
 
   type Cfg = { key: string; label: string; env: string; secret: boolean; required: boolean; set: boolean; value: string; fallback: string; tail: string; from_env: boolean };
   type Mod = { id: string; name: string; version: number; description: string; state: 'enabled' | 'disabled' | 'error'; error: string | null; capabilities: string[]; config: Cfg[] };
@@ -62,6 +63,8 @@
   }
   const stateLabel = { enabled: 'zapnutý', disabled: 'vypnutý', error: 'chyba' };
 </script>
+
+<SettingsTabs />
 
 <h1>Moduly</h1>
 <p class="muted lead">Co runlab umí navíc. Vypnutý modul nic nedělá a z menu zmizí; data mu zůstanou.</p>

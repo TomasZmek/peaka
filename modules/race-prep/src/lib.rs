@@ -32,7 +32,7 @@ static MANIFEST: Manifest = Manifest {
     capabilities: &[Capability::View],
     config: &[],
     permissions: &["race-prep:read"],
-    nav: &[NavEntry { label: "Příprava", path: "" }],
+    nav: &[NavEntry { label: "Příprava", path: "", place: runlab_core::module::NavPlace::Page("/zavody") }],
     default_enabled: true,
 };
 
