@@ -80,6 +80,7 @@ msgid "Peaka tenhle zápis nepřevede na kroky, do hodinek ho nepošle."
 msgstr ""
 
 #: src/components/PlanDialog.svelte
+#: src/routes/sprava/Uzivatele.svelte
 msgid "Stav"
 msgstr ""
 
@@ -115,6 +116,9 @@ msgid "Smazat"
 msgstr ""
 
 #: src/components/PlanDialog.svelte
+#: src/components/Spoluprace.svelte
+#: src/routes/sprava/Tokeny.svelte
+#: src/routes/sprava/Ucet.svelte
 msgid "Zrušit"
 msgstr ""
 
@@ -124,6 +128,7 @@ msgid "Uložit"
 msgstr ""
 
 #: src/components/RouteMap.svelte
+#: src/routes/sprava/Joby.svelte
 msgid "Start"
 msgstr ""
 
@@ -186,6 +191,118 @@ msgstr ""
 
 #: src/components/Sidebar.svelte
 msgid "Odhlásit"
+msgstr ""
+
+#: src/components/Spoluprace.svelte
+msgid "Žádost pro {jmeno} odeslána, čeká na schválení."
+msgstr ""
+
+#: src/components/Spoluprace.svelte
+msgid "Spolupráce s {jmeno} začala."
+msgstr ""
+
+#: src/components/Spoluprace.svelte
+msgid "Hotovo."
+msgstr ""
+
+#: src/components/Spoluprace.svelte
+msgid "Spolupráci nejde načíst: {chyba}"
+msgstr ""
+
+#: src/components/Spoluprace.svelte
+msgid "Moji sportovci"
+msgstr ""
+
+#: src/components/Spoluprace.svelte
+msgid "Moji trenéři"
+msgstr ""
+
+#: src/components/Spoluprace.svelte
+msgid "Sportovec musí tvou žádost schválit. Pak jeho data vidíš (a smíš zapisovat do plánu) a přepínáš mezi sportovci v menu."
+msgstr ""
+
+#: src/components/Spoluprace.svelte
+msgid "Trenér musí tvou žádost schválit, stejně tak schvaluješ ty jeho. Trenér vidí tvá data a smí zapisovat do plánu, nic jiného."
+msgstr ""
+
+#: src/components/Spoluprace.svelte
+msgid "Spolupráci můžeš kdykoli ukončit."
+msgstr ""
+
+#: src/components/Spoluprace.svelte
+msgid "Čeká na tvé schválení"
+msgstr ""
+
+#: src/components/Spoluprace.svelte
+msgid "Přijmout"
+msgstr ""
+
+#: src/components/Spoluprace.svelte
+msgid "Odmítnout žádost"
+msgstr ""
+
+#: src/components/Spoluprace.svelte
+msgid "Odmítnout"
+msgstr ""
+
+#: src/components/Spoluprace.svelte
+msgid "Spolupráce"
+msgstr ""
+
+#: src/components/Spoluprace.svelte
+msgid "(právě zobrazený)"
+msgstr ""
+
+#: src/components/Spoluprace.svelte
+msgid "Ukončit spolupráci"
+msgstr ""
+
+#: src/components/Spoluprace.svelte
+msgid "Ukončit"
+msgstr ""
+
+#: src/components/Spoluprace.svelte
+msgid "Zatím žádná spolupráce."
+msgstr ""
+
+#: src/components/Spoluprace.svelte
+msgid "Odeslané žádosti"
+msgstr ""
+
+#: src/components/Spoluprace.svelte
+msgid "čeká na schválení"
+msgstr ""
+
+#: src/components/Spoluprace.svelte
+msgid "Zrušit žádost"
+msgstr ""
+
+#: src/components/Spoluprace.svelte
+msgid "Přidat sportovce"
+msgstr ""
+
+#: src/components/Spoluprace.svelte
+msgid "Přidat trenéra"
+msgstr ""
+
+#: src/components/Spoluprace.svelte
+msgid "Jméno účtu (aspoň 2 znaky)"
+msgstr ""
+
+#: src/components/Spoluprace.svelte
+msgid "hledat sportovce"
+msgstr ""
+
+#: src/components/Spoluprace.svelte
+msgid "hledat trenéra"
+msgstr ""
+
+#: src/components/Spoluprace.svelte
+msgid "Poslat žádost"
+msgstr ""
+
+#: src/components/Spoluprace.svelte
+msgid "Nikdo takový."
 msgstr ""
 
 #: src/components/StreamCharts.svelte
@@ -476,10 +593,12 @@ msgid "Zápis intervalů do tabulky"
 msgstr ""
 
 #: src/routes/Aktivita.svelte
+#: src/routes/sprava/Tokeny.svelte
 msgid "Zkopírováno"
 msgstr ""
 
 #: src/routes/Aktivita.svelte
+#: src/routes/sprava/Tokeny.svelte
 msgid "Kopírovat"
 msgstr ""
 
@@ -1088,6 +1207,7 @@ msgid "Zapsat závod"
 msgstr ""
 
 #: src/routes/Zavody.svelte
+#: src/routes/sprava/Tokeny.svelte
 msgid "Název"
 msgstr ""
 
@@ -1497,6 +1617,7 @@ msgstr ""
 
 #: src/routes/m/PlanAi.svelte
 #: src/routes/m/Priprava.svelte
+#: src/routes/sprava/Joby.svelte
 msgid "Výsledek"
 msgstr ""
 
@@ -1903,6 +2024,389 @@ msgstr ""
 msgid "aerobní tempo"
 msgstr ""
 
+#: src/routes/sprava/Audit.svelte
+msgid "Audit"
+msgstr ""
+
+#: src/routes/sprava/Audit.svelte
+msgid "Posledních 300 událostí: přihlášení, změny účtů, tokenů a modulů, ruční spuštění."
+msgstr ""
+
+#: src/routes/sprava/Audit.svelte
+msgid "Hledat (uživatel, akce, detail)"
+msgstr ""
+
+#: src/routes/sprava/Audit.svelte
+msgid "Hledat v auditu"
+msgstr ""
+
+#: src/routes/sprava/Audit.svelte
+msgid "Audit nejde načíst: {chyba}"
+msgstr ""
+
+#: src/routes/sprava/Audit.svelte
+msgid "Nic neodpovídá hledání."
+msgstr ""
+
+#: src/routes/sprava/Audit.svelte
+msgid "Zatím žádné události."
+msgstr ""
+
+#: src/routes/sprava/Audit.svelte
+msgid "Kdy"
+msgstr ""
+
+#: src/routes/sprava/Audit.svelte
+msgid "Kdo"
+msgstr ""
+
+#: src/routes/sprava/Audit.svelte
+msgid "Odkud"
+msgstr ""
+
+#: src/routes/sprava/Audit.svelte
+msgid "Akce"
+msgstr ""
+
+#: src/routes/sprava/Audit.svelte
+msgid "Detail"
+msgstr ""
+
+#: src/routes/sprava/Joby.svelte
+msgid "právě teď"
+msgstr ""
+
+#: src/routes/sprava/Joby.svelte
+msgid "před {min} min"
+msgstr ""
+
+#: src/routes/sprava/Joby.svelte
+msgid "před {h} h"
+msgstr ""
+
+#: src/routes/sprava/Joby.svelte
+msgid "v pořádku"
+msgstr ""
+
+#: src/routes/sprava/Joby.svelte
+msgid "Joby"
+msgstr ""
+
+#: src/routes/sprava/Joby.svelte
+msgid "Úlohy modulů, které běží samy v intervalu: stahování z Garminu, mapy, predikce. Tady je jde spustit hned."
+msgstr ""
+
+#: src/routes/sprava/Joby.svelte
+msgid "Joby nejdou načíst: {chyba}"
+msgstr ""
+
+#: src/routes/sprava/Joby.svelte
+msgid "Žádný zapnutý modul nemá joby."
+msgstr ""
+
+#: src/routes/sprava/Joby.svelte
+msgid "každých {interval}"
+msgstr ""
+
+#: src/routes/sprava/Joby.svelte
+msgid "naposledy {kdy}"
+msgstr ""
+
+#: src/routes/sprava/Joby.svelte
+msgid "běží…"
+msgstr ""
+
+#: src/routes/sprava/Joby.svelte
+msgid "Spustit"
+msgstr ""
+
+#: src/routes/sprava/Joby.svelte
+msgid "Poslední běhy"
+msgstr ""
+
+#: src/routes/sprava/Joby.svelte
+msgid "Obnovit"
+msgstr ""
+
+#: src/routes/sprava/Joby.svelte
+msgid "Zatím žádné běhy."
+msgstr ""
+
+#: src/routes/sprava/Joby.svelte
+msgid "Job"
+msgstr ""
+
+#: src/routes/sprava/Joby.svelte
+msgid "Záznamů"
+msgstr ""
+
+#: src/routes/sprava/Joby.svelte
+msgid "Zpráva"
+msgstr ""
+
+#: src/routes/sprava/Moduly.svelte
+msgid "Uloženo."
+msgstr ""
+
+#: src/routes/sprava/Moduly.svelte
+msgid "Modul se nepodařilo zapnout: {chyba}"
+msgstr ""
+
+#: src/routes/sprava/Moduly.svelte
+msgid "Modul zapnut."
+msgstr ""
+
+#: src/routes/sprava/Moduly.svelte
+msgid "Modul vypnut."
+msgstr ""
+
+#: src/routes/sprava/Moduly.svelte
+msgid "Smazat uložený údaj „{nazev}“?"
+msgstr ""
+
+#: src/routes/sprava/Moduly.svelte
+msgid "Smazáno."
+msgstr ""
+
+#: src/routes/sprava/Moduly.svelte
+#: src/routes/sprava/Uzivatele.svelte
+msgid "zapnutý"
+msgstr ""
+
+#: src/routes/sprava/Moduly.svelte
+msgid "vypnutý"
+msgstr ""
+
+#: src/routes/sprava/Moduly.svelte
+msgid "chyba"
+msgstr ""
+
+#: src/routes/sprava/Moduly.svelte
+msgid "Moduly"
+msgstr ""
+
+#: src/routes/sprava/Moduly.svelte
+msgid "Co Peaka umí navíc. Vypnutý modul nic nedělá a z menu zmizí; data mu zůstanou."
+msgstr ""
+
+#: src/routes/sprava/Moduly.svelte
+msgid "Moduly nejdou načíst: {chyba}"
+msgstr ""
+
+#: src/routes/sprava/Moduly.svelte
+msgid "Žádné moduly nejsou nainstalované. Jádro funguje i bez nich."
+msgstr ""
+
+#: src/routes/sprava/Moduly.svelte
+#: src/routes/sprava/Ucet.svelte
+msgid "Zapnout"
+msgstr ""
+
+#: src/routes/sprava/Moduly.svelte
+msgid "Vypnout"
+msgstr ""
+
+#: src/routes/sprava/Moduly.svelte
+msgid "povinné"
+msgstr ""
+
+#: src/routes/sprava/Moduly.svelte
+msgid "nastaveno"
+msgstr ""
+
+#: src/routes/sprava/Moduly.svelte
+msgid "v .env, má přednost před webem:"
+msgstr ""
+
+#: src/routes/sprava/Moduly.svelte
+msgid "uloženo {konec}, nový přepíše"
+msgstr ""
+
+#: src/routes/sprava/Moduly.svelte
+msgid "nezadáno"
+msgstr ""
+
+#: src/routes/sprava/Moduly.svelte
+msgid "uloženo {konec}"
+msgstr ""
+
+#: src/routes/sprava/Moduly.svelte
+msgid "chybí"
+msgstr ""
+
+#: src/routes/sprava/Moduly.svelte
+msgid "tajné, web ukáže jen konec; jde zadat i v"
+msgstr ""
+
+#: src/routes/sprava/Moduly.svelte
+msgid "jako"
+msgstr ""
+
+#: src/routes/sprava/Moduly.svelte
+msgid "smazat"
+msgstr ""
+
+#: src/routes/sprava/Moduly.svelte
+msgid "prázdné ="
+msgstr ""
+
+#: src/routes/sprava/Moduly.svelte
+msgid "Uložit nastavení"
+msgstr ""
+
+#: src/routes/sprava/Moduly.svelte
+msgid "Pořadí důvěry zdrojů"
+msgstr ""
+
+#: src/routes/sprava/Moduly.svelte
+msgid "Když stejný běh nebo den přijde z více zdrojů, použije se ten výš v seznamu."
+msgstr ""
+
+#: src/routes/sprava/Moduly.svelte
+msgid "Posunout {zdroj} výš"
+msgstr ""
+
+#: src/routes/sprava/Moduly.svelte
+msgid "Posunout {zdroj} níž"
+msgstr ""
+
+#: src/routes/sprava/Moduly.svelte
+msgid "Odebrat {zdroj}"
+msgstr ""
+
+#: src/routes/sprava/Moduly.svelte
+msgid "zdroj, např. garmin-bridge"
+msgstr ""
+
+#: src/routes/sprava/Moduly.svelte
+msgid "Nový zdroj"
+msgstr ""
+
+#: src/routes/sprava/Moduly.svelte
+msgid "Přidat"
+msgstr ""
+
+#: src/routes/sprava/Moduly.svelte
+msgid "Pořadí uloženo."
+msgstr ""
+
+#: src/routes/sprava/Moduly.svelte
+msgid "Uložit pořadí"
+msgstr ""
+
+#: src/routes/sprava/Tokeny.svelte
+msgid "Zrušit token {nazev}? Co ho používá, přestane fungovat."
+msgstr ""
+
+#: src/routes/sprava/Tokeny.svelte
+msgid "Token {nazev} zrušen."
+msgstr ""
+
+#: src/routes/sprava/Tokeny.svelte
+msgid "API tokeny"
+msgstr ""
+
+#: src/routes/sprava/Tokeny.svelte
+msgid "Pro stroje (n8n, skripty). Token nesmí víc než role uživatele, který ho vytvořil, a jen v rozsahu svých oprávnění. Posílá se v hlavičce:"
+msgstr ""
+
+#: src/routes/sprava/Tokeny.svelte
+msgid "Hodnota nového tokenu."
+msgstr ""
+
+#: src/routes/sprava/Tokeny.svelte
+msgid "Ukazuje se jen teď, ulož ji třeba do credentialu v n8n jako hlavičku:"
+msgstr ""
+
+#: src/routes/sprava/Tokeny.svelte
+msgid "Oprávnění:"
+msgstr ""
+
+#: src/routes/sprava/Tokeny.svelte
+msgid "Tokeny nejdou načíst: {chyba}"
+msgstr ""
+
+#: src/routes/sprava/Tokeny.svelte
+msgid "Žádné tokeny."
+msgstr ""
+
+#: src/routes/sprava/Tokeny.svelte
+msgid "Vlastník"
+msgstr ""
+
+#: src/routes/sprava/Tokeny.svelte
+msgid "Oprávnění"
+msgstr ""
+
+#: src/routes/sprava/Tokeny.svelte
+msgid "Vytvořen"
+msgstr ""
+
+#: src/routes/sprava/Tokeny.svelte
+msgid "Platí do"
+msgstr ""
+
+#: src/routes/sprava/Tokeny.svelte
+msgid "Naposledy"
+msgstr ""
+
+#: src/routes/sprava/Tokeny.svelte
+msgid "bez omezení"
+msgstr ""
+
+#: src/routes/sprava/Tokeny.svelte
+msgid "Nový token"
+msgstr ""
+
+#: src/routes/sprava/Tokeny.svelte
+msgid "n8n tabulka trenérky"
+msgstr ""
+
+#: src/routes/sprava/Tokeny.svelte
+msgid "Platnost (dní, 0 = bez omezení)"
+msgstr ""
+
+#: src/routes/sprava/Tokeny.svelte
+msgid "(vyber, co má token smět; nic není předvyplněné)"
+msgstr ""
+
+#: src/routes/sprava/Tokeny.svelte
+msgid "tvoje role tohle nesmí, token to nedostane"
+msgstr ""
+
+#: src/routes/sprava/Tokeny.svelte
+msgid "Jiné (nepovinné, oddělená čárkou, např. „plan:*“ = vše v oblasti)"
+msgstr ""
+
+#: src/routes/sprava/Tokeny.svelte
+msgid "Token dostane:"
+msgstr ""
+
+#: src/routes/sprava/Tokeny.svelte
+msgid "Vyber aspoň jedno oprávnění."
+msgstr ""
+
+#: src/routes/sprava/Tokeny.svelte
+#: src/routes/sprava/Uzivatele.svelte
+msgid "Vytvořit"
+msgstr ""
+
+#: src/routes/sprava/Ucet.svelte
+msgid "Nová hesla se neshodují."
+msgstr ""
+
+#: src/routes/sprava/Ucet.svelte
+msgid "Účet"
+msgstr ""
+
+#: src/routes/sprava/Ucet.svelte
+msgid "Účet nejde načíst: {chyba}"
+msgstr ""
+
+#: src/routes/sprava/Ucet.svelte
+msgid "Přihlášen jako"
+msgstr ""
+
 #: src/routes/sprava/Ucet.svelte
 msgid "Jazyk"
 msgstr ""
@@ -1918,6 +2422,215 @@ msgstr ""
 #: src/routes/sprava/Ucet.svelte
 msgid "rozpracováno"
 msgstr ""
+
+#: src/routes/sprava/Ucet.svelte
+msgid "Změna hesla"
+msgstr ""
+
+#: src/routes/sprava/Ucet.svelte
+msgid "Současné heslo"
+msgstr ""
+
+#: src/routes/sprava/Ucet.svelte
+msgid "Nové heslo (aspoň {n} znak)"
+msgid_plural "Nové heslo (aspoň {n} znaků)"
+msgstr[0] "Nové heslo (aspoň {n} znak)"
+msgstr[1] "Nové heslo (aspoň {n} znaky)"
+msgstr[2] "Nové heslo (aspoň {n} znaků)"
+
+#: src/routes/sprava/Ucet.svelte
+msgid "Nové heslo znovu"
+msgstr ""
+
+#: src/routes/sprava/Ucet.svelte
+msgid "Změnit heslo"
+msgstr ""
+
+#: src/routes/sprava/Ucet.svelte
+msgid "Po změně hesla se odhlásí všechna zařízení."
+msgstr ""
+
+#: src/routes/sprava/Ucet.svelte
+msgid "Druhý faktor (TOTP)"
+msgstr ""
+
+#: src/routes/sprava/Ucet.svelte
+msgid "Záložní kódy."
+msgstr ""
+
+#: src/routes/sprava/Ucet.svelte
+msgid "Ulož si je hned, ukazují se jen teď. Každý platí jednou, když nemáš telefon."
+msgstr ""
+
+#: src/routes/sprava/Ucet.svelte
+msgid "Zapnutý."
+msgstr ""
+
+#: src/routes/sprava/Ucet.svelte
+msgid "Zbývá {n} záložní kód."
+msgid_plural "Zbývají {n} záložní kódy."
+msgstr[0] "Zbývá {n} záložní kód."
+msgstr[1] "Zbývají {n} záložní kódy."
+msgstr[2] "Zbývá {n} záložních kódů."
+
+#: src/routes/sprava/Ucet.svelte
+msgid "Druhý faktor je vypnutý."
+msgstr ""
+
+#: src/routes/sprava/Ucet.svelte
+msgid "Heslo pro vypnutí"
+msgstr ""
+
+#: src/routes/sprava/Ucet.svelte
+msgid "Vypnout druhý faktor"
+msgstr ""
+
+#: src/routes/sprava/Ucet.svelte
+msgid "Naskenuj QR kód v aplikaci (Aegis, Google Authenticator, 1Password, Bitwarden…) a opiš kód, který ukáže."
+msgstr ""
+
+#: src/routes/sprava/Ucet.svelte
+msgid "Ruční zadání:"
+msgstr ""
+
+#: src/routes/sprava/Ucet.svelte
+msgid "Druhý faktor je zapnutý."
+msgstr ""
+
+#: src/routes/sprava/Ucet.svelte
+msgid "Kód z aplikace"
+msgstr ""
+
+#: src/routes/sprava/Ucet.svelte
+msgid "Vypnutý. Po zapnutí bude přihlášení chtít i kód z aplikace v telefonu."
+msgstr ""
+
+#: src/routes/sprava/Ucet.svelte
+msgid "Zapnout druhý faktor"
+msgstr ""
+
+#: src/routes/sprava/Uzivatele.svelte
+msgid "sportovec {cislo}"
+msgstr ""
+
+#: src/routes/sprava/Uzivatele.svelte
+msgid "Uživatel {jmeno} vytvořen."
+msgstr ""
+
+#: src/routes/sprava/Uzivatele.svelte
+msgid "zablokovaný"
+msgstr ""
+
+#: src/routes/sprava/Uzivatele.svelte
+msgid "dočasně zamčený"
+msgstr ""
+
+#: src/routes/sprava/Uzivatele.svelte
+msgid "aktivní"
+msgstr ""
+
+#: src/routes/sprava/Uzivatele.svelte
+msgid "Uživatelé"
+msgstr ""
+
+#: src/routes/sprava/Uzivatele.svelte
+msgid "Kdo se smí přihlásit a co smí. Role: správce = vše; sportovec = vlastní data a synchronizace; trenér = čtení a zápis do plánu; jen čtení = prohlížení."
+msgstr ""
+
+#: src/routes/sprava/Uzivatele.svelte
+msgid "Každý účet vidí data jednoho sportovce: každý sportovec má vlastní aktivity, plán, nastavení modulů a Garmin."
+msgstr ""
+
+#: src/routes/sprava/Uzivatele.svelte
+msgid "Nové heslo (ukazuje se jen teď, předej ho a nech změnit na stránce Účet):"
+msgstr ""
+
+#: src/routes/sprava/Uzivatele.svelte
+msgid "Uživatele nejde načíst: {chyba}"
+msgstr ""
+
+#: src/routes/sprava/Uzivatele.svelte
+msgid "Jméno"
+msgstr ""
+
+#: src/routes/sprava/Uzivatele.svelte
+msgid "Role"
+msgstr ""
+
+#: src/routes/sprava/Uzivatele.svelte
+msgid "Data sportovce"
+msgstr ""
+
+#: src/routes/sprava/Uzivatele.svelte
+msgid "2FA"
+msgstr ""
+
+#: src/routes/sprava/Uzivatele.svelte
+msgid "(ty)"
+msgstr ""
+
+#: src/routes/sprava/Uzivatele.svelte
+msgid "Role uživatele {jmeno}"
+msgstr ""
+
+#: src/routes/sprava/Uzivatele.svelte
+msgid "Sportovec uživatele {jmeno}"
+msgstr ""
+
+#: src/routes/sprava/Uzivatele.svelte
+msgid "nového (prázdného) sportovce"
+msgstr ""
+
+#: src/routes/sprava/Uzivatele.svelte
+msgid "Uživatel {jmeno} bude vidět data: {koho}. Pokračovat?"
+msgstr ""
+
+#: src/routes/sprava/Uzivatele.svelte
+msgid "nový sportovec"
+msgstr ""
+
+#: src/routes/sprava/Uzivatele.svelte
+msgid "Zablokovat a odhlásit uživatele {jmeno}?"
+msgstr ""
+
+#: src/routes/sprava/Uzivatele.svelte
+msgid "Zablokovat"
+msgstr ""
+
+#: src/routes/sprava/Uzivatele.svelte
+msgid "Odblokovat"
+msgstr ""
+
+#: src/routes/sprava/Uzivatele.svelte
+msgid "Vygenerovat nové heslo pro {jmeno}? Staré přestane platit."
+msgstr ""
+
+#: src/routes/sprava/Uzivatele.svelte
+msgid "Nové heslo"
+msgstr ""
+
+#: src/routes/sprava/Uzivatele.svelte
+msgid "Vypnout druhý faktor uživateli {jmeno}?"
+msgstr ""
+
+#: src/routes/sprava/Uzivatele.svelte
+msgid "Vypnout 2FA"
+msgstr ""
+
+#: src/routes/sprava/Uzivatele.svelte
+msgid "Nový uživatel"
+msgstr ""
+
+#: src/routes/sprava/Uzivatele.svelte
+msgid "Jméno (malá písmena)"
+msgstr ""
+
+#: src/routes/sprava/Uzivatele.svelte
+msgid "Heslo (aspoň {n} znak)"
+msgid_plural "Heslo (aspoň {n} znaků)"
+msgstr[0] "Heslo (aspoň {n} znak)"
+msgstr[1] "Heslo (aspoň {n} znaky)"
+msgstr[2] "Heslo (aspoň {n} znaků)"
 
 #: src/routes/Zavody.svelte
 #: src/routes/m/Priprava.svelte
