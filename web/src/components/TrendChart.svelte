@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '../lib/i18n.svelte';
   // Jednoduchý graf časové řady: čára nebo sloupce, volitelné pásmo normálu, popisek při najetí.
   type Point = { x: string; y: number | null };
   let {
@@ -79,7 +80,7 @@
 
 <div class="wrap" bind:clientWidth={width}>
   {#if !vals.length}
-    <p class="muted empty">Zatím žádná data.</p>
+    <p class="muted empty">{t('Zatím žádná data.')}</p>
   {:else}
     <svg {width} {height} role="img" aria-label={label} onpointermove={onmove} onpointerleave={() => (hover = null)}>
       {#if band}

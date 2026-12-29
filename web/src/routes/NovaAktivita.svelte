@@ -2,6 +2,8 @@
   import { get, post } from '../lib/api';
   import { navigate, link } from '../lib/router.svelte';
   import type { ActivityList } from '../lib/types';
+  import { t } from '../lib/i18n.svelte';
+  import { label } from '../lib/activity';
 
   let types = $state<{ id: string; label: string }[]>([]);
   let canWrite = $state(true);
@@ -28,29 +30,29 @@
   }
 </script>
 
-<a class="back" href="/app/aktivity" onclick={link}>← Aktivity</a>
-<h1>Zapsat aktivitu</h1>
-<p class="muted lead">Pro trénink bez hodinek (posilovna, plavání v bazénu…). Aktivity z Garminu se zapisují samy.</p>
+<a class="back" href="/app/aktivity" onclick={link}>← {t('Aktivity')}</a>
+<h1>{t('Zapsat aktivitu')}</h1>
+<p class="muted lead">{t('Pro trénink bez hodinek (posilovna, plavání v bazénu…). Aktivity z Garminu se zapisují samy.')}</p>
 
 {#if !canWrite}
-  <div class="card msg-err">K zápisu aktivit nemáš oprávnění.</div>
+  <div class="card msg-err">{t('K zápisu aktivit nemáš oprávnění.')}</div>
 {:else}
   <form class="card grid" onsubmit={save}>
-    <label class="f">Datum<input class="input" type="date" bind:value={f.date} required /></label>
-    <label class="f">Čas (nepovinný)<input class="input" type="time" bind:value={f.time} /></label>
-    <label class="f">Typ
-      <select class="input" bind:value={f.type}>{#each types as t (t.id)}<option value={t.id}>{t.label}</option>{/each}</select>
+    <label class="f">{t('Datum')}<input class="input" type="date" bind:value={f.date} required /></label>
+    <label class="f">{t('Čas (nepovinný)')}<input class="input" type="time" bind:value={f.time} /></label>
+    <label class="f">{t('Typ')}
+      <select class="input" bind:value={f.type}>{#each types as ty (ty.id)}<option value={ty.id}>{label(ty.id)}</option>{/each}</select>
     </label>
-    <label class="f wide">Název (nepovinný)<input class="input" bind:value={f.name} maxlength="120" placeholder="podle typu" /></label>
-    <label class="f">Vzdálenost (km)<input class="input" inputmode="decimal" bind:value={f.distance_km} placeholder="10,5" /></label>
-    <label class="f">Doba<input class="input" bind:value={f.duration} placeholder="45:00 nebo 1:05:00" /></label>
-    <label class="f">Průměrný tep<input class="input" inputmode="numeric" bind:value={f.avg_hr} /></label>
-    <label class="f">Maximální tep<input class="input" inputmode="numeric" bind:value={f.max_hr} /></label>
-    <label class="f">Převýšení (m)<input class="input" inputmode="numeric" bind:value={f.elevation_m} /></label>
+    <label class="f wide">{t('Název (nepovinný)')}<input class="input" bind:value={f.name} maxlength="120" placeholder={t('podle typu')} /></label>
+    <label class="f">{t('Vzdálenost (km)')}<input class="input" inputmode="decimal" bind:value={f.distance_km} placeholder="10,5" /></label>
+    <label class="f">{t('Doba')}<input class="input" bind:value={f.duration} placeholder={t('45:00 nebo 1:05:00')} /></label>
+    <label class="f">{t('Průměrný tep')}<input class="input" inputmode="numeric" bind:value={f.avg_hr} /></label>
+    <label class="f">{t('Maximální tep')}<input class="input" inputmode="numeric" bind:value={f.max_hr} /></label>
+    <label class="f">{t('Převýšení (m)')}<input class="input" inputmode="numeric" bind:value={f.elevation_m} /></label>
     <label class="f">kcal<input class="input" inputmode="numeric" bind:value={f.kcal} /></label>
     <div class="actions">
-      <button class="btn btn-primary" disabled={busy}>Uložit</button>
-      <span class="muted small">Vyplň aspoň vzdálenost nebo dobu.</span>
+      <button class="btn btn-primary" disabled={busy}>{t('Uložit')}</button>
+      <span class="muted small">{t('Vyplň aspoň vzdálenost nebo dobu.')}</span>
     </div>
     {#if error}<p class="msg-err wide" role="alert">{error}</p>{/if}
   </form>

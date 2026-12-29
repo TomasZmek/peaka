@@ -3,12 +3,13 @@
   import { link } from '../lib/router.svelte';
   import { isActive, settingsItems } from '../lib/nav.svelte';
   const tabs = $derived(settingsItems());
+  import { t } from '../lib/i18n.svelte';
 </script>
 
 {#if tabs.length > 1}
-  <nav class="tabs" aria-label="Nastavení">
-    {#each tabs as t (t.href)}
-      <a href={t.href} onclick={link} aria-current={isActive(t.href) ? 'page' : undefined}>{t.label}</a>
+  <nav class="tabs" aria-label={t('Nastavení')}>
+    {#each tabs as tab (tab.href)}
+      <a href={tab.href} onclick={link} aria-current={isActive(tab.href) ? 'page' : undefined}>{tab.label}</a>
     {/each}
   </nav>
 {/if}

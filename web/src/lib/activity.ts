@@ -1,30 +1,33 @@
 // Typy a skupiny aktivit: popisky a ikony (SVG cesty, 24×24, tah).
+import { t } from './i18n.svelte';
 
-export const typeLabel: Record<string, string> = {
-  running: 'Běh',
-  trail_running: 'Trailový běh',
-  treadmill_running: 'Běh na pásu',
-  track_running: 'Dráha',
-  cycling: 'Kolo',
-  road_biking: 'Silniční kolo',
-  mountain_biking: 'Horské kolo',
-  indoor_cycling: 'Kolo uvnitř',
-  swimming: 'Plavání',
-  lap_swimming: 'Bazén',
-  open_water_swimming: 'Volná voda',
-  strength_training: 'Posilování',
-  walking: 'Chůze',
-  hiking: 'Turistika',
-  other: 'Jiné',
-};
+/** Popisky typů aktivit v jazyce rozhraní (#217). */
+const typeLabels = (): Record<string, string> => ({
+  running: t('Běh'),
+  trail_running: t('Trailový běh'),
+  treadmill_running: t('Běh na pásu'),
+  track_running: t('Dráha'),
+  cycling: t('Kolo'),
+  road_biking: t('Silniční kolo'),
+  mountain_biking: t('Horské kolo'),
+  indoor_cycling: t('Kolo uvnitř'),
+  swimming: t('Plavání'),
+  lap_swimming: t('Bazén'),
+  open_water_swimming: t('Volná voda'),
+  strength_training: t('Posilování'),
+  walking: t('Chůze'),
+  hiking: t('Turistika'),
+  other: t('Jiné'),
+});
 
-export const groups: { id: string; label: string }[] = [
-  { id: 'beh', label: 'Běh' },
-  { id: 'kolo', label: 'Kolo' },
-  { id: 'plavani', label: 'Plavání' },
-  { id: 'chuze', label: 'Chůze' },
-  { id: 'posilovani', label: 'Posilování' },
-  { id: 'jine', label: 'Jiné' },
+/** Skupiny aktivit pro filtr. */
+export const groups = (): { id: string; label: string }[] => [
+  { id: 'beh', label: t('Běh') },
+  { id: 'kolo', label: t('Kolo') },
+  { id: 'plavani', label: t('Plavání') },
+  { id: 'chuze', label: t('Chůze') },
+  { id: 'posilovani', label: t('Posilování') },
+  { id: 'jine', label: t('Jiné') },
 ];
 
 export const icons: Record<string, string> = {
@@ -37,7 +40,7 @@ export const icons: Record<string, string> = {
 };
 
 export function label(type: string): string {
-  return typeLabel[type] ?? type.replace(/_/g, ' ');
+  return typeLabels()[type] ?? type.replace(/_/g, ' ');
 }
 
 export const isRun = (group: string) => group === 'beh';

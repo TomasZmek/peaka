@@ -6,6 +6,7 @@
   import { isActive } from '../lib/nav.svelte';
   import { theme, setMode } from '../lib/theme.svelte';
   import Icon from './Icon.svelte';
+  import { t } from '../lib/i18n.svelte';
 
   let { me, nav }: { me: Me; nav: NavItem[] } = $props();
   let open = $state(false);
@@ -54,11 +55,11 @@
     link(e);
   }
 
-  const modes = [
-    { id: 'system', label: 'Podle systému' },
-    { id: 'light', label: 'Světlý' },
-    { id: 'dark', label: 'Tmavý' },
-  ] as const;
+  const modes = $derived([
+    { id: 'system', label: t('Podle systému') },
+    { id: 'light', label: t('Světlý') },
+    { id: 'dark', label: t('Tmavý') },
+  ] as const);
   // na menší obrazovce se menu po přechodu zavře
   $effect(() => {
     void route.path;
@@ -79,21 +80,21 @@
     >
     <span class="num">Peaka</span>
   </a>
-  <button class="menu-btn" aria-expanded={open} aria-controls="hlavni-menu" aria-label="Menu" onclick={() => (open = !open)}>
+  <button class="menu-btn" aria-expanded={open} aria-controls="hlavni-menu" aria-label={t('Menu')} onclick={() => (open = !open)}>
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"
       ><path d="M4 7h16M4 12h16M4 17h16"></path></svg
     >
   </button>
 </header>
 
-<nav id="hlavni-menu" class={{ open }} aria-label="Hlavní menu">
+<nav id="hlavni-menu" class={{ open }} aria-label={t('Hlavní menu')}>
   {#if sw && currentLabel}
     <label class={["athlete", { multi: sw.athletes.length > 1 }]}>
       <span class="avatar sm" aria-hidden="true">{currentLabel.slice(0, 1).toUpperCase()}</span>
-      <span class="who"><small>Sportovec</small><b>{currentLabel}</b></span>
+      <span class="who"><small>{t('Sportovec')}</small><b>{currentLabel}</b></span>
       {#if sw.athletes.length > 1}
         <Icon name="chevrons-up-down" size={16} />
-        <select value={String(sw.current)} onchange={pick} aria-label="Zobrazený sportovec">
+        <select value={String(sw.current)} onchange={pick} aria-label={t('Zobrazený sportovec')}>
           {#each sw.athletes as a (a.id)}<option value={String(a.id)}>{a.label}</option>{/each}
         </select>
       {/if}
@@ -109,7 +110,7 @@
   {#if analysis.length}
     <div class="group">
       <button class="grp" aria-expanded={analysisOpen || analysisActive} aria-controls="menu-analyza" onclick={toggleAnalysis}>
-        <span class="label">Analýza</span>
+        <span class="label">{t('Analýza')}</span>
         <span class="chev"><Icon name="chevron-down" size={16} /></span>
       </button>
       {#if analysisOpen || analysisActive}
@@ -125,24 +126,24 @@
   <div class="foot">
     {#if settings.length}
       <a href={settings[0].href} onclick={go} aria-current={settingsActive && !isActive('/app/ucet') ? 'page' : undefined}>
-        <Icon name="settings" /><span>Nastavení</span>
+        <Icon name="settings" /><span>{t('Nastavení')}</span>
       </a>
     {/if}
     <details class="usermenu" bind:this={userMenu}>
-      <summary aria-label="Nabídka účtu">
+      <summary aria-label={t('Nabídka účtu')}>
         <span class="avatar" aria-hidden="true">{me.name.slice(0, 1).toUpperCase()}</span>
         <span class="who"><b>{me.name}</b><span class="muted">{me.role}</span></span>
         <span class="chev up"><Icon name="chevron-up" size={16} /></span>
       </summary>
       <div class="pop">
-        <a href="/app/ucet" onclick={go} aria-current={isActive('/app/ucet') ? 'page' : undefined}>Účet a spolupráce</a>
+        <a href="/app/ucet" onclick={go} aria-current={isActive('/app/ucet') ? 'page' : undefined}>{t('Účet a spolupráce')}</a>
         <label class="theme">
-          <span>Vzhled</span>
+          <span>{t('Vzhled')}</span>
           <select value={theme.mode} onchange={(e) => setMode((e.currentTarget as HTMLSelectElement).value as 'system' | 'light' | 'dark')}>
             {#each modes as m (m.id)}<option value={m.id}>{m.label}</option>{/each}
           </select>
         </label>
-        <button class="btn" onclick={logout}>Odhlásit</button>
+        <button class="btn" onclick={logout}>{t('Odhlásit')}</button>
       </div>
     </details>
   </div>
