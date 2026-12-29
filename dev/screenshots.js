@@ -56,7 +56,12 @@ const PW = 'ukazka-heslo-1234';
   await shot('/app/aktivity', 'activities');
   const list = await (await p.request.get(`${URL}/api/v1/aktivity?typ=beh`)).json();
   const run = list.items.find((a) => /Dlouhý/.test(a.name)) || list.items[0];
-  if (run) await shot(`/app/aktivity/${encodeURIComponent(run.id)}`, 'activity');
+  if (run) {
+    // vyšší okno, ať je celá mapa trasy i s grafy
+    await p.setViewportSize({ width: 1440, height: 1240 });
+    await shot(`/app/aktivity/${encodeURIComponent(run.id)}`, 'activity');
+    await p.setViewportSize({ width: 1440, height: 900 });
+  }
   await shot('/app/kalendar', 'calendar');
   await shot('/app/m/progress', 'progress');
   await shot('/app/m/readiness', 'readiness');

@@ -12,6 +12,7 @@ Garmin Connect slouží jen jako zdroj dat a cesta k hodinkám.
 [![Testy](https://github.com/tomaszmek/runlab/actions/workflows/test.yml/badge.svg?branch=develop)](https://github.com/tomaszmek/runlab/actions/workflows/test.yml)
 [![Vydání](https://img.shields.io/github/v/release/tomaszmek/runlab?label=vydání)](https://github.com/tomaszmek/runlab/releases)
 ![Platformy](https://img.shields.io/badge/docker-amd64%20%7C%20arm64-2496ED?logo=docker&logoColor=white)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-green)](../LICENSE)
 
 [English](../README.md) · **Česky**
 
@@ -63,7 +64,7 @@ Garmin Connect slouží jen jako zdroj dat a cesta k hodinkám.
 
 | | |
 |---|---|
-| <img src="screenshots/activities.png" alt="Seznam aktivit"> <br> **Aktivity**: seznam s filtry a součty | <img src="screenshots/activity.png" alt="Detail aktivity"> <br> **Detail aktivity**: souhrn, plán, grafy a zóny |
+| <img src="screenshots/activities.png" alt="Seznam aktivit"> <br> **Aktivity**: seznam s filtry a součty | <img src="screenshots/activity.png" alt="Detail aktivity"> <br> **Detail aktivity**: mapa trasy, grafy, kola a zóny |
 | <img src="screenshots/calendar.png" alt="Kalendář"> <br> **Kalendář**: plán od trenérky proti skutečnosti | <img src="screenshots/progress.png" alt="Výkonnost"> <br> **Výkonnost**: predikce, VO2max, tempo při stejném tepu |
 | <img src="screenshots/readiness.png" alt="Regenerace"> <br> **Regenerace**: zátěž, HRV, klidový tep | <img src="screenshots/race-prep.png" alt="Příprava na závod"> <br> **Příprava na závod**: cílové tempo a objem |
 | <img src="screenshots/dashboard-dark.png" alt="Tmavý vzhled"> <br> **Tmavý vzhled** | <img src="screenshots/modules.png" alt="Moduly"> <br> **Nastavení**: moduly s vlastním nastavením |
@@ -169,3 +170,8 @@ Snímky obrazovky z ukázkových dat obnoví `dev/screenshots.sh` (potřebuje Pl
 - [python-garminconnect](https://github.com/cyberjunky/python-garminconnect) za přístup ke Garmin Connect.
 - Ikony [Lucide](https://lucide.dev) (ISC), mapy [Leaflet](https://leafletjs.com) s daty
   [OpenStreetMap](https://www.openstreetmap.org/copyright), písma Inter a Space Grotesk.
+
+## Licence
+
+[MIT](../LICENSE). Přibalený cizí kód má vlastní licenci (Leaflet: BSD-2-Clause, ikony Lucide: ISC,
+písma Inter a Space Grotesk: SIL Open Font License).

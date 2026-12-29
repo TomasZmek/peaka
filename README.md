@@ -12,6 +12,7 @@ Garmin Connect is only the data source and the way to your watch.
 [![Tests](https://github.com/tomaszmek/runlab/actions/workflows/test.yml/badge.svg?branch=develop)](https://github.com/tomaszmek/runlab/actions/workflows/test.yml)
 [![Release](https://img.shields.io/github/v/release/tomaszmek/runlab?label=release)](https://github.com/tomaszmek/runlab/releases)
 ![Platforms](https://img.shields.io/badge/docker-amd64%20%7C%20arm64-2496ED?logo=docker&logoColor=white)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 **English** · [Česky](docs/README.cs.md)
 
@@ -64,7 +65,7 @@ Garmin Connect is only the data source and the way to your watch.
 
 | | |
 |---|---|
-| <img src="docs/screenshots/activities.png" alt="Activity list"> <br> **Activities**: list with filters and totals | <img src="docs/screenshots/activity.png" alt="Activity detail"> <br> **Activity detail**: summary, plan, charts and zones |
+| <img src="docs/screenshots/activities.png" alt="Activity list"> <br> **Activities**: list with filters and totals | <img src="docs/screenshots/activity.png" alt="Activity detail"> <br> **Activity detail**: route map, charts, laps and zones |
 | <img src="docs/screenshots/calendar.png" alt="Calendar"> <br> **Calendar**: coach's plan vs. what you did | <img src="docs/screenshots/progress.png" alt="Fitness"> <br> **Fitness**: predictions, VO2max, pace at the same HR |
 | <img src="docs/screenshots/readiness.png" alt="Recovery"> <br> **Recovery**: training load, HRV, resting HR | <img src="docs/screenshots/race-prep.png" alt="Race preparation"> <br> **Race preparation**: target pace and volume |
 | <img src="docs/screenshots/dashboard-dark.png" alt="Dark theme"> <br> **Dark theme** | <img src="docs/screenshots/modules.png" alt="Modules"> <br> **Settings**: modules with their own settings |
@@ -172,3 +173,8 @@ Detailed documentation is in Czech.
 - [python-garminconnect](https://github.com/cyberjunky/python-garminconnect) for access to Garmin Connect.
 - [Lucide](https://lucide.dev) icons (ISC), [Leaflet](https://leafletjs.com) maps with
   [OpenStreetMap](https://www.openstreetmap.org/copyright) data, the Inter and Space Grotesk fonts.
+
+## License
+
+[MIT](LICENSE). Bundled third-party code keeps its own license (Leaflet: BSD-2-Clause, Lucide icons: ISC,
+Inter and Space Grotesk fonts: SIL Open Font License).
