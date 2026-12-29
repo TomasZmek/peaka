@@ -1,5 +1,6 @@
 <script lang="ts">
   import { get } from '../../lib/api';
+  import SettingsTabs from '../../components/SettingsTabs.svelte';
 
   type Event = { ts: number; user: string; ip: string; action: string; detail: string };
   let events = $state<Event[] | null>(null);
@@ -15,6 +16,8 @@
   const when = (ts: number) => new Date(ts * 1000).toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
   const tone = (a: string) => (/selhal|zablok|neplatn|chyb/.test(a) ? 'bad' : /prihlas|login/.test(a) ? 'info' : '');
 </script>
+
+<SettingsTabs />
 
 <header class="head">
   <div>

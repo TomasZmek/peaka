@@ -1,5 +1,6 @@
 <script lang="ts">
   import { get } from '../lib/api';
+  import PageLinks from '../components/PageLinks.svelte';
   import { route, navigate, link } from '../lib/router.svelte';
   import { km, pace, duration, num, plural } from '../lib/format';
   import { groups, icons, label } from '../lib/activity';
@@ -65,6 +66,7 @@
   </div>
   <div class="tools">
     <input class="search" type="search" placeholder="Hledat podle názvu" aria-label="Hledat podle názvu" bind:value={q} oninput={search} />
+    <PageLinks parent="/app/aktivity" />
     {#if data?.can_write}<a class="btn" href="/app/aktivity/nova" onclick={link}>+ Zapsat aktivitu</a>{/if}
   </div>
 </header>

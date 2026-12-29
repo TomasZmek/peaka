@@ -1,6 +1,7 @@
 <script lang="ts">
   import { loadMe, get, type Me, type NavItem } from './lib/api';
-  import { route, match } from './lib/router.svelte';
+  import { route, match, navigate } from './lib/router.svelte';
+  import { navState, appPath } from './lib/nav.svelte';
   import Sidebar from './components/Sidebar.svelte';
   import Prehled from './routes/Prehled.svelte';
   import NotFound from './routes/NotFound.svelte';
@@ -26,7 +27,18 @@
   import PlanAi from './routes/m/PlanAi.svelte';
   import type { Component } from 'svelte';
 
-  const ready = Promise.all([loadMe(), get<NavItem[]>('/api/v1/nav')]);
+  const ready = Promise.all([loadMe(), get<NavItem[]>('/api/v1/nav')]).then(([me, nav]) => {
+    navState.items = nav;
+    return [me, nav] as const;
+  });
+
+  // /nastaveni = první karta Nastavení, na kterou má uživatel oprávnění (#194)
+  $effect(() => {
+    if (route.path.replace(/\/$/, '') === '/nastaveni' && navState.items.length) {
+      const first = navState.items.find((i) => i.group === 'nastaveni');
+      navigate(first ? appPath(first.href) : '/ucet', { replace: true });
+    }
+  });
 
   const pages: [string, Component<any>][] = [
     ['/', Prehled],

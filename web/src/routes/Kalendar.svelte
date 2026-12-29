@@ -1,5 +1,6 @@
 <script lang="ts">
   import { get, post, del } from '../lib/api';
+  import PageLinks from '../components/PageLinks.svelte';
   import { route, navigate, link } from '../lib/router.svelte';
   import { num, plural } from '../lib/format';
   import { icons } from '../lib/activity';
@@ -95,6 +96,7 @@
   </div>
   {#if data}
     <nav class="nav" aria-label="Měsíc">
+      <PageLinks parent="/app/kalendar" />
       <button class="btn" onclick={() => go(data!.prev)} aria-label="Předchozí měsíc">←</button>
       <button class="btn" onclick={() => navigate('/kalendar', { replace: true, scroll: false })}>Dnes</button>
       <button class="btn" onclick={() => go(data!.next)} aria-label="Další měsíc">→</button>
