@@ -1,266 +1,174 @@
+<div align="center">
+
+<img src="docs/assets/logo.svg" width="72" height="72" alt="runlab logo">
+
 # runlab
 
-Rychlý osobní web nad daty z Garminu. Garmin Connect slouží jen jako zdroj dat a cesta k hodinkám,
-analýza a plánování běží u mě.
+**A fast, self-hosted training hub for runners, built on your Garmin data.**
 
-## Architektura
+Activities, plan vs. reality, fitness trends and recovery in one place, running on your own NAS.
+Garmin Connect is only the data source and the way to your watch.
 
-```
-hodinky ⇄ Garmin Connect ⇄ garmin-connect (Python most) ⇄ core (Rust) ⇄ prohlížeč
-                                     ⇅                        │
-                                    n8n               Parquet soubory (/data)
-```
+[![Tests](https://github.com/tomaszmek/runlab/actions/workflows/test.yml/badge.svg?branch=develop)](https://github.com/tomaszmek/runlab/actions/workflows/test.yml)
+[![Release](https://img.shields.io/github/v/release/tomaszmek/runlab?label=release)](https://github.com/tomaszmek/runlab/releases)
+![Platforms](https://img.shields.io/badge/docker-amd64%20%7C%20arm64-2496ED?logo=docker&logoColor=white)
 
-| Část | Jazyk a knihovny | Úkol |
-|---|---|---|
-| `services/garmin-bridge/` | Python 3.12, standardní knihovna, `garminconnect` 0.3.22 | jediný přístup ke Garminu pro runlab i n8n: čtení, zápis běžeckých tréninků a kalendáře |
-| `crates/runlab-core/` | Rust 2021, axum 0.8, Polars 0.50 | jádro: úložiště, web shell (nezná žádný modul) |
-| `crates/runlab-app/` | Rust 2021, tokio | spustitelná aplikace: jádro + moduly, stránky |
-| `web/` | TypeScript, Svelte 5, Vite | webová aplikace pod `/app` nad JSON API jádra (#75); jediné uživatelské rozhraní (staré HTML stránky odstraněny v #81) |
-| `modules/garmin-bridge/` | Rust, reqwest (rustls) | modul: aktivity a zdraví z Garmin mostu |
+**English** · [Česky](docs/README.cs.md)
 
-Most nemá žádnou logiku ani úložiště, jen hlídá vstupy a nepouští ven chyby Garminu (mohou obsahovat
-tokeny nebo URL). Veškerá data a rozhodování jsou v Rustu, integrace (Google, OpenAI, Gmail) v n8n.
+<img src="docs/screenshots/dashboard.png" alt="runlab dashboard: today's plan, weekly distance, VO2max, training load and the week's plan vs. reality" width="900">
 
-## Garmin most (`services/garmin-bridge/server.py`)
+</div>
 
-Všechno kromě `/health` vyžaduje hlavičku `Authorization: Bearer <GARMIN_API_KEY>`.
-Odpověď je `{"data": …}`, chyba `{"error": "KÓD: popis"}` (`GARMIN_LOGIN_REQUIRED`, `GARMIN_RATE_LIMIT`, …).
+> [!NOTE]
+> runlab is a personal project. The user interface is in **Czech**. It is not affiliated with Garmin.
+> All screenshots show made-up demo data.
 
-| Cesta | Kdo | Garmin metoda |
-|---|---|---|
-| `GET /activities?start&limit`, `GET /workouts?start&limit` | n8n | `get_activities`, `get_workouts` |
-| `GET /activities/{id}[/laps\|steps\|details\|hr-zones\|splits]` | n8n, runlab | detail aktivity |
-| `GET /workouts/{id}`, `GET /devices` | n8n | |
-| `GET /calendar?start&end` (max 90 dní) | n8n | `get_scheduled_workouts_by_period` |
-| `POST /workouts`, `PUT /workouts/{id}` (jen běh) | n8n | `upload_workout`, `update_workout` |
-| `POST /workouts/{id}/schedule`, `POST /workouts/{id}/push` | n8n | naplánování, odeslání do hodinek |
-| `PUT /calendar/{id}`, `DELETE /calendar/{id}` | n8n | přesun, zrušení naplánování |
-| `GET /activities/by-date?start&end` (max 366 dní) | runlab | `get_activities_by_date` |
-| `GET /wellness/{hrv\|rhr\|sleep\|readiness\|training-status\|max-metrics}?day` | runlab | denní zdraví |
-| `GET /wellness/body-battery?start&end` (max 31 dní), `GET /race-predictions` | runlab | |
-| `GET /hr-zones` | runlab | aktuální nastavení tepových zón v Garmin Connect (`get_heart_rate_zones`) |
-| `GET /events?start&end` (max 366 dní) | runlab | závody a cíle z kalendáře Garminu (`get_calendar_events`) |
+## Features
 
-Mazání tréninků most záměrně nenabízí. Endpointy, které volá n8n, se nesmí měnit (hlídají je testy).
+**Training**
+- **Dashboard:** today's plan, HRV, resting heart rate and sleep, weekly distance, time on feet, VO2max,
+  training load and a countdown to your next race.
+- **Activities:** fast list with filters and search. The detail page has laps, intervals as your watch
+  recorded them, heart-rate zones, charts and a route map.
+- **Calendar:** your coach's plan next to what you actually did, with weekly totals and completion.
+  It flags workouts that are planned but not on your watch yet.
+- **Races:** upcoming and past races from Garmin Connect, with race preparation: target pace, weekly volume
+  and long runs against the race distance.
 
-## Úložiště
+**Analysis**
+- **Fitness:** Garmin race predictions, VO2max, pace at the same heart rate, and monthly volume.
+- **Recovery:** acute vs. chronic training load (7/28 days, TRIMP), HRV, resting heart rate and sleep
+  against your own baseline.
+- **Heart-rate zones** from a lactate test, with history: each activity uses the zones valid on its day.
+  The lab's PDF report can be imported.
+- **Body composition** and **training costs**.
 
-Žádná SQL databáze. Každá kanonická tabulka je jeden Parquet soubor, zápis je atomický
-(zapíše se `.tmp` a přejmenuje se) a sloučení jde podle klíče, novější řádek vyhrává.
-Schémata jsou v `crates/runlab-core/src/schema.rs` (popis v docs/BLUEPRINT.md kap. 5):
-`activities`, `activity_laps`, `health_daily`, `plan_entries`, `workouts`, `workout_status`, `races`,
-`calendar_blocks`, `profile`, `expenses`, `job_runs`.
+**Plan to watch**
+- Imports the coach's Google Sheet (via n8n): daily plan, training paces, races, trips and payments.
+- Turns shorthand like `R2km, ABC 5min, 6x1km (@5:30) s p-2min, V2km` into structured workouts, without AI.
+  Optional OpenAI fallback handles the rest, with each user's own key.
+- Sends the next two weeks of workouts to your Garmin watch, with pace and heart-rate targets.
+  Dry-run mode is on by default.
 
-- Každý záznam má `athlete_id` a `source` (modul nebo `manual`); `id` = `{source}:{external_id}`,
-  takže dva zdroje se nepřepisují. Zápis s neznámým sloupcem nebo prázdným klíčem se odmítne.
-- Stejný běh z více zdrojů se při zobrazení spáruje (start do 2 min, délka ±10 %) a ukáže se ze zdroje
-  s nejvyšší důvěrou; u zdraví se bere jeden zdroj na den.
-- Verze schémat jsou v `_meta.json`. Při startu se spustí migrace; data z doby před kanonickým modelem
-  (`activities.parquet` s číselným id, `wellness.parquet`) se převedou a původní soubory zůstanou jako
-  `*.v0.parquet`. Data z novější verze runlabu starší verze odmítne otevřít.
+**People and access**
+- Several athletes, each with their own data and Garmin account.
+- **Coach ↔ athlete** collaboration after both sides approve it. A coach switches between athletes in the menu.
+- Roles (admin, athlete, coach, read-only), two-factor login (TOTP), API tokens with scopes, and an audit log.
 
-Analytika (týdenní a měsíční objem) jsou lazy dotazy v Polars (`group_by`, `agg`, `sort`).
+**Built to last**
+- One small Rust binary and plain Parquet files. No SQL database to maintain.
+- Modules can be switched on and off at runtime. The core does not know any module.
+- Light and dark theme, works on a phone.
 
-## Moduly
+## Screenshots
 
-Modul implementuje trait `runlab_core::module::Module` (manifest, kontrola konfigurace, routy s JSON daty
-pro webovou aplikaci, karty na přehled, data k detailu aktivity, joby, reakce na události)
-a zaregistruje se ve funkci `modules()` v `crates/runlab-app/src/main.rs`. Zapíná a vypíná se za běhu
-na stránce Moduly; stav a netajná nastavení se ukládají do `data/settings.json`. Tajné hodnoty
-(klíče) se čtou jen z env, web u nich ukáže jen „nastaveno / chybí“. Vypnutý modul nemá menu, karty
-ani routy, jeho data zůstanou. Podrobně docs/BLUEPRINT.md kap. 4.
-
-| Modul | Co dělá |
+| | |
 |---|---|
-| `garmin-bridge` | joby „aktivity“ (včetně VO2max), „zdravi“, „detaily“ (kola a časové řady pro grafy a mapu; hned po importu nových aktivit a pak postupně celá historie, 20 aktivit za běh, nejnovější první), „predikce“ (závodní časy do profilu, při změně) „hodinky“ (převedené tréninky z plánu od zítřka na 13 dní do kalendáře Garminu a do hodinek, s cíli tempa a tepu podle zón; značka `#r` v popisu hlídá duplicity, tréninky od n8n převezme, nic nemaže; výchozí režim `nasucho` nic nezapíše, viz `GARMIN_PUSH`) a „kalendar“ (tréninky naplánované v kalendáři Garminu na týden zpět a šest týdnů dopředu, v Kalendáři u dne s ikonou hodinek; trénink z plánu na příští dva týdny, který v hodinkách chybí, se zvýrazní) přes Garmin most; ve výchozím stavu zapnutý |
-| `sheet` | import tabulky trenérky (#19): plán po dnech, tempa a PB z dotazníku, závody a blokace z Poznámek, měsíční platby. Data posílá n8n na `POST /m/sheet/import` (token `sheet:write`), přijímá i surovou odpověď Google Sheets API `values:batchGet`. Co z tabulky zmizí, zmizí i z runlabu; úpravy plánu v runlabu (vazba na aktivitu, stav, RPE) zůstávají. Sloupce A:B dotazníku (osobní a zdravotní údaje) se nečtou. Ukázka: `dev/sheet_sample.json` |
-| `progress` | vývoj výkonnosti (#24): stránka Výkonnost a karta na přehledu. Predikce časů z Garminu (5 km až maraton, s historií a změnou za 3 měsíce) vedle osobních rekordů a temp z dotazníku trenérky, VO2max z běhů, tempo běhů v aerobním pásmu tepu (Z2 z laktátového testu platného v den běhu, bez testu 70–80 % maxima) po měsících, měsíční objem, počet běhů od 15 km a nejdelší běh. Jen čte, oprávnění `progress:read`. |
-| `costs` | náklady na trénink (#26): stránka Náklady se součty za rok a po měsících podle kategorií (graf a tabulka, srovnání s loňskem, nezaplacené platby podle tabulky) a karta na přehledu. Čte `expenses` (platby z modulu `sheet`); vybavení, startovné, cestovné a další výdaje jde zapsat ručně (zdroj `costs`, smazat jde jen ty). Oprávnění `costs:read`, `costs:write`. |
-| `readiness` | zátěž a regenerace (#25): stránka Regenerace a karta na přehledu. Poměr akutní (7 dní) a chronické (28 dní) zátěže z TRIMP (průměrný tep, klidový tep z denního zdraví, maximální z laktátového testu platného v den aktivity, jinak z profilu nebo naměřený), HRV, klidový tep a spánek za 7 dní proti 28dennímu základu, grafy za 42 dní (zátěž, poměr, HRV, klidový tep, body battery), plán na dnešek a zítřek a krátké doporučení. Jen čte, oprávnění `readiness:read`. |
-| `race-prep` | příprava na závody (#23): stránka Příprava (nejbližší závod je i na přehledu). U nadcházejících závodů odpočet, cílové tempo z cílového času, tempo z dotazníku trenérky, km po týdnech a nejdelší běh za posledních 8 týdnů (v % vzdálenosti závodu), zbývající tréninky z plánu; u proběhlých výsledek (běh ze dne závodu) proti cíli. Jen čte (`races`, aktivity, plán, profil), oprávnění `race-prep:read`. |
-| `plan-parser` | převod plánu na tréninky (#29): běžecké zápisy trenérky (`R2km, prot., ABC 5min, 2x rov., intervaly: 6x1km (@5:45) s p-2min, V2km`, fartlek, střídavý běh, kopce, volný běh…) převede bez AI na kroky s délkou a tempem do tabulky `workouts`; v Kalendáři je v detailu tréninku náhled kroků, co nejde převést jednoznačně, je „ke kontrole“ s důvodem. Pravidla jako dosavadní převod v n8n (dolní hodnota rozsahu, `6:45+`, `cca 7:00`, dopočet fartleku). Běží po každé změně plánu a jednou za hodinu, plán od týdne zpět. Na vlastních zápisech mimo git: `PLAN_TEXTS=soubor cargo test -p runlab-mod-plan-parser zapisy -- --ignored --nocapture` |
-| `fit-import` | import souboru (#31): stránka Import souboru, nahrání jednoho nebo víc souborů `.fit` (z hodinek: souhrn, časová řada, kola) nebo `.gpx` (trasa s časem: vzdálenost a převýšení se dopočítají, tep a kadence z rozšíření Garminu). Id aktivity je z otisku souboru, takže stejný soubor podruhé nic nezdvojí; stejná aktivita z Garminu se v přehledech ukáže jednou podle pořadí důvěry. Seznam nahraných aktivit s mazáním (jen těch ze souboru). Oprávnění `fit-import:read` / `fit-import:write`, soubor nejvýš 30 MB. |
-| `plan-ai` | převod plánu přes AI (#30): běhy, které `plan-parser` nepřevedl („ke kontrole“), převede OpenAI (Chat Completions s vynuceným JSON schématem, prompt a pravidla jako dosavadní převod v n8n). Výstup modelu projde kontrolou (meze délek a temp, každé tempo z textu musí být cílem kroku), jinak zůstane ke kontrole s důvodem. **Bez klíče nic nedělá:** klíč k OpenAI si uživatel zadá na stránce AI převod, runlab ho ověří a uloží k jeho účtu do `data/auth/secrets.json` (práva 0600); z env ani `.env` se nebere a zpátky se ukazuje jen konec. Do modelu jde jen text plánu. Stejný text se znovu neposílá, nejvýš 20 volání za běh. Kalendář i odeslání do hodinek berou převedený trénink místo „ke kontrole“. Model v nastavení modulu (`OPENAI_MODEL`, výchozí `gpt-4o`). Oprávnění `plan-ai:read` / `plan-ai:write`. |
-| `activity-map` | mapa trasy v detailu aktivity (Leaflet přibalený v modulu). Podklady OpenStreetMap stahuje runlab přes `/m/activity-map/dlazdice/…` a drží je 30 dní v `data/cache/activity-map/`, prohlížeč s OSM nemluví. Funguje kdekoli na světě, stáhnou se jen dlaždice míst, kde jsi běžel. Ve výchozím stavu zapnutý; vypnout jde na stránce Moduly (pak runlab nic na OSM neposílá). Mapy.com (#58) a Google (#59) připravujeme |
-| `costs` | náklady na trénink (#26): stránka Náklady se součty za rok a po měsících podle kategorií (graf a tabulka, srovnání s loňskem, nezaplacené platby podle tabulky) a karta na přehledu. Čte `expenses` (platby z modulu `sheet`); vybavení, startovné, cestovné a další výdaje jde zapsat ručně (zdroj `costs`, smazat jde jen ty). Oprávnění `costs:read`, `costs:write`. |
+| <img src="docs/screenshots/activities.png" alt="Activity list"> <br> **Activities**: list with filters and totals | <img src="docs/screenshots/activity.png" alt="Activity detail"> <br> **Activity detail**: summary, plan, charts and zones |
+| <img src="docs/screenshots/calendar.png" alt="Calendar"> <br> **Calendar**: coach's plan vs. what you did | <img src="docs/screenshots/progress.png" alt="Fitness"> <br> **Fitness**: predictions, VO2max, pace at the same HR |
+| <img src="docs/screenshots/readiness.png" alt="Recovery"> <br> **Recovery**: training load, HRV, resting HR | <img src="docs/screenshots/race-prep.png" alt="Race preparation"> <br> **Race preparation**: target pace and volume |
+| <img src="docs/screenshots/dashboard-dark.png" alt="Dark theme"> <br> **Dark theme** | <img src="docs/screenshots/modules.png" alt="Modules"> <br> **Settings**: modules with their own settings |
 
-Moduly se do binárky kompilují jako cargo features aplikace (`mod-garmin-bridge`, `mod-activity-map`, `mod-sheet`, výchozí).
-`cargo build -p runlab-app --no-default-features` sestaví samotné jádro. Modul závisí jen na
-`runlab-core`, nikdy na jiném modulu; hlídá to `scripts/check-modules.sh` v CI.
+<p align="center"><img src="docs/screenshots/mobile.png" alt="runlab on a phone" width="280"></p>
 
-## Synchronizace (joby)
-
-- Moduly deklarují joby, jádro je spouští v jejich intervalu jen u zapnutého modulu, nikdy dvakrát
-  souběžně. Každý běh se zapíše do tabulky `job_runs` (stránka Joby).
-- Tlačítko Synchronizovat (`POST /sync`) spustí hned všechny joby zapnutých modulů.
-- `garmin-bridge`: po startu a pak každých 30 minut. První běh stáhne aktivity od `SYNC_FROM`
-  (po 60denních oknech) a 30 dní zdravotních dat, další běhy posledních 14 dní aktivit a 3 dny zdraví.
-
-## HTTP rozhraní
-
-| Cesta | Popis |
-|---|---|
-| `GET /app/…` | webová aplikace (sestavený `web/`); neznámá cesta bez přípony vrací `index.html` |
-| `GET /`, `/activities`, `/aktivity/…`, `/kalendar`, `/plan…`, `/zavody`, `/moduly`, `/joby`, `/ucet`, `/uzivatele`, `/tokeny`, `/audit`, `/m/<modul>` | staré adresy stránek: trvale přesměrují (308) na odpovídající stránku pod `/app` |
-| `GET /api/volume?period=week\|month` | JSON: období, km, hodiny, počet běhů |
-| `POST /api/ingest/{tabulka}` | zápis řádků do kanonické tabulky z n8n či skriptu (token `ingest:<tabulka>`, viz níže) |
-| `POST /sync` | spustí hned všechny joby zapnutých modulů; JSON `{results}`, při chybě jobu 502 s `error` |
-| `POST /m/sheet/import` | import tabulky trenérky z n8n (token `sheet:write`) |
-| `/m/<modul>/…` | routy modulů (u vypnutého modulu 404) |
-| `GET/POST /login`, `POST /login/kod`, `POST /odhlasit` | přihlášení (i druhý faktor) a odhlášení |
-| `GET/POST /prvni-spusteni` | vytvoření prvního správce (jen dokud žádný uživatel neexistuje) |
-| `GET /health` | `ok` (veřejné, pro healthcheck) |
-| `GET /api/v1/me` | JSON: přihlášený uživatel, role, CSRF token pro zápisy, co smí (synchronizace, uživatelé, tokeny) |
-| `GET /api/v1/prehled` | JSON přehledu (oprávnění `activities:read`): týden plán proti skutečnosti s napárovanými aktivitami, čas v pohybu proti minulému týdnu, km po týdnech za rok (i týdny bez běhu), HRV / klidový tep / spánek (poslední hodnota, průměr 7 a 28 dní), nejbližší závod, poslední aktivity a karty modulů |
-| `GET /api/v1/aktivity` | JSON seznamu aktivit (oprávnění `activities:read`), od nejnovější po 30: filtr `typ` (`beh`, `kolo`, `plavani`, `chuze`, `posilovani`, `jine`), `q` (název), `od` / `do` (datum), `strana`; součty za celý filtr |
-| `POST /api/v1/aktivity`, `DELETE /api/v1/aktivity/{id}` | ruční zápis aktivity (`source = manual`) a smazání ručně zapsané (`activities:write`, JSON) |
-| `GET /api/v1/aktivity/{id}` | JSON detailu aktivity: souhrn, položka plánu, kola, tepové zóny, časové řady zúžené na nejvýš 1200 bodů (tempo vyhlazené přes 30 s) a data modulů (`modules`, např. dlaždice mapy) |
-| `GET /api/v1/kalendar?mesic=YYYY-MM` | JSON kalendáře (oprávnění `plan:read`): měsíc po týdnech, v každém dni položky plánu se stavem (splněno, bez aktivity, vynecháno, volno), aktivity, závody a blokace; souhrn km a splněných tréninků za týden i měsíc |
-| `POST /api/v1/plan`, `POST` / `DELETE /api/v1/plan/{id}` | zápis, úprava (jen poslaná pole; u importovaných položek jen stav, RPE, pocity a vazba na aktivitu) a smazání ruční položky plánu (`plan:write`, JSON) |
-| `GET /api/v1/plan/hodinky?from=&to=` | plán pro workflow n8n „plán do hodinek“ (místo Notion): položky s druhem tréninku, stavem, dnem běhu a dnem podle tabulky (přesun „přesun na neděli“ ve skutečnosti), plus tepové zóny platné dnes; výchozí rozsah dnes + 13 dní, nejvýš 120 dní (`plan:read`) |
-| `POST /api/v1/kalendar/blokace`, `DELETE /api/v1/kalendar/blokace/{id}` | zápis a smazání ruční blokace (`plan:write`, JSON) |
-| `GET /api/v1/zavody`, `POST /api/v1/zavody`, `DELETE /api/v1/zavody/{id}` | závody rozdělené na nadcházející a proběhlé, zápis a smazání ručního závodu (`plan:read` / `plan:write`, JSON) |
-| `GET /api/v1/zony`, `POST /api/v1/zony`, `DELETE /api/v1/zony/{platí_od}` | tepové zóny z laktátového testu s historií (aktivita se počítá podle zón platných v její den, bez testu podle nastavení zón v Garmin Connect, bez obojího po 10 % z max. tepu); `garmin` = poslední načtené nastavení z Garminu, zápis a smazání (`plan:read` / `plan:write`) |
-| `POST /api/v1/zony/import` | tělo = PDF protokol laktátového testu (VitMed): vrátí návrh zón, prahů a kroků testu k uložení, nic neukládá; jméno ani datum narození se nečtou (`plan:write`, max. 10 MB) |
-| `GET /api/v1/moduly`, `POST /api/v1/moduly/{id}/zapnout` · `/vypnout` · `/nastaveni`, `POST /api/v1/moduly/duvera` | stav modulů, zapnutí a vypnutí, netajná nastavení a pořadí důvěry zdrojů (`modules:read` / `modules:manage`, JSON; tajné hodnoty API nevrací) |
-| `GET /api/v1/joby`, `POST /api/v1/joby/{modul}/{job}` | joby zapnutých modulů a posledních 50 běhů; spuštění jobu na pozadí, 202 (`jobs:read` / `jobs:run`) |
-| `GET /api/v1/ucet`, `POST /api/v1/ucet/heslo`, `POST /api/v1/ucet/2fa` | vlastní účet: změna hesla, druhý faktor (TOTP, záložní kódy jen jednou); jen po přihlášení, ne API tokenem |
-| `GET/POST /api/v1/uzivatele`, `POST /api/v1/uzivatele/{jméno}/{akce}` | správa uživatelů: role, blokace, nové heslo (jen v odpovědi), vypnutí 2FA (`users:manage`) |
-| `GET/POST /api/v1/tokeny`, `DELETE /api/v1/tokeny/{id}` | API tokeny; hodnota nového tokenu jen v odpovědi na vytvoření (`tokens:manage`) |
-| `GET /api/v1/tokeny/opravneni` | známá oprávnění pro tokeny (jádro, moduly, `ingest:<tabulka>`) s popisem a příznakem, jestli je smí role přihlášeného dát (`tokens:manage`) |
-| `GET /api/v1/audit` | posledních 300 událostí auditu (`users:manage`) |
-| `GET /m/<modul>/data` | data stránky modulu pro webovou aplikaci (`readiness`, `progress`, `race-prep`, `costs`, `sheet`; oprávnění `<modul>:read`) |
-| `POST /m/costs/data`, `DELETE /m/costs/data/{id}` | zápis a smazání ručního výdaje (`costs:write`, JSON) |
-| `GET /api/v1/nav` | JSON: menu podle zapnutých modulů a oprávnění, skupiny `trenink` / `analyza` / `sprava`; `legacy` = položka modulu bez stránky ve webové aplikaci |
-
-Webová aplikace (`/app`) je za přihlášením: relace z cookie, zápisy z ní nesou hlavičku `X-CSRF-Token`.
-
-### Webová aplikace (`web/`)
-
-Svelte 5 + Vite + TypeScript, bez serverového renderování: build je statický adresář, který servíruje jádro
-(`RUNLAB_WEB`). V Docker obrazu se staví v samostatné fázi, na NASu Node není potřeba. Vývoj:
+## How it works
 
 ```
-cd web && npm ci
-npm run dev          # http://localhost:5173/app/, API a přihlášení jdou na runlab (RUNLAB_URL, výchozí 127.0.0.1:8080)
-npm run check        # typy a Svelte kontroly
-npm run build        # web/dist, odkud ho runlab servíruje (cargo run v kořeni repozitáře)
+watch ⇄ Garmin Connect ⇄ garmin-connect (Python bridge) ⇄ runlab core (Rust) ⇄ browser
+                                   ⇅                            │
+                                  n8n                  Parquet files (/data)
 ```
 
-Design tokeny (barvy, mezery, písmo, světlý a tmavý režim) jsou v `web/src/app.css`. Písma Inter a Space Grotesk
-jsou součástí buildu, aplikace nic nestahuje z cizích serverů.
-
-## Přístup
-
-Celá aplikace je za přihlášením (docs/BLUEPRINT.md kap. 6), veřejné jsou jen `/login`, `/prvni-spusteni` a `/health`.
-
-- **První spuštění:** dokud neexistuje uživatel, web nabídne jen vytvoření správce, a to s jednorázovým
-  kódem, který runlab vypíše do logu kontejneru (`jednorázový kód: …`).
-- **Role:** správce (vše), sportovec (vlastní data, synchronizace, čtení nastavení), trenér (čtení dat,
-  zápis do plánu), jen čtení. Oprávnění `oblast:akce` kontroluje jedna vrstva pro všechny routy
-  (`runlab_core::auth::required_permission`), routy modulů `/m/<id>/…` chtějí `<id>:read` / `<id>:write`.
-- **Sportovci (více uživatelů):** každý účet vidí data jednoho sportovce, správce ho volí na stránce Uživatelé
-  (u stávajícího účtu i při zakládání, „nový sportovec“ = prázdná data). Sportovec 1 má data v kořeni `data/`,
-  další v `data/athletes/<číslo>/`: vlastní tabulky, nastavení modulů a joby. API token patří sportovci svého
-  vlastníka. Konfiguraci z proměnných prostředí (`GARMIN_URL`, klíče…) dostává jen sportovec 1, Garmin dalších
-  sportovců se zadá ve webu na stránce Moduly (adresa a API klíč mostu, tajné položky se ukládají do
-  `<data sportovce>/module-secrets/secrets.json` s právy 0600), návod na druhý most je v `deploy/README.md`. Účty, relace, tokeny, osobní klíče a audit jsou společné v `data/auth/`.
-- **Trenér a sportovci (#189):** trenér vyhledá sportovce podle jména účtu a pošle žádost o spolupráci, nebo naopak
-  sportovec trenéra (stránka Účet). Platí až po schválení druhou stranou a kterákoli strana ji může ukončit.
-  Trenér pak přepíná mezi svými sportovci v menu a u každého smí jen to, co dovoluje role trenér. Vazby jsou
-  v `data/auth/links.json`, každá změna v auditu.
-- **Relace:** na serveru (`data/auth/`, přežije restart), cookie `HttpOnly`, `SameSite=Strict`,
-  `Secure` za HTTPS proxy (`X-Forwarded-Proto: https`). Formuláře nesou CSRF token (doplní ho jádro samo).
-- **Hesla:** Argon2id, aspoň 10 znaků. Po 5 špatných pokusech je účet na 15 minut zamčený,
-  z jedné adresy max. 20 neúspěchů za 15 minut.
-- **Druhý faktor (TOTP):** volitelně na stránce Účet: QR kód pro aplikaci (Aegis, Google Authenticator,
-  1Password, Bitwarden…), 10 jednorázových záložních kódů. Kód nejde použít dvakrát, špatné kódy se počítají
-  do zámku účtu. Správce ho může uživateli vypnout na stránce Uživatelé.
-- **API tokeny** (stránka Tokeny, správce) pro n8n a skripty: hlavička `Authorization: Bearer rl_…`,
-  rozsah oprávnění (`activities:read`, `jobs:run`, `oblast:*`…), volitelná platnost. Token nesmí víc než role
-  uživatele, který ho vytvořil; ukládá se jen otisk, hodnota se ukáže jednou. CSRF se u tokenu nekontroluje.
-- **Ingest API** pro data, která runlab sám nestahuje (plán z tabulky přes n8n, jiné hodinky, váha…):
-  `POST /api/ingest/<tabulka>` s tokenem `ingest:<tabulka>` a tělem
-  `{"source": "n8n-sheet", "rows": [{"external_id": "2026-01-05", "date": "2026-01-05", "text": "10 km volně"}]}`.
-  Řádky se ověří proti schématu (neznámý sloupec, špatný typ, chybějící klíč nebo duplicita = 400 a nezapíše se nic),
-  `athlete_id` a `id` (`source:external_id`) doplní jádro, opakované poslání stejné řádky přepíše. `source` nesmí být
-  `manual` ani id modulu; `job_runs` přes ingest nejde; max. 5000 řádků. Odpověď `{"table", "source", "rows"}`, každý zápis v auditu.
-- **Osobní klíče** (např. klíč k OpenAI pro modul `plan-ai`): zadává je každý uživatel sám ve webu, uloží se k jeho
-  účtu do `data/auth/secrets.json` (práva 0600, jen v datovém volume) a použijí se jen pro data jeho sportovce. Do webu se vracejí jen jejich konce, přes API
-  token je spravovat nejde. Zálohu dat proto chraň stejně jako `data/auth/`.
-- **Audit** (stránka Audit, správce): přihlášení i neúspěšná, změny účtů, rolí, tokenů a modulů, ruční
-  spuštění jobů. Bez hesel, tokenů a dat; `data/auth/audit.jsonl`.
-- **Obnova přístupu:** v terminálu kontejneru `runlab admin reset-password <jméno>` (vypíše nové heslo,
-  zruší relace), `runlab admin disable-2fa <jméno>` (ztracený telefon), přehled účtů `runlab admin users`.
-
-## Konfigurace (proměnné prostředí)
-
-| Proměnná | Výchozí | Význam |
+| Part | Stack | Role |
 |---|---|---|
-| `RUNLAB_DATA` | `./data` (v kontejneru `/data`) | složka s Parquet soubory |
-| `GARMIN_URL` | `http://garmin-connect:8000` | adresa Garmin mostu (lze změnit i na stránce Moduly) |
-| `MAP_PROVIDER` | `osm` | mapové podklady modulu activity-map: `osm`, nebo `seznam` (Mapy.com, potřebuje `MAPY_API_KEY`) |
-| `MAPY_API_KEY` | (prázdné) | API klíč Mapy.com (developer.mapy.com); tajná hodnota, jen přes env. Dlaždice jdou přes runlab, prohlížeč klíč nevidí a na disk se neukládají |
-| `MAPY_MAPSET` | `outdoor` | mapová sada Mapy.com: `outdoor` (turistická), `basic`, `winter`, `aerial` (letecká) |
-| `MAP_TILE_URL` | `https://tile.openstreetmap.org/{z}/{x}/{y}.png` | adresa dlaždic OSM, např. vlastní dlaždicový server |
-| `GARMIN_API_KEY` | (povinné) | sdílený klíč mostu, aspoň 32 znaků, v `.env` |
-| `BIND` | `0.0.0.0:8080` | kde web poslouchá |
-| `RUNLAB_WEB` | `web/dist` (v kontejneru `/usr/share/runlab/web`) | sestavená webová aplikace servírovaná pod `/app` |
-| `SYNC_FROM` | před rokem | odkud stáhnout historii při prvním běhu (lze změnit i na stránce Moduly) |
-| `GARMIN_PUSH` | `nasucho` | tréninky z plánu do hodinek: `vypnuto`, `nasucho` (jen spočítá, co by poslal), `zapisovat` |
-| `GARMIN_DEVICE_ID` | (prázdné) | hodinky pro odeslání; prázdné = jediné nebo hlavní zařízení |
-| `SHEET_RACES` | `ne` | `ano` = brát závody i z listu Poznámky v tabulce; jinak jsou závody jen z Garmin Connect (jeden den = jeden závod) |
-| `GARMINTOKENS` | `/data/tokens` | složka s Garmin tokenem (most) |
+| `services/garmin-bridge/` | Python 3.12, [`garminconnect`](https://github.com/cyberjunky/python-garminconnect) | the only login to Garmin. A thin HTTP bridge used by runlab and n8n |
+| `crates/runlab-core/` | Rust, axum, Polars | core: storage, auth, jobs, JSON API. Knows no module |
+| `crates/runlab-app/` | Rust, tokio | the binary: core + modules |
+| `modules/*` | Rust | features: Garmin sync, map, sheet import, fitness, recovery, race prep, plan parser… |
+| `web/` | Svelte 5, Vite, TypeScript | the web app under `/app`, on top of `/api/v1` |
 
-## Přihlášení a bezpečnost
+Your Garmin password is never stored: you log in once in the bridge container and only the token is kept.
+Fonts, map tiles and libraries are served by runlab itself, so the browser talks to no third-party server.
 
-- Heslo ani MFA kód nejsou v kódu, v proměnných ani v obrazech. Jednorázově je zadáváš ručně
-  příkazem `login.py`, uloží se jen token do `data/tokens`.
-- Most nemá publikovaný port, dosáhne na něj jen `core` a n8n přes síť `garmin-bridge`, a jen s klíčem.
-- Web nemá přihlášení. Patří jen do domácí sítě nebo za VPN, nevystavuj ho do internetu.
+## Quick start (Docker, NAS)
 
-## Spuštění
+Prebuilt images for **amd64** and **arm64** are on GitHub Container Registry:
+`ghcr.io/tomaszmek/runlab-core` and `ghcr.io/tomaszmek/runlab-garmin`.
 
-**Na NASu** z hotových obrazů (ghcr.io, amd64 i arm64): `deploy/docker-compose.yml` + `deploy/.env.example`.
-Návod včetně Dockhandu a náhrady stávajícího kontejneru `garmin-connect`: [deploy/README.md](deploy/README.md).
+1. Copy [`deploy/docker-compose.yml`](deploy/docker-compose.yml) and [`deploy/.env.example`](deploy/.env.example)
+   (as `.env`) to your NAS.
+2. In `.env`, set `GARMIN_API_KEY` to a random key of at least 32 characters (`openssl rand -hex 24`).
+   Also set the folders for the Garmin token and runlab data.
+3. `docker network create garmin-bridge` (once), then `docker compose up -d`.
+4. Log in to Garmin once, in the bridge container, then restart it:
+   ```
+   docker exec -it garmin-connect /runtime/venv/bin/python /app/login.py
+   docker restart garmin-connect
+   ```
+5. Open `http://<nas>:8080`. Enter the one-time code from the `runlab` container log
+   (line `první spuštění … jednorázový kód: …`) and create the admin account.
 
-**Ze zdrojáků** (vývoj, vlastní build) kořenový `docker-compose.yml`:
+The first sync starts within a minute. Step-by-step guide (Synology, Dockhand, replacing an existing bridge,
+a second athlete): [deploy/README.md](deploy/README.md) (Czech).
+
+> [!IMPORTANT]
+> Keep port 8080 on your home network or behind a VPN. Put a reverse proxy with HTTPS in front of it if you
+> need remote access. Secrets belong only in `.env`, never in the compose file or in git.
+
+### Main settings
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `RUNLAB_VERSION` | latest release | image version. To update, change it and redeploy |
+| `GARMIN_API_KEY` | (required) | shared key of the bridge, at least 32 characters |
+| `SYNC_FROM` | a year ago | how far back the first sync goes |
+| `GARMIN_PUSH` | `nasucho` | workouts to the watch: `vypnuto` (off), `nasucho` (dry run), `zapisovat` (write) |
+| `MAP_PROVIDER` | `osm` | route maps: `osm`, or `seznam` (Mapy.com, needs `MAPY_API_KEY`) |
+| `TZ` | `Europe/Prague` | time zone |
+
+Most module settings can also be changed in the web app (Settings → Modules). Full list:
+[docs/TECHNICAL.md](docs/TECHNICAL.md#konfigurace-proměnné-prostředí).
+
+## Development
 
 ```
-cp .env.example .env                                     # a nastav GARMIN_API_KEY
-mkdir -p data/tokens data/parquet
-docker network create garmin-bridge                      # jen pokud ještě neexistuje
-docker compose run --rm -it garmin-connect /runtime/venv/bin/python /app/login.py   # jednorázově
-docker compose up -d --build
+# fake Garmin bridge with made-up data (MOCK_DEMO=1 for realistic demo data)
+pip install fastapi uvicorn
+(cd dev && uvicorn mock_garmin:app --port 8000) &
+
+# web app, then the server
+(cd web && npm ci && npm run build)
+RUNLAB_DATA=/tmp/runlab GARMIN_URL=http://127.0.0.1:8000 GARMIN_API_KEY=$(printf 'k%.0s' {1..40}) \
+  BIND=127.0.0.1:8080 cargo run -p runlab-app
 ```
 
-Web: `http://nas:8080`.
+Use `npm run dev` in `web/` for hot reload against a running runlab.
 
-## Vydání
+Checks run in CI on every push:
 
-`main` obsahuje jen vydané verze. Vydání je automatické:
-1. na `develop` zvýšit verzi v `Cargo.toml` (`[workspace.package] version`) a přidat poznámky
-   `docs/releases/vX.Y.Z.md`;
-2. PR `develop` → `main`, merge.
+```
+cargo test --workspace && cargo clippy --workspace --all-targets -- -D warnings
+cd web && npm run check && npm run build
+cd services/garmin-bridge && python -m unittest -v
+scripts/check-modules.sh        # the core and modules never depend on another module
+```
 
-Push do `main` spustí `.github/workflows/docker.yml`: když tag `vX.Y.Z` ještě neexistuje, postaví oba obrazy
-nativně na amd64 i arm64 runneru, publikuje je na `ghcr.io/tomaszmek/runlab-core` a
-`ghcr.io/tomaszmek/runlab-garmin` (tagy `vX.Y.Z`, `latest`, krátký hash) a vytvoří tag a GitHub Release
-s poznámkami. Chybějící poznámky k nové verzi workflow zastaví hned na začátku. Stačí `GITHUB_TOKEN`,
-žádné tajné hodnoty.
-Nový balíček na ghcr.io je soukromý: po prvním vydání ho v GitHubu přepni na veřejný
-(Packages → balíček → Package settings → Change visibility).
+To refresh the screenshots from demo data, run `dev/screenshots.sh`. It needs Playwright for Node.
 
-## CI
+## Documentation
 
-`.github/workflows/test.yml` pouští na každý push testy mostu (`python -m unittest` v `services/garmin-bridge/`)
-a `cargo test` + `cargo clippy` celého workspace, kontroly modularity, kontrolu a build webové aplikace
-(`npm run check`, `npm run build` ve `web/`) a u PR zkušební sestavení obou obrazů.
-`.github/workflows/docker.yml` publikuje obrazy při vydání (viz výše).
+| | |
+|---|---|
+| [docs/TECHNICAL.md](docs/TECHNICAL.md) | technical reference: bridge endpoints, storage, modules, HTTP API, access, configuration |
+| [docs/BLUEPRINT.md](docs/BLUEPRINT.md) | target architecture: core and modules |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | what is next |
+| [docs/sheet-format.md](docs/sheet-format.md) | the coach's Google Sheet format |
+| [docs/releases/](docs/releases) | release notes |
 
-## Stav
+Detailed documentation is in Czech.
 
-Hotovo: Garmin most sdílený s n8n, sync aktivit a zdraví, přehled týdnů a měsíců, seznam aktivit, `/api/volume`.
-Převod plánu z tabulky do hodinek dělá zatím n8n. Další kroky jsou v docs/ROADMAP.md.
-Parsování zdravotních dat je psané podle dokumentace a neověřené na skutečných odpovědích Garminu.
+## Acknowledgements
+
+- [python-garminconnect](https://github.com/cyberjunky/python-garminconnect) for access to Garmin Connect.
+- [Lucide](https://lucide.dev) icons (ISC), [Leaflet](https://leafletjs.com) maps with
+  [OpenStreetMap](https://www.openstreetmap.org/copyright) data, the Inter and Space Grotesk fonts.

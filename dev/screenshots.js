@@ -1,0 +1,82 @@
+// Snímky obrazovky do README (#204), jen ze syntetických dat. Spuštění: dev/screenshots.sh
+// Čeká běžící runlab na RUNLAB_URL (prázdná data) proti mocku v režimu MOCK_DEMO=1.
+const { chromium } = require('playwright');
+const fs = require('fs');
+
+const URL = process.env.RUNLAB_URL || 'http://127.0.0.1:8080';
+const OUT = process.env.OUT || 'docs/screenshots';
+const CODE = process.env.SETUP_CODE;
+const SHEET = process.env.SHEET;
+const PW = 'ukazka-heslo-1234';
+
+(async () => {
+  const b = await chromium.launch();
+  const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+  const p = await ctx.newPage();
+  const errors = [];
+  p.on('pageerror', (e) => errors.push(e.message));
+
+  // první spuštění a přihlášení
+  const form = (o) => new URLSearchParams(o).toString();
+  const h = { 'Content-Type': 'application/x-www-form-urlencoded' };
+  await p.request.post(`${URL}/prvni-spusteni`, { headers: h, data: form({ code: CODE, name: 'demo', password: PW, password2: PW }), maxRedirects: 0 });
+  await p.goto(`${URL}/login`);
+  await p.fill('input[name=name]', 'demo');
+  await p.fill('input[name=password]', PW);
+  await p.click('form button');
+  await p.waitForURL(/\/app/);
+  const me = await (await p.request.get(`${URL}/api/v1/me`)).json();
+  const api = (method, path, data) => p.request.fetch(`${URL}${path}`, { method, data, headers: { 'X-CSRF-Token': me.csrf } });
+
+  // ukázková tabulka trenérky přes API token jako n8n
+  const tok = await (await api('POST', '/api/v1/tokeny', { name: 'ukázka', scope: ['sheet:write'] })).json();
+  const imp = await p.request.post(`${URL}/m/sheet/import`, { headers: { Authorization: `Bearer ${tok.value}`, 'Content-Type': 'application/json' }, data: fs.readFileSync(SHEET, 'utf8') });
+  if (!imp.ok()) throw new Error('import tabulky: ' + imp.status() + ' ' + (await imp.text()));
+  // mapa potřebuje dlaždice z internetu; když nejsou dostupné, modul vypneme, ať v detailu není prázdný rámeček
+  if (process.env.NO_MAP === '1') await api('POST', '/api/v1/moduly/activity-map/vypnout');
+
+  // synchronizace a dotažení detailů (kola, časové řady) několika aktivit
+  await api('POST', '/sync');
+  for (let i = 0; i < 3; i++) {
+    await api('POST', '/api/v1/joby/garmin-bridge/detaily');
+    await p.waitForTimeout(4000);
+  }
+  await api('POST', '/api/v1/joby/plan-parser/prevod');
+  await p.waitForTimeout(3000);
+
+  const shot = async (path, name, opts = {}) => {
+    await p.goto(`${URL}${path}`);
+    await p.waitForLoadState('networkidle');
+    await p.waitForTimeout(1200);
+    await p.screenshot({ path: `${OUT}/${name}.png`, ...opts });
+    console.log('ok', name);
+  };
+  fs.mkdirSync(OUT, { recursive: true });
+  await shot('/app/', 'dashboard');
+  await shot('/app/aktivity', 'activities');
+  const list = await (await p.request.get(`${URL}/api/v1/aktivity?typ=beh`)).json();
+  const run = list.items.find((a) => /Dlouhý/.test(a.name)) || list.items[0];
+  if (run) await shot(`/app/aktivity/${encodeURIComponent(run.id)}`, 'activity');
+  await shot('/app/kalendar', 'calendar');
+  await shot('/app/m/progress', 'progress');
+  await shot('/app/m/readiness', 'readiness');
+  await shot('/app/m/race-prep', 'race-prep');
+  await shot('/app/moduly', 'modules');
+
+  // tmavý režim
+  await p.evaluate(() => localStorage.setItem('runlab-theme', 'dark'));
+  await shot('/app/', 'dashboard-dark');
+  await p.evaluate(() => localStorage.removeItem('runlab-theme'));
+
+  // telefon
+  const m = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, storageState: await ctx.storageState() });
+  const mp = await m.newPage();
+  await mp.goto(`${URL}/app/`);
+  await mp.waitForLoadState('networkidle');
+  await mp.waitForTimeout(1200);
+  await mp.screenshot({ path: `${OUT}/mobile.png` });
+  console.log('ok mobile');
+
+  if (errors.length) console.log('chyby na stránce:', errors);
+  await b.close();
+})();
