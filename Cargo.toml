@@ -3,22 +3,22 @@ resolver = "2"
 members = ["crates/*", "modules/*"]
 
 [workspace.package]
-version = "0.16.3"
+version = "0.17.0"
 edition = "2021"
 
 [workspace.dependencies]
-runlab-core = { path = "crates/runlab-core" }
-runlab-mod-garmin-bridge = { path = "modules/garmin-bridge" }
-runlab-mod-activity-map = { path = "modules/activity-map" }
-runlab-mod-sheet = { path = "modules/sheet" }
-runlab-mod-progress = { path = "modules/progress" }
-runlab-mod-readiness = { path = "modules/readiness" }
-runlab-mod-race-prep = { path = "modules/race-prep" }
-runlab-mod-costs = { path = "modules/costs" }
-runlab-mod-body = { path = "modules/body" }
-runlab-mod-fit-import = { path = "modules/fit-import" }
-runlab-mod-plan-ai = { path = "modules/plan-ai" }
-runlab-mod-plan-parser = { path = "modules/plan-parser" }
+peaka-core = { path = "crates/peaka-core" }
+peaka-mod-garmin-bridge = { path = "modules/garmin-bridge" }
+peaka-mod-activity-map = { path = "modules/activity-map" }
+peaka-mod-sheet = { path = "modules/sheet" }
+peaka-mod-progress = { path = "modules/progress" }
+peaka-mod-readiness = { path = "modules/readiness" }
+peaka-mod-race-prep = { path = "modules/race-prep" }
+peaka-mod-costs = { path = "modules/costs" }
+peaka-mod-body = { path = "modules/body" }
+peaka-mod-fit-import = { path = "modules/fit-import" }
+peaka-mod-plan-ai = { path = "modules/plan-ai" }
+peaka-mod-plan-parser = { path = "modules/plan-parser" }
 axum = "0.8"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "sync", "fs"] }
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }

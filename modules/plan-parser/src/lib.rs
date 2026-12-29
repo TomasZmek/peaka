@@ -9,7 +9,7 @@ pub mod parse;
 use anyhow::Result;
 use chrono::{Duration, Local, NaiveDate};
 use polars::prelude::*;
-use runlab_core::{
+use peaka_core::{
     jobs::{self, BoxFuture, Event, JobOutcome, JobSpec},
     module::{Capability, Manifest, Module},
     runtime::Runtime,
@@ -119,11 +119,11 @@ impl Module for PlanParser {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use runlab_core::{store::Store, workout::Step};
+    use peaka_core::{store::Store, workout::Step};
 
     #[test]
     fn prevod_planu() {
-        let dir = std::env::temp_dir().join(format!("runlab-plan-parser-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("peaka-plan-parser-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let rt = Runtime::with_env(Store::open(&dir).unwrap(), vec![Arc::new(PlanParser)], Box::new(|_| None)).unwrap();
         let plan = df!(

@@ -69,7 +69,7 @@ pub struct PlanItem {
     pub auto: bool,
     pub rpe: Option<f64>,
     pub feeling: Option<String>,
-    /// Jen u tréninků v příštích dvou týdnech, když runlab zná kalendář Garminu: je ten den něco v hodinkách?
+    /// Jen u tréninků v příštích dvou týdnech, když Peaka zná kalendář Garminu: je ten den něco v hodinkách?
     pub in_watch: Option<bool>,
     /// Trénink z kalendáře Garminu přiřazený k této položce (#127); v `Day::watch` pak už není.
     pub watch: Option<WatchItem>,
@@ -218,7 +218,7 @@ pub struct Month {
     pub km: f64,
     pub planned: usize,
     pub done: usize,
-    /// Runlab má načtený kalendář Garminu (modul garmin-bridge, job `kalendar`).
+    /// Peaka má načtený kalendář Garminu (modul garmin-bridge, job `kalendar`).
     pub watch_synced: bool,
 }
 
@@ -593,7 +593,7 @@ async fn race_create(State(rt): State<Arc<Runtime>>, Json(v): Json<Value>) -> Re
         let id = col_str(&row, "id").into_iter().next().unwrap_or_default();
         let date = col_str(&row, "date").into_iter().next().unwrap_or_default();
         if let Some((name, src)) = race_on(&rt, &date)? {
-            anyhow::bail!("Na {date} už je závod „{name}“ ({}). Druhý závod ve stejný den runlab nepřidá.", source_label(&rt, &src));
+            anyhow::bail!("Na {date} už je závod „{name}“ ({}). Druhý závod ve stejný den Peaka nepřidá.", source_label(&rt, &src));
         }
         rt.store.upsert(&RACES, row).map(|_| id)
     }) {

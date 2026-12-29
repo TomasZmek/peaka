@@ -1,6 +1,6 @@
 [package]
-name = "runlab-core"
-description = "Jádro runlabu: úložiště, doména, web shell. Nezávisí na žádném modulu."
+name = "peaka-core"
+description = "Jádro Peaky: úložiště, doména, web shell. Nezávisí na žádném modulu."
 version.workspace = true
 edition.workspace = true
 

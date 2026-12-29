@@ -1,4 +1,4 @@
-# runlab – blueprint
+# Peaka – blueprint
 
 Návrh architektury: co je **jádro** (musí být vždy a funguje samo) a co jsou **moduly**
 (dají se přidat a odebrat, aniž by se jádro nebo jiné moduly rozbily).
@@ -160,7 +160,7 @@ Vypnutý modul svá oprávnění nemá, odebrání modulu je z rolí odstraní.
 - Omezení pokusů o přihlášení (zpomalení a dočasné zablokování).
 - **První spuštění:** dokud neexistuje žádný uživatel, web nabídne jen vytvoření admina, a to po zadání
   jednorázového kódu, který jádro vypíše do logu kontejneru. Nikdo jiný v síti si tak admina nevytvoří.
-- Obnova přístupu: příkaz v kontejneru (`runlab admin reset-password <jméno>`), ne e-mail.
+- Obnova přístupu: příkaz v kontejneru (`peaka admin reset-password <jméno>`), ne e-mail.
 - Externí přihlášení (OIDC, např. Authelia/Authentik na NASu) bude **modul** `auth-oidc`. Místní účty
   v jádru zůstanou vždy jako záloha.
 
@@ -178,8 +178,8 @@ na NASu. Garmin most a další interní služby zůstávají bez publikovaného 
 
 - Cargo workspace:
   ```
-  crates/runlab-core       doména, úložiště, registr, plánovač, události, web shell
-  crates/runlab-app        binárka: jádro + seznam modulů
+  crates/peaka-core       doména, úložiště, registr, plánovač, události, web shell
+  crates/peaka-app        binárka: jádro + seznam modulů
   modules/garmin-bridge    Rust adaptér na Python most
   modules/sheet            trenérčina tabulka
   modules/…                další moduly
@@ -206,7 +206,7 @@ se stejnými schopnostmi, zbytek aplikace se nemění.
 
 ### 7.4 Pravidla, která hlídají testy
 
-- Jádro se sestaví a projde testy bez jediného modulu (`cargo test -p runlab-core`, build s `--no-default-features`).
+- Jádro se sestaví a projde testy bez jediného modulu (`cargo test -p peaka-core`, build s `--no-default-features`).
 - Každý modul má testy proti jádru s falešnou externí službou.
 - Modul nesmí importovat jiný modul (kontrola v CI přes `cargo tree`).
 
@@ -229,7 +229,7 @@ se stejnými schopnostmi, zbytek aplikace se nemění.
 
 ## 9. Postup přestavby
 
-1. **Workspace a jádro:** rozdělit současný `core/` na `runlab-core` a `runlab-app`, zavést kanonické
+1. **Workspace a jádro:** rozdělit současný `core/` na `peaka-core` a `peaka-app`, zavést kanonické
    tabulky (`source`, `external_id`, `athlete_id`), registr modulů, plánovač, nastavení a stránku Moduly.
    Garmin sync přesunout z jádra do modulu `garmin-bridge`.
 2. **Přístup:** uživatelé, role, přihlášení, první spuštění s jednorázovým kódem, API tokeny, audit.

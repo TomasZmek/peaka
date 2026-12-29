@@ -1693,6 +1693,211 @@ dependencies = [
 ]
 
 [[package]]
+name = "peaka-app"
+version = "0.17.0"
+dependencies = [
+ "anyhow",
+ "axum",
+ "peaka-core",
+ "peaka-mod-activity-map",
+ "peaka-mod-body",
+ "peaka-mod-costs",
+ "peaka-mod-fit-import",
+ "peaka-mod-garmin-bridge",
+ "peaka-mod-plan-ai",
+ "peaka-mod-plan-parser",
+ "peaka-mod-progress",
+ "peaka-mod-race-prep",
+ "peaka-mod-readiness",
+ "peaka-mod-sheet",
+ "polars",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tower",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
+name = "peaka-core"
+version = "0.17.0"
+dependencies = [
+ "anyhow",
+ "argon2",
+ "axum",
+ "chrono",
+ "form_urlencoded",
+ "hmac",
+ "pdf-extract",
+ "polars",
+ "qrcode",
+ "rand 0.8.8",
+ "regex",
+ "serde",
+ "serde_json",
+ "sha1",
+ "sha2",
+ "tokio",
+ "tower",
+]
+
+[[package]]
+name = "peaka-mod-activity-map"
+version = "0.17.0"
+dependencies = [
+ "anyhow",
+ "axum",
+ "peaka-core",
+ "polars",
+ "reqwest",
+ "serde_json",
+ "sha2",
+ "tokio",
+]
+
+[[package]]
+name = "peaka-mod-body"
+version = "0.17.0"
+dependencies = [
+ "anyhow",
+ "axum",
+ "chrono",
+ "image",
+ "peaka-core",
+ "polars",
+ "regex",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "peaka-mod-costs"
+version = "0.17.0"
+dependencies = [
+ "anyhow",
+ "axum",
+ "chrono",
+ "peaka-core",
+ "polars",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "peaka-mod-fit-import"
+version = "0.17.0"
+dependencies = [
+ "anyhow",
+ "axum",
+ "chrono",
+ "fitparser",
+ "peaka-core",
+ "polars",
+ "quick-xml",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tokio",
+]
+
+[[package]]
+name = "peaka-mod-garmin-bridge"
+version = "0.17.0"
+dependencies = [
+ "anyhow",
+ "axum",
+ "chrono",
+ "peaka-core",
+ "polars",
+ "reqwest",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "peaka-mod-plan-ai"
+version = "0.17.0"
+dependencies = [
+ "anyhow",
+ "axum",
+ "chrono",
+ "peaka-core",
+ "polars",
+ "regex",
+ "reqwest",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "peaka-mod-plan-parser"
+version = "0.17.0"
+dependencies = [
+ "anyhow",
+ "chrono",
+ "peaka-core",
+ "polars",
+ "regex",
+ "serde_json",
+]
+
+[[package]]
+name = "peaka-mod-progress"
+version = "0.17.0"
+dependencies = [
+ "anyhow",
+ "axum",
+ "chrono",
+ "peaka-core",
+ "polars",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "peaka-mod-race-prep"
+version = "0.17.0"
+dependencies = [
+ "anyhow",
+ "axum",
+ "chrono",
+ "peaka-core",
+ "polars",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "peaka-mod-readiness"
+version = "0.17.0"
+dependencies = [
+ "anyhow",
+ "axum",
+ "chrono",
+ "peaka-core",
+ "polars",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "peaka-mod-sheet"
+version = "0.17.0"
+dependencies = [
+ "anyhow",
+ "axum",
+ "chrono",
+ "peaka-core",
+ "polars",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
 name = "percent-encoding"
 version = "2.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2668,211 +2873,6 @@ checksum = "72f81bee8c8ef9b577d1681a70ebbc962c232461e397b22c208c43c04b67a155"
 dependencies = [
  "rmp",
  "serde",
-]
-
-[[package]]
-name = "runlab-app"
-version = "0.16.3"
-dependencies = [
- "anyhow",
- "axum",
- "polars",
- "runlab-core",
- "runlab-mod-activity-map",
- "runlab-mod-body",
- "runlab-mod-costs",
- "runlab-mod-fit-import",
- "runlab-mod-garmin-bridge",
- "runlab-mod-plan-ai",
- "runlab-mod-plan-parser",
- "runlab-mod-progress",
- "runlab-mod-race-prep",
- "runlab-mod-readiness",
- "runlab-mod-sheet",
- "serde",
- "serde_json",
- "tokio",
- "tower",
- "tracing",
- "tracing-subscriber",
-]
-
-[[package]]
-name = "runlab-core"
-version = "0.16.3"
-dependencies = [
- "anyhow",
- "argon2",
- "axum",
- "chrono",
- "form_urlencoded",
- "hmac",
- "pdf-extract",
- "polars",
- "qrcode",
- "rand 0.8.8",
- "regex",
- "serde",
- "serde_json",
- "sha1",
- "sha2",
- "tokio",
- "tower",
-]
-
-[[package]]
-name = "runlab-mod-activity-map"
-version = "0.16.3"
-dependencies = [
- "anyhow",
- "axum",
- "polars",
- "reqwest",
- "runlab-core",
- "serde_json",
- "sha2",
- "tokio",
-]
-
-[[package]]
-name = "runlab-mod-body"
-version = "0.16.3"
-dependencies = [
- "anyhow",
- "axum",
- "chrono",
- "image",
- "polars",
- "regex",
- "runlab-core",
- "serde",
- "serde_json",
- "tokio",
-]
-
-[[package]]
-name = "runlab-mod-costs"
-version = "0.16.3"
-dependencies = [
- "anyhow",
- "axum",
- "chrono",
- "polars",
- "runlab-core",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "runlab-mod-fit-import"
-version = "0.16.3"
-dependencies = [
- "anyhow",
- "axum",
- "chrono",
- "fitparser",
- "polars",
- "quick-xml",
- "runlab-core",
- "serde",
- "serde_json",
- "sha2",
- "tokio",
-]
-
-[[package]]
-name = "runlab-mod-garmin-bridge"
-version = "0.16.3"
-dependencies = [
- "anyhow",
- "axum",
- "chrono",
- "polars",
- "reqwest",
- "runlab-core",
- "serde_json",
- "tokio",
-]
-
-[[package]]
-name = "runlab-mod-plan-ai"
-version = "0.16.3"
-dependencies = [
- "anyhow",
- "axum",
- "chrono",
- "polars",
- "regex",
- "reqwest",
- "runlab-core",
- "serde",
- "serde_json",
- "tokio",
-]
-
-[[package]]
-name = "runlab-mod-plan-parser"
-version = "0.16.3"
-dependencies = [
- "anyhow",
- "chrono",
- "polars",
- "regex",
- "runlab-core",
- "serde_json",
-]
-
-[[package]]
-name = "runlab-mod-progress"
-version = "0.16.3"
-dependencies = [
- "anyhow",
- "axum",
- "chrono",
- "polars",
- "runlab-core",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "runlab-mod-race-prep"
-version = "0.16.3"
-dependencies = [
- "anyhow",
- "axum",
- "chrono",
- "polars",
- "runlab-core",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "runlab-mod-readiness"
-version = "0.16.3"
-dependencies = [
- "anyhow",
- "axum",
- "chrono",
- "polars",
- "runlab-core",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "runlab-mod-sheet"
-version = "0.16.3"
-dependencies = [
- "anyhow",
- "axum",
- "chrono",
- "polars",
- "runlab-core",
- "serde",
- "serde_json",
- "tokio",
 ]
 
 [[package]]

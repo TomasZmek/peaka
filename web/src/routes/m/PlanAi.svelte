@@ -95,9 +95,9 @@
       {/if}
       {#if data.can_write}
         <ol class="steps">
-          <li>Přihlas se na <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">platform.openai.com/api-keys</a> a vytvoř nový klíč (Create new secret key), třeba s názvem „runlab“.</li>
+          <li>Přihlas se na <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">platform.openai.com/api-keys</a> a vytvoř nový klíč (Create new secret key), třeba s názvem „Peaka“.</li>
           <li>V Billing → Limits si nastav měsíční limit útraty. Jeden převod stojí zlomek centu, běží jen u běhů, které lokální převod nezvládne.</li>
-          <li>Klíč vlož sem. runlab ho ověří u OpenAI a uloží jen k tvému účtu; zpátky se ukazuje jen jeho konec.</li>
+          <li>Klíč vlož sem. Peaka ho ověří u OpenAI a uloží jen k tvému účtu; zpátky se ukazuje jen jeho konec.</li>
         </ol>
         <form class="row" onsubmit={save}>
           <input class="input" type="password" autocomplete="off" spellcheck="false" placeholder="sk-…" bind:value={key} disabled={busy} aria-label="Klíč k OpenAI" />

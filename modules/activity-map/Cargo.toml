@@ -1,11 +1,11 @@
 [package]
-name = "runlab-mod-activity-map"
-description = "Modul: mapa trasy v detailu aktivity (OpenStreetMap, dlaždice přes runlab s mezipamětí)."
+name = "peaka-mod-activity-map"
+description = "Modul: mapa trasy v detailu aktivity (OpenStreetMap, dlaždice přes Peaku s mezipamětí)."
 version.workspace = true
 edition.workspace = true
 
 [dependencies]
-runlab-core.workspace = true
+peaka-core.workspace = true
 axum.workspace = true
 reqwest.workspace = true
 tokio.workspace = true

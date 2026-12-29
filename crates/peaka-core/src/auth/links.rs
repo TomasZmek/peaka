@@ -204,7 +204,7 @@ mod tests {
     use super::*;
 
     fn auth(name: &str) -> (std::sync::Arc<Auth>, std::path::PathBuf) {
-        let dir = std::env::temp_dir().join(format!("runlab-links-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("peaka-links-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let a = Auth::open(&dir).unwrap();
         a.create_user("admin", "dlouhe-heslo-1", Role::Admin).unwrap();

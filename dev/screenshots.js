@@ -1,9 +1,9 @@
 // Snímky obrazovky do README (#204), jen ze syntetických dat. Spuštění: dev/screenshots.sh
-// Čeká běžící runlab na RUNLAB_URL (prázdná data) proti mocku v režimu MOCK_DEMO=1.
+// Čeká běžící Peaka na PEAKA_URL (prázdná data) proti mocku v režimu MOCK_DEMO=1.
 const { chromium } = require('playwright');
 const fs = require('fs');
 
-const URL = process.env.RUNLAB_URL || 'http://127.0.0.1:8080';
+const URL = process.env.PEAKA_URL || 'http://127.0.0.1:8080';
 const OUT = process.env.OUT || 'docs/screenshots';
 const CODE = process.env.SETUP_CODE;
 const SHEET = process.env.SHEET;

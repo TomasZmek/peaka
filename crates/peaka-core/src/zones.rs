@@ -131,7 +131,7 @@ fn list_key(rt: &Runtime, key: &str) -> Result<Vec<(String, ZoneSet)>> {
 pub struct Timeline {
     /// Testy, nejnovější první.
     tests: Vec<(String, ZoneSet)>,
-    /// Nastavení zón z Garminu, nejnovější první; platí od dne, kdy ho runlab poprvé viděl.
+    /// Nastavení zón z Garminu, nejnovější první; platí od dne, kdy ho Peaka poprvé viděl.
     garmin: Vec<(String, ZoneSet)>,
     /// Max. tep bez testu (nebo u testu bez max.): profil, jinak nejvyšší naměřený, jinak 190.
     fallback: (f64, &'static str),
@@ -381,7 +381,7 @@ mod tests {
 
     #[test]
     fn zony_podle_dne_a_cas_v_zonach() {
-        let dir = std::env::temp_dir().join(format!("runlab-zones-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("peaka-zones-{}", std::process::id()));
         let rt = Runtime::new(Store::open(&dir).unwrap(), vec![]).unwrap();
         // bez testu: % z výchozího odhadu 190
         let r = for_date(&rt, "2026-05-01");
@@ -422,7 +422,7 @@ mod tests {
 
     #[test]
     fn nastaveni_garminu() {
-        let dir = std::env::temp_dir().join(format!("runlab-zones-g-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("peaka-zones-g-{}", std::process::id()));
         let rt = Runtime::new(Store::open(&dir).unwrap(), vec![]).unwrap();
         let g = ZoneSet { max: Some(186.0), ..set([108.0, 128.0, 142.0, 153.0, 163.0]) };
         assert!(save_garmin(&rt, "garmin-bridge", "2026-06-01", &g).unwrap());

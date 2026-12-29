@@ -5,8 +5,8 @@
 //! `{"sheets": [{"name": "…", "values": [[…]]}]}`, nebo rovnou odpověď Google Sheets API
 //! `values:batchGet` (`{"valueRanges": [{"range": "'List'!A1:Z", "values": [[…]]}]}`).
 //!
-//! Každý typ listu se synchronizuje celý: co z tabulky zmizí, zmizí i z runlabu (jen záznamy
-//! se zdrojem `sheet`). U plánu zůstávají úpravy z runlabu (vazba na aktivitu, stav, RPE, pocity),
+//! Každý typ listu se synchronizuje celý: co z tabulky zmizí, zmizí i z Peaky (jen záznamy
+//! se zdrojem `sheet`). U plánu zůstávají úpravy z Peaky (vazba na aktivitu, stav, RPE, pocity),
 //! pokud tabulka v daném poli nic neříká.
 pub mod parse;
 
@@ -21,7 +21,7 @@ use axum::{
 use chrono::{Local, NaiveDate};
 use parse::{Grid, Note};
 use polars::prelude::*;
-use runlab_core::{
+use peaka_core::{
     audit::audit,
     jobs::Event,
     module::{Capability, ConfigField, Manifest, Module, NavEntry},
@@ -53,7 +53,7 @@ static MANIFEST: Manifest = Manifest {
         default: Some("ne"),
     }],
     permissions: &["sheet:read", "sheet:write"],
-    nav: &[NavEntry { label: "Tabulka", path: "", place: runlab_core::module::NavPlace::Analysis, icon: "table-2" }],
+    nav: &[NavEntry { label: "Tabulka", path: "", place: peaka_core::module::NavPlace::Analysis, icon: "table-2" }],
     default_enabled: true,
 };
 
@@ -159,7 +159,7 @@ fn opt(s: &str) -> Option<String> {
     (!s.is_empty()).then(|| s.to_string())
 }
 
-/// Řádky plánu se sloučením s úpravami z runlabu.
+/// Řádky plánu se sloučením s úpravami z Peaky.
 pub fn plan_df(days: &[parse::PlanDay], old: &Existing) -> Result<DataFrame> {
     let (mut ids, mut ext, mut date, mut text, mut status, mut rpe, mut feel, mut act) =
         (vec![], vec![], vec![], vec![], vec![], vec![], vec![], vec![]);
@@ -412,14 +412,14 @@ impl Module for Sheet {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use runlab_core::store::Store;
+    use peaka_core::store::Store;
 
     fn d(y: i32, m: u32, day: u32) -> NaiveDate {
         NaiveDate::from_ymd_opt(y, m, day).unwrap()
     }
 
     fn rt(name: &str) -> (Arc<Runtime>, std::path::PathBuf) {
-        let dir = std::env::temp_dir().join(format!("runlab-sheet-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("peaka-sheet-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let rt = Runtime::with_env(Store::open(&dir).unwrap(), vec![Arc::new(Sheet)], Box::new(|_| None)).unwrap();
         (rt, dir)
@@ -479,7 +479,7 @@ mod tests {
         assert_eq!(col_str(&plan, "status"), vec!["planned", "planned", "done"]);
         assert_eq!(col_str(&plan, "feeling")[2], "lehké\nSkutečnost: 8 km za 45 min");
 
-        // úprava v runlabu (vazba na aktivitu, stav) přežije další import
+        // úprava v aplikaci Peaka (vazba na aktivitu, stav) přežije další import
         let mut edited = plan.clone().lazy().filter(col("id").eq(lit("sheet:2026-12-29"))).collect().unwrap();
         edited.with_column(Series::new("activity_id".into(), ["garmin-bridge:1"])).unwrap();
         edited.with_column(Series::new("status".into(), ["skipped"])).unwrap();
@@ -491,7 +491,7 @@ mod tests {
         assert_eq!(col_str(&p, "activity_id"), vec!["garmin-bridge:1"]);
         assert_eq!(col_str(&p, "status"), vec!["skipped"]);
 
-        // co z tabulky zmizí, zmizí i z runlabu; ruční záznamy zůstanou
+        // co z tabulky zmizí, zmizí i z Peaky; ruční záznamy zůstanou
         let manual = df!("id" => ["manual:x"], "athlete_id" => [1i64], "source" => ["manual"], "external_id" => ["x"],
                          "date" => ["2027-01-02"], "text" => ["ručně"]).unwrap();
         rt.store.upsert(&PLAN_ENTRIES, manual).unwrap();

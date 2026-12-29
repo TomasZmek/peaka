@@ -1,4 +1,4 @@
-# runlab: technický popis
+# Peaka: technický popis
 
 Podrobnosti pro vývoj a provoz: architektura, Garmin most, úložiště, moduly, HTTP rozhraní, přístup a konfigurace.
 Přehled projektu je v [README](../README.md) (anglicky) a [README.cs.md](README.cs.md) (česky).
@@ -13,9 +13,9 @@ hodinky ⇄ Garmin Connect ⇄ garmin-connect (Python most) ⇄ core (Rust) ⇄ 
 
 | Část | Jazyk a knihovny | Úkol |
 |---|---|---|
-| `services/garmin-bridge/` | Python 3.12, standardní knihovna, `garminconnect` 0.3.22 | jediný přístup ke Garminu pro runlab i n8n: čtení, zápis běžeckých tréninků a kalendáře |
-| `crates/runlab-core/` | Rust 2021, axum 0.8, Polars 0.50 | jádro: úložiště, web shell (nezná žádný modul) |
-| `crates/runlab-app/` | Rust 2021, tokio | spustitelná aplikace: jádro + moduly, stránky |
+| `services/garmin-bridge/` | Python 3.12, standardní knihovna, `garminconnect` 0.3.22 | jediný přístup ke Garminu pro Peaku i n8n: čtení, zápis běžeckých tréninků a kalendáře |
+| `crates/peaka-core/` | Rust 2021, axum 0.8, Polars 0.50 | jádro: úložiště, web shell (nezná žádný modul) |
+| `crates/peaka-app/` | Rust 2021, tokio | spustitelná aplikace: jádro + moduly, stránky |
 | `web/` | TypeScript, Svelte 5, Vite | webová aplikace pod `/app` nad JSON API jádra (#75); jediné uživatelské rozhraní (staré HTML stránky odstraněny v #81) |
 | `modules/garmin-bridge/` | Rust, reqwest (rustls) | modul: aktivity a zdraví z Garmin mostu |
 
@@ -30,17 +30,17 @@ Odpověď je `{"data": …}`, chyba `{"error": "KÓD: popis"}` (`GARMIN_LOGIN_RE
 | Cesta | Kdo | Garmin metoda |
 |---|---|---|
 | `GET /activities?start&limit`, `GET /workouts?start&limit` | n8n | `get_activities`, `get_workouts` |
-| `GET /activities/{id}[/laps\|steps\|details\|hr-zones\|splits]` | n8n, runlab | detail aktivity |
+| `GET /activities/{id}[/laps\|steps\|details\|hr-zones\|splits]` | n8n, Peaka | detail aktivity |
 | `GET /workouts/{id}`, `GET /devices` | n8n | |
 | `GET /calendar?start&end` (max 90 dní) | n8n | `get_scheduled_workouts_by_period` |
 | `POST /workouts`, `PUT /workouts/{id}` (jen běh) | n8n | `upload_workout`, `update_workout` |
 | `POST /workouts/{id}/schedule`, `POST /workouts/{id}/push` | n8n | naplánování, odeslání do hodinek |
 | `PUT /calendar/{id}`, `DELETE /calendar/{id}` | n8n | přesun, zrušení naplánování |
-| `GET /activities/by-date?start&end` (max 366 dní) | runlab | `get_activities_by_date` |
-| `GET /wellness/{hrv\|rhr\|sleep\|readiness\|training-status\|max-metrics}?day` | runlab | denní zdraví |
-| `GET /wellness/body-battery?start&end` (max 31 dní), `GET /race-predictions` | runlab | |
-| `GET /hr-zones` | runlab | aktuální nastavení tepových zón v Garmin Connect (`get_heart_rate_zones`) |
-| `GET /events?start&end` (max 366 dní) | runlab | závody a cíle z kalendáře Garminu (`get_calendar_events`) |
+| `GET /activities/by-date?start&end` (max 366 dní) | Peaka | `get_activities_by_date` |
+| `GET /wellness/{hrv\|rhr\|sleep\|readiness\|training-status\|max-metrics}?day` | Peaka | denní zdraví |
+| `GET /wellness/body-battery?start&end` (max 31 dní), `GET /race-predictions` | Peaka | |
+| `GET /hr-zones` | Peaka | aktuální nastavení tepových zón v Garmin Connect (`get_heart_rate_zones`) |
+| `GET /events?start&end` (max 366 dní) | Peaka | závody a cíle z kalendáře Garminu (`get_calendar_events`) |
 
 Mazání tréninků most záměrně nenabízí. Endpointy, které volá n8n, se nesmí měnit (hlídají je testy).
 
@@ -48,7 +48,7 @@ Mazání tréninků most záměrně nenabízí. Endpointy, které volá n8n, se 
 
 Žádná SQL databáze. Každá kanonická tabulka je jeden Parquet soubor, zápis je atomický
 (zapíše se `.tmp` a přejmenuje se) a sloučení jde podle klíče, novější řádek vyhrává.
-Schémata jsou v `crates/runlab-core/src/schema.rs` (popis v BLUEPRINT.md kap. 5):
+Schémata jsou v `crates/peaka-core/src/schema.rs` (popis v BLUEPRINT.md kap. 5):
 `activities`, `activity_laps`, `health_daily`, `plan_entries`, `workouts`, `workout_status`, `races`,
 `calendar_blocks`, `profile`, `expenses`, `job_runs`.
 
@@ -58,15 +58,15 @@ Schémata jsou v `crates/runlab-core/src/schema.rs` (popis v BLUEPRINT.md kap. 5
   s nejvyšší důvěrou; u zdraví se bere jeden zdroj na den.
 - Verze schémat jsou v `_meta.json`. Při startu se spustí migrace; data z doby před kanonickým modelem
   (`activities.parquet` s číselným id, `wellness.parquet`) se převedou a původní soubory zůstanou jako
-  `*.v0.parquet`. Data z novější verze runlabu starší verze odmítne otevřít.
+  `*.v0.parquet`. Data z novější verze Peaky starší verze odmítne otevřít.
 
 Analytika (týdenní a měsíční objem) jsou lazy dotazy v Polars (`group_by`, `agg`, `sort`).
 
 ## Moduly
 
-Modul implementuje trait `runlab_core::module::Module` (manifest, kontrola konfigurace, routy s JSON daty
+Modul implementuje trait `peaka_core::module::Module` (manifest, kontrola konfigurace, routy s JSON daty
 pro webovou aplikaci, karty na přehled, data k detailu aktivity, joby, reakce na události)
-a zaregistruje se ve funkci `modules()` v `crates/runlab-app/src/main.rs`. Zapíná a vypíná se za běhu
+a zaregistruje se ve funkci `modules()` v `crates/peaka-app/src/main.rs`. Zapíná a vypíná se za běhu
 na stránce Moduly; stav a netajná nastavení se ukládají do `data/settings.json`. Tajné hodnoty
 (klíče) jdou z env, nebo je zadá sportovec ve webu (#187, uloží se do `module-secrets/secrets.json` s právy 0600);
 env má přednost a web u nich ukáže jen konec nebo „nastaveno z .env“. Vypnutý modul nemá menu, karty
@@ -75,19 +75,19 @@ ani routy, jeho data zůstanou. Podrobně BLUEPRINT.md kap. 4.
 | Modul | Co dělá |
 |---|---|
 | `garmin-bridge` | joby „aktivity“ (včetně VO2max), „zdravi“, „detaily“ (kola a časové řady pro grafy a mapu; hned po importu nových aktivit a pak postupně celá historie, 20 aktivit za běh, nejnovější první), „predikce“ (závodní časy do profilu, při změně) „hodinky“ (převedené tréninky z plánu od zítřka na 13 dní do kalendáře Garminu a do hodinek, s cíli tempa a tepu podle zón; značka `#r` v popisu hlídá duplicity, tréninky od n8n převezme, nic nemaže; výchozí režim `nasucho` nic nezapíše, viz `GARMIN_PUSH`) a „kalendar“ (tréninky naplánované v kalendáři Garminu na týden zpět a šest týdnů dopředu, v Kalendáři u dne s ikonou hodinek; trénink z plánu na příští dva týdny, který v hodinkách chybí, se zvýrazní) přes Garmin most; ve výchozím stavu zapnutý |
-| `sheet` | import tabulky trenérky (#19): plán po dnech, tempa a PB z dotazníku, závody a blokace z Poznámek, měsíční platby. Data posílá n8n na `POST /m/sheet/import` (token `sheet:write`), přijímá i surovou odpověď Google Sheets API `values:batchGet`. Co z tabulky zmizí, zmizí i z runlabu; úpravy plánu v runlabu (vazba na aktivitu, stav, RPE) zůstávají. Sloupce A:B dotazníku (osobní a zdravotní údaje) se nečtou. Ukázka: `dev/sheet_sample.json` |
+| `sheet` | import tabulky trenérky (#19): plán po dnech, tempa a PB z dotazníku, závody a blokace z Poznámek, měsíční platby. Data posílá n8n na `POST /m/sheet/import` (token `sheet:write`), přijímá i surovou odpověď Google Sheets API `values:batchGet`. Co z tabulky zmizí, zmizí i z Peaky; úpravy plánu v aplikaci Peaka (vazba na aktivitu, stav, RPE) zůstávají. Sloupce A:B dotazníku (osobní a zdravotní údaje) se nečtou. Ukázka: `dev/sheet_sample.json` |
 | `progress` | vývoj výkonnosti (#24): stránka Výkonnost a karta na přehledu. Predikce časů z Garminu (5 km až maraton, s historií a změnou za 3 měsíce) vedle osobních rekordů a temp z dotazníku trenérky, VO2max z běhů, tempo běhů v aerobním pásmu tepu (Z2 z laktátového testu platného v den běhu, bez testu 70–80 % maxima) po měsících, měsíční objem, počet běhů od 15 km a nejdelší běh. Jen čte, oprávnění `progress:read`. |
 | `costs` | náklady na trénink (#26): stránka Náklady se součty za rok a po měsících podle kategorií (graf a tabulka, srovnání s loňskem, nezaplacené platby podle tabulky) a karta na přehledu. Čte `expenses` (platby z modulu `sheet`); vybavení, startovné, cestovné a další výdaje jde zapsat ručně (zdroj `costs`, smazat jde jen ty). Oprávnění `costs:read`, `costs:write`. |
 | `readiness` | zátěž a regenerace (#25): stránka Regenerace a karta na přehledu. Poměr akutní (7 dní) a chronické (28 dní) zátěže z TRIMP (průměrný tep, klidový tep z denního zdraví, maximální z laktátového testu platného v den aktivity, jinak z profilu nebo naměřený), HRV, klidový tep a spánek za 7 dní proti 28dennímu základu, grafy za 42 dní (zátěž, poměr, HRV, klidový tep, body battery), plán na dnešek a zítřek a krátké doporučení. Jen čte, oprávnění `readiness:read`. |
 | `race-prep` | příprava na závody (#23): stránka Příprava (nejbližší závod je i na přehledu). U nadcházejících závodů odpočet, cílové tempo z cílového času, tempo z dotazníku trenérky, km po týdnech a nejdelší běh za posledních 8 týdnů (v % vzdálenosti závodu), zbývající tréninky z plánu; u proběhlých výsledek (běh ze dne závodu) proti cíli. Jen čte (`races`, aktivity, plán, profil), oprávnění `race-prep:read`. |
-| `plan-parser` | převod plánu na tréninky (#29): běžecké zápisy trenérky (`R2km, prot., ABC 5min, 2x rov., intervaly: 6x1km (@5:45) s p-2min, V2km`, fartlek, střídavý běh, kopce, volný běh…) převede bez AI na kroky s délkou a tempem do tabulky `workouts`; v Kalendáři je v detailu tréninku náhled kroků, co nejde převést jednoznačně, je „ke kontrole“ s důvodem. Pravidla jako dosavadní převod v n8n (dolní hodnota rozsahu, `6:45+`, `cca 7:00`, dopočet fartleku). Běží po každé změně plánu a jednou za hodinu, plán od týdne zpět. Na vlastních zápisech mimo git: `PLAN_TEXTS=soubor cargo test -p runlab-mod-plan-parser zapisy -- --ignored --nocapture` |
+| `plan-parser` | převod plánu na tréninky (#29): běžecké zápisy trenérky (`R2km, prot., ABC 5min, 2x rov., intervaly: 6x1km (@5:45) s p-2min, V2km`, fartlek, střídavý běh, kopce, volný běh…) převede bez AI na kroky s délkou a tempem do tabulky `workouts`; v Kalendáři je v detailu tréninku náhled kroků, co nejde převést jednoznačně, je „ke kontrole“ s důvodem. Pravidla jako dosavadní převod v n8n (dolní hodnota rozsahu, `6:45+`, `cca 7:00`, dopočet fartleku). Běží po každé změně plánu a jednou za hodinu, plán od týdne zpět. Na vlastních zápisech mimo git: `PLAN_TEXTS=soubor cargo test -p peaka-mod-plan-parser zapisy -- --ignored --nocapture` |
 | `fit-import` | import souboru (#31): stránka Import souboru, nahrání jednoho nebo víc souborů `.fit` (z hodinek: souhrn, časová řada, kola) nebo `.gpx` (trasa s časem: vzdálenost a převýšení se dopočítají, tep a kadence z rozšíření Garminu). Id aktivity je z otisku souboru, takže stejný soubor podruhé nic nezdvojí; stejná aktivita z Garminu se v přehledech ukáže jednou podle pořadí důvěry. Seznam nahraných aktivit s mazáním (jen těch ze souboru). Oprávnění `fit-import:read` / `fit-import:write`, soubor nejvýš 30 MB. |
-| `plan-ai` | převod plánu přes AI (#30): běhy, které `plan-parser` nepřevedl („ke kontrole“), převede OpenAI (Chat Completions s vynuceným JSON schématem, prompt a pravidla jako dosavadní převod v n8n). Výstup modelu projde kontrolou (meze délek a temp, každé tempo z textu musí být cílem kroku), jinak zůstane ke kontrole s důvodem. **Bez klíče nic nedělá:** klíč k OpenAI si uživatel zadá na stránce AI převod, runlab ho ověří a uloží k jeho účtu do `data/auth/secrets.json` (práva 0600); z env ani `.env` se nebere a zpátky se ukazuje jen konec. Do modelu jde jen text plánu. Stejný text se znovu neposílá, nejvýš 20 volání za běh. Kalendář i odeslání do hodinek berou převedený trénink místo „ke kontrole“. Model v nastavení modulu (`OPENAI_MODEL`, výchozí `gpt-4o`). Oprávnění `plan-ai:read` / `plan-ai:write`. |
-| `activity-map` | mapa trasy v detailu aktivity (Leaflet přibalený v modulu). Podklady OpenStreetMap stahuje runlab přes `/m/activity-map/dlazdice/…` a drží je 30 dní v `data/cache/activity-map/`, prohlížeč s OSM nemluví. Funguje kdekoli na světě, stáhnou se jen dlaždice míst, kde jsi běžel. Ve výchozím stavu zapnutý; vypnout jde na stránce Moduly (pak runlab nic na OSM neposílá). Volitelně Mapy.com (`MAP_PROVIDER=seznam`, #58); Google (#59) připravujeme |
+| `plan-ai` | převod plánu přes AI (#30): běhy, které `plan-parser` nepřevedl („ke kontrole“), převede OpenAI (Chat Completions s vynuceným JSON schématem, prompt a pravidla jako dosavadní převod v n8n). Výstup modelu projde kontrolou (meze délek a temp, každé tempo z textu musí být cílem kroku), jinak zůstane ke kontrole s důvodem. **Bez klíče nic nedělá:** klíč k OpenAI si uživatel zadá na stránce AI převod, Peaka ho ověří a uloží k jeho účtu do `data/auth/secrets.json` (práva 0600); z env ani `.env` se nebere a zpátky se ukazuje jen konec. Do modelu jde jen text plánu. Stejný text se znovu neposílá, nejvýš 20 volání za běh. Kalendář i odeslání do hodinek berou převedený trénink místo „ke kontrole“. Model v nastavení modulu (`OPENAI_MODEL`, výchozí `gpt-4o`). Oprávnění `plan-ai:read` / `plan-ai:write`. |
+| `activity-map` | mapa trasy v detailu aktivity (Leaflet přibalený v modulu). Podklady OpenStreetMap stahuje Peaka přes `/m/activity-map/dlazdice/…` a drží je 30 dní v `data/cache/activity-map/`, prohlížeč s OSM nemluví. Funguje kdekoli na světě, stáhnou se jen dlaždice míst, kde jsi běžel. Ve výchozím stavu zapnutý; vypnout jde na stránce Moduly (pak Peaka nic na OSM neposílá). Volitelně Mapy.com (`MAP_PROVIDER=seznam`, #58); Google (#59) připravujeme |
 
 Moduly se do binárky kompilují jako cargo features aplikace (`mod-garmin-bridge`, `mod-activity-map`, `mod-sheet`…, všechny výchozí).
-`cargo build -p runlab-app --no-default-features` sestaví samotné jádro. Modul závisí jen na
-`runlab-core`, nikdy na jiném modulu; hlídá to `scripts/check-modules.sh` v CI.
+`cargo build -p peaka-app --no-default-features` sestaví samotné jádro. Modul závisí jen na
+`peaka-core`, nikdy na jiném modulu; hlídá to `scripts/check-modules.sh` v CI.
 
 ## Synchronizace (joby)
 
@@ -139,13 +139,13 @@ Webová aplikace (`/app`) je za přihlášením: relace z cookie, zápisy z ní 
 ### Webová aplikace (`web/`)
 
 Svelte 5 + Vite + TypeScript, bez serverového renderování: build je statický adresář, který servíruje jádro
-(`RUNLAB_WEB`). V Docker obrazu se staví v samostatné fázi, na NASu Node není potřeba. Vývoj:
+(`PEAKA_WEB`). V Docker obrazu se staví v samostatné fázi, na NASu Node není potřeba. Vývoj:
 
 ```
 cd web && npm ci
-npm run dev          # http://localhost:5173/app/, API a přihlášení jdou na runlab (RUNLAB_URL, výchozí 127.0.0.1:8080)
+npm run dev          # http://localhost:5173/app/, API a přihlášení jdou na Peaku (PEAKA_URL, výchozí 127.0.0.1:8080)
 npm run check        # typy a Svelte kontroly
-npm run build        # web/dist, odkud ho runlab servíruje (cargo run v kořeni repozitáře)
+npm run build        # web/dist, odkud ho Peaka servíruje (cargo run v kořeni repozitáře)
 ```
 
 Design tokeny (barvy, mezery, písmo, světlý a tmavý režim) jsou v `web/src/app.css`. Písma Inter a Space Grotesk
@@ -156,10 +156,10 @@ jsou součástí buildu, aplikace nic nestahuje z cizích serverů.
 Celá aplikace je za přihlášením (BLUEPRINT.md kap. 6), veřejné jsou jen `/login`, `/prvni-spusteni` a `/health`.
 
 - **První spuštění:** dokud neexistuje uživatel, web nabídne jen vytvoření správce, a to s jednorázovým
-  kódem, který runlab vypíše do logu kontejneru (`jednorázový kód: …`).
+  kódem, který Peaka vypíše do logu kontejneru (`jednorázový kód: …`).
 - **Role:** správce (vše), sportovec (vlastní data, synchronizace, čtení nastavení), trenér (čtení dat,
   zápis do plánu), jen čtení. Oprávnění `oblast:akce` kontroluje jedna vrstva pro všechny routy
-  (`runlab_core::auth::required_permission`), routy modulů `/m/<id>/…` chtějí `<id>:read` / `<id>:write`.
+  (`peaka_core::auth::required_permission`), routy modulů `/m/<id>/…` chtějí `<id>:read` / `<id>:write`.
 - **Sportovci (více uživatelů):** každý účet vidí data jednoho sportovce, správce ho volí na stránce Uživatelé
   (u stávajícího účtu i při zakládání, „nový sportovec“ = prázdná data). Sportovec 1 má data v kořeni `data/`,
   další v `data/athletes/<číslo>/`: vlastní tabulky, nastavení modulů a joby. API token patří sportovci svého
@@ -180,7 +180,7 @@ Celá aplikace je za přihlášením (BLUEPRINT.md kap. 6), veřejné jsou jen `
 - **API tokeny** (stránka Tokeny, správce) pro n8n a skripty: hlavička `Authorization: Bearer rl_…`,
   rozsah oprávnění (`activities:read`, `jobs:run`, `oblast:*`…), volitelná platnost. Token nesmí víc než role
   uživatele, který ho vytvořil; ukládá se jen otisk, hodnota se ukáže jednou. CSRF se u tokenu nekontroluje.
-- **Ingest API** pro data, která runlab sám nestahuje (plán z tabulky přes n8n, jiné hodinky, váha…):
+- **Ingest API** pro data, která Peaka sám nestahuje (plán z tabulky přes n8n, jiné hodinky, váha…):
   `POST /api/ingest/<tabulka>` s tokenem `ingest:<tabulka>` a tělem
   `{"source": "n8n-sheet", "rows": [{"external_id": "2026-01-05", "date": "2026-01-05", "text": "10 km volně"}]}`.
   Řádky se ověří proti schématu (neznámý sloupec, špatný typ, chybějící klíč nebo duplicita = 400 a nezapíše se nic),
@@ -191,22 +191,22 @@ Celá aplikace je za přihlášením (BLUEPRINT.md kap. 6), veřejné jsou jen `
   token je spravovat nejde. Zálohu dat proto chraň stejně jako `data/auth/`.
 - **Audit** (stránka Audit, správce): přihlášení i neúspěšná, změny účtů, rolí, tokenů a modulů, ruční
   spuštění jobů. Bez hesel, tokenů a dat; `data/auth/audit.jsonl`.
-- **Obnova přístupu:** v terminálu kontejneru `runlab admin reset-password <jméno>` (vypíše nové heslo,
-  zruší relace), `runlab admin disable-2fa <jméno>` (ztracený telefon), přehled účtů `runlab admin users`.
+- **Obnova přístupu:** v terminálu kontejneru `peaka admin reset-password <jméno>` (vypíše nové heslo,
+  zruší relace), `peaka admin disable-2fa <jméno>` (ztracený telefon), přehled účtů `peaka admin users`.
 
 ## Konfigurace (proměnné prostředí)
 
 | Proměnná | Výchozí | Význam |
 |---|---|---|
-| `RUNLAB_DATA` | `./data` (v kontejneru `/data`) | složka s Parquet soubory |
+| `PEAKA_DATA` | `./data` (v kontejneru `/data`) | složka s Parquet soubory |
 | `GARMIN_URL` | `http://garmin-connect:8000` | adresa Garmin mostu (lze změnit i na stránce Moduly) |
 | `MAP_PROVIDER` | `osm` | mapové podklady modulu activity-map: `osm`, nebo `seznam` (Mapy.com, potřebuje `MAPY_API_KEY`) |
-| `MAPY_API_KEY` | (prázdné) | API klíč Mapy.com (developer.mapy.com); tajná hodnota, jen přes env. Dlaždice jdou přes runlab, prohlížeč klíč nevidí a na disk se neukládají |
+| `MAPY_API_KEY` | (prázdné) | API klíč Mapy.com (developer.mapy.com); tajná hodnota, jen přes env. Dlaždice jdou přes Peaku, prohlížeč klíč nevidí a na disk se neukládají |
 | `MAPY_MAPSET` | `outdoor` | mapová sada Mapy.com: `outdoor` (turistická), `basic`, `winter`, `aerial` (letecká) |
 | `MAP_TILE_URL` | `https://tile.openstreetmap.org/{z}/{x}/{y}.png` | adresa dlaždic OSM, např. vlastní dlaždicový server |
 | `GARMIN_API_KEY` | (povinné) | sdílený klíč mostu, aspoň 32 znaků, v `.env` |
 | `BIND` | `0.0.0.0:8080` | kde web poslouchá |
-| `RUNLAB_WEB` | `web/dist` (v kontejneru `/usr/share/runlab/web`) | sestavená webová aplikace servírovaná pod `/app` |
+| `PEAKA_WEB` | `web/dist` (v kontejneru `/usr/share/peaka/web`) | sestavená webová aplikace servírovaná pod `/app` |
 | `SYNC_FROM` | před rokem | odkud stáhnout historii při prvním běhu (lze změnit i na stránce Moduly) |
 | `GARMIN_PUSH` | `nasucho` | tréninky z plánu do hodinek: `vypnuto`, `nasucho` (jen spočítá, co by poslal), `zapisovat` |
 | `GARMIN_DEVICE_ID` | (prázdné) | hodinky pro odeslání; prázdné = jediné nebo hlavní zařízení |
@@ -245,8 +245,8 @@ Web: `http://nas:8080`.
 2. PR `develop` → `main`, merge.
 
 Push do `main` spustí `.github/workflows/docker.yml`: když tag `vX.Y.Z` ještě neexistuje, postaví oba obrazy
-nativně na amd64 i arm64 runneru, publikuje je na `ghcr.io/tomaszmek/runlab-core` a
-`ghcr.io/tomaszmek/runlab-garmin` (tagy `vX.Y.Z`, `latest`, krátký hash) a vytvoří tag a GitHub Release
+nativně na amd64 i arm64 runneru, publikuje je na `ghcr.io/tomaszmek/peaka-core` a
+`ghcr.io/tomaszmek/peaka-garmin` (tagy `vX.Y.Z`, `latest`, krátký hash) a vytvoří tag a GitHub Release
 s poznámkami. Chybějící poznámky k nové verzi workflow zastaví hned na začátku. Stačí `GITHUB_TOKEN`,
 žádné tajné hodnoty.
 Nový balíček na ghcr.io je soukromý: po prvním vydání ho v GitHubu přepni na veřejný

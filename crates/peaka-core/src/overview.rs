@@ -43,7 +43,7 @@ pub struct Watch {
     pub runs: usize,
     /// Odeslané do hodinek.
     pub sent: usize,
-    /// Nasucho: runlab ukázal, co by poslal, ale nezapsal.
+    /// Nasucho: Peaka ukázala, co by poslala, ale nezapsala.
     pub pending: usize,
     pub issues: Vec<WatchIssue>,
 }

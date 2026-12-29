@@ -1,4 +1,4 @@
-// Tvary odpovědí API (crates/runlab-core/src/overview.rs).
+// Tvary odpovědí API (crates/peaka-core/src/overview.rs).
 
 export type ActRef = { id: string; name: string; km: number | null };
 export type PlanItem = { id: string; text: string; status: string; kind: string; activity: ActRef | null };
@@ -132,7 +132,7 @@ export type CalPlan = {
   auto: boolean;
   rpe: number | null;
   feeling: string | null;
-  /** Jen u tréninků v příštích dvou týdnech, když runlab zná kalendář Garminu. */
+  /** Jen u tréninků v příštích dvou týdnech, když Peaka zná kalendář Garminu. */
   in_watch: boolean | null;
   /** Trénink v hodinkách přiřazený k položce (není pak v `CalDay.watch`). */
   watch: CalWatch | null;
@@ -149,7 +149,7 @@ export type CalWorkout = {
   km: number | null;
   /** Odhad trvání v minutách (#33). */
   min: number | null;
-  /** Odeslání do hodinek: pending = nasucho (co by runlab udělal), sent, failed. */
+  /** Odeslání do hodinek: pending = nasucho (co by Peaka udělala), sent, failed. */
   push: { state: 'pending' | 'sent' | 'failed'; note: string | null; at: string | null } | null;
 };
 export type CalWatch = { name: string; sport: string | null };

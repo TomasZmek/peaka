@@ -117,7 +117,7 @@ class BridgeTest(unittest.TestCase):
         self.assertEqual(ctx.exception.status, 429)
         self.assertNotIn('secret', ctx.exception.message)
 
-    # --- nove endpointy pro runlab -----------------------------------------
+    # --- nove endpointy pro Peaku -----------------------------------------
     def test_activities_by_date(self):
         self.req('GET', '/activities/by-date?start=2026-01-01&end=2026-02-28')
         self.assertEqual(self.last()[:2], ('get_activities_by_date', ('2026-01-01', '2026-02-28')))

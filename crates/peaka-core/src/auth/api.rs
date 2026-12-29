@@ -87,7 +87,7 @@ fn session_user() -> Result<super::CurrentUser, Response> {
 fn account_data(cx: &Ctx, name: &str, role: Role) -> Account {
     let user = cx.users().unwrap_or_default().into_iter().find(|u| u.name == name);
     let pending = user.as_ref().and_then(|u| u.totp_pending.clone()).map(|secret| {
-        let uri = crate::totp::otpauth_uri("runlab", name, &secret);
+        let uri = crate::totp::otpauth_uri("Peaka", name, &secret);
         Pending { qr_svg: crate::totp::qr_svg(&uri), secret }
     });
     Account {

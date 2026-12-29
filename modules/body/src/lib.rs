@@ -16,7 +16,7 @@ use axum::{
 };
 use chrono::NaiveDate;
 use polars::prelude::*;
-use runlab_core::{
+use peaka_core::{
     audit::audit,
     module::{Capability, Manifest, Module, NavEntry},
     runtime::Runtime,
@@ -36,7 +36,7 @@ static MANIFEST: Manifest = Manifest {
     capabilities: &[Capability::View],
     config: &[],
     permissions: &["body:read", "body:write"],
-    nav: &[NavEntry { label: "Složení těla", path: "", place: runlab_core::module::NavPlace::Analysis, icon: "scale" }],
+    nav: &[NavEntry { label: "Složení těla", path: "", place: peaka_core::module::NavPlace::Analysis, icon: "scale" }],
     default_enabled: true,
 };
 
@@ -156,7 +156,7 @@ async fn data_route(State(rt): State<Arc<Runtime>>) -> Response {
         Ok(m) => Json(Data {
             metrics: METRICS.iter().map(|(key, label, unit)| MetricInfo { key, label, unit }).collect(),
             measurements: m,
-            can_write: runlab_core::auth::may("body:write"),
+            can_write: peaka_core::auth::may("body:write"),
             ocr: ocr::available(),
         })
         .into_response(),
@@ -219,7 +219,7 @@ impl Module for Body {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use runlab_core::store::Store;
+    use peaka_core::store::Store;
     use serde_json::json;
 
     #[test]
@@ -237,7 +237,7 @@ mod tests {
 
     #[test]
     fn historie_a_mazani() {
-        let dir = std::env::temp_dir().join(format!("runlab-body-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("peaka-body-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let rt = Runtime::with_env(Store::open(&dir).unwrap(), vec![Arc::new(Body)], Box::new(|_| None)).unwrap();
         for (d, w) in [("2026-01-10", 82.0), ("2026-03-01", 80.0), ("2026-01-10", 81.5)] {

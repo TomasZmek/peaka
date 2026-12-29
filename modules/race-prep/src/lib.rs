@@ -14,7 +14,7 @@ use axum::{
 };
 use chrono::{Datelike, Duration, Local, NaiveDate};
 use polars::prelude::*;
-use runlab_core::{
+use peaka_core::{
     module::{Capability, Manifest, Module, NavEntry},
     runtime::Runtime,
     schema::{ACTIVITIES, PLAN_ENTRIES, PROFILE},
@@ -32,7 +32,7 @@ static MANIFEST: Manifest = Manifest {
     capabilities: &[Capability::View],
     config: &[],
     permissions: &["race-prep:read"],
-    nav: &[NavEntry { label: "Příprava", path: "", place: runlab_core::module::NavPlace::Page("/zavody"), icon: "trending-up" }],
+    nav: &[NavEntry { label: "Příprava", path: "", place: peaka_core::module::NavPlace::Page("/zavody"), icon: "trending-up" }],
     default_enabled: true,
 };
 
@@ -64,7 +64,7 @@ fn date(s: &str) -> Option<NaiveDate> {
 
 pub fn races(rt: &Runtime) -> Result<Vec<Race>> {
     // jeden závod na den, i když ho má víc zdrojů (#144)
-    let Some(df) = runlab_core::calendar::races(rt)? else { return Ok(vec![]) };
+    let Some(df) = peaka_core::calendar::races(rt)? else { return Ok(vec![]) };
     let (id, d, name, note) = (col_str(&df, "id"), col_str(&df, "date"), col_str(&df, "name"), col_str(&df, "note"));
     let (dist, goal) = (col_f64(&df, "distance_m"), col_f64(&df, "goal_time_s"));
     let mut out: Vec<Race> = (0..df.height())
@@ -310,7 +310,7 @@ impl Module for RacePrep {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use runlab_core::{schema::RACES, store::Store};
+    use peaka_core::{schema::RACES, store::Store};
 
     fn d(y: i32, m: u32, day: u32) -> NaiveDate {
         NaiveDate::from_ymd_opt(y, m, day).unwrap()
@@ -372,7 +372,7 @@ mod tests {
 
     #[test]
     fn nacteni_z_tabulek() {
-        let dir = std::env::temp_dir().join(format!("runlab-race-prep-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("peaka-race-prep-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let rt = Runtime::with_env(Store::open(&dir).unwrap(), vec![Arc::new(RacePrep)], Box::new(|_| None)).unwrap();
         rt.store

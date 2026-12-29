@@ -187,7 +187,7 @@ def rhr(day: str): return {"allMetrics": {"metricsMap": {"WELLNESS_RESTING_HEART
 def sleep(day: str): return {"dailySleepDTO": {"sleepTimeSeconds": random.randint(22000, 30000), "sleepScores": {"overall": {"value": random.randint(60, 90)}}}}
 @app.get("/wellness/readiness")
 def ready(day: str):
-    # Garmin vrací víc záznamů za den; runlab bere ranní (AFTER_WAKEUP_RESET)
+    # Garmin vrací víc záznamů za den; Peaka bere ranní (AFTER_WAKEUP_RESET)
     return [{"calendarDate": day, "timestamp": f"{day}T14:00:00.0", "score": random.randint(30, 95),
              "level": "MODERATE", "inputContext": "UPDATE_REALTIME_VARIABLES"},
             {"calendarDate": day, "timestamp": f"{day}T05:45:00.0", "score": random.randint(30, 95),
