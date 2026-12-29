@@ -104,7 +104,7 @@ a n8n zůstávají beze změny, nový most se jen přidá.
 
    ```yaml
      garmin-connect-2:
-       image: ghcr.io/tomaszmek/peaka-garmin:${PEAKA_VERSION:-v0.16.3}
+       image: ghcr.io/tomaszmek/peaka-garmin:${PEAKA_VERSION:-v0.17.0}
        container_name: garmin-connect-2
        restart: unless-stopped
        environment:
