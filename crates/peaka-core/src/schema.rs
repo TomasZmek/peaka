@@ -262,6 +262,33 @@ pub static PROFILE: Table = Table {
     ],
 };
 
+/// Ranní check-in (#248): stupnice 1–5 (5 = nejlepší), `sick` 0/1, poznámka. Jeden za den a zdroj.
+pub static WELLNESS: Table = Table {
+    name: "wellness",
+    version: 1,
+    key: &["athlete_id", "source", "date"],
+    columns: &[
+        i("athlete_id"),
+        t("source"),
+        t("date"),
+        f("energy"),
+        f("muscles"),
+        f("mood"),
+        f("sleep"),
+        f("stress"),
+        i("sick"),
+        t("note"),
+    ],
+};
+
+/// Pocit z aktivity (#248): RPE 1–10 a text, jeden na aktivitu.
+pub static ACTIVITY_FEEL: Table = Table {
+    name: "activity_feel",
+    version: 1,
+    key: &["athlete_id", "activity_id"],
+    columns: &[i("athlete_id"), t("activity_id"), f("rpe"), t("feeling")],
+};
+
 /// Měření složení těla (bioimpedance), jedno za den a zdroj. Hmotnosti v kg.
 pub static BODY_COMPOSITION: Table = Table {
     name: "body_composition",
@@ -340,6 +367,8 @@ pub static TABLES: &[&Table] = &[
     &PROFILE,
     &EXPENSES,
     &BODY_COMPOSITION,
+    &WELLNESS,
+    &ACTIVITY_FEEL,
     &JOB_RUNS,
 ];
 

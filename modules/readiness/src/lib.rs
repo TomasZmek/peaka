@@ -19,7 +19,7 @@ use peaka_core::{
     health::by_trust,
     module::{Capability, Card, Manifest, Module, NavEntry},
     runtime::Runtime,
-    schema::{ACTIVITIES, HEALTH_DAILY, PLAN_ENTRIES},
+    schema::{ACTIVITIES, ACTIVITY_FEEL, HEALTH_DAILY, PLAN_ENTRIES},
     web::{col_f64, col_str},
     zones::Timeline,
 };
@@ -112,6 +112,42 @@ pub fn health(rt: &Runtime) -> Result<BTreeMap<&'static str, BTreeMap<NaiveDate,
     Ok(out)
 }
 
+/// Session RPE (Foster): den → součet RPE × minut. RPE je u aktivity, jinak u položky plánu s vazbou na ni (#248).
+pub fn session_rpe(rt: &Runtime) -> Result<BTreeMap<NaiveDate, f64>> {
+    let mut out = BTreeMap::new();
+    let Some(acts) = rt.store.read(&ACTIVITIES)? else { return Ok(out) };
+    let mut rpe: BTreeMap<String, f64> = BTreeMap::new();
+    if let Some(df) = rt.store.read(&PLAN_ENTRIES)? {
+        for (a, r) in col_str(&df, "activity_id").into_iter().zip(col_f64(&df, "rpe")) {
+            if let (false, Some(r)) = (a.is_empty(), r) {
+                rpe.insert(a, r);
+            }
+        }
+    }
+    if let Some(df) = rt.store.read(&ACTIVITY_FEEL)? {
+        for (a, r) in col_str(&df, "activity_id").into_iter().zip(col_f64(&df, "rpe")) {
+            if let Some(r) = r {
+                rpe.insert(a, r);
+            }
+        }
+    }
+    let (id, d, dur) = (col_str(&acts, "id"), col_str(&acts, "date"), col_f64(&acts, "duration_s"));
+    for i in 0..acts.height() {
+        if let (Some(r), Some(day), Some(s)) = (rpe.get(&id[i]), date(&d[i]), dur[i].filter(|v| *v > 0.0)) {
+            *out.entry(day).or_insert(0.0) += r * s / 60.0;
+        }
+    }
+    Ok(out)
+}
+
+/// Skóre ranního check-inu po dnech (0–100) a dny s příznaky nemoci.
+fn wellness(rt: &Runtime) -> Result<(BTreeMap<NaiveDate, f64>, Vec<NaiveDate>)> {
+    let all = peaka_core::wellness::load(rt)?;
+    let score = all.iter().filter_map(|c| Some((date(&c.date)?, c.score?))).collect();
+    let sick = all.iter().filter(|c| c.sick).filter_map(|c| date(&c.date)).collect();
+    Ok((score, sick))
+}
+
 fn activities(rt: &Runtime) -> Result<Vec<Act>> {
     let Some(df) = rt.store.read(&ACTIVITIES)? else { return Ok(vec![]) };
     let (d, dur, hr) = (col_str(&df, "date"), col_f64(&df, "duration_s"), col_f64(&df, "avg_hr"));
@@ -132,6 +168,12 @@ pub struct Status {
     pub hrv: (Option<f64>, Option<f64>),
     pub rhr: (Option<f64>, Option<f64>),
     pub sleep_h: (Option<f64>, Option<f64>),
+    /// Subjektivní stav: průměr skóre check-inu 7 a 28 dní (#248).
+    pub wellness: (Option<f64>, Option<f64>),
+    pub wellness_days: BTreeMap<NaiveDate, f64>,
+    /// Dnes (nebo včera) hlášené příznaky nemoci.
+    pub sick: bool,
+    pub srpe: BTreeMap<NaiveDate, f64>,
     pub load: BTreeMap<NaiveDate, f64>,
     pub health: BTreeMap<&'static str, BTreeMap<NaiveDate, f64>>,
     pub rest: f64,
@@ -147,6 +189,7 @@ pub fn status(rt: &Runtime, today: NaiveDate) -> Result<Status> {
     let tl = Timeline::load(rt);
     let load = daily_load(&acts, rest, |d| tl.max_hr(&d.to_string()).0);
     let max = tl.max_hr(&today.to_string());
+    let (wellness_days, sick_days) = wellness(rt)?;
     let pair = |k: &str, scale: f64| {
         let s = h.get(k).cloned().unwrap_or_default();
         (avg(&s, today, 7).map(|v| v * scale), avg(&s, today, 28).map(|v| v * scale))
@@ -158,6 +201,10 @@ pub fn status(rt: &Runtime, today: NaiveDate) -> Result<Status> {
         hrv: pair("hrv_avg", 1.0),
         rhr: pair("rhr", 1.0),
         sleep_h: pair("sleep_s", 1.0 / 3600.0),
+        wellness: (avg(&wellness_days, today, 7).map(f64::round), avg(&wellness_days, today, 28).map(f64::round)),
+        sick: sick_days.iter().any(|d| *d == today || *d == today - Duration::days(1)),
+        wellness_days,
+        srpe: session_rpe(rt)?,
         load,
         health: h,
         rest,
@@ -170,9 +217,14 @@ pub fn advice(s: &Status) -> Option<&'static str> {
     let hrv_low = matches!(s.hrv, (Some(a), Some(b)) if b > 0.0 && a < b * 0.9);
     let rhr_up = matches!(s.rhr, (Some(a), Some(b)) if a >= b + 3.0);
     let overload = s.acwr.is_some_and(|v| v > 1.5);
-    match (hrv_low || rhr_up, overload) {
+    if s.sick {
+        return Some(peaka_core::tr!("Hlásíš příznaky nemoci: dnes raději volno nebo jen lehký pohyb."));
+    }
+    // subjektivní stav o 10 bodů pod základem počítá jako zaostávající regenerace
+    let feel_low = matches!(s.wellness, (Some(a), Some(b)) if a <= b - 10.0);
+    match (hrv_low || rhr_up || feel_low, overload) {
         (true, true) => Some(peaka_core::tr!("Regenerace zaostává a zátěž roste rychle: zvaž lehčí den nebo volno a domluv se s trenérkou.")),
-        (true, false) => Some(peaka_core::tr!("Regenerace zaostává (HRV nebo klidový tep): dnešní trénink spíš lehčeji.")),
+        (true, false) => Some(peaka_core::tr!("Regenerace zaostává (HRV, klidový tep nebo tvůj pocit): dnešní trénink spíš lehčeji.")),
         (false, true) => Some(peaka_core::tr!("Zátěž roste rychle; regenerace zatím drží, hlídej spánek a lehké dny.")),
         _ => None,
     }
@@ -197,6 +249,10 @@ pub struct DayData {
     pub rhr: Option<f64>,
     pub body_battery: Option<f64>,
     pub sleep_h: Option<f64>,
+    /// Skóre ranního check-inu (0–100).
+    pub wellness: Option<f64>,
+    /// Session RPE (RPE × minuty).
+    pub srpe: Option<f64>,
 }
 
 /// Data stránky pro webovou aplikaci (`GET /m/readiness/data`).
@@ -241,6 +297,8 @@ pub fn data(rt: &Runtime, today: NaiveDate) -> Result<Data> {
             rhr: series("rhr", &d),
             body_battery: series("bb_max", &d),
             sleep_h: series("sleep_s", &d).map(|v| (v / 360.0).round() / 10.0),
+            wellness: s.wellness_days.get(&d).copied(),
+            srpe: s.srpe.get(&d).map(|v| v.round()),
         })
         .collect();
     Ok(Data {
@@ -256,6 +314,7 @@ pub fn data(rt: &Runtime, today: NaiveDate) -> Result<Data> {
             m("hrv", peaka_core::tr!("HRV"), "ms", s.hrv, true),
             m("rhr", peaka_core::tr!("Klidový tep"), peaka_core::tr!("tepů/min"), s.rhr, false),
             m("sleep", peaka_core::tr!("Spánek"), "h", s.sleep_h, true),
+            m("wellness", peaka_core::tr!("Subjektivní stav"), "/100", s.wellness, true),
         ],
         days,
         rest_hr: s.rest,
@@ -347,6 +406,10 @@ mod tests {
             hrv: (Some(50.0), Some(60.0)),
             rhr: (Some(50.0), Some(50.0)),
             sleep_h: (None, None),
+            wellness: (None, None),
+            wellness_days: BTreeMap::new(),
+            sick: false,
+            srpe: BTreeMap::new(),
             load: BTreeMap::new(),
             health: BTreeMap::new(),
             rest: 50.0,
@@ -357,6 +420,33 @@ mod tests {
         assert_eq!(advice(&s), None);
         s.acwr = Some(1.7);
         assert!(advice(&s).unwrap().starts_with("Zátěž roste"));
+        s.acwr = Some(1.0);
+        s.wellness = (Some(55.0), Some(70.0));
+        assert!(advice(&s).unwrap().starts_with("Regenerace zaostává"), "pocit pod základem");
+        s.sick = true;
+        assert!(advice(&s).unwrap().starts_with("Hlásíš příznaky nemoci"));
+    }
+
+    #[test]
+    fn session_rpe_z_aktivit_a_planu() {
+        use peaka_core::{schema::DEFAULT_ATHLETE, store::Store};
+        use polars::prelude::*;
+        let dir = std::env::temp_dir().join(format!("peaka-srpe-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let rt = Runtime::new(Store::open(&dir).unwrap(), vec![]).unwrap();
+        let acts = df!("id" => ["x:1", "x:2", "x:3"], "athlete_id" => [DEFAULT_ATHLETE; 3], "source" => ["x"; 3],
+            "external_id" => ["1", "2", "3"], "date" => ["2026-03-01", "2026-03-01", "2026-03-02"], "duration_s" => [3600.0, 1800.0, 600.0]).unwrap();
+        rt.store.upsert(&ACTIVITIES, acts).unwrap();
+        let feel = df!("athlete_id" => [DEFAULT_ATHLETE], "activity_id" => ["x:1"], "rpe" => [6.0], "feeling" => [""]).unwrap();
+        rt.store.upsert(&ACTIVITY_FEEL, feel).unwrap();
+        let plan = df!("id" => ["p:1"], "athlete_id" => [DEFAULT_ATHLETE], "source" => ["p"], "date" => ["2026-03-01"],
+            "rpe" => [4.0], "activity_id" => ["x:2"]).unwrap();
+        rt.store.upsert(&PLAN_ENTRIES, plan).unwrap();
+        let s = session_rpe(&rt).unwrap();
+        let d = |x| NaiveDate::parse_from_str(x, "%Y-%m-%d").unwrap();
+        assert_eq!(s.get(&d("2026-03-01")), Some(&(360.0 + 120.0)), "60 min × 6 + 30 min × 4 z plánu");
+        assert_eq!(s.get(&d("2026-03-02")), None, "bez RPE se nepočítá");
+        let _ = std::fs::remove_dir_all(dir);
     }
 
     #[test]

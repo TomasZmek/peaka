@@ -51,7 +51,7 @@ Mazání tréninků most záměrně nenabízí. Endpointy, které volá n8n, se 
 (zapíše se `.tmp` a přejmenuje se) a sloučení jde podle klíče, novější řádek vyhrává.
 Schémata jsou v `crates/peaka-core/src/schema.rs` (popis v BLUEPRINT.md kap. 5):
 `activities`, `activity_laps`, `health_daily`, `plan_entries`, `workouts`, `workout_status`, `races`,
-`calendar_blocks`, `profile`, `expenses`, `job_runs`.
+`calendar_blocks`, `profile`, `expenses`, `body_composition`, `wellness`, `activity_feel`, `job_runs`.
 
 - Každý záznam má `athlete_id` a `source` (modul nebo `manual`); `id` = `{source}:{external_id}`,
   takže dva zdroje se nepřepisují. Zápis s neznámým sloupcem nebo prázdným klíčem se odmítne.
