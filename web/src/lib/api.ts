@@ -2,7 +2,7 @@
 // Chybové hlášky serveru se překládají přes ts() (#220).
 import { ts } from './i18n.svelte';
 
-export type Me = { name: string; role: string; csrf: string; can: { sync: boolean; users: boolean; tokens: boolean }; athlete: number; lang: string | null };
+export type Me = { name: string; role: string; csrf: string; can: { sync: boolean; users: boolean; tokens: boolean; wellness: boolean; profile: boolean }; athlete: number; lang: string | null };
 /** Položka menu (#194): `stranka` = odkaz na stránce `parent` (Import souboru u Aktivit…), ne v menu. */
 export type NavItem = { label: string; href: string; group: 'hlavni' | 'analyza' | 'nastaveni' | 'stranka'; legacy: boolean; parent?: string; icon: string };
 
