@@ -111,13 +111,16 @@ aktivitu (Garmin neoficiální i oficiální), jádro je spáruje podle času za
 | `activities` | id | začátek, typ, vzdálenost, čas, tep, převýšení, kcal, tempo, tréninkový efekt, název |
 | `activity_laps` | id + pořadí | kola / mezičasy |
 | `activity_streams/{id}.parquet` | čas | časová řada: tep, tempo, výška, kadence, GPS |
-| `health_daily` | datum + source | HRV, klidový tep, spánek, skóre spánku, připravenost, body battery |
+| `health_daily` | datum + source | HRV, klidový tep, spánek (i fáze), skóre spánku, dech a SpO2 v noci, připravenost, body battery, stres, kroky, intenzivní minuty, zátěž, VO2max, endurance a hill score podle Garminu |
 | `plan_entries` | id | datum, text plánu, stav (naplánováno / upraveno / hotovo / vynecháno), RPE, pocity, vazba na aktivitu |
 | `workouts` | id | strukturovaný trénink (kroky, cíle tempa/tepu), vazba na položku plánu |
 | `workout_status` | id tréninku + cíl | kde trénink je (např. v kalendáři Garminu), externí id, čas odeslání, chyba |
 | `races` | id | datum, název, vzdálenost, cílový čas |
 | `calendar_blocks` | id | rozsah dat, typ (dovolená, služebka, nemoc), poznámka |
 | `profile` | klíč + platnost od | tepové zóny, tréninková tempa, PB, cíle, váha – s historií |
+| `wellness` | datum + source | ranní check-in: energie, svaly, nálada, spánek, stres (1–5), nemoc, poznámka |
+| `activity_feel` | id aktivity | RPE (1–10) a pocit z aktivity |
+| `weight` | id vážení + source | vážení z Garminu a ruční zápis; denní řadu se složením těla skládá `weight.rs` |
 | `expenses` | id | datum/měsíc, kategorie (trénink, výživa, vybavení), částka |
 | `job_runs` | id | modul, job, začátek, konec, výsledek, počty záznamů |
 | `users`, `roles`, `api_tokens`, `sessions` | id | přístup (kap. 6); hesla a tokeny jen jako otisky |
@@ -220,7 +223,7 @@ se stejnými schopnostmi, zbytek aplikace se nemění.
 | `plan-parser` | PlanTransformer | – (deterministický parser zkratek) | převod a náhled v kalendáři (#29), odeslání do hodinek přes most (#106) |
 | `plan-ai` | PlanTransformer | OpenAI (klíč zadaný uživatelem ve webu) | převod běhů, které parser nepřevedl (#30); další poskytovatelé později |
 | `notion-mirror` | Mirror | Notion API | jen pokud bude Notion jako doplněk |
-| `race-prep` | View | – (races, plan, activities, profile) | hotové (#23) |
+| `race-prep` | View | – (races, plan, activities, laps, profile, health) | hotové (#23), detail závodu s předpovědí a připraveností (#252) |
 | `progress` | View | – (activities, profile, predikce) | hotové (#24) |
 | `readiness` | View | – (health_daily, activities, plan) | hotové (#25) |
 | `costs` | View | – (expenses; ruční výdaje se zdrojem `costs`) | hotové (#26) |

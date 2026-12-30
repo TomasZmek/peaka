@@ -103,6 +103,11 @@ WELLNESS_DAY = {
     'readiness': 'get_training_readiness',
     'training-status': 'get_training_status',
     'max-metrics': 'get_max_metrics',
+    # denni souhrn: kroky, stres, intenzivni minuty (Peaka, #247)
+    'summary': 'get_user_summary',
+    # endurance score a hill score za den (Peaka, #247)
+    'endurance-score': 'get_endurance_score',
+    'hill-score': 'get_hill_score',
 }
 
 
@@ -183,8 +188,14 @@ def handler_for(bridge, key):
                     result = bridge.call('get_calendar_events', *date_range(query, 366, 'udalosti'))
                 elif path.startswith('/wellness/') and path[10:] in WELLNESS_DAY:
                     result = bridge.call(WELLNESS_DAY[path[10:]], single_day(query))
+                elif path == '/weigh-ins':
+                    # vazeni z Garminu: vaha Index, rucni zapis v Garmin Connect (Peaka, #245)
+                    result = bridge.call('get_weigh_ins', *date_range(query, 366, 'vazeni'))
                 elif path == '/wellness/body-battery':
                     result = bridge.call('get_body_battery', *date_range(query, 31, 'body battery'))
+                elif path == '/running-tolerance':
+                    # bezecka tolerance po dnech: narazova zatez proti snesitelne (Peaka, #252)
+                    result = bridge.call('get_running_tolerance', *date_range(query, 31, 'tolerance'), 'daily')
                 elif path == '/race-predictions':
                     if query:
                         raise RequestError(400, 'Bez parametru.')

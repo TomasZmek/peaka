@@ -5,7 +5,7 @@ Napodobuje services/garmin-bridge/server.py: Bearer klíč a odpovědi zabalené
 import math
 import os
 import random
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
@@ -200,7 +200,55 @@ def hrv(day: str): return {"hrvSummary": {"calendarDate": day, "lastNightAvg": r
 @app.get("/wellness/rhr")
 def rhr(day: str): return {"allMetrics": {"metricsMap": {"WELLNESS_RESTING_HEART_RATE": [{"calendarDate": day, "value": random.randint(46, 54)}]}}}
 @app.get("/wellness/sleep")
-def sleep(day: str): return {"dailySleepDTO": {"sleepTimeSeconds": random.randint(22000, 30000), "sleepScores": {"overall": {"value": random.randint(60, 90)}}}}
+def sleep(day: str):
+    total = random.randint(22000, 30000)
+    deep, rem, awake = int(total * random.uniform(0.15, 0.22)), int(total * random.uniform(0.18, 0.25)), random.randint(600, 2400)
+    return {"dailySleepDTO": {"sleepTimeSeconds": total, "sleepScores": {"overall": {"value": random.randint(60, 90)}},
+            "deepSleepSeconds": deep, "remSleepSeconds": rem, "lightSleepSeconds": total - deep - rem, "awakeSleepSeconds": awake,
+            "averageRespirationValue": round(random.uniform(12.5, 15.5), 1), "averageSpO2Value": round(random.uniform(93, 97), 1),
+            "avgSleepStress": round(random.uniform(10, 25), 1)}}
+@app.get("/wellness/summary")
+def summary(day: str):
+    return {"calendarDate": day, "totalSteps": random.randint(6000, 16000), "averageStressLevel": random.randint(22, 40),
+            "highStressDuration": random.randint(0, 3600), "moderateIntensityMinutes": random.randint(0, 40),
+            "vigorousIntensityMinutes": random.randint(0, 60)}
+@app.get("/wellness/training-status")
+def training_status(day: str):
+    acute, chronic = random.randint(350, 650), random.randint(400, 600)
+    return {"mostRecentVO2Max": {"generic": {"calendarDate": day, "vo2MaxPreciseValue": round(random.uniform(50.5, 52.5), 1)}},
+            "mostRecentTrainingStatus": {"latestTrainingStatusData": {"4242": {
+                "calendarDate": day, "trainingStatus": 7, "trainingStatusFeedbackPhrase": "PRODUCTIVE_1", "primaryTrainingDevice": True,
+                "acuteTrainingLoadDTO": {"dailyTrainingLoadAcute": acute, "dailyTrainingLoadChronic": chronic,
+                                          "dailyAcuteChronicWorkloadRatio": round(acute / chronic, 1)}}}},
+            "mostRecentTrainingLoadBalance": {"metricsTrainingLoadBalanceDTOMap": {"4242": {
+                "calendarDate": day, "primaryTrainingDevice": True, "trainingBalanceFeedbackPhrase": "BALANCED",
+                "monthlyLoadAerobicLow": random.randint(500, 900), "monthlyLoadAerobicHigh": random.randint(400, 800),
+                "monthlyLoadAnaerobic": random.randint(50, 250),
+                "monthlyLoadAerobicLowTargetMin": 600, "monthlyLoadAerobicLowTargetMax": 1000,
+                "monthlyLoadAerobicHighTargetMin": 450, "monthlyLoadAerobicHighTargetMax": 800,
+                "monthlyLoadAnaerobicTargetMin": 100, "monthlyLoadAnaerobicTargetMax": 300}}}}
+@app.get("/wellness/endurance-score")
+def endurance_score(day: str):
+    # pomalu rostoucí skóre podle dne v roce, ať graf ukazuje trend
+    base = 6200 + date.fromisoformat(day).timetuple().tm_yday * 2
+    return {"calendarDate": day, "overallScore": base + random.randint(-30, 30), "classification": 3, "feedbackPhrase": 22}
+@app.get("/wellness/hill-score")
+def hill_score(day: str):
+    return {"calendarDate": day, "overallScore": random.randint(58, 62), "strengthScore": random.randint(45, 55),
+            "enduranceScore": random.randint(60, 70), "hillScoreClassificationId": 3}
+@app.get("/weigh-ins")
+def weigh_ins(start: str, end: str):
+    # ráno skoro každý den, hmotnost v gramech; pomalu klesá
+    s, e = date.fromisoformat(start), date.fromisoformat(end)
+    out, d = [], s
+    while d <= e:
+        if random.random() < 0.7:
+            ms = int(datetime(d.year, d.month, d.day, 6, random.randint(30, 59)).timestamp() * 1000)
+            g = round((76.5 - (d - date(2026, 1, 1)).days * 0.004 + random.uniform(-0.4, 0.4)) * 1000)
+            m = {"samplePk": ms, "date": ms, "calendarDate": d.isoformat(), "weight": g, "sourceType": "INDEX_SCALE", "timestampGMT": ms - 3600000}
+            out.append({"summaryDate": d.isoformat(), "numOfWeightEntries": 1, "latestWeight": m, "allWeightMetrics": [m]})
+        d += timedelta(days=1)
+    return {"dailyWeightSummaries": out[::-1], "totalAverage": {}}
 @app.get("/wellness/readiness")
 def ready(day: str):
     # Garmin vrací víc záznamů za den; Peaka bere ranní (AFTER_WAKEUP_RESET)
@@ -214,6 +262,14 @@ def bb(start: str, end: str | None = None):
              "bodyBatteryValueDescriptorDTOList": [
                  {"bodyBatteryValueDescriptorIndex": 0, "bodyBatteryValueDescriptorKey": "timestamp"},
                  {"bodyBatteryValueDescriptorIndex": 1, "bodyBatteryValueDescriptorKey": "bodyBatteryLevel"}]}]
+
+
+@app.get("/running-tolerance")
+def running_tolerance(start: str, end: str):
+    d0 = date.fromisoformat(start)
+    days = (date.fromisoformat(end) - d0).days + 1
+    return [{"calendarDate": (d0 + timedelta(days=i)).isoformat(), "acuteImpactLoad": random.randint(300, 900),
+             "acuteDistance": random.randint(20000, 60000), "acuteTolerance": 800} for i in range(days)]
 
 
 @app.get("/activities/{aid}/splits")

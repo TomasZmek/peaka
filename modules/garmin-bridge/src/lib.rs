@@ -13,7 +13,7 @@ use peaka_core::{
     jobs::{self, BoxFuture, Event, JobOutcome, JobSpec},
     module::{Capability, ConfigField, Manifest, Module, ModuleConfig},
     runtime::Runtime,
-    schema::{ACTIVITIES, ACTIVITY_LAPS, DEFAULT_ATHLETE, HEALTH_DAILY, PROFILE, RACES, WORKOUT_STATUS},
+    schema::{ACTIVITIES, ACTIVITY_LAPS, DEFAULT_ATHLETE, HEALTH_DAILY, PROFILE, RACES, WEIGHT, WORKOUT_STATUS},
     web::{col_f64, col_str},
 };
 use std::{
@@ -149,6 +149,22 @@ async fn sync_athlete(rt: Arc<Runtime>, sc: Garmin) -> Result<JobOutcome> {
     let n = peaka_core::athlete::save_source(&rt, SOURCE, &today, &vals)?;
     // hodnoty jsou osobní: do výsledku jobu jen počty
     Ok(JobOutcome { records: n as i64, message: peaka_core::trf!("profil sportovce: {n} změn z {m} údajů", m = vals.len()) })
+}
+
+/// Vážení z Garminu (#245): poprvé rok zpět, pak 30 dní. Okno se nahradí celé, takže vážení smazané
+/// v Garmin Connect zmizí i z Peaky. Hodnoty jsou osobní: do výsledku jobu jen počet.
+async fn sync_weight(rt: Arc<Runtime>, sc: Garmin) -> Result<JobOutcome> {
+    use polars::prelude::*;
+    let today = Local::now().date_naive();
+    let have = rt.store.read(&WEIGHT)?.is_some_and(|df| col_str(&df, "source").iter().any(|s| s == SOURCE));
+    let from = today - Duration::days(if have { 30 } else { 365 });
+    let df = client::weigh_ins(&sc.get(&format!("/weigh-ins?start={from}&end={today}")).await?)?;
+    let n = df.height();
+    // nahradit od začátku okna, nebo od nejstaršího vráceného dne, kdyby most vrátil víc
+    let first = col_str(&df, "date").into_iter().min().filter(|d| *d < from.to_string()).unwrap_or_else(|| from.to_string());
+    let old = col("source").eq(lit(SOURCE)).and(col("date").gt_eq(lit(first)));
+    rt.store.replace(&WEIGHT, old, df)?;
+    Ok(JobOutcome { records: n as i64, message: peaka_core::trf!("vážení: {n}") })
 }
 
 /// Predikce závodních časů z Garminu do profilu (`pred_5k` … `pred_marathon`, sekundy).
@@ -453,9 +469,32 @@ fn latest_profile(rt: &Runtime) -> Result<std::collections::HashMap<String, f64>
 }
 
 /// Zdraví: první běh 30 dní zpět, další jen poslední 3 dny (Garmin data dopočítává se zpožděním).
+/// Klíč profilu se souhrnem training statusu z Garminu (#247).
+pub const TRAINING_STATUS_KEY: &str = "garmin.training_status";
+/// Klíč profilu s poslední běžeckou tolerancí z Garminu (#252).
+pub const RUNNING_TOLERANCE_KEY: &str = "garmin.running_tolerance";
+
+/// Uloží JSON hodnotu do profilu pod `key`, jen když se od poslední liší.
+fn save_profile_json(rt: &Runtime, key: &str, day: &str, ts: &serde_json::Value) -> Result<()> {
+    use polars::prelude::*;
+    let latest = rt.store.read(&PROFILE)?.and_then(|df| {
+        let (k, s, vf, v) = (col_str(&df, "key"), col_str(&df, "source"), col_str(&df, "valid_from"), col_str(&df, "value_json"));
+        (0..df.height()).filter(|i| k[*i] == key && s[*i] == SOURCE).max_by(|a, b| vf[*a].cmp(&vf[*b])).map(|i| v[i].clone())
+    });
+    let new = ts.to_string();
+    if latest.as_deref() == Some(new.as_str()) {
+        return Ok(());
+    }
+    let df = df!("athlete_id" => [DEFAULT_ATHLETE], "source" => [SOURCE], "key" => [key], "valid_from" => [day], "value_json" => [new])?;
+    rt.store.upsert(&PROFILE, df)?;
+    Ok(())
+}
+
 async fn sync_health(rt: Arc<Runtime>, sc: Garmin, pause: StdDuration) -> Result<JobOutcome> {
     let today = Local::now().date_naive();
-    let days = if rt.store.exists(&HEALTH_DAILY) { 3 } else { 30 };
+    // po přidání metrik (#247) jednou doplnit posledních 30 dní, dokud žádný den nemá nové hodnoty (kroky)
+    let has_new = rt.store.read(&HEALTH_DAILY)?.is_some_and(|df| col_f64(&df, "steps").iter().any(Option::is_some));
+    let days = if has_new { 3 } else { 30 };
     let (mut ok, mut failed) = (0, 0);
     for i in 0..days {
         match client::fetch_wellness_day(&sc, today - Duration::days(i)).await {
@@ -469,6 +508,15 @@ async fn sync_health(rt: Arc<Runtime>, sc: Garmin, pause: StdDuration) -> Result
     }
     if ok == 0 {
         anyhow::bail!(peaka_core::trf!("žádný den zdraví se nepodařilo načíst ({failed} chyb)"));
+    }
+    // training status a cílová pásma zátěže do profilu (jen při změně)
+    if let Some(ts) = sc.get(&format!("/wellness/training-status?day={today}")).await.ok().as_ref().and_then(client::training_status_summary) {
+        save_profile_json(&rt, TRAINING_STATUS_KEY, &today.to_string(), &ts)?;
+    }
+    // běžecká tolerance (nárazová zátěž proti snesitelné) za poslední týden, uloží se poslední den s daty
+    let week = today - Duration::days(6);
+    if let Some(rt_) = sc.get(&format!("/running-tolerance?start={week}&end={today}")).await.ok().as_ref().and_then(client::running_tolerance) {
+        save_profile_json(&rt, RUNNING_TOLERANCE_KEY, &today.to_string(), &rt_)?;
     }
     rt.publish(Event::HealthUpdated { source: SOURCE.into(), count: ok });
     Ok(JobOutcome { records: ok as i64, message: peaka_core::trf!("dny zdraví: {ok}, chyb: {failed}") })
@@ -586,7 +634,7 @@ impl Module for GarminBridge {
     fn jobs(&self) -> Vec<JobSpec> {
         let (http, http2, http3, http4, http5, http6, http7, pause) =
             (self.http.clone(), self.http.clone(), self.http.clone(), self.http.clone(), self.http.clone(), self.http.clone(), self.http.clone(), self.pause);
-        let (http8, http9) = (self.http.clone(), self.http.clone());
+        let (http8, http9, http10) = (self.http.clone(), self.http.clone(), self.http.clone());
         let fails = self.fails.clone();
         vec![
             JobSpec::new("aktivity", peaka_core::tr!("Aktivity z Garminu"), INTERVAL, move |rt| {
@@ -608,6 +656,10 @@ impl Module for GarminBridge {
             JobSpec::new("profil", peaka_core::tr!("Profil sportovce z Garminu"), INTERVAL * 12, move |rt| {
                 let sc = client(&http9, &rt.config(SOURCE));
                 sync_athlete(rt, sc)
+            }),
+            JobSpec::new("vaha", peaka_core::tr!("Vážení z Garminu"), INTERVAL * 4, move |rt| {
+                let sc = client(&http10, &rt.config(SOURCE));
+                sync_weight(rt, sc)
             }),
             JobSpec::new("zony", peaka_core::tr!("Tepové zóny z nastavení Garminu"), INTERVAL * 12, move |rt| {
                 let sc = client(&http6, &rt.config(SOURCE));
@@ -724,6 +776,8 @@ mod tests {
             )
             .route("/wellness/hrv", get(|| async { Json(json!({"data": {"hrvSummary": {"lastNightAvg": 50.0}}})) }))
             .route("/wellness/rhr", get(|| async { Json(json!({"data": null})) }))
+            .route("/wellness/summary", get(|| async { Json(json!({"data": {"totalSteps": 9000}})) }))
+            .route("/weigh-ins", get(|| async { Json(json!({"data": {"dailyWeightSummaries": [{"summaryDate": "2026-03-01", "allWeightMetrics": [{"samplePk": 1, "calendarDate": "2026-03-01", "weight": 77000.0}]}]}})) }))
             .route("/wellness/sleep", get(|| async { Json(json!({"data": {"dailySleepDTO": {"sleepTimeSeconds": 27000.0}}})) }))
             .route(
                 "/wellness/readiness",
@@ -859,6 +913,13 @@ mod tests {
         assert!(matches!(r, jobs::RunResult::Ok(ref o) if o.records == 0), "{r:?}");
 
         // zóny z nastavení Garminu: běžecký profil, podruhé beze změny
+        // vážení: okno se nahradí, podruhé stejný počet
+        for _ in 0..2 {
+            let r = jobs::run_job(&rt, SOURCE, "vaha").await;
+            assert!(matches!(r, jobs::RunResult::Ok(ref o) if o.records == 1), "{r:?}");
+        }
+        assert_eq!(rt.store.read(&WEIGHT).unwrap().unwrap().height(), 1);
+
         let r = jobs::run_job(&rt, SOURCE, "zony").await;
         assert!(matches!(r, jobs::RunResult::Ok(ref o) if o.records == 1), "{r:?}");
         let g = peaka_core::zones::list_garmin(&rt).unwrap();
@@ -1065,6 +1126,44 @@ mod tests {
         assert_eq!(sync_push(rt.clone(), sc(), "vypnuto".into(), None).await.unwrap().records, 0);
         assert!(sync_push(rt.clone(), sc(), "cokoli".into(), None).await.is_err());
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn vazeni_z_garminu() {
+        // 2026-03-02 06:45 jako místní čas v ms
+        let ms = 1_772_433_900_000i64;
+        let v = json!({"dailyWeightSummaries": [
+            {"summaryDate": "2026-03-02", "allWeightMetrics": [
+                {"samplePk": 11, "date": ms, "calendarDate": "2026-03-02", "weight": 76543.0, "sourceType": "INDEX_SCALE"},
+                {"samplePk": 12, "calendarDate": "2026-03-02", "weight": null}]},
+            {"summaryDate": "2026-03-01", "allWeightMetrics": [], "latestWeight": {"samplePk": 10, "calendarDate": "2026-03-01", "weight": 77.0, "sourceType": "MANUAL"}},
+            {"summaryDate": "2026-02-28", "allWeightMetrics": [{"samplePk": 9, "calendarDate": "2026-02-28", "weight": 900000.0}]}]});
+        let df = client::weigh_ins(&v).unwrap();
+        assert_eq!(col_f64(&df, "weight_kg"), [Some(76.5), Some(77.0)], "bez váhy a nesmysl se přeskočí");
+        assert_eq!(col_str(&df, "time"), ["06:45", ""]);
+        assert_eq!(col_str(&df, "origin"), ["INDEX_SCALE", "MANUAL"]);
+        assert_eq!(client::weigh_ins(&json!(null)).unwrap().height(), 0);
+    }
+
+    #[test]
+    fn dalsi_denni_metriky() {
+        let sleep = json!({"dailySleepDTO": {"deepSleepSeconds": 5400, "remSleepSeconds": 6000, "averageRespirationValue": 14.2, "averageSpO2Value": -1}});
+        let sum = json!({"totalSteps": 12000, "averageStressLevel": -1, "vigorousIntensityMinutes": 30});
+        let ts = json!({"mostRecentVO2Max": {"generic": {"vo2MaxPreciseValue": 51.3}},
+            "mostRecentTrainingStatus": {"latestTrainingStatusData": {"1": {"acuteTrainingLoadDTO": {"dailyTrainingLoadAcute": 100}},
+                "2": {"primaryTrainingDevice": true, "trainingStatusFeedbackPhrase": "PRODUCTIVE_1", "acuteTrainingLoadDTO": {"dailyTrainingLoadAcute": 480, "dailyTrainingLoadChronic": 500}}}},
+            "mostRecentTrainingLoadBalance": {"metricsTrainingLoadBalanceDTOMap": {"2": {"monthlyLoadAnaerobic": 120, "monthlyLoadAnaerobicTargetMin": 100}}}});
+        let x: std::collections::HashMap<_, _> = client::day_extras(&sleep, &sum, &ts).into_iter().collect();
+        assert_eq!((x["sleep_deep_s"], x["resp_sleep"], x["spo2_sleep"]), (Some(5400.0), Some(14.2), None), "-1 = chybí");
+        assert_eq!((x["steps"], x["stress_avg"], x["im_vigorous"]), (Some(12000.0), None, Some(30.0)));
+        assert_eq!((x["load_acute"], x["load_chronic"], x["load_anaer"], x["vo2max"]), (Some(480.0), Some(500.0), Some(120.0), Some(51.3)), "primární zařízení");
+        let s = client::training_status_summary(&ts).unwrap();
+        assert_eq!((s["status_phrase"].as_str(), s["targets"]["anaer"][0].as_f64()), (Some("PRODUCTIVE_1"), Some(100.0)));
+        assert!(client::training_status_summary(&json!(null)).is_none());
+        assert_eq!(client::overall_score(&json!({"overallScore": 6400}), "enduranceScoreDTO"), Some(6400.0));
+        assert_eq!(client::overall_score(&json!([{"hillScoreDTO": {"overallScore": 61}}]), "hillScoreDTO"), Some(61.0));
+        assert_eq!(client::overall_score(&json!({"overallScore": 0}), "x"), None);
+        assert!(client::day_extras(&json!(null), &json!(null), &json!(null)).iter().all(|(_, v)| v.is_none()));
     }
 
     #[test]

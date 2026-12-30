@@ -42,6 +42,8 @@ struct Me {
     athlete: i64,
     /// Zvolený jazyk rozhraní; `None` = podle prohlížeče (#216).
     lang: Option<String>,
+    /// Adresa profilové fotky (#246), `None` = bez fotky.
+    avatar: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -49,6 +51,9 @@ struct Can {
     sync: bool,
     users: bool,
     tokens: bool,
+    /// zapisovat RPE u aktivity a ranní check-in (#248)
+    activities: bool,
+    wellness: bool,
     /// měnit profil sportovce (#266)
     profile: bool,
 }
@@ -157,8 +162,9 @@ async fn me() -> Response {
     let Some(u) = auth::current() else {
         return (StatusCode::UNAUTHORIZED, crate::tr!("nepřihlášeno")).into_response();
     };
-    let can = Can { sync: u.allows("jobs:run"), users: u.allows("users:manage"), tokens: u.allows("tokens:manage"), profile: u.allows("profile:write") };
-    Json(Me { name: u.name.clone(), role: u.role.label().to_string(), csrf: u.csrf.clone(), can, athlete: u.athlete, lang: u.lang.clone() }).into_response()
+    let can = Can { sync: u.allows("jobs:run"), users: u.allows("users:manage"), tokens: u.allows("tokens:manage"),
+        activities: u.allows("activities:write"), wellness: u.allows("wellness:write"), profile: u.allows("profile:write") };
+    Json(Me { name: u.name.clone(), role: u.role.label().to_string(), csrf: u.csrf.clone(), can, athlete: u.athlete, lang: u.lang.clone(), avatar: u.avatar.clone() }).into_response()
 }
 
 async fn overview(State(rt): State<Arc<Runtime>>) -> Response {
@@ -183,7 +189,8 @@ pub fn router(rt: Arc<Runtime>, web_dir: PathBuf) -> Router {
         .merge(crate::watch_api::router(rt.clone()))
         .merge(crate::admin_api::router(rt.clone()))
         .merge(crate::zones::router(rt.clone()))
-        .merge(crate::athlete::router(rt));
+        .merge(crate::athlete::router(rt.clone()))
+        .merge(crate::wellness::router(rt));
     let app = Router::new()
         .route("/app", get(|| async { (StatusCode::PERMANENT_REDIRECT, [(header::LOCATION, "/app/")]) }))
         .route("/app/", get(index))

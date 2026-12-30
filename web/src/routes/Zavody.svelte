@@ -77,7 +77,7 @@
               <span>{tn('den', 'dny', r.days ?? 0)}</span>
             </div>
             <div class="info">
-              <h3>{r.name}</h3>
+              <h3><a href={'/app/zavody/' + encodeURIComponent(r.id)} onclick={link}>{r.name}</a></h3>
               <p class="muted">{longDate(r.date)} · {dist(r.distance_m)}</p>
               {#if r.note}<p class="note">{ts(r.note)}</p>{/if}
             </div>
@@ -126,7 +126,7 @@
             {#each data.past as r (r.id)}
               <tr>
                 <td>{dm(r.date)} {r.date.slice(0, 4)}</td>
-                <td><b>{r.name}</b></td>
+                <td><a href={'/app/zavody/' + encodeURIComponent(r.id)} onclick={link}><b>{r.name}</b></a></td>
                 <td class="num">{dist(r.distance_m)}</td>
                 <td class="num">{r.goal_s ? clock(r.goal_s) : '–'}</td>
                 <td class="muted">{ts(r.note)}</td>

@@ -257,6 +257,8 @@ pub struct Streams {
 pub struct Detail {
     pub activity: serde_json::Value,
     pub plan: Option<String>,
+    /// RPE a pocit (#248): zapsané u aktivity, jinak z položky plánu.
+    pub feel: Option<crate::wellness::Feel>,
     pub laps: Vec<Lap>,
     pub zones: Option<Zones>,
     /// `None` = časová řada se ještě nestáhla, prázdné `t` = zdroj ji nedodal.
@@ -329,8 +331,9 @@ fn one(rt: &Runtime, id: &str) -> Result<Option<Detail>> {
     let plans = calendar::load_plans(rt, &date, &date)?;
     let acts = calendar::load_acts(rt, &date, &date)?;
     let paired: HashMap<String, (String, bool)> = calendar::pair(&plans, &acts);
-    let plan =
-        paired.iter().find(|(_, (aid, _))| aid == id).and_then(|(pid, _)| plans.iter().find(|p| &p.id == pid)).map(|p| p.text.clone());
+    let plan_id = paired.iter().find(|(_, (aid, _))| aid == id).map(|(pid, _)| pid.clone());
+    let plan = plan_id.as_ref().and_then(|pid| plans.iter().find(|p| &p.id == pid)).map(|p| p.text.clone());
+    let feel = crate::wellness::feel_of(rt, id, plan_id.as_deref())?;
 
     let mut laps = vec![];
     if let Some(df) = rt.store.read(&ACTIVITY_LAPS)? {
@@ -377,7 +380,7 @@ fn one(rt: &Runtime, id: &str) -> Result<Option<Detail>> {
         }
     }
 
-    Ok(Some(Detail { activity: activity.into(), plan, laps, zones, streams: series, modules: rt.activity_data(id) }))
+    Ok(Some(Detail { activity: activity.into(), plan, feel, laps, zones, streams: series, modules: rt.activity_data(id) }))
 }
 
 async fn detail(State(rt): State<Arc<Runtime>>, UrlPath(id): UrlPath<String>) -> Response {

@@ -133,9 +133,11 @@ pub static ACTIVITY_STREAMS: Table = Table {
 };
 
 /// Denní zdraví. Každý zdroj má vlastní řádek, pohled si vybere podle pořadí důvěry.
+/// Verze 2 (#247): fáze spánku, dech a SpO2 v noci, stres, kroky, intenzivní minuty, zátěž, VO2max,
+/// endurance a hill score z Garminu.
 pub static HEALTH_DAILY: Table = Table {
     name: "health_daily",
-    version: 1,
+    version: 2,
     key: &["athlete_id", "source", "date"],
     columns: &[
         i("athlete_id"),
@@ -148,6 +150,28 @@ pub static HEALTH_DAILY: Table = Table {
         f("readiness"),
         f("bb_max"),
         f("bb_min"),
+        f("sleep_deep_s"),
+        f("sleep_rem_s"),
+        f("sleep_light_s"),
+        f("sleep_awake_s"),
+        // průměrná dechová frekvence (dechů/min) a SpO2 (%) v noci
+        f("resp_sleep"),
+        f("spo2_sleep"),
+        f("stress_avg"),
+        f("stress_high_s"),
+        f("steps"),
+        f("im_moderate"),
+        f("im_vigorous"),
+        // zátěž podle Garminu: akutní a chronická, měsíční podle zaměření (nízká a vysoká aerobní, anaerobní)
+        f("load_acute"),
+        f("load_chronic"),
+        f("load_aer_low"),
+        f("load_aer_high"),
+        f("load_anaer"),
+        f("vo2max"),
+        // skóre vytrvalosti a kopců podle Garminu
+        f("endurance_score"),
+        f("hill_score"),
     ],
 };
 
@@ -262,6 +286,52 @@ pub static PROFILE: Table = Table {
     ],
 };
 
+/// Ranní check-in (#248): stupnice 1–5 (5 = nejlepší), `sick` 0/1, poznámka. Jeden za den a zdroj.
+pub static WELLNESS: Table = Table {
+    name: "wellness",
+    version: 1,
+    key: &["athlete_id", "source", "date"],
+    columns: &[
+        i("athlete_id"),
+        t("source"),
+        t("date"),
+        f("energy"),
+        f("muscles"),
+        f("mood"),
+        f("sleep"),
+        f("stress"),
+        i("sick"),
+        t("note"),
+    ],
+};
+
+/// Vážení (#245): z Garminu (váha Index, ruční zápis v Garmin Connect) a rychlý ruční zápis v Peace.
+/// Složení těla má vlastní tabulku; denní řadu z obou skládá [`crate::weight`].
+pub static WEIGHT: Table = Table {
+    name: "weight",
+    version: 1,
+    key: &["athlete_id", "source", "id"],
+    columns: &[
+        t("id"),
+        i("athlete_id"),
+        t("source"),
+        t("date"),
+        // místní čas vážení `HH:MM`, prázdný = neznámý
+        t("time"),
+        f("weight_kg"),
+        // původ podle Garminu (např. INDEX_SCALE, MANUAL)
+        t("origin"),
+    ],
+};
+
+/// Pocit z aktivity (#248): RPE 1–10 a text, jeden na aktivitu.
+pub static ACTIVITY_FEEL: Table = Table {
+    name: "activity_feel",
+    version: 1,
+    key: &["athlete_id", "activity_id"],
+    columns: &[i("athlete_id"), t("activity_id"), f("rpe"), t("feeling")],
+};
+
 /// Měření složení těla (bioimpedance), jedno za den a zdroj. Hmotnosti v kg.
 pub static BODY_COMPOSITION: Table = Table {
     name: "body_composition",
@@ -340,6 +410,9 @@ pub static TABLES: &[&Table] = &[
     &PROFILE,
     &EXPENSES,
     &BODY_COMPOSITION,
+    &WELLNESS,
+    &ACTIVITY_FEEL,
+    &WEIGHT,
     &JOB_RUNS,
 ];
 

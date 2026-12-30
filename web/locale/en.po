@@ -15,6 +15,89 @@ msgstr "Loading…"
 msgid "Aplikaci se nepodařilo načíst: {chyba}"
 msgstr "Could not load the app: {chyba}"
 
+#: src/components/ActivityFeel.svelte
+msgid "velmi lehké"
+msgstr "very easy"
+
+#: src/components/ActivityFeel.svelte
+msgid "lehké"
+msgstr "easy"
+
+#: src/components/ActivityFeel.svelte
+msgid "středně těžké"
+msgstr "moderate"
+
+#: src/components/ActivityFeel.svelte
+msgid "těžké"
+msgstr "hard"
+
+#: src/components/ActivityFeel.svelte
+msgid "velmi těžké"
+msgstr "very hard"
+
+#: src/components/ActivityFeel.svelte
+msgid "maximum"
+msgstr "maximal"
+
+#: src/components/ActivityFeel.svelte
+msgid "Jak to šlo"
+msgstr "How it went"
+
+#: src/components/ActivityFeel.svelte
+#: src/components/AthleteProfile.svelte
+#: src/components/CheckIn.svelte
+#: src/routes/m/Naklady.svelte
+#: src/routes/sprava/Vzhled.svelte
+msgid "Upravit"
+msgstr "Edit"
+
+#: src/components/ActivityFeel.svelte
+msgid "Zapsat RPE"
+msgstr "Add RPE"
+
+#: src/components/ActivityFeel.svelte
+msgid "Námaha (RPE 1–10)"
+msgstr "Effort (RPE 1–10)"
+
+#: src/components/ActivityFeel.svelte
+msgid "1 = velmi lehké, 10 = maximum"
+msgstr "1 = very easy, 10 = maximal"
+
+#: src/components/ActivityFeel.svelte
+msgid "Pocit (nepovinné): nohy, dech, co šlo dobře…"
+msgstr "Feeling (optional): legs, breathing, what went well…"
+
+#: src/components/ActivityFeel.svelte
+msgid "Pocit"
+msgstr "Feeling"
+
+#: src/components/ActivityFeel.svelte
+#: src/components/AthleteProfile.svelte
+#: src/components/CheckIn.svelte
+#: src/components/PlanDialog.svelte
+#: src/routes/NovaAktivita.svelte
+msgid "Uložit"
+msgstr "Save"
+
+#: src/components/ActivityFeel.svelte
+#: src/components/AthleteProfile.svelte
+#: src/components/CheckIn.svelte
+#: src/components/PlanDialog.svelte
+#: src/components/Spoluprace.svelte
+#: src/routes/m/Naklady.svelte
+#: src/routes/sprava/Tokeny.svelte
+#: src/routes/sprava/Ucet.svelte
+msgid "Zrušit"
+msgstr "Cancel"
+
+#: src/components/ActivityFeel.svelte
+msgid "z plánu"
+msgstr "from the plan"
+
+#: src/components/ActivityFeel.svelte
+msgid "Zatím bez hodnocení. RPE × délka dává zátěž podle pocitu."
+msgstr "Not rated yet. RPE × duration gives the load by feel."
+
 #: src/components/AthleteProfile.svelte
 msgid "Pohlaví"
 msgstr "Sex"
@@ -30,6 +113,8 @@ msgid "Výška"
 msgstr "Elevation"
 
 #: src/components/AthleteProfile.svelte
+#: src/components/WeightCard.svelte
+#: modules/body/src/lib.rs
 msgid "Váha"
 msgstr "Weight"
 
@@ -40,6 +125,7 @@ msgstr "Max HR"
 
 #: src/components/AthleteProfile.svelte
 #: src/routes/Prehled.svelte
+#: src/routes/ZavodDetail.svelte
 #: src/routes/m/Regenerace.svelte
 #: modules/readiness/src/lib.rs
 msgid "Klidový tep"
@@ -50,6 +136,7 @@ msgid "Tep na laktátovém prahu"
 msgstr "Lactate threshold heart rate"
 
 #: src/components/AthleteProfile.svelte
+#: src/routes/m/Vykonnost.svelte
 msgid "Tempo na laktátovém prahu"
 msgstr "Lactate threshold pace"
 
@@ -67,11 +154,14 @@ msgid "muž"
 msgstr "male"
 
 #: src/components/AthleteProfile.svelte
+#: src/components/WeightCard.svelte
 #: src/routes/Zavody.svelte
 msgid "ručně"
 msgstr "manual"
 
 #: src/components/AthleteProfile.svelte
+#: src/components/WeightCard.svelte
+#: src/routes/ZavodDetail.svelte
 msgid "Garmin"
 msgstr "Garmin"
 
@@ -92,12 +182,6 @@ msgid "Údaje z Garminu pro výpočty (zóny, BMI, analýza). Ruční hodnota m�
 msgstr "Data from Garmin used for calculations (zones, BMI, analysis). A value you enter takes precedence over Garmin."
 
 #: src/components/AthleteProfile.svelte
-#: src/routes/m/Naklady.svelte
-#: src/routes/sprava/Vzhled.svelte
-msgid "Upravit"
-msgstr "Edit"
-
-#: src/components/AthleteProfile.svelte
 msgid "Profil nejde načíst: {chyba}"
 msgstr "Cannot load the profile: {chyba}"
 
@@ -110,21 +194,6 @@ msgid "podle Garminu"
 msgstr "from Garmin"
 
 #: src/components/AthleteProfile.svelte
-#: src/components/PlanDialog.svelte
-#: src/routes/NovaAktivita.svelte
-msgid "Uložit"
-msgstr "Save"
-
-#: src/components/AthleteProfile.svelte
-#: src/components/PlanDialog.svelte
-#: src/components/Spoluprace.svelte
-#: src/routes/m/Naklady.svelte
-#: src/routes/sprava/Tokeny.svelte
-#: src/routes/sprava/Ucet.svelte
-msgid "Zrušit"
-msgstr "Cancel"
-
-#: src/components/AthleteProfile.svelte
 msgid "Prázdné pole = hodnota z Garminu."
 msgstr "Empty field = value from Garmin."
 
@@ -133,6 +202,147 @@ msgid "{n} rok"
 msgid_plural "{n} roky"
 msgstr[0] "{n} year"
 msgstr[1] "{n} years"
+
+#: src/components/AvatarUpload.svelte
+#: crates/peaka-core/src/auth/avatar.rs
+msgid "Fotka je větší než 5 MB."
+msgstr "The photo is larger than 5 MB."
+
+#: src/components/AvatarUpload.svelte
+msgid "Změnit fotku"
+msgstr "Change photo"
+
+#: src/components/AvatarUpload.svelte
+msgid "Nahrát fotku"
+msgstr "Upload photo"
+
+#: src/components/AvatarUpload.svelte
+msgid "Odebrat"
+msgstr "Remove"
+
+#: src/components/AvatarUpload.svelte
+msgid "JPEG, PNG nebo WebP do 5 MB. Ořízne se na čtverec a odstraní se z ní údaje o poloze a fotoaparátu. Vidí ji jen přihlášení."
+msgstr "JPEG, PNG or WebP up to 5 MB. It is cropped to a square and location and camera data are removed. Only signed-in users can see it."
+
+#: src/components/CheckIn.svelte
+#: src/routes/Aktivita.svelte
+msgid "Energie"
+msgstr "Energy"
+
+#: src/components/CheckIn.svelte
+msgid "vyčerpaný"
+msgstr "exhausted"
+
+#: src/components/CheckIn.svelte
+msgid "plný energie"
+msgstr "full of energy"
+
+#: src/components/CheckIn.svelte
+msgid "Svaly"
+msgstr "Muscles"
+
+#: src/components/CheckIn.svelte
+msgid "silná bolest"
+msgstr "very sore"
+
+#: src/components/CheckIn.svelte
+msgid "svěží"
+msgstr "fresh"
+
+#: src/components/CheckIn.svelte
+msgid "Nálada"
+msgstr "Mood"
+
+#: src/components/CheckIn.svelte
+msgid "špatná"
+msgstr "bad"
+
+#: src/components/CheckIn.svelte
+msgid "skvělá"
+msgstr "great"
+
+#: src/components/CheckIn.svelte
+#: src/routes/Prehled.svelte
+#: src/routes/ZavodDetail.svelte
+#: src/routes/m/Regenerace.svelte
+#: modules/readiness/src/lib.rs
+msgid "Spánek"
+msgstr "Sleep"
+
+#: src/components/CheckIn.svelte
+msgid "nevyspalý"
+msgstr "poorly slept"
+
+#: src/components/CheckIn.svelte
+msgid "výborně"
+msgstr "great"
+
+#: src/components/CheckIn.svelte
+msgid "Psychická pohoda"
+msgstr "Mental well-being"
+
+#: src/components/CheckIn.svelte
+msgid "velký stres"
+msgstr "very stressed"
+
+#: src/components/CheckIn.svelte
+msgid "klid"
+msgstr "calm"
+
+#: src/components/CheckIn.svelte
+msgid "Check-in nejde načíst: {chyba}"
+msgstr "Cannot load the check-in: {chyba}"
+
+#: src/components/CheckIn.svelte
+msgid "Jak se dnes cítíš?"
+msgstr "How do you feel today?"
+
+#: src/components/CheckIn.svelte
+msgid "Ranní check-in, zabere pár vteřin. 5 = nejlepší."
+msgstr "Morning check-in, takes a few seconds. 5 = best."
+
+#: src/components/CheckIn.svelte
+msgid "Příznaky nemoci (rýma, teplota, bolest v krku)"
+msgstr "Signs of illness (runny nose, fever, sore throat)"
+
+#: src/components/CheckIn.svelte
+msgid "Poznámka (nepovinné)"
+msgstr "Note (optional)"
+
+#: src/components/CheckIn.svelte
+#: src/routes/Kalendar.svelte
+#: src/routes/Zavody.svelte
+#: src/routes/Zony.svelte
+#: src/routes/m/Naklady.svelte
+#: src/routes/m/Telo.svelte
+#: src/routes/sprava/Vzhled.svelte
+msgid "Poznámka"
+msgstr "Note"
+
+#: src/components/CheckIn.svelte
+msgid "+ poznámka"
+msgstr "+ note"
+
+#: src/components/CheckIn.svelte
+msgid "Dnes zatím bez check-inu."
+msgstr "No check-in today yet."
+
+#: src/components/CheckIn.svelte
+msgid "Posledních 14 dní"
+msgstr "Last 14 days"
+
+#: src/components/CheckIn.svelte
+#: src/routes/Kalendar.svelte
+msgid "nemoc"
+msgstr "illness"
+
+#: src/components/CheckIn.svelte
+msgid "Průměr 7 dní {a}, 28 dní {b}"
+msgstr "7-day average {a}, 28-day {b}"
+
+#: src/components/CheckIn.svelte
+msgid "Smazat dnešní"
+msgstr "Delete today's"
 
 #: src/components/CostChart.svelte
 #: src/routes/m/Naklady.svelte
@@ -146,6 +356,144 @@ msgstr "This year since January"
 #: src/components/CostChart.svelte
 msgid "Loni od ledna"
 msgstr "Last year since January"
+
+#: src/components/GarminLoad.svelte
+msgid "Produktivní"
+msgstr "Productive"
+
+#: src/components/GarminLoad.svelte
+msgid "Udržovací"
+msgstr "Maintaining"
+
+#: src/components/GarminLoad.svelte
+msgid "Zotavení"
+msgstr "Recovery"
+
+#: src/components/GarminLoad.svelte
+msgid "Neproduktivní"
+msgstr "Unproductive"
+
+#: src/components/GarminLoad.svelte
+msgid "Ztráta kondice"
+msgstr "Detraining"
+
+#: src/components/GarminLoad.svelte
+msgid "Přetěžování"
+msgstr "Overreaching"
+
+#: src/components/GarminLoad.svelte
+msgid "Vrchol formy"
+msgstr "Peaking"
+
+#: src/components/GarminLoad.svelte
+msgid "Vyčerpání"
+msgstr "Strained"
+
+#: src/components/GarminLoad.svelte
+msgid "Bez stavu"
+msgstr "No status"
+
+#: src/components/GarminLoad.svelte
+msgid "Vyvážená zátěž"
+msgstr "Balanced load"
+
+#: src/components/GarminLoad.svelte
+msgid "anaerobní"
+msgstr "anaerobic"
+
+#: src/components/GarminLoad.svelte
+msgid "vysoká aerobní"
+msgstr "high aerobic"
+
+#: src/components/GarminLoad.svelte
+msgid "nízká aerobní"
+msgstr "low aerobic"
+
+#: src/components/GarminLoad.svelte
+msgid "Chybí zátěž: {co}"
+msgstr "Load shortage: {co}"
+
+#: src/components/GarminLoad.svelte
+msgid "Zaměření: {co}"
+msgstr "Focus: {co}"
+
+#: src/components/GarminLoad.svelte
+msgid "Nízká aerobní"
+msgstr "Low aerobic"
+
+#: src/components/GarminLoad.svelte
+msgid "Vysoká aerobní"
+msgstr "High aerobic"
+
+#: src/components/GarminLoad.svelte
+msgid "Anaerobní"
+msgstr "Anaerobic"
+
+#: src/components/GarminLoad.svelte
+msgid "pod cílem"
+msgstr "below target"
+
+#: src/components/GarminLoad.svelte
+msgid "nad cílem"
+msgstr "above target"
+
+#: src/components/GarminLoad.svelte
+msgid "v cíli"
+msgstr "on target"
+
+#: src/components/GarminLoad.svelte
+msgid "Hluboký"
+msgstr "Deep"
+
+#: src/components/GarminLoad.svelte
+msgid "REM"
+msgstr "REM"
+
+#: src/components/GarminLoad.svelte
+msgid "Lehký"
+msgstr "Light"
+
+#: src/components/GarminLoad.svelte
+msgid "Bdění"
+msgstr "Awake"
+
+#: src/components/GarminLoad.svelte
+msgid "Zátěž podle Garminu"
+msgstr "Load by Garmin"
+
+#: src/components/GarminLoad.svelte
+msgid "Stav k {den}"
+msgstr "As of {den}"
+
+#: src/components/GarminLoad.svelte
+msgid "Stav tréninku"
+msgstr "Training status"
+
+#: src/components/GarminLoad.svelte
+msgid "Akutní / chronická"
+msgstr "Acute / chronic"
+
+#: src/components/GarminLoad.svelte
+msgid "Zátěž za 4 týdny podle zaměření"
+msgstr "4-week load by focus"
+
+#: src/components/GarminLoad.svelte
+msgid "cíl {od}–{do}"
+msgstr "target {od}–{do}"
+
+#: src/components/GarminLoad.svelte
+msgid "Šedé pásmo je cíl Garminu pro tvou kondici."
+msgstr "The grey band is Garmin's target for your fitness."
+
+#: src/components/GarminLoad.svelte
+msgid "Fáze spánku"
+msgstr "Sleep stages"
+
+#: src/components/GarminLoad.svelte
+msgid "Průměr za {n} noc"
+msgid_plural "Průměr za {n} noci"
+msgstr[0] "Average of {n} night"
+msgstr[1] "Average of {n} nights"
 
 #: src/components/PlanDialog.svelte
 msgid "Smazat tuto položku plánu?"
@@ -240,6 +588,7 @@ msgid "Aktivita propojená ručně."
 msgstr "Activity linked manually."
 
 #: src/components/PlanDialog.svelte
+#: src/components/WeightCard.svelte
 #: src/routes/Aktivita.svelte
 #: src/routes/Kalendar.svelte
 #: src/routes/Zavody.svelte
@@ -437,6 +786,7 @@ msgstr "No such user."
 
 #: src/components/StreamCharts.svelte
 #: src/routes/Aktivita.svelte
+#: src/routes/ZavodDetail.svelte
 #: src/routes/Zony.svelte
 #: src/routes/m/Priprava.svelte
 msgid "Tempo"
@@ -501,11 +851,13 @@ msgstr "Year"
 
 #: src/components/VolumeChart.svelte
 #: src/routes/Prehled.svelte
+#: src/routes/ZavodDetail.svelte
 #: src/routes/m/Priprava.svelte
 msgid "Kilometry po týdnech"
 msgstr "Kilometres per week"
 
 #: src/components/VolumeChart.svelte
+#: src/components/WeightCard.svelte
 msgid "Období"
 msgstr "Period"
 
@@ -546,6 +898,74 @@ msgstr "run"
 #: src/components/VolumeChart.svelte
 msgid "tento týden"
 msgstr "this week"
+
+#: src/components/WeightCard.svelte
+msgid "váha Garmin Index"
+msgstr "Garmin Index scale"
+
+#: src/components/WeightCard.svelte
+msgid "Garmin Connect"
+msgstr "Garmin Connect"
+
+#: src/components/WeightCard.svelte
+msgid "složení těla"
+msgstr "body composition"
+
+#: src/components/WeightCard.svelte
+msgid "{n} vážení"
+msgid_plural "{n} vážení"
+msgstr[0] "{n} weigh-in"
+msgstr[1] "{n} weigh-ins"
+
+#: src/components/WeightCard.svelte
+msgid "Zatím žádné vážení. Zapiš ho níž, nebo ho stáhne job „Vážení z Garminu“ (váha Index, ruční zápis v Garmin Connect)."
+msgstr "No weigh-ins yet. Log one below, or the “Weigh-ins from Garmin” job will download them (Index scale, manual entry in Garmin Connect)."
+
+#: src/components/WeightCard.svelte
+msgid "Poslední"
+msgstr "Latest"
+
+#: src/components/WeightCard.svelte
+msgid "7denní průměr"
+msgstr "7-day average"
+
+#: src/components/WeightCard.svelte
+msgid "týden"
+msgstr "week"
+
+#: src/components/WeightCard.svelte
+msgid "3 měsíce"
+msgstr "3 months"
+
+#: src/components/WeightCard.svelte
+msgid "rok"
+msgstr "year"
+
+#: src/components/WeightCard.svelte
+msgid "Váha a 7denní průměr"
+msgstr "Weight and 7-day average"
+
+#: src/components/WeightCard.svelte
+msgid "průměr {kg} kg"
+msgstr "average {kg} kg"
+
+#: src/components/WeightCard.svelte
+#: src/routes/NovaAktivita.svelte
+#: src/routes/Zavody.svelte
+#: src/routes/m/Naklady.svelte
+#: src/routes/m/Priprava.svelte
+#: src/routes/m/Telo.svelte
+#: src/routes/sprava/Vzhled.svelte
+msgid "Datum"
+msgstr "Date"
+
+#: src/components/WeightCard.svelte
+msgid "Váha (kg)"
+msgstr "Weight (kg)"
+
+#: src/components/WeightCard.svelte
+msgid "Zapsat vážení"
+msgstr "Log weigh-in"
 
 #: src/lib/activity.ts
 #: src/routes/sprava/Vzhled.svelte
@@ -648,10 +1068,6 @@ msgstr "max {tep}"
 #: src/routes/Aktivita.svelte
 msgid "Převýšení"
 msgstr "Elevation gain"
-
-#: src/routes/Aktivita.svelte
-msgid "Energie"
-msgstr "Energy"
 
 #: src/routes/Aktivita.svelte
 msgid "Aerobní efekt"
@@ -893,10 +1309,6 @@ msgid "služebka"
 msgstr "business trip"
 
 #: src/routes/Kalendar.svelte
-msgid "nemoc"
-msgstr "illness"
-
-#: src/routes/Kalendar.svelte
 #: crates/peaka-core/src/workout.rs
 #: modules/costs/src/lib.rs
 msgid "jiné"
@@ -1049,15 +1461,6 @@ msgid "Druh"
 msgstr "Kind"
 
 #: src/routes/Kalendar.svelte
-#: src/routes/Zavody.svelte
-#: src/routes/Zony.svelte
-#: src/routes/m/Naklady.svelte
-#: src/routes/m/Telo.svelte
-#: src/routes/sprava/Vzhled.svelte
-msgid "Poznámka"
-msgstr "Note"
-
-#: src/routes/Kalendar.svelte
 msgid "Přidat blokaci"
 msgstr "Add block"
 
@@ -1080,15 +1483,6 @@ msgstr "For training without a watch (gym, pool swimming…). Activities from Ga
 #: src/routes/NovaAktivita.svelte
 msgid "K zápisu aktivit nemáš oprávnění."
 msgstr "You are not allowed to add activities."
-
-#: src/routes/NovaAktivita.svelte
-#: src/routes/Zavody.svelte
-#: src/routes/m/Naklady.svelte
-#: src/routes/m/Priprava.svelte
-#: src/routes/m/Telo.svelte
-#: src/routes/sprava/Vzhled.svelte
-msgid "Datum"
-msgstr "Date"
 
 #: src/routes/NovaAktivita.svelte
 msgid "Čas (nepovinný)"
@@ -1222,12 +1616,6 @@ msgid "HRV (7 dní)"
 msgstr "HRV (7 days)"
 
 #: src/routes/Prehled.svelte
-#: src/routes/m/Regenerace.svelte
-#: modules/readiness/src/lib.rs
-msgid "Spánek"
-msgstr "Sleep"
-
-#: src/routes/Prehled.svelte
 msgid "Klíčová čísla"
 msgstr "Key numbers"
 
@@ -1265,6 +1653,7 @@ msgstr[0] "day"
 msgstr[1] "days"
 
 #: src/routes/Prehled.svelte
+#: src/routes/ZavodDetail.svelte
 msgid "cíl {cas}"
 msgstr "goal {cas}"
 
@@ -1301,6 +1690,414 @@ msgstr "unplanned"
 msgid "Zatím žádné aktivity."
 msgstr "No activities yet."
 
+#: src/routes/ZavodDetail.svelte
+msgid "Z tvých výkonů (Riegel)"
+msgstr "From your runs (Riegel)"
+
+#: src/routes/ZavodDetail.svelte
+msgid "Z VO2max (VDOT)"
+msgstr "From VO2max (VDOT)"
+
+#: src/routes/ZavodDetail.svelte
+#: src/routes/m/Priprava.svelte
+msgid "Tempo od trenérky"
+msgstr "Coach's pace"
+
+#: src/routes/ZavodDetail.svelte
+msgid "přepočteno z předpovědi na {km} km ({cas})"
+msgstr "scaled from the {km} km prediction ({cas})"
+
+#: src/routes/ZavodDetail.svelte
+msgid "úsek {km} km za {cas} z běhu {nazev} ({datum})"
+msgstr "{km} km segment in {cas} from {nazev} ({datum})"
+
+#: src/routes/ZavodDetail.svelte
+msgid "běh {nazev} ({datum}): {km} km za {cas}"
+msgstr "run {nazev} ({datum}): {km} km in {cas}"
+
+#: src/routes/ZavodDetail.svelte
+msgid "Garminův VO2max bývá vyšší než VDOT ze závodů, odhad je spíš optimistický"
+msgstr "Garmin's VO2max tends to be higher than race-based VDOT, so this estimate is on the optimistic side"
+
+#: src/routes/ZavodDetail.svelte
+msgid "tempo z dotazníku trenérky"
+msgstr "pace from the coach's questionnaire"
+
+#: src/routes/ZavodDetail.svelte
+msgid "+{p} % za objem pod 60 km týdně"
+msgstr "+{p} % for volume under 60 km a week"
+
+#: src/routes/ZavodDetail.svelte
+msgid "za 4 týdny rychlejší o {cas}"
+msgstr "{cas} faster than 4 weeks ago"
+
+#: src/routes/ZavodDetail.svelte
+msgid "za 4 týdny pomalejší o {cas}"
+msgstr "{cas} slower than 4 weeks ago"
+
+#: src/routes/ZavodDetail.svelte
+msgid "Na cestě"
+msgstr "On track"
+
+#: src/routes/ZavodDetail.svelte
+msgid "Cíl odpovídá realistickému odhadu."
+msgstr "The goal matches the realistic estimate."
+
+#: src/routes/ZavodDetail.svelte
+msgid "Cíl je o {p} % pomalejší než realistický odhad, máš rezervu."
+msgstr "The goal is {p} % slower than the realistic estimate, so you have some margin."
+
+#: src/routes/ZavodDetail.svelte
+msgid "Ambiciózní"
+msgstr "Ambitious"
+
+#: src/routes/ZavodDetail.svelte
+msgid "Cíl je o {p} % rychlejší než realistický odhad, ale v rozsahu předpovědí."
+msgstr "The goal is {p} % faster than the realistic estimate, but within the range of predictions."
+
+#: src/routes/ZavodDetail.svelte
+msgid "Zatím mimo dosah"
+msgstr "Out of reach for now"
+
+#: src/routes/ZavodDetail.svelte
+msgid "Cíl je o {p} % rychlejší než realistický odhad a rychlejší i než nejoptimističtější předpověď."
+msgstr "The goal is {p} % faster than the realistic estimate and faster than even the most optimistic prediction."
+
+#: src/routes/ZavodDetail.svelte
+msgid "Zdroje se shodují (rozptyl {p} %)."
+msgstr "The sources agree (spread {p} %)."
+
+#: src/routes/ZavodDetail.svelte
+msgid "Zdroje se mírně liší (rozptyl {p} %)."
+msgstr "The sources differ slightly (spread {p} %)."
+
+#: src/routes/ZavodDetail.svelte
+msgid "Zdroje se výrazně liší (rozptyl {p} %), odhad je nejistý."
+msgstr "The sources differ a lot (spread {p} %), so the estimate is uncertain."
+
+#: src/routes/ZavodDetail.svelte
+#: src/routes/sprava/Joby.svelte
+#: modules/readiness/src/lib.rs
+msgid "v pořádku"
+msgstr "fine"
+
+#: src/routes/ZavodDetail.svelte
+#: src/routes/sprava/Vzhled.svelte
+msgid "pozor"
+msgstr "caution"
+
+#: src/routes/ZavodDetail.svelte
+msgid "slabé místo"
+msgstr "weak spot"
+
+#: src/routes/ZavodDetail.svelte
+msgid "Týdenní objem"
+msgstr "Weekly volume"
+
+#: src/routes/ZavodDetail.svelte
+msgid "{v} km týdně"
+msgstr "{v} km a week"
+
+#: src/routes/ZavodDetail.svelte
+msgid "doporučeno {lo}–{hi} km"
+msgstr "recommended {lo}–{hi} km"
+
+#: src/routes/ZavodDetail.svelte
+msgid "kolísání mezi týdny {p} %"
+msgstr "week-to-week variation {p} %"
+
+#: src/routes/ZavodDetail.svelte
+msgid "Nejdelší běh"
+msgstr "Longest run"
+
+#: src/routes/ZavodDetail.svelte
+msgid "Dlouhé běhy"
+msgstr "Long runs"
+
+#: src/routes/ZavodDetail.svelte
+msgid "doporučeno aspoň {lo}"
+msgstr "recommended at least {lo}"
+
+#: src/routes/ZavodDetail.svelte
+msgid "běhy od {km} km za 8 týdnů"
+msgstr "runs of {km} km or more in 8 weeks"
+
+#: src/routes/ZavodDetail.svelte
+msgid "Kilometry v cílovém tempu"
+msgstr "Kilometres at goal pace"
+
+#: src/routes/ZavodDetail.svelte
+msgid "doporučeno aspoň {lo} km"
+msgstr "recommended at least {lo} km"
+
+#: src/routes/ZavodDetail.svelte
+msgid "{n} tempový nebo intervalový trénink"
+msgid_plural "{n} tempové nebo intervalové tréninky"
+msgstr[0] "{n} tempo or interval session"
+msgstr[1] "{n} tempo or interval sessions"
+
+#: src/routes/ZavodDetail.svelte
+msgid "Plnění plánu"
+msgstr "Plan completion"
+
+#: src/routes/ZavodDetail.svelte
+msgid "doporučeno aspoň {lo} %"
+msgstr "recommended at least {lo} %"
+
+#: src/routes/ZavodDetail.svelte
+msgid "{n} vynechaný trénink"
+msgid_plural "{n} vynechané tréninky"
+msgstr[0] "{n} missed session"
+msgstr[1] "{n} missed sessions"
+
+#: src/routes/ZavodDetail.svelte
+#: src/routes/m/Regenerace.svelte
+msgid "Poměr akutní a chronické zátěže"
+msgstr "Acute to chronic load ratio"
+
+#: src/routes/ZavodDetail.svelte
+msgid "doporučeno {lo}–{hi}"
+msgstr "recommended {lo}–{hi}"
+
+#: src/routes/ZavodDetail.svelte
+msgid "ze zátěže Garminu"
+msgstr "from Garmin training load"
+
+#: src/routes/ZavodDetail.svelte
+msgid "z kilometrů: 7 dní proti průměru 4 týdnů"
+msgstr "from kilometres: 7 days against the 4-week average"
+
+#: src/routes/ZavodDetail.svelte
+msgid "Ladění formy před závodem"
+msgstr "Taper before the race"
+
+#: src/routes/ZavodDetail.svelte
+msgid "objem {p} %"
+msgstr "volume {p} %"
+
+#: src/routes/ZavodDetail.svelte
+msgid "doporučeno pokles o {lo}–{hi} % za posledních 7 dní"
+msgstr "recommended drop of {lo}–{hi} % over the last 7 days"
+
+#: src/routes/ZavodDetail.svelte
+msgid "poslední týden proti průměru týdnů 3–8 před závodem"
+msgstr "last week against the average of weeks 3–8 before the race"
+
+#: src/routes/ZavodDetail.svelte
+#: modules/readiness/src/lib.rs
+msgid "HRV"
+msgstr "HRV"
+
+#: src/routes/ZavodDetail.svelte
+msgid "doporučeno nejvýš {lo} %"
+msgstr "recommended no lower than {lo} %"
+
+#: src/routes/ZavodDetail.svelte
+msgid "7 dní proti 4 týdnům předtím, teď {n} ms"
+msgstr "7 days against the 4 weeks before, now {n} ms"
+
+#: src/routes/ZavodDetail.svelte
+msgid "{v} tepů"
+msgstr "{v} beats"
+
+#: src/routes/ZavodDetail.svelte
+msgid "doporučeno nejvýš +{hi}"
+msgstr "recommended at most +{hi}"
+
+#: src/routes/ZavodDetail.svelte
+msgid "7 dní proti 4 týdnům předtím, teď {n} bpm"
+msgstr "7 days against the 4 weeks before, now {n} bpm"
+
+#: src/routes/ZavodDetail.svelte
+msgid "{v} h za noc"
+msgstr "{v} h a night"
+
+#: src/routes/ZavodDetail.svelte
+msgid "doporučeno aspoň {lo} h"
+msgstr "recommended at least {lo} h"
+
+#: src/routes/ZavodDetail.svelte
+msgid "průměr posledních 7 nocí"
+msgstr "average of the last 7 nights"
+
+#: src/routes/ZavodDetail.svelte
+msgid "Běžecká tolerance (Garmin)"
+msgstr "Running tolerance (Garmin)"
+
+#: src/routes/ZavodDetail.svelte
+msgid "doporučeno do {hi} %"
+msgstr "recommended up to {hi} %"
+
+#: src/routes/ZavodDetail.svelte
+msgid "nárazová zátěž {n} proti tomu, co tělo snese"
+msgstr "impact load {n} against what your body can handle"
+
+#: src/routes/ZavodDetail.svelte
+#: src/routes/Zavody.svelte
+#: src/routes/m/Priprava.svelte
+#: modules/garmin-bridge/src/client.rs
+#: modules/race-prep/src/lib.rs
+msgid "Závod"
+msgstr "Race"
+
+#: src/routes/ZavodDetail.svelte
+msgid "za {n} den"
+msgid_plural "za {n} dny"
+msgstr[0] "in {n} day"
+msgstr[1] "in {n} days"
+
+#: src/routes/ZavodDetail.svelte
+msgid "proběhl"
+msgstr "finished"
+
+#: src/routes/ZavodDetail.svelte
+#: src/routes/Zavody.svelte
+#: src/routes/m/Priprava.svelte
+#: crates/peaka-core/src/runtime.rs
+msgid "Závody"
+msgstr "Races"
+
+#: src/routes/ZavodDetail.svelte
+msgid "Závod nenalezen, nebo je vypnutý modul Příprava na závody."
+msgstr "Race not found, or the Race preparation module is turned off."
+
+#: src/routes/ZavodDetail.svelte
+msgid "Rozbor závodu nejde načíst: {chyba}"
+msgstr "The race analysis cannot be loaded: {chyba}"
+
+#: src/routes/ZavodDetail.svelte
+msgid "Závod nemá vzdálenost, předpověď ani připravenost nejde spočítat. Doplň ji v Garminu nebo závod zapiš znovu se vzdáleností."
+msgstr "The race has no distance, so no prediction or readiness can be calculated. Add it in Garmin, or enter the race again with a distance."
+
+#: src/routes/ZavodDetail.svelte
+#: src/routes/m/PlanAi.svelte
+#: src/routes/m/Priprava.svelte
+#: src/routes/sprava/Joby.svelte
+msgid "Výsledek"
+msgstr "Result"
+
+#: src/routes/ZavodDetail.svelte
+#: src/routes/m/Priprava.svelte
+msgid "Proti cíli"
+msgstr "Versus goal"
+
+#: src/routes/ZavodDetail.svelte
+msgid "cíl splněn"
+msgstr "goal met"
+
+#: src/routes/ZavodDetail.svelte
+msgid "cíl nesplněn"
+msgstr "goal missed"
+
+#: src/routes/ZavodDetail.svelte
+msgid "Realistický odhad"
+msgstr "Realistic estimate"
+
+#: src/routes/ZavodDetail.svelte
+msgid "Optimisticky"
+msgstr "Optimistic"
+
+#: src/routes/ZavodDetail.svelte
+msgid "Navržený cíl podle dat: {cas} ({tempo})."
+msgstr "Suggested goal from your data: {cas} ({tempo})."
+
+#: src/routes/ZavodDetail.svelte
+msgid "Závod nemá cílový čas. Doporučení vychází z realistického odhadu."
+msgstr "The race has no goal time. The recommendation uses the realistic estimate."
+
+#: src/routes/ZavodDetail.svelte
+msgid "Předpověď času"
+msgstr "Time prediction"
+
+#: src/routes/ZavodDetail.svelte
+msgid "Spočítáno z dat do dne před závodem."
+msgstr "Calculated from data up to the day before the race."
+
+#: src/routes/ZavodDetail.svelte
+msgid "nejpřesnější"
+msgstr "most accurate"
+
+#: src/routes/ZavodDetail.svelte
+msgid "odchylka {p} %"
+msgstr "off by {p} %"
+
+#: src/routes/ZavodDetail.svelte
+msgid "předpověď"
+msgstr "prediction"
+
+#: src/routes/ZavodDetail.svelte
+msgid "výsledek {cas}"
+msgstr "result {cas}"
+
+#: src/routes/ZavodDetail.svelte
+msgid "vlevo rychleji"
+msgstr "faster to the left"
+
+#: src/routes/ZavodDetail.svelte
+msgid "Na předpověď zatím nejsou data."
+msgstr "Not enough data for a prediction yet."
+
+#: src/routes/ZavodDetail.svelte
+msgid "Stačí běh delší než čtvrtina závodu za poslední 3 měsíce, VO2max nebo předpověď z Garminu."
+msgstr "A run longer than a quarter of the race in the last 3 months, a VO2max or a Garmin prediction is enough."
+
+#: src/routes/ZavodDetail.svelte
+msgid "Doporučené tempo"
+msgstr "Recommended pace"
+
+#: src/routes/ZavodDetail.svelte
+msgid "Mezičasy pro {cas}: rovnoměrně, nebo první polovinu o 1 % pomaleji a druhou o 1 % rychleji."
+msgstr "Splits for {cas}: even, or the first half 1 % slower and the second half 1 % faster."
+
+#: src/routes/ZavodDetail.svelte
+msgid "Realisticky"
+msgstr "Realistic"
+
+#: src/routes/ZavodDetail.svelte
+msgid "Ambiciózně"
+msgstr "Ambitious"
+
+#: src/routes/ZavodDetail.svelte
+msgid "Rozložení tempa"
+msgstr "Pacing"
+
+#: src/routes/ZavodDetail.svelte
+msgid "Rovnoměrně"
+msgstr "Even"
+
+#: src/routes/ZavodDetail.svelte
+msgid "Negative split"
+msgstr "Negative split"
+
+#: src/routes/ZavodDetail.svelte
+msgid "Jen hlavní body"
+msgstr "Key points only"
+
+#: src/routes/ZavodDetail.svelte
+msgid "Všechny kilometry"
+msgstr "Every kilometre"
+
+#: src/routes/ZavodDetail.svelte
+msgid "km"
+msgstr "km"
+
+#: src/routes/ZavodDetail.svelte
+msgid "Mezičas"
+msgstr "Split"
+
+#: src/routes/ZavodDetail.svelte
+msgid "Připravenost z tréninku"
+msgstr "Readiness from training"
+
+#: src/routes/ZavodDetail.svelte
+msgid "Posledních 8 týdnů (do {datum}), pásma jsou orientační pro tuto distanci."
+msgstr "The last 8 weeks (up to {datum}); ranges are a rough guide for this distance."
+
+#: src/routes/ZavodDetail.svelte
+#: src/routes/m/Priprava.svelte
+msgid "Kilometry po týdnech před závodem {nazev}"
+msgstr "Kilometres per week before the race {nazev}"
+
 #: src/routes/Zavody.svelte
 msgid "z tabulky"
 msgstr "from the sheet"
@@ -1312,12 +2109,6 @@ msgstr "from Garmin"
 #: src/routes/Zavody.svelte
 msgid "Smazat závod {nazev}?"
 msgstr "Delete race {nazev}?"
-
-#: src/routes/Zavody.svelte
-#: src/routes/m/Priprava.svelte
-#: crates/peaka-core/src/runtime.rs
-msgid "Závody"
-msgstr "Races"
 
 #: src/routes/Zavody.svelte
 msgid "Nadcházející a proběhlé závody. Berou se z kalendáře Garmin Connect, další jde zapsat tady. Jeden den = jeden závod."
@@ -1371,13 +2162,6 @@ msgstr "Races from Garmin (and the sheet) are changed only there. Peaka does not
 #: src/routes/Zavody.svelte
 msgid "Proběhlé"
 msgstr "Past"
-
-#: src/routes/Zavody.svelte
-#: src/routes/m/Priprava.svelte
-#: modules/garmin-bridge/src/client.rs
-#: modules/race-prep/src/lib.rs
-msgid "Závod"
-msgstr "Race"
 
 #: src/routes/Zony.svelte
 msgid "Smazat zóny platné od {datum}?"
@@ -1901,12 +2685,6 @@ msgid "Plán"
 msgstr "Plan"
 
 #: src/routes/m/PlanAi.svelte
-#: src/routes/m/Priprava.svelte
-#: src/routes/sprava/Joby.svelte
-msgid "Výsledek"
-msgstr "Result"
-
-#: src/routes/m/PlanAi.svelte
 msgid "Lokální převod: {duvod}"
 msgstr "Local converter: {duvod}"
 
@@ -1936,10 +2714,6 @@ msgid "Cílové tempo"
 msgstr "Goal pace"
 
 #: src/routes/m/Priprava.svelte
-msgid "Tempo od trenérky"
-msgstr "Coach's pace"
-
-#: src/routes/m/Priprava.svelte
 msgid "Nejdelší běh ({n} týden)"
 msgid_plural "Nejdelší běh ({n} týdnů)"
 msgstr[0] "Longest run ({n} week)"
@@ -1958,10 +2732,6 @@ msgid "kalendář"
 msgstr "calendar"
 
 #: src/routes/m/Priprava.svelte
-msgid "Kilometry po týdnech před závodem {nazev}"
-msgstr "Kilometres per week before the race {nazev}"
-
-#: src/routes/m/Priprava.svelte
 msgid "za poslední {n} týden."
 msgid_plural "za posledních {n} týdnů."
 msgstr[0] "in the last {n} week."
@@ -1974,10 +2744,6 @@ msgstr "Goals from the questionnaire"
 #: src/routes/m/Priprava.svelte
 msgid "Proběhlé závody"
 msgstr "Past races"
-
-#: src/routes/m/Priprava.svelte
-msgid "Proti cíli"
-msgstr "Versus goal"
 
 #: src/routes/m/Priprava.svelte
 msgid "Výsledek je běh ze dne závodu s nejbližší vzdáleností (±15 %)."
@@ -2041,10 +2807,6 @@ msgid "Poměr zátěže"
 msgstr "Load ratio"
 
 #: src/routes/m/Regenerace.svelte
-msgid "Poměr akutní a chronické zátěže"
-msgstr "Acute to chronic load ratio"
-
-#: src/routes/m/Regenerace.svelte
 msgid "Zelené pásmo 0,8–1,3 je obvyklé, nad 1,5 roste zátěž příliš rychle."
 msgstr "The green band 0.8–1.3 is typical; above 1.5 load is rising too fast."
 
@@ -2055,6 +2817,60 @@ msgstr "HRV in ms"
 #: src/routes/m/Regenerace.svelte
 msgid "Spánek v hodinách"
 msgstr "Sleep in hours"
+
+#: src/routes/m/Regenerace.svelte
+#: modules/readiness/src/lib.rs
+msgid "Subjektivní stav"
+msgstr "How you feel"
+
+#: src/routes/m/Regenerace.svelte
+msgid "Skóre ranního check-inu 0–100"
+msgstr "Morning check-in score 0–100"
+
+#: src/routes/m/Regenerace.svelte
+msgid "Zátěž podle pocitu"
+msgstr "Load by feel"
+
+#: src/routes/m/Regenerace.svelte
+msgid "Session RPE: RPE × minuty"
+msgstr "Session RPE: RPE × minutes"
+
+#: src/routes/m/Regenerace.svelte
+msgid "RPE zapsané u aktivity nebo u plánu krát délka v minutách; doplňuje TRIMP z tepu."
+msgstr "RPE entered for the activity or the plan times duration in minutes; complements TRIMP from heart rate."
+
+#: src/routes/m/Regenerace.svelte
+#: modules/readiness/src/lib.rs
+msgid "Stres přes den"
+msgstr "Daytime stress"
+
+#: src/routes/m/Regenerace.svelte
+msgid "Průměrný stres podle Garminu (0–100)"
+msgstr "Average stress by Garmin (0–100)"
+
+#: src/routes/m/Regenerace.svelte
+msgid "Kroky"
+msgstr "Steps"
+
+#: src/routes/m/Regenerace.svelte
+msgid "Kroky za den"
+msgstr "Steps per day"
+
+#: src/routes/m/Regenerace.svelte
+msgid "Dech v noci"
+msgstr "Breathing at night"
+
+#: src/routes/m/Regenerace.svelte
+msgid "Průměrná dechová frekvence v noci (dechů/min)"
+msgstr "Average breathing rate at night (breaths/min)"
+
+#: src/routes/m/Regenerace.svelte
+msgid "SpO2 v noci"
+msgstr "SpO2 at night"
+
+#: src/routes/m/Regenerace.svelte
+msgid "Průměrné SpO2 v noci (%)"
+msgstr "Average SpO2 at night (%)"
 
 #: src/routes/m/Regenerace.svelte
 msgid "Body battery ráno"
@@ -2236,8 +3052,8 @@ msgid "Vývoj výkonnosti"
 msgstr "Performance trend"
 
 #: src/routes/m/Vykonnost.svelte
-msgid "Jak se zlepšuješ: predikce závodních časů, VO2max, tempo při stejném tepu a objem po měsících."
-msgstr "How you are improving: race time predictions, VO2max, pace at the same heart rate and monthly volume."
+msgid "Jak se zlepšuješ: predikce závodních časů, VO2max, skóre vytrvalosti a kopců, laktátový práh, tempo při stejném tepu a objem po měsících."
+msgstr "How you are improving: race time predictions, VO2max, endurance and hill scores, lactate threshold, pace at the same heart rate and monthly volume."
 
 #: src/routes/m/Vykonnost.svelte
 msgid "{zmena} za 3 měsíce"
@@ -2270,6 +3086,34 @@ msgstr "Prediction history is still being collected (the “predictions” job i
 #: src/routes/m/Vykonnost.svelte
 msgid "VO2max z běhů"
 msgstr "VO2max from runs"
+
+#: src/routes/m/Vykonnost.svelte
+msgid "Endurance score"
+msgstr "Endurance score"
+
+#: src/routes/m/Vykonnost.svelte
+msgid "Vytrvalost podle Garminu, po týdnech"
+msgstr "Endurance by Garmin, weekly"
+
+#: src/routes/m/Vykonnost.svelte
+msgid "Hill score"
+msgstr "Hill score"
+
+#: src/routes/m/Vykonnost.svelte
+msgid "Síla a vytrvalost do kopce podle Garminu, po týdnech"
+msgstr "Uphill strength and endurance by Garmin, weekly"
+
+#: src/routes/m/Vykonnost.svelte
+msgid "Laktátový práh"
+msgstr "Lactate threshold"
+
+#: src/routes/m/Vykonnost.svelte
+msgid "{tep} tepů/min"
+msgstr "{tep} bpm"
+
+#: src/routes/m/Vykonnost.svelte
+msgid "Historie se sbírá z profilu sportovce: každá změna prahu v Garminu přidá bod."
+msgstr "History is collected from the athlete profile: each threshold change in Garmin adds a point."
 
 #: src/routes/m/Vykonnost.svelte
 msgid "Tempo při stejném tepu"
@@ -2371,11 +3215,6 @@ msgstr "{min} min ago"
 #: src/routes/sprava/Joby.svelte
 msgid "před {h} h"
 msgstr "{h} h ago"
-
-#: src/routes/sprava/Joby.svelte
-#: modules/readiness/src/lib.rs
-msgid "v pořádku"
-msgstr "fine"
 
 #: src/routes/sprava/Joby.svelte
 #: crates/peaka-core/src/runtime.rs
@@ -2716,6 +3555,10 @@ msgid "Přihlášen jako"
 msgstr "Signed in as"
 
 #: src/routes/sprava/Ucet.svelte
+msgid "Profilová fotka"
+msgstr "Profile photo"
+
+#: src/routes/sprava/Ucet.svelte
 msgid "Jazyk"
 msgstr "Language"
 
@@ -2992,10 +3835,6 @@ msgid "splněno, v pořádku"
 msgstr "done, fine"
 
 #: src/routes/sprava/Vzhled.svelte
-msgid "pozor"
-msgstr "caution"
-
-#: src/routes/sprava/Vzhled.svelte
 msgid "chyba, vynecháno"
 msgstr "error, skipped"
 
@@ -3254,6 +4093,14 @@ msgid "číst denní zdraví (spánek, HRV, klidový tep)"
 msgstr "read daily health (sleep, HRV, resting HR)"
 
 #: crates/peaka-core/src/admin_api.rs
+msgid "číst ranní check-in (subjektivní stav)"
+msgstr "read the morning check-in (how you feel)"
+
+#: crates/peaka-core/src/admin_api.rs
+msgid "zapisovat ranní check-in"
+msgstr "write the morning check-in"
+
+#: crates/peaka-core/src/admin_api.rs
 msgid "číst profil sportovce"
 msgstr "read the athlete profile"
 
@@ -3406,6 +4253,18 @@ msgstr "Second factor of user {name} turned off."
 #: crates/peaka-core/src/auth/api.rs
 msgid "Nové heslo pro {name}."
 msgstr "New password for {name}."
+
+#: crates/peaka-core/src/auth/avatar.rs
+msgid "Fotka musí být JPEG, PNG nebo WebP."
+msgstr "The photo must be JPEG, PNG or WebP."
+
+#: crates/peaka-core/src/auth/avatar.rs
+msgid "Fotku nejde přečíst."
+msgstr "The photo cannot be read."
+
+#: crates/peaka-core/src/auth/avatar.rs
+msgid "Fotka je příliš malá."
+msgstr "The photo is too small."
 
 #: crates/peaka-core/src/auth/links.rs
 msgid "k tomuto sportovci nemáš přístup"
@@ -3929,6 +4788,51 @@ msgstr "the from–to range is at most 120 days"
 msgid "neplatné datum {s} (RRRR-MM-DD)"
 msgstr "invalid date {s} (YYYY-MM-DD)"
 
+#: crates/peaka-core/src/weight.rs
+msgid "Datum vážení ve tvaru RRRR-MM-DD."
+msgstr "Weigh-in date as YYYY-MM-DD."
+
+#: crates/peaka-core/src/weight.rs
+msgid "Čas vážení ve tvaru HH:MM."
+msgstr "Weigh-in time as HH:MM."
+
+#: crates/peaka-core/src/weight.rs
+#: modules/body/src/lib.rs
+msgid "Váha musí být mezi 25 a 250 kg."
+msgstr "Weight must be between 25 and 250 kg."
+
+#: crates/peaka-core/src/wellness.rs
+msgid "datum ve tvaru RRRR-MM-DD"
+msgstr "date as YYYY-MM-DD"
+
+#: crates/peaka-core/src/wellness.rs
+msgid "check-in nejde zapsat do budoucna"
+msgstr "a check-in cannot be in the future"
+
+#: crates/peaka-core/src/wellness.rs
+msgid "poznámka je delší než 1000 znaků"
+msgstr "the note is longer than 1000 characters"
+
+#: crates/peaka-core/src/wellness.rs
+msgid "stupnice musí být celé číslo 1–5"
+msgstr "a scale must be a whole number 1–5"
+
+#: crates/peaka-core/src/wellness.rs
+msgid "vyplň aspoň jednu stupnici"
+msgstr "fill in at least one scale"
+
+#: crates/peaka-core/src/wellness.rs
+msgid "RPE musí být 1–10"
+msgstr "RPE must be 1–10"
+
+#: crates/peaka-core/src/wellness.rs
+msgid "pocit je delší než 2000 znaků"
+msgstr "the feeling is longer than 2000 characters"
+
+#: crates/peaka-core/src/wellness.rs
+msgid "aktivita neexistuje"
+msgstr "activity does not exist"
+
 #: crates/peaka-core/src/workout.rs
 msgid "rozklus"
 msgstr "warm-up"
@@ -4203,6 +5107,10 @@ msgid "Smazat jde jen měření zapsané tady."
 msgstr "Only a measurement entered here can be deleted."
 
 #: modules/body/src/lib.rs
+msgid "Smazat jde jen vážení zapsané tady."
+msgstr "Only weigh-ins logged here can be deleted."
+
+#: modules/body/src/lib.rs
 msgid "Chybí obrázek."
 msgstr "The image is missing."
 
@@ -4213,6 +5121,14 @@ msgstr "{label}: not a number."
 #: modules/body/src/lib.rs
 msgid "{label}: nesmyslná hodnota."
 msgstr "{label}: implausible value."
+
+#: modules/body/src/lib.rs
+msgid "7denní průměr {prumer} kg · {zmena} kg za 30 dní"
+msgstr "7-day average {prumer} kg · {zmena} kg in 30 days"
+
+#: modules/body/src/lib.rs
+msgid "7denní průměr {prumer} kg"
+msgstr "7-day average {prumer} kg"
 
 #: modules/body/src/ocr.rs
 msgid "výška"
@@ -4519,6 +5435,10 @@ msgid "Profil sportovce z Garminu"
 msgstr "Athlete profile from Garmin"
 
 #: modules/garmin-bridge/src/lib.rs
+msgid "Vážení z Garminu"
+msgstr "Weigh-ins from Garmin"
+
+#: modules/garmin-bridge/src/lib.rs
 msgid "Tepové zóny z nastavení Garminu"
 msgstr "Heart rate zones from Garmin settings"
 
@@ -4541,6 +5461,10 @@ msgstr "workouts in the Garmin calendar {from} to {to}: {n}"
 #: modules/garmin-bridge/src/lib.rs
 msgid "profil sportovce: {n} změn z {m} údajů"
 msgstr "athlete profile: {n} changes of {m} values"
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "vážení: {n}"
+msgstr "weigh-ins: {n}"
 
 #: modules/garmin-bridge/src/lib.rs
 msgid "změněné predikce: {n} (k {day})"
@@ -5055,6 +5979,10 @@ msgid "zítra"
 msgstr "tomorrow"
 
 #: modules/race-prep/src/lib.rs
+msgid "Závod nenalezen."
+msgstr "Race not found."
+
+#: modules/race-prep/src/lib.rs
 msgid "za {days} dní"
 msgstr "in {days} days"
 
@@ -5087,20 +6015,20 @@ msgid "vysoká – riziko přetížení"
 msgstr "high – risk of overload"
 
 #: modules/readiness/src/lib.rs
+msgid "Hlásíš příznaky nemoci: dnes raději volno nebo jen lehký pohyb."
+msgstr "You report signs of illness: better take a rest day or only move lightly."
+
+#: modules/readiness/src/lib.rs
 msgid "Regenerace zaostává a zátěž roste rychle: zvaž lehčí den nebo volno a domluv se s trenérkou."
 msgstr "Recovery is lagging and load is rising fast: consider an easier day or a rest day and talk to your coach."
 
 #: modules/readiness/src/lib.rs
-msgid "Regenerace zaostává (HRV nebo klidový tep): dnešní trénink spíš lehčeji."
-msgstr "Recovery is lagging (HRV or resting HR): take today's workout easier."
+msgid "Regenerace zaostává (HRV, klidový tep nebo tvůj pocit): dnešní trénink spíš lehčeji."
+msgstr "Recovery is lagging (HRV, resting heart rate or how you feel): keep today's training easier."
 
 #: modules/readiness/src/lib.rs
 msgid "Zátěž roste rychle; regenerace zatím drží, hlídej spánek a lehké dny."
 msgstr "Load is rising fast; recovery is holding for now, watch your sleep and easy days."
-
-#: modules/readiness/src/lib.rs
-msgid "HRV"
-msgstr "HRV"
 
 #: modules/readiness/src/lib.rs
 msgid "tepů/min"
@@ -5130,6 +6058,7 @@ msgstr "Actual: {skutecnost}"
 msgid "tělo musí být JSON {sheets} nebo {valueRanges}: {e}"
 msgstr "body must be JSON {sheets} or {valueRanges}: {e}"
 
+#: src/routes/ZavodDetail.svelte
 #: src/routes/Zavody.svelte
 #: src/routes/m/Priprava.svelte
 msgctxt "cílový čas"

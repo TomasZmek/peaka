@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Avatar from './Avatar.svelte';
   // Menu (#194): přepínač sportovce, hlavní menu, rozbalovací Analýza, Nastavení a nabídka účtu; ikony (#199).
   import type { Me, NavItem } from '../lib/api';
   import { get, logout, post } from '../lib/api';
@@ -131,7 +132,7 @@
     {/if}
     <details class="usermenu" bind:this={userMenu}>
       <summary aria-label={t('Nabídka účtu')}>
-        <span class="avatar" aria-hidden="true">{me.name.slice(0, 1).toUpperCase()}</span>
+        <Avatar name={me.name} src={me.avatar} />
         <span class="who"><b>{me.name}</b><span class="muted">{ts(me.role)}</span></span>
         <span class="chev up"><Icon name="chevron-up" size={16} /></span>
       </summary>

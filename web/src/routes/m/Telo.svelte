@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Empty, Notice, PageHeader, Skeleton } from '../../lib/ui';
+  import WeightCard from '../../components/WeightCard.svelte';
   import { t, tn, ts } from '../../lib/i18n.svelte';
   import { get, post, del, upload } from '../../lib/api';
   import { num, dm } from '../../lib/format';
@@ -107,6 +108,8 @@
 
 <PageHeader title={t('Složení těla')} subtitle={t('Měření z bioimpedanční váhy (např. ioi 353) a jejich vývoj. Zapiš ručně, nebo načti obrázek protokolu.')} />
 
+<div class="weight"><WeightCard /></div>
+
 {#if error}
   <Notice tone="bad">{t('Měření nejdou načíst: {chyba}', { chyba: error })}</Notice>
 {:else if !data}
@@ -206,6 +209,9 @@
 {/if}
 
 <style>
+  .weight {
+    margin-bottom: var(--gap);
+  }
   h2 {
     font-size: var(--fs-base);
     margin: 0;
