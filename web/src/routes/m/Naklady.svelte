@@ -51,7 +51,12 @@
     void reload;
     const r = rok;
     get<Data>('/m/costs/data' + (r ? '?rok=' + r : ''))
-      .then((d) => ((data = d), (error = '')))
+      .then((d) => {
+        data = d;
+        error = '';
+        // rychlý zápis z Přehledu (#256): /app/m/costs?novy=1 rovnou otevře formulář
+        if (d.can_write && new URLSearchParams(route.search).has('novy') && !formOpen) openNew();
+      })
       .catch((e) => (error = e.message));
   });
 

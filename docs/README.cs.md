@@ -63,7 +63,7 @@ Garmin Connect slouží jen jako zdroj dat a cesta k hodinkám.
 **Na dlouho**
 - Jedna malá binárka v Rustu a obyčejné soubory Parquet. Žádná SQL databáze na údržbu.
 - Moduly se zapínají a vypínají za běhu, jádro žádný modul nezná.
-- Světlý i tmavý vzhled, funguje i na telefonu.
+- Světlý i tmavý vzhled. Na telefonu se chová jako aplikace: spodní lišta, instalace na plochu (PWA), Přehled a Kalendář i bez signálu.
 
 ## Snímky obrazovky
 

@@ -41,7 +41,7 @@ Starší názvy `--radius`, `--radius-sm` a `--gap` zůstávají jako aliasy.
 ## Komponenty (`web/src/lib/ui/`)
 
 ```svelte
-import { PageHeader, Card, Stat, Button, Badge, Field, Notice, Empty, Segmented, Skeleton, Toast } from '../lib/ui';
+import { PageHeader, Card, Stat, Button, Badge, Field, Notice, Empty, Segmented, Skeleton, Toast, Sheet } from '../lib/ui';
 ```
 
 | Komponenta | Kdy | Hlavní vlastnosti |
@@ -54,6 +54,7 @@ import { PageHeader, Card, Stat, Button, Badge, Field, Notice, Empty, Segmented,
 | `Field` | pole formuláře | `label`, `hint`, `error`, `required`, `wide`; uvnitř `<input class="input">`, `select`, `textarea` |
 | `Notice` | upozornění v obsahu | `tone` info / ok / warn / bad / accent, `title`, snippet `actions` |
 | `Toast` | krátké potvrzení akce dole na obrazovce, s možností ji vrátit | `message`, `note`, `tone`, `action` + `onaction` (např. **Zpět**), `ondismiss`, `timeout` (výchozí 8 s, najetí myší ho zastaví) |
+| `Sheet` | spodní list: výběr, nabídka, krátký formulář; na telefonu zespodu, na desktopu dialog uprostřed | `bind:open` nebo `open` + `onclose`, `title`; zavře ho Escape, klepnutí mimo nebo stažení dolů |
 | `Empty` | prázdný seznam, chybějící data | `title`, `icon`, text, snippet `action` |
 | `Segmented` | přepínač jedné volby (filtr, rok, režim) | `options` (`value`, `label`, ikona `icon` z Lucide nebo vlastní cesta `path`), `bind:value` nebo `onchange`, `label` |
 | `Skeleton` | načítání | `lines` nebo `width` × `height`; místo celé stránky `<Skeleton height="400px" />` |
@@ -77,6 +78,22 @@ nejmenší šířku karty určí `--min` (`style="--min: 200px"`).
 - Obsah do šířky `--content-max` (1280 px), na telefonu (do 720 px) menší nadpis a karty pod sebou.
 - Mezi kartami `--sp-4`, uvnitř karty `--sp-5`, pod hlavičkou stránky `--sp-6`.
 - Delší text do šířky `--prose-max` (72 znaků).
+
+### Telefon (#256)
+
+Rozvržení se navrhuje nejdřív pro telefon (390 px), desktop je jeho rozšíření.
+
+- Do 860 px je hlavní navigace ve **spodní liště** (`components/BottomNav.svelte`): Přehled, Kalendář, Aktivity,
+  Analýza a Víc. Analýza a Víc otevřou `Sheet`. Postranní menu je jen na širší obrazovce, nahoře zůstane logo.
+- Akce na dosah palce: dialogy na telefonu vyjíždějí zespodu (`Sheet`, dialog plánu), hlavní akce stránky dole nebo
+  na konci obsahu.
+- Dotykové cíle aspoň 44 px: na dotykovém displeji (`pointer: coarse`) mají `--control-h` 44 px a `--control-h-sm`
+  40 px, položky seznamů v listu 48 px.
+- Bezpečné okraje: aplikace jde pod výřez a domovskou lištu iPhonu (`viewport-fit=cover`), pevné prvky u okraje
+  přičítají `env(safe-area-inset-*)`. Obsah má dole místo pro lištu (88 px + okraj).
+- Přehled na telefonu začíná tím, co mám dnes: karta Dnes v plánu, rychlý zápis (aktivita, výdaj, vážení), check-in.
+- Bez spojení ukáže aplikace pruh „Bez spojení: data z …“ a skryje zápisy, které by se neuložily.
+- Kontrola: snímky 390 px (telefon) a 768 px (tablet), světlý i tmavý vzhled.
 
 ## Nová stránka
 

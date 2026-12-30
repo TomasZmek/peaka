@@ -3,14 +3,13 @@
   // Menu (#194): přepínač sportovce, hlavní menu, rozbalovací Analýza, Nastavení a nabídka účtu; ikony (#199).
   import type { Me, NavItem } from '../lib/api';
   import { get, logout, post } from '../lib/api';
-  import { link, route } from '../lib/router.svelte';
+  import { link } from '../lib/router.svelte';
   import { isActive } from '../lib/nav.svelte';
   import { theme, setMode } from '../lib/theme.svelte';
   import Icon from './Icon.svelte';
   import { t, ts } from '../lib/i18n.svelte';
 
   let { me, nav }: { me: Me; nav: NavItem[] } = $props();
-  let open = $state(false);
 
   const main = $derived(nav.filter((i) => i.group === 'hlavni'));
   const analysis = $derived(nav.filter((i) => i.group === 'analyza'));
@@ -51,7 +50,6 @@
 
   let userMenu = $state<HTMLDetailsElement>();
   function go(e: MouseEvent) {
-    open = false;
     if (userMenu) userMenu.open = false;
     link(e);
   }
@@ -61,11 +59,6 @@
     { id: 'light', label: t('Světlý') },
     { id: 'dark', label: t('Tmavý') },
   ] as const);
-  // na menší obrazovce se menu po přechodu zavře
-  $effect(() => {
-    void route.path;
-    open = false;
-  });
 </script>
 
 <header class="bar">
@@ -81,14 +74,9 @@
     >
     <span class="num">Peaka</span>
   </a>
-  <button class="menu-btn" aria-expanded={open} aria-controls="hlavni-menu" aria-label={t('Menu')} onclick={() => (open = !open)}>
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"
-      ><path d="M4 7h16M4 12h16M4 17h16"></path></svg
-    >
-  </button>
 </header>
 
-<nav id="hlavni-menu" class={{ open }} aria-label={t('Hlavní menu')}>
+<nav id="hlavni-menu" aria-label={t('Hlavní menu')}>
   {#if sw && currentLabel}
     <label class={["athlete", { multi: sw.athletes.length > 1 }]}>
       <span class="avatar sm" aria-hidden="true">{currentLabel.slice(0, 1).toUpperCase()}</span>
@@ -170,18 +158,6 @@
     font-weight: var(--fw-bold);
     letter-spacing: -0.02em;
     min-height: 44px;
-  }
-  .menu-btn {
-    display: none;
-    width: 44px;
-    height: 44px;
-    border: 1px solid var(--line);
-    border-radius: var(--r-md);
-    background: var(--surface);
-    color: var(--text);
-    cursor: pointer;
-    align-items: center;
-    justify-content: center;
   }
   nav {
     display: flex;
@@ -392,16 +368,13 @@
     font-size: var(--fs-xs);
   }
 
+  /* na telefonu je menu ve spodní liště (BottomNav, #256), nahoře jen logo */
   @media (max-width: 860px) {
-    .menu-btn {
-      display: inline-flex;
-    }
     nav {
       display: none;
-      padding-top: 16px;
     }
-    nav.open {
-      display: flex;
+    .brand {
+      font-size: var(--fs-lg);
     }
   }
 </style>

@@ -1,6 +1,7 @@
 // Volání JSON API jádra. Relace je v cookie; zápisy nesou hlavičku X-CSRF-Token.
 // Chybové hlášky serveru se překládají přes ts() (#220).
 import { ts } from './i18n.svelte';
+import { clearOfflineData, noteResponse } from './offline.svelte';
 
 export type Me = { name: string; role: string; csrf: string; can: { sync: boolean; users: boolean; tokens: boolean; activities: boolean; wellness: boolean; profile: boolean }; athlete: number; lang: string | null; avatar: string | null; version: string };
 /** Položka menu (#194): `stranka` = odkaz na stránce `parent` (Import souboru u Aktivit…), ne v menu. */
@@ -29,6 +30,7 @@ async function request<T>(method: string, url: string, body?: unknown): Promise<
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   const r = await fetch(url, { method, headers, credentials: 'same-origin', body: body === undefined ? undefined : JSON.stringify(body) });
   if (r.status === 401) toLogin();
+  if (method === 'GET') noteResponse(r);
   if (!r.ok) {
     const text = await r.text();
     let msg = text || r.statusText;
@@ -76,6 +78,8 @@ export async function loadMe(): Promise<Me> {
 }
 
 export async function logout() {
+  // data pro čtení offline nesmí zůstat v zařízení po odhlášení (#256)
+  await clearOfflineData();
   await post('/odhlasit');
   location.href = '/login?next=' + encodeURIComponent('/app/');
 }

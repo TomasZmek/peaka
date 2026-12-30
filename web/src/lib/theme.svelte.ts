@@ -9,6 +9,11 @@ export const theme = $state({ mode: (localStorage.getItem(KEY) as Mode | null) ?
 function apply() {
   const dark = theme.mode === 'dark' || (theme.mode === 'system' && media.matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  // barva stavového řádku telefonu a okna nainstalované aplikace podle zvoleného vzhledu (#256)
+  for (const m of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
+    m.content = dark ? '#111827' : '#ffffff';
+    m.removeAttribute('media');
+  }
 }
 
 export function setMode(mode: Mode) {

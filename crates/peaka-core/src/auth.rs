@@ -954,6 +954,13 @@ fn forbidden(lang: &str, msg: &str) -> Response {
 
 const PUBLIC: &[&str] = &["/login", "/login/kod", "/prvni-spusteni", "/health"];
 
+/// Soubory instalovatelné aplikace (#256) bez dat: prohlížeč manifest, ikony a service worker
+/// stahuje bez cookie relace, proto jsou bez přihlášení.
+fn public_asset(path: &str) -> bool {
+    matches!(path, "/app/manifest.webmanifest" | "/app/sw.js" | "/app/favicon.svg")
+        || path.strip_prefix("/app/icons/").is_some_and(|f| !f.contains('/') && f.ends_with(".png"))
+}
+
 /// Stav přihlašovacích rout: úložiště účtů.
 pub struct Ctx {
     auth: Arc<Auth>,
@@ -982,7 +989,7 @@ pub fn protect(auth: Arc<Auth>, app: Router) -> Router {
 
 async fn guard(State(auth): State<Arc<Ctx>>, req: Request, next: Next) -> Response {
     let path = req.uri().path().to_string();
-    if PUBLIC.contains(&path.as_str()) {
+    if PUBLIC.contains(&path.as_str()) || public_asset(&path) {
         return next.run(req).await;
     }
     if !auth.has_users() {
@@ -1264,6 +1271,17 @@ async fn setup_submit(State(auth): State<Arc<Ctx>>, headers: HeaderMap, Form(f):
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn verejne_soubory_aplikace() {
+        use super::public_asset;
+        for ok in ["/app/manifest.webmanifest", "/app/sw.js", "/app/icons/icon-192.png", "/app/favicon.svg"] {
+            assert!(public_asset(ok), "{ok}");
+        }
+        for no in ["/app/", "/app/index.html", "/app/assets/index.js", "/app/icons/../x.png", "/app/icons/a/b.png", "/api/v1/me"] {
+            assert!(!public_asset(no), "{no}");
+        }
+    }
+
     use super::*;
     use crate::store::tests::TempDir;
     use tower::ServiceExt;

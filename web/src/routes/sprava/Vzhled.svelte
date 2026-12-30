@@ -3,7 +3,7 @@
   // Popis pravidel: docs/DESIGN.md. Stránka nemá data, jen ukazuje tokeny z app.css a komponenty z lib/ui.
   import { t } from '../../lib/i18n.svelte';
   import { theme, setMode } from '../../lib/theme.svelte';
-  import { PageHeader, Card, Stat, Button, Badge, Field, Notice, Empty, Segmented, Skeleton, Toast } from '../../lib/ui';
+  import { PageHeader, Card, Stat, Button, Badge, Field, Notice, Empty, Segmented, Skeleton, Toast, Sheet } from '../../lib/ui';
   import SettingsTabs from '../../components/SettingsTabs.svelte';
   import TrendChart from '../../components/TrendChart.svelte';
 
@@ -12,6 +12,7 @@
   let seg = $state('beh');
   let busy = $state(false);
   let toast = $state(false);
+  let sheet = $state(false);
 
   // hodnoty tokenů se přečtou z CSS (po přepnutí režimu znovu)
   let tick = $state(0);
@@ -195,9 +196,12 @@
       <Notice tone="ok">{t('Uloženo.')}</Notice>
       <Notice tone="warn" title={t('Pozor')}>{t('Něco potřebuje kontrolu, ale aplikace funguje dál.')}</Notice>
       <Notice tone="bad">{t('Chyba: co se nepovedlo a co s tím.')}</Notice>
-      <div><Button onclick={() => (toast = true)}>{t('Ukázat potvrzení')}</Button></div>
+      <div class="ui-row"><Button onclick={() => (toast = true)}>{t('Ukázat potvrzení')}</Button><Button onclick={() => (sheet = true)}>{t('Ukázat spodní list')}</Button></div>
     </div>
   </Card>
+  <Sheet bind:open={sheet} title={t('Spodní list')}>
+    <p class="muted">{t('Na telefonu vyjede zespodu na dosah palce, na širší obrazovce je uprostřed. Zavřeš ho stažením dolů, Escape nebo klepnutím mimo.')}</p>
+  </Sheet>
   {#if toast}
     <Toast message={t('Přesunuto na čtvrtek')} tone="ok" action={t('Zpět')} onaction={() => (toast = false)} ondismiss={() => (toast = false)} />
   {/if}
