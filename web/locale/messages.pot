@@ -3254,6 +3254,14 @@ msgid "číst denní zdraví (spánek, HRV, klidový tep)"
 msgstr ""
 
 #: crates/peaka-core/src/admin_api.rs
+msgid "číst profil sportovce"
+msgstr ""
+
+#: crates/peaka-core/src/admin_api.rs
+msgid "měnit profil sportovce"
+msgstr ""
+
+#: crates/peaka-core/src/admin_api.rs
 msgid "číst plán, kalendář, závody a zóny"
 msgstr ""
 
