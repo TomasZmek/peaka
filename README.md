@@ -65,15 +65,18 @@ Garmin Connect is only the data source and the way to your watch.
 **Built to last**
 - One small Rust binary and plain Parquet files. No SQL database to maintain.
 - Modules can be switched on and off at runtime. The core does not know any module.
-- Light and dark theme, works on a phone.
+- Light and dark theme. On a phone it works like an app: bottom bar, install to the home screen (PWA), Dashboard and Calendar readable offline, and a small API for home screen widgets (today's workout, week, recovery, next race).
 
 ## Screenshots
 
 | | |
 |---|---|
 | <img src="docs/screenshots/en/activities.png" alt="Activity list"> <br> **Activities**: list with filters and totals | <img src="docs/screenshots/en/activity.png" alt="Activity detail"> <br> **Activity detail**: route map, charts, laps and zones |
-| <img src="docs/screenshots/en/calendar.png" alt="Calendar"> <br> **Calendar**: coach's plan vs. what you did | <img src="docs/screenshots/en/progress.png" alt="Fitness"> <br> **Fitness**: predictions, VO2max, pace at the same HR |
+| <img src="docs/screenshots/en/calendar.png" alt="Calendar"> <br> **Calendar**: coach's plan vs. what you did, drag to move, watch status | <img src="docs/screenshots/en/progress.png" alt="Fitness"> <br> **Fitness**: predictions, VO2max, pace at the same HR |
 | <img src="docs/screenshots/en/readiness.png" alt="Recovery"> <br> **Recovery**: training load, HRV, resting HR | <img src="docs/screenshots/en/race-prep.png" alt="Race preparation"> <br> **Race preparation**: target pace and volume |
+| <img src="docs/screenshots/en/race.png" alt="Race detail"> <br> **Race detail**: time prediction from several sources, pacing, readiness | <img src="docs/screenshots/en/ai-analysis.png" alt="AI analysis"> <br> **AI analysis**: weekly review by your own language model |
+| <img src="docs/screenshots/en/costs.png" alt="Costs"> <br> **Costs**: payments from the sheet and your own expenses, cost per km | <img src="docs/screenshots/en/body.png" alt="Body composition"> <br> **Body composition**: weight from Garmin, manual entries, scale protocols |
+| <img src="docs/screenshots/en/sheet.png" alt="Coach's sheet"> <br> **Coach's sheet**: last import, direct reading from Google | <img src="docs/screenshots/en/dashboard.png" alt="Dashboard"> <br> **Dashboard**: today's plan, weekly km, load |
 | <img src="docs/screenshots/en/dashboard-dark.png" alt="Dark theme"> <br> **Dark theme** | <img src="docs/screenshots/en/modules.png" alt="Modules"> <br> **Settings**: modules with their own settings |
 
 <p align="center"><img src="docs/screenshots/en/mobile.png" alt="Peaka on a phone" width="280"></p>

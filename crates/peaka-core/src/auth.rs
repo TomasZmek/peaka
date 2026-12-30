@@ -108,6 +108,8 @@ pub fn required_permission(method: &Method, path: &str) -> Option<String> {
     let p = |s: &str| Some(s.to_string());
     match path {
         "/" | "/activities" | "/api/volume" | "/api/v1/prehled" => p("activities:read"),
+        // widget na ploše telefonu (#257): úzké oprávnění pro token, který neumí nic jiného
+        crate::widget::PATH => p("widget:read"),
         _ if path.starts_with("/api/v1/aktivity") => p(if read { "activities:read" } else { "activities:write" }),
         _ if path.starts_with("/api/v1/kalendar") || path.starts_with("/api/v1/plan") || path.starts_with("/api/v1/zavody")
             || path.starts_with("/api/v1/zony") => p(if read { "plan:read" } else { "plan:write" }),
@@ -515,8 +517,11 @@ impl Auth {
             });
         }
         let athlete = self.effective_athlete(&owner);
+        let lang = owner.lang.clone();
         let mut u = CurrentUser::new(owner.name, owner.role, String::new(), athlete);
         u.token = Some((tok.name, tok.scope));
+        // jazyk účtu i pro token: widget ukazuje texty v jazyce vlastníka (#257)
+        u.lang = lang;
         Some(u)
     }
 
@@ -954,6 +959,13 @@ fn forbidden(lang: &str, msg: &str) -> Response {
 
 const PUBLIC: &[&str] = &["/login", "/login/kod", "/prvni-spusteni", "/health"];
 
+/// Soubory instalovatelné aplikace (#256) bez dat: prohlížeč manifest, ikony a service worker
+/// stahuje bez cookie relace, proto jsou bez přihlášení.
+fn public_asset(path: &str) -> bool {
+    matches!(path, "/app/manifest.webmanifest" | "/app/sw.js" | "/app/favicon.svg")
+        || path.strip_prefix("/app/icons/").is_some_and(|f| !f.contains('/') && f.ends_with(".png"))
+}
+
 /// Stav přihlašovacích rout: úložiště účtů.
 pub struct Ctx {
     auth: Arc<Auth>,
@@ -982,8 +994,11 @@ pub fn protect(auth: Arc<Auth>, app: Router) -> Router {
 
 async fn guard(State(auth): State<Arc<Ctx>>, req: Request, next: Next) -> Response {
     let path = req.uri().path().to_string();
-    if PUBLIC.contains(&path.as_str()) {
+    if PUBLIC.contains(&path.as_str()) || public_asset(&path) {
         return next.run(req).await;
+    }
+    if let Some(r) = crate::widget::preflight(req.method(), &path, req.headers()) {
+        return r;
     }
     if !auth.has_users() {
         return if wants_html(&req) {
@@ -997,7 +1012,8 @@ async fn guard(State(auth): State<Arc<Ctx>>, req: Request, next: Next) -> Respon
         .get(header::AUTHORIZATION)
         .and_then(|v| v.to_str().ok())
         .and_then(|v| v.strip_prefix("Bearer "))
-        .map(|v| v.trim().to_string());
+        .map(|v| v.trim().to_string())
+        .or_else(|| crate::widget::query_token(&path, req.uri().query()));
     let user = match &bearer {
         Some(b) => auth.token_user(b),
         None => cookie(req.headers(), COOKIE).and_then(|t| auth.session(&t)),
@@ -1264,6 +1280,17 @@ async fn setup_submit(State(auth): State<Arc<Ctx>>, headers: HeaderMap, Form(f):
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn verejne_soubory_aplikace() {
+        use super::public_asset;
+        for ok in ["/app/manifest.webmanifest", "/app/sw.js", "/app/icons/icon-192.png", "/app/favicon.svg"] {
+            assert!(public_asset(ok), "{ok}");
+        }
+        for no in ["/app/", "/app/index.html", "/app/assets/index.js", "/app/icons/../x.png", "/app/icons/a/b.png", "/api/v1/me"] {
+            assert!(!public_asset(no), "{no}");
+        }
+    }
+
     use super::*;
     use crate::store::tests::TempDir;
     use tower::ServiceExt;
@@ -1290,6 +1317,8 @@ mod tests {
         let g = |p: &str| required_permission(&Method::GET, p);
         let po = |p: &str| required_permission(&Method::POST, p);
         assert_eq!(g("/").as_deref(), Some("activities:read"));
+        assert_eq!(g("/api/v1/widget").as_deref(), Some("widget:read"));
+        assert!(!scope_match("widget:read", "activities:read") && scope_match("widget:read", "widget:read"));
         assert_eq!(g("/moduly").as_deref(), Some("modules:read"));
         assert_eq!(po("/moduly").as_deref(), Some("modules:manage"));
         assert_eq!(po("/moduly/x/zapnout").as_deref(), Some("modules:manage"));

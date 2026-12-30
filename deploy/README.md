@@ -33,7 +33,7 @@ Staré obrazy `runlab-core` a `runlab-garmin` na ghcr.io zůstanou, jen se už n
 
 | Proměnná | Příklad | Význam |
 |---|---|---|
-| `PEAKA_VERSION` | `v0.23.1` | verze obrazů; aktualizace = změnit a znovu nasadit |
+| `PEAKA_VERSION` | `v0.24.0` | verze obrazů; aktualizace = změnit a znovu nasadit |
 | `GARMIN_API_KEY` | (tajné) | klíč mostu, aspoň 32 znaků, **stejný jako v n8n** |
 | `GARMIN_TOKENS_DIR` | `/volume1/docker/garmin-connect/tokens` | složka s Garmin tokenem |
 | `GARMINTOKENS` | `/data/tokens` | cesta k tokenu v kontejneru, měň jen podle starého kontejneru |
@@ -126,7 +126,7 @@ a n8n zůstávají beze změny, nový most se jen přidá.
 
    ```yaml
      garmin-connect-2:
-       image: ghcr.io/tomaszmek/peaka-garmin:${PEAKA_VERSION:-v0.23.1}
+       image: ghcr.io/tomaszmek/peaka-garmin:${PEAKA_VERSION:-v0.24.0}
        container_name: garmin-connect-2
        restart: unless-stopped
        environment:
@@ -171,5 +171,11 @@ Ztracený telefon (a žádný záložní kód): `peaka admin disable-2fa <jméno
 
 - Do v0.2.0 Peaka nemá přihlášení. I s ním patří port 8080 jen do domácí sítě nebo VPN; HTTPS dělá
   reverzní proxy na NASu (pak se cookie posílá jen přes HTTPS).
+- Instalace Peaky na plochu telefonu (PWA) a čtení bez signálu potřebují HTTPS: reverzní proxy na NASu
+  (např. Synology → Login Portal → Reverse Proxy s certifikátem) nebo Tailscale (`tailscale serve`). Návod pro iOS
+  a Android je v aplikaci v Nastavení → Účet.
+- Widget na ploše telefonu (`GET /api/v1/widget`, token jen s oprávněním `widget:read`): Scriptable a Zkratky
+  stahují z telefonu, stačí tedy VPN nebo proxy s HTTPS. U widgetů v aplikaci Claude dokumentace neříká, odkud
+  stahují, a může být potřeba veřejná adresa s HTTPS. Popis je v docs/TECHNICAL.md, *Widget na ploše*.
 - Most nemá publikovaný port, je dostupný jen v sítích `peaka` a `garmin-bridge`.
 - Tajné hodnoty jen v `.env` / proměnných stacku.

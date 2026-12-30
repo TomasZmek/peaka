@@ -4,6 +4,7 @@
   import Spoluprace from '../../components/Spoluprace.svelte';
   import AthleteProfile from '../../components/AthleteProfile.svelte';
   import AvatarUpload from '../../components/AvatarUpload.svelte';
+  import InstallApp from '../../components/InstallApp.svelte';
   import { LANGS, applyUserLang, t, tn, ts } from '../../lib/i18n.svelte';
 
   let { me }: { me: Me } = $props();
@@ -108,6 +109,8 @@
     </label>
     {#if langMsg}<p class="msg-err small" role="alert">{langMsg}</p>{/if}
   </section>
+
+  <InstallApp canTokens={me.can.tokens} />
 
   <section class="card">
     <h2>{t('Změna hesla')}</h2>

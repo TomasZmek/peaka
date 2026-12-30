@@ -12,6 +12,14 @@ msgid "Načítám…"
 msgstr ""
 
 #: src/App.svelte
+msgid "Bez spojení: data z {cas}"
+msgstr ""
+
+#: src/App.svelte
+msgid "Bez spojení: změny se neuloží"
+msgstr ""
+
+#: src/App.svelte
 msgid "Aplikaci se nepodařilo načíst: {chyba}"
 msgstr ""
 
@@ -145,6 +153,7 @@ msgstr ""
 #: src/routes/Prehled.svelte
 #: src/routes/ZavodDetail.svelte
 #: src/routes/m/Regenerace.svelte
+#: crates/peaka-core/src/widget.rs
 #: modules/readiness/src/lib.rs
 msgid "Spánek"
 msgstr ""
@@ -199,6 +208,7 @@ msgstr ""
 #: src/routes/Prehled.svelte
 #: src/routes/ZavodDetail.svelte
 #: src/routes/m/Regenerace.svelte
+#: crates/peaka-core/src/widget.rs
 #: modules/readiness/src/lib.rs
 msgid "Klidový tep"
 msgstr ""
@@ -294,6 +304,64 @@ msgstr ""
 
 #: src/components/AvatarUpload.svelte
 msgid "JPEG, PNG nebo WebP do 5 MB. Ořízne se na čtverec a odstraní se z ní údaje o poloze a fotoaparátu. Vidí ji jen přihlášení."
+msgstr ""
+
+#: src/components/BottomNav.svelte
+msgid "Systém"
+msgstr ""
+
+#: src/components/BottomNav.svelte
+#: src/components/Sidebar.svelte
+#: src/routes/sprava/Vzhled.svelte
+msgid "Světlý"
+msgstr ""
+
+#: src/components/BottomNav.svelte
+#: src/components/Sidebar.svelte
+#: src/routes/sprava/Vzhled.svelte
+msgid "Tmavý"
+msgstr ""
+
+#: src/components/BottomNav.svelte
+#: src/components/Sidebar.svelte
+msgid "Hlavní menu"
+msgstr ""
+
+#: src/components/BottomNav.svelte
+#: src/components/Sidebar.svelte
+msgid "Analýza"
+msgstr ""
+
+#: src/components/BottomNav.svelte
+msgid "Víc"
+msgstr ""
+
+#: src/components/BottomNav.svelte
+#: src/components/Sidebar.svelte
+msgid "Účet a spolupráce"
+msgstr ""
+
+#: src/components/BottomNav.svelte
+#: src/components/Sidebar.svelte
+msgid "Zobrazený sportovec"
+msgstr ""
+
+#: src/components/BottomNav.svelte
+#: src/components/SettingsTabs.svelte
+#: src/components/Sidebar.svelte
+msgid "Nastavení"
+msgstr ""
+
+#: src/components/BottomNav.svelte
+#: src/components/Sidebar.svelte
+#: src/routes/sprava/Vzhled.svelte
+#: crates/peaka-core/src/api.rs
+msgid "Vzhled"
+msgstr ""
+
+#: src/components/BottomNav.svelte
+#: src/components/Sidebar.svelte
+msgid "Odhlásit"
 msgstr ""
 
 #: src/components/CheckIn.svelte
@@ -559,6 +627,58 @@ msgid_plural "Průměr za {n} noci"
 msgstr[0] ""
 msgstr[1] ""
 
+#: src/components/InstallApp.svelte
+msgid "Aplikace na ploše"
+msgstr ""
+
+#: src/components/InstallApp.svelte
+msgid "Peaka běží jako nainstalovaná aplikace."
+msgstr ""
+
+#: src/components/InstallApp.svelte
+msgid "Peaku si můžeš přidat na plochu telefonu nebo tabletu. Otevře se jako aplikace přes celou obrazovku, se spodní lištou, a Přehled i Kalendář ukáže i bez signálu."
+msgstr ""
+
+#: src/components/InstallApp.svelte
+msgid "Instalace potřebuje adresu s HTTPS (reverse proxy nebo Tailscale). Přes http:// v domácí síti ji prohlížeč nenabídne."
+msgstr ""
+
+#: src/components/InstallApp.svelte
+msgid "Nainstalovat"
+msgstr ""
+
+#: src/components/InstallApp.svelte
+msgid "Otevři Peaku v Safari."
+msgstr ""
+
+#: src/components/InstallApp.svelte
+msgid "Klepni na Sdílet (čtverec se šipkou)."
+msgstr ""
+
+#: src/components/InstallApp.svelte
+msgid "Vyber Přidat na plochu a potvrď."
+msgstr ""
+
+#: src/components/InstallApp.svelte
+msgid "Otevři Peaku v Chromu."
+msgstr ""
+
+#: src/components/InstallApp.svelte
+msgid "Klepni na Nainstalovat výše, nebo v nabídce ⋮ vyber Přidat na plochu / Nainstalovat aplikaci."
+msgstr ""
+
+#: src/components/InstallApp.svelte
+msgid "Widget na ploše"
+msgstr ""
+
+#: src/components/InstallApp.svelte
+msgid "Dnešní trénink, týden a regeneraci můžeš mít ve widgetu (Scriptable, Zkratky, widget v aplikaci Claude). Stačí mu token jen s oprávněním widget:read, který nic jiného neumí."
+msgstr ""
+
+#: src/components/InstallApp.svelte
+msgid "Vytvořit token"
+msgstr ""
+
 #: src/components/PlanDialog.svelte
 msgid "Smazat tuto položku plánu?"
 msgstr ""
@@ -695,32 +815,9 @@ msgstr ""
 msgid "Mapa trasy"
 msgstr ""
 
-#: src/components/SettingsTabs.svelte
-#: src/components/Sidebar.svelte
-msgid "Nastavení"
-msgstr ""
-
 #: src/components/Sidebar.svelte
 #: src/routes/sprava/Vzhled.svelte
 msgid "Podle systému"
-msgstr ""
-
-#: src/components/Sidebar.svelte
-#: src/routes/sprava/Vzhled.svelte
-msgid "Světlý"
-msgstr ""
-
-#: src/components/Sidebar.svelte
-#: src/routes/sprava/Vzhled.svelte
-msgid "Tmavý"
-msgstr ""
-
-#: src/components/Sidebar.svelte
-msgid "Menu"
-msgstr ""
-
-#: src/components/Sidebar.svelte
-msgid "Hlavní menu"
 msgstr ""
 
 #: src/components/Sidebar.svelte
@@ -728,29 +825,7 @@ msgid "Sportovec"
 msgstr ""
 
 #: src/components/Sidebar.svelte
-msgid "Zobrazený sportovec"
-msgstr ""
-
-#: src/components/Sidebar.svelte
-msgid "Analýza"
-msgstr ""
-
-#: src/components/Sidebar.svelte
 msgid "Nabídka účtu"
-msgstr ""
-
-#: src/components/Sidebar.svelte
-msgid "Účet a spolupráce"
-msgstr ""
-
-#: src/components/Sidebar.svelte
-#: src/routes/sprava/Vzhled.svelte
-#: crates/peaka-core/src/api.rs
-msgid "Vzhled"
-msgstr ""
-
-#: src/components/Sidebar.svelte
-msgid "Odhlásit"
 msgstr ""
 
 #: src/components/Sidebar.svelte
@@ -1120,6 +1195,7 @@ msgstr ""
 msgid "{m} min"
 msgstr ""
 
+#: src/lib/ui/Sheet.svelte
 #: src/lib/ui/Toast.svelte
 msgid "Zavřít"
 msgstr ""
@@ -1447,6 +1523,7 @@ msgstr ""
 
 #: src/routes/Kalendar.svelte
 #: src/routes/Prehled.svelte
+#: crates/peaka-core/src/widget.rs
 msgid "Dnes"
 msgstr ""
 
@@ -1485,6 +1562,7 @@ msgid "Přesunuto z {den}"
 msgstr ""
 
 #: src/routes/Kalendar.svelte
+#: crates/peaka-core/src/widget.rs
 msgid "odesílá se"
 msgstr ""
 
@@ -1513,6 +1591,7 @@ msgstr ""
 
 #: src/routes/Kalendar.svelte
 #: src/routes/Prehled.svelte
+#: crates/peaka-core/src/widget.rs
 msgid "v hodinkách"
 msgstr ""
 
@@ -1660,6 +1739,19 @@ msgid "Synchronizace selhala: {chyba}"
 msgstr ""
 
 #: src/routes/Prehled.svelte
+#: src/routes/m/ImportSouboru.svelte
+msgid "Aktivita"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "Výdaj"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "Vážení"
+msgstr ""
+
+#: src/routes/Prehled.svelte
 #: src/routes/m/Tabulka.svelte
 msgid "dnes"
 msgstr ""
@@ -1700,6 +1792,7 @@ msgid "Odesílání běží nasucho: Peaka jen ukazuje, co by poslala. Zapisovat
 msgstr ""
 
 #: src/routes/Prehled.svelte
+#: crates/peaka-core/src/widget.rs
 msgid "nepovedlo se odeslat"
 msgstr ""
 
@@ -1720,6 +1813,10 @@ msgid "Načítám přehled"
 msgstr ""
 
 #: src/routes/Prehled.svelte
+msgid "Rychlý zápis"
+msgstr ""
+
+#: src/routes/Prehled.svelte
 #: src/routes/m/Regenerace.svelte
 msgid "Dnes v plánu"
 msgstr ""
@@ -1737,6 +1834,7 @@ msgid "Volný den, nebo plán ještě není v kalendáři."
 msgstr ""
 
 #: src/routes/Prehled.svelte
+#: crates/peaka-core/src/widget.rs
 msgid "HRV (7 dní)"
 msgstr ""
 
@@ -1784,11 +1882,6 @@ msgstr ""
 
 #: src/routes/Prehled.svelte
 msgid "Plán a skutečnost"
-msgstr ""
-
-#: src/routes/Prehled.svelte
-#: src/routes/m/ImportSouboru.svelte
-msgid "Aktivita"
 msgstr ""
 
 #: src/routes/Prehled.svelte
@@ -4362,6 +4455,18 @@ msgid "Ukázat potvrzení"
 msgstr ""
 
 #: src/routes/sprava/Vzhled.svelte
+msgid "Ukázat spodní list"
+msgstr ""
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Spodní list"
+msgstr ""
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Na telefonu vyjede zespodu na dosah palce, na širší obrazovce je uprostřed. Zavřeš ho stažením dolů, Escape nebo klepnutím mimo."
+msgstr ""
+
+#: src/routes/sprava/Vzhled.svelte
 msgid "Přesunuto na čtvrtek"
 msgstr ""
 
@@ -4440,6 +4545,10 @@ msgstr ""
 
 #: crates/peaka-core/src/admin_api.rs
 msgid "číst aktivity a přehled"
+msgstr ""
+
+#: crates/peaka-core/src/admin_api.rs
+msgid "jen souhrn pro widget na ploše telefonu (dnešní trénink, týden, regenerace, závod)"
 msgstr ""
 
 #: crates/peaka-core/src/admin_api.rs
@@ -5190,6 +5299,22 @@ msgstr ""
 
 #: crates/peaka-core/src/wellness.rs
 msgid "aktivita neexistuje"
+msgstr ""
+
+#: crates/peaka-core/src/widget.rs
+msgid "připraveno nasucho"
+msgstr ""
+
+#: crates/peaka-core/src/widget.rs
+msgid "Zítra"
+msgstr ""
+
+#: crates/peaka-core/src/widget.rs
+msgid "splněno {done} z {planned}"
+msgstr ""
+
+#: crates/peaka-core/src/widget.rs
+msgid "dní do závodu: {n}"
 msgstr ""
 
 #: crates/peaka-core/src/workout.rs

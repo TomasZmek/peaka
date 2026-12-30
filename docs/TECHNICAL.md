@@ -116,6 +116,7 @@ Moduly se do binárky kompilují jako cargo features aplikace (`mod-garmin-bridg
 | `GET/POST /prvni-spusteni` | vytvoření prvního správce (jen dokud žádný uživatel neexistuje) |
 | `GET /health` | `ok` (veřejné, pro healthcheck) |
 | `GET /api/v1/me` | JSON: přihlášený uživatel, role, CSRF token pro zápisy, co smí (synchronizace, uživatelé, tokeny), adresa profilové fotky a verze aplikace (#279) |
+| `GET /api/v1/widget` | malý JSON pro widget na ploše telefonu (#257, oprávnění `widget:read`): dnešní a zítřejší trénink (kroky ve zkratce, stav v hodinkách, napárovaná aktivita), týden, regenerace (HRV, klidový tep, spánek), karty modulů, nejbližší závod a poslední aktivita; texty v jazyce účtu, čísla naformátovaná. Viz *Widget na ploše* |
 | `GET /api/v1/prehled` | JSON přehledu (oprávnění `activities:read`): týden plán proti skutečnosti s napárovanými aktivitami, čas v pohybu proti minulému týdnu, km po týdnech za rok (i týdny bez běhu), HRV / klidový tep / spánek (poslední hodnota, průměr 7 a 28 dní), nejbližší závod, poslední aktivity a karty modulů |
 | `GET /api/v1/aktivity` | JSON seznamu aktivit (oprávnění `activities:read`), od nejnovější po 30: filtr `typ` (`beh`, `kolo`, `plavani`, `chuze`, `posilovani`, `jine`), `q` (název), `od` / `do` (datum), `strana`; součty za celý filtr |
 | `POST /api/v1/aktivity`, `DELETE /api/v1/aktivity/{id}` | ruční zápis aktivity (`source = manual`) a smazání ručně zapsané (`activities:write`, JSON) |
@@ -184,6 +185,22 @@ Systém vzhledu (tokeny v `web/src/app.css`, komponenty ve `web/src/lib/ui/`, st
 [DESIGN.md](DESIGN.md) (#236). Písma Inter a Space Grotesk
 jsou součástí buildu, aplikace nic nestahuje z cizích serverů.
 
+#### Instalace na plochu a offline (#256)
+
+- `web/public/manifest.webmanifest`, ikony v `web/public/icons/` (generuje `node scripts/icons.cjs` z loga),
+  `apple-touch-icon` a `theme-color` podle vzhledu v `index.html` / `lib/theme.svelte.ts`.
+- Manifest, ikony, `favicon.svg` a `sw.js` jsou jediné soubory pod `/app/` bez přihlášení (`auth::public_asset`):
+  prohlížeč je stahuje bez cookie a nic osobního neobsahují.
+- Service worker `web/public/sw.js` (rozsah `/app/`): vždy se nejdřív ptá sítě. Ukládá obal aplikace (`index.html`,
+  `assets/`) a poslední odpovědi `GET /api/v1/me`, `/nav`, `/prehled` a `/kalendar`; bez spojení vrátí uloženou kopii
+  s hlavičkou `x-peaka-saved` (čas uložení) a web ukáže pruh „Bez spojení: data z …“ (`lib/offline.svelte.ts`).
+  Nic jiného se neukládá (ostatní API, zápisy, přihlášení).
+- Odhlášení smaže uložená data (`clearOfflineData`) a při přihlášení jiného uživatele nebo přepnutí sportovce
+  se smažou také. Novou verzi service workeru přinese změna `VERSION` v `sw.js` (staré mezipaměti smaže).
+- Instalaci na Androidu nabídne tlačítko v Účtu (`beforeinstallprompt`), na iOS jen ručně přes Sdílet → Přidat na
+  plochu. Obojí potřebuje HTTPS (reverzní proxy nebo Tailscale); přes `http://` v domácí síti prohlížeč instalaci
+  ani service worker nenabídne (výjimkou je `localhost`).
+
 ## Přístup
 
 Celá aplikace je za přihlášením (BLUEPRINT.md kap. 6), veřejné jsou jen `/login`, `/prvni-spusteni` a `/health`.
@@ -230,10 +247,28 @@ Celá aplikace je za přihlášením (BLUEPRINT.md kap. 6), veřejné jsou jen `
 - **Obnova přístupu:** v terminálu kontejneru `peaka admin reset-password <jméno>` (vypíše nové heslo,
   zruší relace), `peaka admin disable-2fa <jméno>` (ztracený telefon), přehled účtů `peaka admin users`.
 
+### Widget na ploše (#257)
+
+`GET /api/v1/widget` dá jedním požadavkem vše, co widget ukazuje. Texty jsou přeložené a čísla naformátovaná,
+widget nic nepočítá (tvar: `crates/peaka-core/src/widget.rs`, ukázka pro Scriptable: `dev/widget-scriptable.js`).
+
+- **Přístup:** v Nastavení → Tokeny token jen s oprávněním `widget:read` (*jen souhrn pro widget*). Nic jiného
+  neumí a jde kdykoli zrušit. Posílá se v `Authorization: Bearer …`; klient, který hlavičku neumí, může použít
+  `?token=…`. To jde jen u tohoto endpointu, protože adresa s tokenem může skončit v historii nebo v logu proxy.
+- **Mezipaměť:** `Cache-Control: private, max-age=600` a `ETag` (`If-None-Match` → 304). iOS stejně obnovuje
+  widgety jednou za 15–60 minut.
+- **CORS:** jen pro původy v `PEAKA_WIDGET_ORIGINS`, výchozí žádný. Nativní widgety (Scriptable, Zkratky,
+  Android) CORS nepotřebují.
+- **Dostupnost:** widget musí Peaku z telefonu vidět. Scriptable a Zkratky stahují data přímo z telefonu, takže stačí
+  VPN (Tailscale) nebo reverzní proxy s HTTPS. Widgety v aplikaci Claude obnovuje iOS a dokumentace neříká, jestli data
+  stahuje telefon, nebo servery Anthropicu. Počítej proto s tím, že pro ně může být potřeba veřejná adresa s HTTPS
+  (reverzní proxy) a token `widget:read`.
+
 ## Konfigurace (proměnné prostředí)
 
 | Proměnná | Výchozí | Význam |
 |---|---|---|
+| `PEAKA_WIDGET_ORIGINS` | – | původy (čárkami), kterým `GET /api/v1/widget` povolí CORS, např. `https://widget.example`; výchozí žádný (#257) |
 | `PEAKA_DATA` | `./data` (v kontejneru `/data`) | složka s Parquet soubory |
 | `GARMIN_URL` | `http://garmin-connect:8000` | adresa Garmin mostu (lze změnit i na stránce Moduly) |
 | `MAP_PROVIDER` | `osm` | mapové podklady modulu activity-map: `osm`, nebo `seznam` (Mapy.com, potřebuje `MAPY_API_KEY`) |

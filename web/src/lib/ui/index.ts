@@ -10,3 +10,4 @@ export { default as Empty } from './Empty.svelte';
 export { default as Segmented } from './Segmented.svelte';
 export { default as Skeleton } from './Skeleton.svelte';
 export { default as Toast } from './Toast.svelte';
+export { default as Sheet } from './Sheet.svelte';

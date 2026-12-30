@@ -8,6 +8,9 @@
   import CheckIn from '../components/CheckIn.svelte';
   import { label } from '../lib/activity';
   import { PageHeader, Card, Stat, Button, Notice, Empty } from '../lib/ui';
+  import { navState } from '../lib/nav.svelte';
+  import { offline } from '../lib/offline.svelte';
+  import Icon from '../components/Icon.svelte';
 
   let { me }: { me: Me } = $props();
   // hodnota karty modulu: desetinné číslo s tečkou naformátovat podle jazyka (1.04 → 1,04 v češtině)
@@ -59,6 +62,16 @@
     if (real.every((p) => p.activity || p.status === 'done')) return 'done';
     return d.date < data.today ? 'missed' : 'planned';
   }
+
+  // rychlý zápis jedním klepnutím (#256), jen to, co je zapnuté a na co má uživatel právo
+  const hasPage = (href: string) => navState.items.some((i) => i.href === href);
+  const quick = $derived(
+    [
+      me.can.activities && { href: '/app/aktivity/nova', icon: 'activity', label: t('Aktivita') },
+      hasPage('/app/m/costs') && { href: '/app/m/costs?novy=1', icon: 'wallet', label: t('Výdaj') },
+      hasPage('/app/m/body') && { href: '/app/m/body', icon: 'scale', label: t('Vážení') },
+    ].filter((q): q is { href: string; icon: string; label: string } => !!q),
+  );
 
   function dayResult(d: Day): string {
     const st = dayState(d);
@@ -116,7 +129,15 @@
   </div>
 {:else}
   <div class="stack">
-    {#if me.can.wellness}<CheckIn compact />{/if}
+    <!-- check-in bez spojení neuloží, data offline jsou jen pro čtení (#256) -->
+    {#if me.can.wellness && !offline.saved}<div class="checkin"><CheckIn compact /></div>{/if}
+    {#if quick.length}
+      <nav class="quick" aria-label={t('Rychlý zápis')}>
+        {#each quick as q (q.href)}
+          <a href={q.href} onclick={link}><span class="qi"><Icon name="plus" size={14} /></span><Icon name={q.icon} size={18} />{q.label}</a>
+        {/each}
+      </nav>
+    {/if}
     <section class="hero" aria-label={t('Dnes')}>
       <div class="hero-main">
         <span class="label hero-label">{t('Dnes v plánu')}</span>
@@ -557,6 +578,51 @@
   @keyframes pulse {
     50% {
       opacity: 0.5;
+    }
+  }
+  /* rychlý zápis: jen na telefonu, na desktopu jsou akce na svých stránkách (#256) */
+  .quick {
+    display: none;
+  }
+  @media (max-width: 860px) {
+    /* telefon: nahoře „co mám dnes“, pod tím rychlý zápis a ranní check-in */
+    .hero {
+      order: -2;
+    }
+    .quick {
+      order: -1;
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      gap: var(--sp-2);
+    }
+    .quick a {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--sp-1);
+      min-height: 64px;
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      background: var(--surface);
+      color: var(--text);
+      font-size: var(--fs-sm);
+      font-weight: var(--fw-medium);
+      text-decoration: none;
+    }
+    .quick a :global(.icon) {
+      color: var(--accent);
+    }
+    .quick .qi {
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      color: var(--muted);
+    }
+    .quick .qi :global(.icon) {
+      color: var(--muted);
     }
   }
 </style>
