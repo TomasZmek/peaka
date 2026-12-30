@@ -104,6 +104,14 @@ def race_predictions():
             "time10K": round(3120 * k), "timeHalfMarathon": round(6900 * k), "timeMarathon": round(14600 * k)}
 
 
+@app.get("/profile")
+def profile():
+    # vymyšlený profil (tvar jako userprofile-service/userprofile/user-settings), váha v gramech
+    return {"id": 1, "userData": {"gender": "MALE", "birthDate": "1985-04-12", "height": 180.0, "weight": 74500.0,
+            "vo2MaxRunning": 52.0, "lactateThresholdHeartRate": 165, "lactateThresholdSpeed": 0.3846,
+            "measurementSystem": "metric"}}
+
+
 @app.get("/hr-zones")
 def hr_zones():
     # vymyšlené nastavení zón v Garmin Connect (tvar jako biometric-service/heartRateZones)

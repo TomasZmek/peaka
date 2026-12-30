@@ -2,6 +2,7 @@
   import { Notice, PageHeader, Skeleton } from '../../lib/ui';
   import { get, post } from '../../lib/api';
   import Spoluprace from '../../components/Spoluprace.svelte';
+  import AthleteProfile from '../../components/AthleteProfile.svelte';
   import { LANGS, applyUserLang, t, tn, ts } from '../../lib/i18n.svelte';
 
   type Account = {
@@ -83,6 +84,8 @@
   <div aria-busy="true"><Skeleton height="300px" /></div>
 {:else}
   <p class="muted lead">{t('Přihlášen jako')} <b>{a.name}</b> · {ts(a.role_label)}</p>
+
+  <AthleteProfile />
 
   <section class="card">
     <h2>{t('Jazyk')}</h2>

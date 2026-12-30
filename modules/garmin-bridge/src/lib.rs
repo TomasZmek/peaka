@@ -138,6 +138,19 @@ fn has_vo2max(rt: &Runtime) -> bool {
     rt.store.read(&ACTIVITIES).ok().flatten().is_some_and(|df| col_f64(&df, "vo2max").iter().any(Option::is_some))
 }
 
+/// Profil sportovce z nastavení účtu Garmin (#244): pohlaví, narození, výška, váha, VO2max, práh.
+/// Jádro uloží jen změny; ruční hodnoty v Peace mají přednost.
+async fn sync_athlete(rt: Arc<Runtime>, sc: Garmin) -> Result<JobOutcome> {
+    let today = Local::now().date_naive().to_string();
+    let vals = client::athlete_profile(&sc.get("/profile").await?);
+    if vals.is_empty() {
+        return Ok(JobOutcome { records: 0, message: peaka_core::tr!("Garmin profil nevrátil").into() });
+    }
+    let n = peaka_core::athlete::save_source(&rt, SOURCE, &today, &vals)?;
+    // hodnoty jsou osobní: do výsledku jobu jen počty
+    Ok(JobOutcome { records: n as i64, message: peaka_core::trf!("profil sportovce: {n} změn z {m} údajů", m = vals.len()) })
+}
+
 /// Predikce závodních časů z Garminu do profilu (`pred_5k` … `pred_marathon`, sekundy).
 /// Nový řádek jen při změně, takže v profilu vzniká historie predikcí.
 async fn sync_predictions(rt: Arc<Runtime>, sc: Garmin) -> Result<JobOutcome> {
@@ -573,7 +586,7 @@ impl Module for GarminBridge {
     fn jobs(&self) -> Vec<JobSpec> {
         let (http, http2, http3, http4, http5, http6, http7, pause) =
             (self.http.clone(), self.http.clone(), self.http.clone(), self.http.clone(), self.http.clone(), self.http.clone(), self.http.clone(), self.pause);
-        let http8 = self.http.clone();
+        let (http8, http9) = (self.http.clone(), self.http.clone());
         let fails = self.fails.clone();
         vec![
             JobSpec::new("aktivity", peaka_core::tr!("Aktivity z Garminu"), INTERVAL, move |rt| {
@@ -591,6 +604,10 @@ impl Module for GarminBridge {
             JobSpec::new("predikce", peaka_core::tr!("Predikce závodních časů z Garminu"), INTERVAL * 12, move |rt| {
                 let sc = client(&http4, &rt.config(SOURCE));
                 sync_predictions(rt, sc)
+            }),
+            JobSpec::new("profil", peaka_core::tr!("Profil sportovce z Garminu"), INTERVAL * 12, move |rt| {
+                let sc = client(&http9, &rt.config(SOURCE));
+                sync_athlete(rt, sc)
             }),
             JobSpec::new("zony", peaka_core::tr!("Tepové zóny z nastavení Garminu"), INTERVAL * 12, move |rt| {
                 let sc = client(&http6, &rt.config(SOURCE));
@@ -1048,6 +1065,19 @@ mod tests {
         assert_eq!(sync_push(rt.clone(), sc(), "vypnuto".into(), None).await.unwrap().records, 0);
         assert!(sync_push(rt.clone(), sc(), "cokoli".into(), None).await.is_err());
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn profil_z_garminu() {
+        let v = json!({"userData": {"gender": "FEMALE", "birthDate": "1990-02-03", "height": 168.0, "weight": 61500.0,
+            "vo2MaxRunning": 48.0, "lactateThresholdHeartRate": 170, "lactateThresholdSpeed": 0.3333, "measurementSystem": "metric"}});
+        let p = client::athlete_profile(&v);
+        let get = |k: &str| p.iter().find(|(f, _)| *f == k).map(|(_, v)| v.clone());
+        assert_eq!(get("gender"), Some(json!("female")));
+        assert_eq!(get("weight_kg"), Some(json!(61.5)));
+        assert_eq!(get("lt_pace_s"), Some(json!(300.0)), "3,333 m/s = 5:00/km");
+        assert_eq!(get("birth_date"), Some(json!("1990-02-03")));
+        assert!(client::athlete_profile(&json!({"userData": {"gender": null, "weight": 0}})).is_empty());
     }
 
     #[test]
