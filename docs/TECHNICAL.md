@@ -200,6 +200,9 @@ Celá aplikace je za přihlášením (BLUEPRINT.md kap. 6), veřejné jsou jen `
   sportovec trenéra (stránka Účet). Platí až po schválení druhou stranou a kterákoli strana ji může ukončit.
   Trenér pak přepíná mezi svými sportovci v menu a u každého smí jen to, co dovoluje role trenér. Vazby jsou
   v `data/auth/links.json`, každá změna v auditu.
+- **Profilová fotka (#246):** `PUT /api/v1/ucet/foto` (JPEG, PNG, WebP, max. 5 MB). Server ji ořízne na čtverec 256 px
+  a znovu zakóduje jako JPEG, takže zmizí metadata (EXIF, poloha). Soubor je v `data/auth/avatars/`, servíruje ho jen
+  přihlášeným `GET /api/v1/ucet/foto/{jméno}?v=…` (verze v adrese, dlouhá soukromá cache).
 - **Relace:** na serveru (`data/auth/`, přežije restart), cookie `HttpOnly`, `SameSite=Strict`,
   `Secure` za HTTPS proxy (`X-Forwarded-Proto: https`). Formuláře nesou CSRF token (doplní ho jádro samo).
 - **Hesla:** Argon2id, aspoň 10 znaků. Po 5 špatných pokusech je účet na 15 minut zamčený,

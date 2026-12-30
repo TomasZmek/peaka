@@ -3,6 +3,7 @@
   import { get, post, type Me } from '../../lib/api';
   import Spoluprace from '../../components/Spoluprace.svelte';
   import AthleteProfile from '../../components/AthleteProfile.svelte';
+  import AvatarUpload from '../../components/AvatarUpload.svelte';
   import { LANGS, applyUserLang, t, tn, ts } from '../../lib/i18n.svelte';
 
   let { me }: { me: Me } = $props();
@@ -86,6 +87,11 @@
   <div aria-busy="true"><Skeleton height="300px" /></div>
 {:else}
   <p class="muted lead">{t('Přihlášen jako')} <b>{a.name}</b> · {ts(a.role_label)}</p>
+
+  <section class="card">
+    <h2>{t('Profilová fotka')}</h2>
+    <AvatarUpload {me} />
+  </section>
 
   <AthleteProfile canEdit={me.can.profile} />
 

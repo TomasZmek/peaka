@@ -202,6 +202,27 @@ msgstr[0] "{n} rok"
 msgstr[1] "{n} roky"
 msgstr[2] "{n} let"
 
+#: src/components/AvatarUpload.svelte
+#: crates/peaka-core/src/auth/avatar.rs
+msgid "Fotka je větší než 5 MB."
+msgstr ""
+
+#: src/components/AvatarUpload.svelte
+msgid "Změnit fotku"
+msgstr ""
+
+#: src/components/AvatarUpload.svelte
+msgid "Nahrát fotku"
+msgstr ""
+
+#: src/components/AvatarUpload.svelte
+msgid "Odebrat"
+msgstr ""
+
+#: src/components/AvatarUpload.svelte
+msgid "JPEG, PNG nebo WebP do 5 MB. Ořízne se na čtverec a odstraní se z ní údaje o poloze a fotoaparátu. Vidí ji jen přihlášení."
+msgstr ""
+
 #: src/components/CheckIn.svelte
 #: src/routes/Aktivita.svelte
 msgid "Energie"
@@ -3181,6 +3202,10 @@ msgid "Přihlášen jako"
 msgstr ""
 
 #: src/routes/sprava/Ucet.svelte
+msgid "Profilová fotka"
+msgstr ""
+
+#: src/routes/sprava/Ucet.svelte
 msgid "Jazyk"
 msgstr ""
 
@@ -3881,6 +3906,18 @@ msgstr ""
 
 #: crates/peaka-core/src/auth/api.rs
 msgid "Nové heslo pro {name}."
+msgstr ""
+
+#: crates/peaka-core/src/auth/avatar.rs
+msgid "Fotka musí být JPEG, PNG nebo WebP."
+msgstr ""
+
+#: crates/peaka-core/src/auth/avatar.rs
+msgid "Fotku nejde přečíst."
+msgstr ""
+
+#: crates/peaka-core/src/auth/avatar.rs
+msgid "Fotka je příliš malá."
 msgstr ""
 
 #: crates/peaka-core/src/auth/links.rs

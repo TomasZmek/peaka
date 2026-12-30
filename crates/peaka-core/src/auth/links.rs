@@ -34,6 +34,8 @@ pub struct LinkView {
     pub incoming: bool,
     pub requested_by: String,
     pub created: i64,
+    /// Fotka druhé strany (#246): u sportovce s jedním účtem jeho, u trenéra trenérova.
+    pub avatar: Option<String>,
 }
 
 const MAX_RESULTS: usize = 10;
@@ -185,8 +187,12 @@ impl Auth {
                 continue;
             }
             let incoming = !l.active && if l.by_coach { a } else { c };
+            let other = if c { self.athlete_label(l.athlete) } else { l.coach.clone() };
+            // popis sportovce může být víc jmen; fotka jen u jednoho skutečného účtu
+            let avatar = self.users.load().unwrap_or_default().iter().any(|u| u.name == other).then(|| self.avatar_url(&other)).flatten();
             out.push(LinkView {
-                other: if c { self.athlete_label(l.athlete) } else { l.coach.clone() },
+                avatar,
+                other,
                 id: l.id,
                 athlete: l.athlete,
                 active: l.active,

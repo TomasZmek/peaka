@@ -1,8 +1,9 @@
 <script lang="ts">
+  import Avatar from './Avatar.svelte';
   import { t } from '../lib/i18n.svelte';
   import { del, get, post } from '../lib/api';
 
-  type Link = { id: string; other: string; athlete: number; active: boolean; incoming: boolean; requested_by: string; created: number };
+  type Link = { id: string; other: string; athlete: number; active: boolean; incoming: boolean; requested_by: string; created: number; avatar: string | null };
   type Data = { side: 'coach' | 'athlete' | 'none'; links: Link[]; athletes: { id: number; label: string }[]; current: number };
 
   let data = $state<Data | null>(null);
@@ -78,7 +79,7 @@
       <ul class="list">
         {#each incoming as l (l.id)}
           <li>
-            <b>{l.other}</b>
+            <span class="who"><Avatar name={l.other} src={l.avatar} size={26} /><b>{l.other}</b></span>
             <span class="acts">
               <button class="btn sm btn-primary" disabled={busy} onclick={() => accept(l)}>{t('Přijmout')}</button>
               <button class="btn btn-sm" disabled={busy} onclick={() => remove(l, t('Odmítnout žádost'))}>{t('Odmítnout')}</button>
@@ -93,7 +94,7 @@
       <ul class="list">
         {#each active as l (l.id)}
           <li>
-            <b>{l.other}</b>{#if data.side === 'coach' && l.athlete === data.current}<span class="muted small"> {t('(právě zobrazený)')}</span>{/if}
+            <span class="who"><Avatar name={l.other} src={l.avatar} size={26} /><b>{l.other}</b></span>{#if data.side === 'coach' && l.athlete === data.current}<span class="muted small"> {t('(právě zobrazený)')}</span>{/if}
             <span class="acts"><button class="btn btn-sm btn-danger" disabled={busy} onclick={() => remove(l, t('Ukončit spolupráci'))}>{t('Ukončit')}</button></span>
           </li>
         {/each}
@@ -107,7 +108,7 @@
       <ul class="list">
         {#each outgoing as l (l.id)}
           <li>
-            <span><b>{l.other}</b> <span class="muted small">{t('čeká na schválení')}</span></span>
+            <span class="who"><Avatar name={l.other} src={l.avatar} size={26} /><b>{l.other}</b> <span class="muted small">{t('čeká na schválení')}</span></span>
             <span class="acts"><button class="btn btn-sm" disabled={busy} onclick={() => remove(l, t('Zrušit žádost'))}>{t('Zrušit')}</button></span>
           </li>
         {/each}
@@ -132,6 +133,11 @@
 {/if}
 
 <style>
+  .who {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+  }
   section {
     margin-bottom: var(--gap);
   }
