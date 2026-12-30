@@ -264,6 +264,14 @@ def bb(start: str, end: str | None = None):
                  {"bodyBatteryValueDescriptorIndex": 1, "bodyBatteryValueDescriptorKey": "bodyBatteryLevel"}]}]
 
 
+@app.get("/running-tolerance")
+def running_tolerance(start: str, end: str):
+    d0 = date.fromisoformat(start)
+    days = (date.fromisoformat(end) - d0).days + 1
+    return [{"calendarDate": (d0 + timedelta(days=i)).isoformat(), "acuteImpactLoad": random.randint(300, 900),
+             "acuteDistance": random.randint(20000, 60000), "acuteTolerance": 800} for i in range(days)]
+
+
 @app.get("/activities/{aid}/splits")
 def splits(aid: int):
     rnd = random.Random(aid)

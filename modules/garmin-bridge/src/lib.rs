@@ -471,18 +471,21 @@ fn latest_profile(rt: &Runtime) -> Result<std::collections::HashMap<String, f64>
 /// Zdraví: první běh 30 dní zpět, další jen poslední 3 dny (Garmin data dopočítává se zpožděním).
 /// Klíč profilu se souhrnem training statusu z Garminu (#247).
 pub const TRAINING_STATUS_KEY: &str = "garmin.training_status";
+/// Klíč profilu s poslední běžeckou tolerancí z Garminu (#252).
+pub const RUNNING_TOLERANCE_KEY: &str = "garmin.running_tolerance";
 
-fn save_training_status(rt: &Runtime, day: &str, ts: &serde_json::Value) -> Result<()> {
+/// Uloží JSON hodnotu do profilu pod `key`, jen když se od poslední liší.
+fn save_profile_json(rt: &Runtime, key: &str, day: &str, ts: &serde_json::Value) -> Result<()> {
     use polars::prelude::*;
     let latest = rt.store.read(&PROFILE)?.and_then(|df| {
         let (k, s, vf, v) = (col_str(&df, "key"), col_str(&df, "source"), col_str(&df, "valid_from"), col_str(&df, "value_json"));
-        (0..df.height()).filter(|i| k[*i] == TRAINING_STATUS_KEY && s[*i] == SOURCE).max_by(|a, b| vf[*a].cmp(&vf[*b])).map(|i| v[i].clone())
+        (0..df.height()).filter(|i| k[*i] == key && s[*i] == SOURCE).max_by(|a, b| vf[*a].cmp(&vf[*b])).map(|i| v[i].clone())
     });
     let new = ts.to_string();
     if latest.as_deref() == Some(new.as_str()) {
         return Ok(());
     }
-    let df = df!("athlete_id" => [DEFAULT_ATHLETE], "source" => [SOURCE], "key" => [TRAINING_STATUS_KEY], "valid_from" => [day], "value_json" => [new])?;
+    let df = df!("athlete_id" => [DEFAULT_ATHLETE], "source" => [SOURCE], "key" => [key], "valid_from" => [day], "value_json" => [new])?;
     rt.store.upsert(&PROFILE, df)?;
     Ok(())
 }
@@ -508,7 +511,12 @@ async fn sync_health(rt: Arc<Runtime>, sc: Garmin, pause: StdDuration) -> Result
     }
     // training status a cílová pásma zátěže do profilu (jen při změně)
     if let Some(ts) = sc.get(&format!("/wellness/training-status?day={today}")).await.ok().as_ref().and_then(client::training_status_summary) {
-        save_training_status(&rt, &today.to_string(), &ts)?;
+        save_profile_json(&rt, TRAINING_STATUS_KEY, &today.to_string(), &ts)?;
+    }
+    // běžecká tolerance (nárazová zátěž proti snesitelné) za poslední týden, uloží se poslední den s daty
+    let week = today - Duration::days(6);
+    if let Some(rt_) = sc.get(&format!("/running-tolerance?start={week}&end={today}")).await.ok().as_ref().and_then(client::running_tolerance) {
+        save_profile_json(&rt, RUNNING_TOLERANCE_KEY, &today.to_string(), &rt_)?;
     }
     rt.publish(Event::HealthUpdated { source: SOURCE.into(), count: ok });
     Ok(JobOutcome { records: ok as i64, message: peaka_core::trf!("dny zdraví: {ok}, chyb: {failed}") })

@@ -39,6 +39,7 @@ Odpověď je `{"data": …}`, chyba `{"error": "KÓD: popis"}` (`GARMIN_LOGIN_RE
 | `GET /activities/by-date?start&end` (max 366 dní) | Peaka | `get_activities_by_date` |
 | `GET /wellness/{hrv\|rhr\|sleep\|readiness\|training-status\|max-metrics\|summary\|endurance-score\|hill-score}?day` | Peaka | denní zdraví (`summary` = kroky, stres, intenzivní minuty; skóre vytrvalosti a kopců, #247) |
 | `GET /wellness/body-battery?start&end` (max 31 dní), `GET /race-predictions` | Peaka | |
+| `GET /running-tolerance?start&end` (max 31 dní, po dnech; #252) | Peaka | |
 | `GET /weigh-ins?start&end` (max 366 dní) | Peaka | vážení: váha Index, ruční zápis v Garmin Connect (#245) |
 | `GET /hr-zones` | Peaka | aktuální nastavení tepových zón v Garmin Connect (`get_heart_rate_zones`) |
 | `GET /profile` | Peaka | profil sportovce: pohlaví, datum narození, výška, váha, VO2max, laktátový práh (`get_user_profile`) |
@@ -81,7 +82,7 @@ ani routy, jeho data zůstanou. Podrobně BLUEPRINT.md kap. 4.
 | `progress` | vývoj výkonnosti (#24): stránka Výkonnost a karta na přehledu. Predikce časů z Garminu (5 km až maraton, s historií a změnou za 3 měsíce) vedle osobních rekordů a temp z dotazníku trenérky, VO2max z běhů, tempo běhů v aerobním pásmu tepu (Z2 z laktátového testu platného v den běhu, bez testu 70–80 % maxima) po měsících, měsíční objem, počet běhů od 15 km a nejdelší běh. Jen čte, oprávnění `progress:read`. |
 | `costs` | náklady na trénink (#26): stránka Náklady se součty za rok a po měsících podle kategorií (graf a tabulka, srovnání s loňskem, nezaplacené platby podle tabulky) a karta na přehledu. Čte `expenses` (platby z modulu `sheet`); vybavení, startovné, cestovné a další výdaje jde zapsat ručně (zdroj `costs`, smazat jde jen ty). Měna součtů a ručního zápisu je nastavení modulu `currency` (kód ISO 4217, výchozí `CZK`, #225); výdaje v jiné měně se nesčítají, jen spočítají, bez převodních kurzů. Oprávnění `costs:read`, `costs:write`. |
 | `readiness` | zátěž a regenerace (#25): stránka Regenerace a karta na přehledu. Poměr akutní (7 dní) a chronické (28 dní) zátěže z TRIMP (průměrný tep, klidový tep z denního zdraví, maximální z laktátového testu platného v den aktivity, jinak z profilu nebo naměřený), HRV, klidový tep a spánek za 7 dní proti 28dennímu základu, grafy za 42 dní (zátěž, poměr, HRV, klidový tep, body battery), plán na dnešek a zítřek a krátké doporučení. Jen čte, oprávnění `readiness:read`. |
-| `race-prep` | příprava na závody (#23): stránka Příprava (nejbližší závod je i na přehledu). U nadcházejících závodů odpočet, cílové tempo z cílového času, tempo z dotazníku trenérky, km po týdnech a nejdelší běh za posledních 8 týdnů (v % vzdálenosti závodu), zbývající tréninky z plánu; u proběhlých výsledek (běh ze dne závodu) proti cíli. Jen čte (`races`, aktivity, plán, profil), oprávnění `race-prep:read`. |
+| `race-prep` | příprava na závody (#23): stránka Příprava (nejbližší závod je i na přehledu). U nadcházejících závodů odpočet, cílové tempo z cílového času, tempo z dotazníku trenérky, km po týdnech a nejdelší běh za posledních 8 týdnů (v % vzdálenosti závodu), zbývající tréninky z plánu; u proběhlých výsledek (běh ze dne závodu) proti cíli. **Detail závodu** (`/app/zavody/{id}`, API `GET /m/race-prep/zavod/{id}`, #252), viz Rozbor závodu níž. Jen čte (`races`, aktivity, kola, plán, profil, zdraví), oprávnění `race-prep:read`. |
 | `plan-parser` | převod plánu na tréninky (#29): běžecké zápisy trenérky (`R2km, prot., ABC 5min, 2x rov., intervaly: 6x1km (@5:45) s p-2min, V2km`, fartlek, střídavý běh, kopce, volný běh…) převede bez AI na kroky s délkou a tempem do tabulky `workouts`; v Kalendáři je v detailu tréninku náhled kroků, co nejde převést jednoznačně, je „ke kontrole“ s důvodem. Pravidla jako dosavadní převod v n8n (dolní hodnota rozsahu, `6:45+`, `cca 7:00`, dopočet fartleku). Běží po každé změně plánu a jednou za hodinu, plán od týdne zpět. Na vlastních zápisech mimo git: `PLAN_TEXTS=soubor cargo test -p peaka-mod-plan-parser zapisy -- --ignored --nocapture` |
 | `fit-import` | import souboru (#31): stránka Import souboru, nahrání jednoho nebo víc souborů `.fit` (z hodinek: souhrn, časová řada, kola) nebo `.gpx` (trasa s časem: vzdálenost a převýšení se dopočítají, tep a kadence z rozšíření Garminu). Id aktivity je z otisku souboru, takže stejný soubor podruhé nic nezdvojí; stejná aktivita z Garminu se v přehledech ukáže jednou podle pořadí důvěry. Seznam nahraných aktivit s mazáním (jen těch ze souboru). Oprávnění `fit-import:read` / `fit-import:write`, soubor nejvýš 30 MB. |
 | `plan-ai` | převod plánu přes AI (#30): běhy, které `plan-parser` nepřevedl („ke kontrole“), převede OpenAI (Chat Completions s vynuceným JSON schématem, prompt a pravidla jako dosavadní převod v n8n). Výstup modelu projde kontrolou (meze délek a temp, každé tempo z textu musí být cílem kroku), jinak zůstane ke kontrole s důvodem. **Bez klíče nic nedělá:** klíč k OpenAI si uživatel zadá na stránce AI převod, Peaka ho ověří a uloží k jeho účtu do `data/auth/secrets.json` (práva 0600); z env ani `.env` se nebere a zpátky se ukazuje jen konec. Do modelu jde jen text plánu. Stejný text se znovu neposílá, nejvýš 20 volání za běh. Kalendář i odeslání do hodinek berou převedený trénink místo „ke kontrole“. Model v nastavení modulu (`OPENAI_MODEL`, výchozí `gpt-4o`). Oprávnění `plan-ai:read` / `plan-ai:write`. |
@@ -304,3 +305,50 @@ dlaždice OpenStreetMap).
 ## Stav
 
 Plán a další kroky jsou v [ROADMAP.md](ROADMAP.md), cílová architektura v [BLUEPRINT.md](BLUEPRINT.md).
+
+## Rozbor závodu (#252)
+
+Počítá modul `race-prep` (`modules/race-prep/src/analysis.rs`) k jednomu dni: u nadcházejícího závodu
+k dnešku, u proběhlého ke dni před závodem (aby šla porovnat předpověď s výsledkem). API vrací čísla
+a kódy, texty skládá web.
+
+**Předpovědi:**
+
+| Zdroj | Výpočet |
+|---|---|
+| Garmin | `pred_5k` … `pred_marathon` z profilu platné k danému dni. Jiná distance se přepočte Riegelem z nejbližší standardní. Trend je změna proti hodnotě před 4 týdny. |
+| Vlastní výkony | Nejlepší výkon za 12 týdnů přepočtený Riegelem `T2 = T1 · (D2/D1)^e`. Exponent `e` je 1,06; na maraton z běhu kratšího než 30 km 1,07, protože čistý Riegel maraton podceňuje. Kandidáti jsou celé běhy a souvislé úseky z kol; každý musí mít aspoň čtvrtinu distance závodu, nejméně 3 km. |
+| VO2max | Daniels a Gilbert: hledá se čas, při kterém `VO2(v) / %VO2max(t)` dá VO2max (VDOT). VO2max z Garminu bývá vyšší než VDOT ze závodů. |
+| Trenérka | Tempo z dotazníku (`pace_t5` … `pace_tmar`); u rozsahu `m:ss-m:ss` se bere průměr. |
+
+U maratonu se k Riegelovi i VDOT přičítá přirážka za objem pod 60 km týdně: 1,5 % za každých 10 km, nejvýš 10 %.
+Vychází z toho, že objem tréninku je nejsilnější prediktor maratonského času (Vickers a Vertosick 2016).
+
+**Rozsah a hodnocení cíle:**
+- Optimisticky = nejrychlejší předpověď, realisticky = medián, rozptyl = (nejpomalejší − nejrychlejší) / medián.
+- Rozptyl pod 3 % znamená, že se zdroje shodují; nad 7 % je odhad nejistý.
+- Hodnocení cíle:
+  - **na cestě:** cíl je nejvýš o 1 % rychlejší než realistický odhad;
+  - **ambiciózní:** cíl je rychlejší, ale ještě v rozsahu do optimistického odhadu;
+  - **zatím mimo dosah:** cíl je rychlejší i než optimistický odhad. Pak se navrhne upravený cíl rovný realistickému odhadu.
+
+**Mezičasy:** po kilometru rovnoměrně, nebo jako negative split (první polovina o 1 % pomaleji, druhá o 1 % rychleji, celkový čas stejný).
+
+**Připravenost** (8 týdnů do daného dne). Pásma pro distanci 5 km / 10 km / půlmaraton / maraton:
+
+| Bod | Pásmo |
+|---|---|
+| Týdenní objem | 20–40 / 30–50 / 35–65 / 50–90 km. Kolísání mezi týdny nad 35 % znamená pozor. |
+| Nejdelší běh | 8–15 / 12–18 / 18–24 / 30–36 km |
+| Dlouhé běhy (od 80 % dolní hranice nejdelšího běhu) | aspoň 2 / 3 / 4 / 5 |
+| Km v cílovém tempu ±3 % (z kol) | aspoň 8 / 12 / 20 / 30 km. Navíc počet tréninků s aspoň 2 km rychleji než cílové tempo + 3 %. |
+| Plnění plánu | podíl hotových položek z minulých (hotové, vynechané, nesplněné); v pořádku od 80 % |
+| ACWR | akutní / chronická zátěž z Garminu, jinak km za 7 dní proti průměru 4 týdnů; v pořádku 0,8–1,3 |
+| Taper (do 21 dní před závodem) | pokles km za posledních 7 dní proti průměru týdnů 3–8 před závodem: 0–25 % (15–21 dní), 20–40 % (8–14 dní), 40–60 % (poslední týden) |
+| HRV | průměr 7 dní proti 28 dnům předtím; v pořádku do −5 % |
+| Klidový tep | stejně; v pořádku do +2 tepů |
+| Spánek | průměr 7 nocí; v pořádku od 7 h |
+| Běžecká tolerance (Garmin) | nárazová zátěž / snesitelná zátěž; v pořádku do 100 %. Ukládá ji job zdraví do profilu (`garmin.running_tolerance`). |
+
+**Po závodě:** výsledek je běh ze dne závodu nejbližší vzdáleností. U každé předpovědi se ukáže odchylka v % a označí se nejpřesnější.
+

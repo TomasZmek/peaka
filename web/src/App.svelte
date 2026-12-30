@@ -11,6 +11,7 @@
   import Aktivita from './routes/Aktivita.svelte';
   import Kalendar from './routes/Kalendar.svelte';
   import Zavody from './routes/Zavody.svelte';
+  import ZavodDetail from './routes/ZavodDetail.svelte';
   import Zony from './routes/Zony.svelte';
   import Moduly from './routes/sprava/Moduly.svelte';
   import Joby from './routes/sprava/Joby.svelte';
@@ -53,6 +54,7 @@
     ['/aktivity/:id', Aktivita],
     ['/kalendar', Kalendar],
     ['/zavody', Zavody],
+    ['/zavody/:id', ZavodDetail],
     ['/zony', Zony],
     ['/moduly', Moduly],
     ['/joby', Joby],
