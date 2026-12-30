@@ -87,10 +87,11 @@
   let toast = $state<ToastData | null>(null);
   let polls = 0;
 
-  const movable = (p: CalPlan, date: string) => !!data?.can_write && p.state === 'planned' && date >= data.today;
+  // přesunout jde jakýkoli trénink kromě hotového, z jakéhokoli dne na jakýkoli den (#288)
+  const movable = (p: CalPlan) => !!data?.can_write && p.state !== 'done' && p.status !== 'done';
 
   function down(e: PointerEvent, p: CalPlan, from: string) {
-    if (!movable(p, from) || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    if (!movable(p) || (e.pointerType === 'mouse' && e.button !== 0)) return;
     const touch = e.pointerType !== 'mouse';
     pend = { p, from, x0: e.clientX, y0: e.clientY, touch };
     if (touch) {
@@ -130,7 +131,7 @@
     if (!drag || !data) return;
     const el = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-date]');
     const over = el?.dataset.date ?? null;
-    Object.assign(drag, { x, y, over, ok: !!over && over >= data.today && over !== drag.from });
+    Object.assign(drag, { x, y, over, ok: !!over && over !== drag.from });
     // u okraje okna se stránka posouvá
     const edge = 72;
     scrollV = y < edge ? -Math.ceil((edge - y) / 6) : y > innerHeight - edge ? Math.ceil((y - innerHeight + edge) / 6) : 0;
@@ -305,7 +306,7 @@
             {#if d.block}<div class="bl">{blockLabel(d.block.kind, d.block.label)}</div>{/if}
             {#each d.races as r (r)}<div class="race">🏁 {r}</div>{/each}
             {#each d.plans as p (p.id)}
-              <div class={['pc', p.state, { nowatch: p.in_watch === false, dragging: drag?.p.id === p.id, movable: movable(p, d.date) }]}>
+              <div class={['pc', p.state, { nowatch: p.in_watch === false, dragging: drag?.p.id === p.id, movable: movable(p) }]}>
                 <button
                   class="plan"
                   onpointerdown={(e) => down(e, p, d.date)}
@@ -415,7 +416,6 @@
     bind:open={dlgOpen}
     plan={dlgPlan}
     date={dlgDate}
-    today={data.today}
     statuses={data.plan_status.map(([k, l]) => [k, statusLabel(k, l)] as [string, string])}
     easy={data.easy_pace}
     onsaved={() => reload++}

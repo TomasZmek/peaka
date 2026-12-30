@@ -5090,15 +5090,7 @@ msgid "vyplň název závodu"
 msgstr ""
 
 #: crates/peaka-core/src/manual.rs
-msgid "do minulosti trénink přesunout nejde"
-msgstr ""
-
-#: crates/peaka-core/src/manual.rs
 msgid "hotový trénink přesunout nejde"
-msgstr ""
-
-#: crates/peaka-core/src/manual.rs
-msgid "minulý trénink přesunout nejde"
 msgstr ""
 
 #: crates/peaka-core/src/manual.rs

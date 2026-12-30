@@ -11,7 +11,6 @@
     date = '',
     statuses,
     easy = null,
-    today = '',
     onsaved,
     onmoved,
   }: {
@@ -20,7 +19,6 @@
     date?: string;
     statuses: [string, string][];
     easy?: EasyPace | null;
-    today?: string;
     onsaved: () => void;
     /** Přesun na jiný den (#251): rodič ukáže potvrzení se Zpět. */
     onmoved?: (p: CalPlan, r: PlanMoved) => void;
@@ -49,8 +47,8 @@
   });
 
   const editable = $derived(!plan || plan.manual);
-  // přesunout jde naplánovaný trénink od dneška dál, a jen na dnešek a dál (#251)
-  const movable = $derived(!!plan && plan.state === 'planned' && !!today && date >= today);
+  // přesunout jde jakýkoli trénink kromě hotového, na jakýkoli den (#251, #288)
+  const movable = $derived(!!plan && plan.state !== 'done' && plan.status !== 'done');
   const ps = $derived(plan?.workout?.push ?? null);
   const fmtDay = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'numeric' });
   const fmtAt = (s: string | null) => (s ? new Date(s).toLocaleString(locale(), { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) : '');
@@ -126,7 +124,7 @@
       {#if plan?.moved_from}<p class="muted small">{t('Přesunuto z {den}; když trenér trénink v tabulce změní, platí tabulka.', { den: fmtDay(plan.moved_from) })}</p>{/if}
       {#if movable}
         <div class="move">
-          <label>{t('Přesunout na')}<input type="date" min={today} bind:value={moveTo} /></label>
+          <label>{t('Přesunout na')}<input type="date" bind:value={moveTo} /></label>
           <button type="button" class="btn" onclick={move} disabled={busy || !moveTo || moveTo === date}>{t('Přesunout')}</button>
         </div>
       {/if}

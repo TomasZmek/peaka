@@ -222,20 +222,16 @@ pub fn plan_update_row(old: &DataFrame, f: &F) -> Result<DataFrame> {
 
 /// Přesun položky plánu na jiný den (#251). U položky z importu si pamatuje původní den
 /// (`moved_from`), aby ho další import nevrátil zpět; návrat na původní den přesun zruší.
-pub fn plan_move_row(old: &DataFrame, date: &str, today: NaiveDate) -> Result<DataFrame> {
+/// Přesunout jde z jakéhokoli dne na jakýkoli den, i v minulosti (#288); zamčený je jen hotový trénink.
+pub fn plan_move_row(old: &DataFrame, date: &str) -> Result<DataFrame> {
     let to = parse_date(date)?;
-    if to < today {
-        bail!(crate::tr!("do minulosti trénink přesunout nejde"));
-    }
     let first = |k: &str| col_str(old, k).first().cloned().unwrap_or_default();
     if first("status") == "done" || !first("activity_id").is_empty() {
         bail!(crate::tr!("hotový trénink přesunout nejde"));
     }
     let (from, prev) = (first("date"), first("moved_from"));
-    if from < today.to_string() {
-        bail!(crate::tr!("minulý trénink přesunout nejde"));
-    }
     let origin = if prev.is_empty() { from } else { prev };
+
     let moved = (origin != to.to_string()).then_some(origin);
     let mut row = old.clone();
     row.with_column(Series::new("date".into(), [to.to_string()]))?;
@@ -258,26 +254,25 @@ mod tests {
 
     #[test]
     fn presun_planu_pamatuje_puvodni_den() {
-        let today = NaiveDate::from_ymd_opt(2026, 3, 2).unwrap();
         let row = df!("id" => ["sheet:2026-03-04"], "athlete_id" => [1i64], "source" => ["sheet"], "date" => ["2026-03-04"],
             "text" => ["10 km"], "status" => ["planned"]).unwrap();
-        let a = plan_move_row(&row, "2026-03-06", today).unwrap();
+        let a = plan_move_row(&row, "2026-03-06").unwrap();
         assert_eq!(col_str(&a, "date"), vec!["2026-03-06"]);
         assert_eq!(col_str(&a, "moved_from"), vec!["2026-03-04"]);
         // druhý přesun drží původní den z tabulky, návrat na něj přesun zruší
-        let b = plan_move_row(&a, "2026-03-05", today).unwrap();
+        let b = plan_move_row(&a, "2026-03-05").unwrap();
         assert_eq!(col_str(&b, "moved_from"), vec!["2026-03-04"]);
-        let c = plan_move_row(&b, "2026-03-04", today).unwrap();
+        let c = plan_move_row(&b, "2026-03-04").unwrap();
         assert_eq!(col_str(&c, "moved_from"), vec![""]);
-        // do minulosti ani hotový trénink ne
-        assert!(plan_move_row(&row, "2026-03-01", today).is_err());
-        assert!(plan_move_row(&row, "nesmysl", today).is_err());
+        // jakýkoli den, i v minulosti (#288)
+        let d = plan_move_row(&row, "2026-02-20").unwrap();
+        assert_eq!(col_str(&d, "date"), vec!["2026-02-20"]);
+        assert!(plan_move_row(&row, "nesmysl").is_err());
+        // hotový trénink ne
         let done = df!("id" => ["x"], "date" => ["2026-03-04"], "status" => ["done"]).unwrap();
-        assert!(plan_move_row(&done, "2026-03-06", today).is_err());
+        assert!(plan_move_row(&done, "2026-03-06").is_err());
         let paired = df!("id" => ["x"], "date" => ["2026-03-04"], "status" => ["planned"], "activity_id" => ["a1"]).unwrap();
-        assert!(plan_move_row(&paired, "2026-03-06", today).is_err());
-        let past = df!("id" => ["x"], "date" => ["2026-03-01"], "status" => ["planned"]).unwrap();
-        assert!(plan_move_row(&past, "2026-03-06", today).is_err(), "minulý trénink zůstává v historii");
+        assert!(plan_move_row(&paired, "2026-03-06").is_err());
     }
 
     #[test]

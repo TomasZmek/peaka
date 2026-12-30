@@ -5063,16 +5063,8 @@ msgid "vyplň název závodu"
 msgstr "fill in the race name"
 
 #: crates/peaka-core/src/manual.rs
-msgid "do minulosti trénink přesunout nejde"
-msgstr "a workout can't be moved into the past"
-
-#: crates/peaka-core/src/manual.rs
 msgid "hotový trénink přesunout nejde"
 msgstr "a completed workout can't be moved"
-
-#: crates/peaka-core/src/manual.rs
-msgid "minulý trénink přesunout nejde"
-msgstr "a past workout can't be moved"
 
 #: crates/peaka-core/src/manual.rs
 msgid "{what}: neplatné číslo"
