@@ -70,8 +70,11 @@ Garmin Connect slouží jen jako zdroj dat a cesta k hodinkám.
 | | |
 |---|---|
 | <img src="screenshots/cs/activities.png" alt="Seznam aktivit"> <br> **Aktivity**: seznam s filtry a součty | <img src="screenshots/cs/activity.png" alt="Detail aktivity"> <br> **Detail aktivity**: mapa trasy, grafy, kola a zóny |
-| <img src="screenshots/cs/calendar.png" alt="Kalendář"> <br> **Kalendář**: plán od trenérky proti skutečnosti | <img src="screenshots/cs/progress.png" alt="Výkonnost"> <br> **Výkonnost**: predikce, VO2max, tempo při stejném tepu |
+| <img src="screenshots/cs/calendar.png" alt="Kalendář"> <br> **Kalendář**: plán od trenérky proti skutečnosti, přesun přetažením, stav hodinek | <img src="screenshots/cs/progress.png" alt="Výkonnost"> <br> **Výkonnost**: predikce, VO2max, tempo při stejném tepu |
 | <img src="screenshots/cs/readiness.png" alt="Regenerace"> <br> **Regenerace**: zátěž, HRV, klidový tep | <img src="screenshots/cs/race-prep.png" alt="Příprava na závod"> <br> **Příprava na závod**: cílové tempo a objem |
+| <img src="screenshots/cs/race.png" alt="Detail závodu"> <br> **Detail závodu**: předpověď času z více zdrojů, tempo, připravenost | <img src="screenshots/cs/ai-analysis.png" alt="AI rozbor"> <br> **AI rozbor**: týdenní rozbor vlastním jazykovým modelem |
+| <img src="screenshots/cs/costs.png" alt="Náklady"> <br> **Náklady**: platby z tabulky i vlastní výdaje, cena za kilometr | <img src="screenshots/cs/body.png" alt="Složení těla"> <br> **Složení těla**: váha z Garminu, ruční zápis, protokoly z vah |
+| <img src="screenshots/cs/sheet.png" alt="Tabulka trenérky"> <br> **Tabulka trenérky**: poslední import, přímé čtení z Googlu | <img src="screenshots/cs/dashboard.png" alt="Přehled"> <br> **Přehled**: dnešní plán, km za týden, zátěž |
 | <img src="screenshots/cs/dashboard-dark.png" alt="Tmavý vzhled"> <br> **Tmavý vzhled** | <img src="screenshots/cs/modules.png" alt="Moduly"> <br> **Nastavení**: moduly s vlastním nastavením |
 
 <p align="center"><img src="screenshots/cs/mobile.png" alt="Peaka na telefonu" width="280"></p>
