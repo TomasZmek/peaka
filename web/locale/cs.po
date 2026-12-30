@@ -12,6 +12,14 @@ msgid "Načítám…"
 msgstr ""
 
 #: src/App.svelte
+msgid "Bez spojení: data z {cas}"
+msgstr ""
+
+#: src/App.svelte
+msgid "Bez spojení: změny se neuloží"
+msgstr ""
+
+#: src/App.svelte
 msgid "Aplikaci se nepodařilo načíst: {chyba}"
 msgstr ""
 
@@ -297,6 +305,64 @@ msgstr ""
 msgid "JPEG, PNG nebo WebP do 5 MB. Ořízne se na čtverec a odstraní se z ní údaje o poloze a fotoaparátu. Vidí ji jen přihlášení."
 msgstr ""
 
+#: src/components/BottomNav.svelte
+msgid "Systém"
+msgstr ""
+
+#: src/components/BottomNav.svelte
+#: src/components/Sidebar.svelte
+#: src/routes/sprava/Vzhled.svelte
+msgid "Světlý"
+msgstr ""
+
+#: src/components/BottomNav.svelte
+#: src/components/Sidebar.svelte
+#: src/routes/sprava/Vzhled.svelte
+msgid "Tmavý"
+msgstr ""
+
+#: src/components/BottomNav.svelte
+#: src/components/Sidebar.svelte
+msgid "Hlavní menu"
+msgstr ""
+
+#: src/components/BottomNav.svelte
+#: src/components/Sidebar.svelte
+msgid "Analýza"
+msgstr ""
+
+#: src/components/BottomNav.svelte
+msgid "Víc"
+msgstr ""
+
+#: src/components/BottomNav.svelte
+#: src/components/Sidebar.svelte
+msgid "Účet a spolupráce"
+msgstr ""
+
+#: src/components/BottomNav.svelte
+#: src/components/Sidebar.svelte
+msgid "Zobrazený sportovec"
+msgstr ""
+
+#: src/components/BottomNav.svelte
+#: src/components/SettingsTabs.svelte
+#: src/components/Sidebar.svelte
+msgid "Nastavení"
+msgstr ""
+
+#: src/components/BottomNav.svelte
+#: src/components/Sidebar.svelte
+#: src/routes/sprava/Vzhled.svelte
+#: crates/peaka-core/src/api.rs
+msgid "Vzhled"
+msgstr ""
+
+#: src/components/BottomNav.svelte
+#: src/components/Sidebar.svelte
+msgid "Odhlásit"
+msgstr ""
+
 #: src/components/CheckIn.svelte
 #: src/routes/Aktivita.svelte
 msgid "Energie"
@@ -561,6 +627,46 @@ msgstr[0] "Průměr za {n} noc"
 msgstr[1] "Průměr za {n} noci"
 msgstr[2] "Průměr za {n} nocí"
 
+#: src/components/InstallApp.svelte
+msgid "Aplikace na ploše"
+msgstr ""
+
+#: src/components/InstallApp.svelte
+msgid "Peaka běží jako nainstalovaná aplikace."
+msgstr ""
+
+#: src/components/InstallApp.svelte
+msgid "Peaku si můžeš přidat na plochu telefonu nebo tabletu. Otevře se jako aplikace přes celou obrazovku, se spodní lištou, a Přehled i Kalendář ukáže i bez signálu."
+msgstr ""
+
+#: src/components/InstallApp.svelte
+msgid "Instalace potřebuje adresu s HTTPS (reverse proxy nebo Tailscale). Přes http:// v domácí síti ji prohlížeč nenabídne."
+msgstr ""
+
+#: src/components/InstallApp.svelte
+msgid "Nainstalovat"
+msgstr ""
+
+#: src/components/InstallApp.svelte
+msgid "Otevři Peaku v Safari."
+msgstr ""
+
+#: src/components/InstallApp.svelte
+msgid "Klepni na Sdílet (čtverec se šipkou)."
+msgstr ""
+
+#: src/components/InstallApp.svelte
+msgid "Vyber Přidat na plochu a potvrď."
+msgstr ""
+
+#: src/components/InstallApp.svelte
+msgid "Otevři Peaku v Chromu."
+msgstr ""
+
+#: src/components/InstallApp.svelte
+msgid "Klepni na Nainstalovat výše, nebo v nabídce ⋮ vyber Přidat na plochu / Nainstalovat aplikaci."
+msgstr ""
+
 #: src/components/PlanDialog.svelte
 msgid "Smazat tuto položku plánu?"
 msgstr ""
@@ -697,32 +803,9 @@ msgstr ""
 msgid "Mapa trasy"
 msgstr ""
 
-#: src/components/SettingsTabs.svelte
-#: src/components/Sidebar.svelte
-msgid "Nastavení"
-msgstr ""
-
 #: src/components/Sidebar.svelte
 #: src/routes/sprava/Vzhled.svelte
 msgid "Podle systému"
-msgstr ""
-
-#: src/components/Sidebar.svelte
-#: src/routes/sprava/Vzhled.svelte
-msgid "Světlý"
-msgstr ""
-
-#: src/components/Sidebar.svelte
-#: src/routes/sprava/Vzhled.svelte
-msgid "Tmavý"
-msgstr ""
-
-#: src/components/Sidebar.svelte
-msgid "Menu"
-msgstr ""
-
-#: src/components/Sidebar.svelte
-msgid "Hlavní menu"
 msgstr ""
 
 #: src/components/Sidebar.svelte
@@ -730,29 +813,7 @@ msgid "Sportovec"
 msgstr ""
 
 #: src/components/Sidebar.svelte
-msgid "Zobrazený sportovec"
-msgstr ""
-
-#: src/components/Sidebar.svelte
-msgid "Analýza"
-msgstr ""
-
-#: src/components/Sidebar.svelte
 msgid "Nabídka účtu"
-msgstr ""
-
-#: src/components/Sidebar.svelte
-msgid "Účet a spolupráce"
-msgstr ""
-
-#: src/components/Sidebar.svelte
-#: src/routes/sprava/Vzhled.svelte
-#: crates/peaka-core/src/api.rs
-msgid "Vzhled"
-msgstr ""
-
-#: src/components/Sidebar.svelte
-msgid "Odhlásit"
 msgstr ""
 
 #: src/components/Sidebar.svelte
@@ -1126,6 +1187,7 @@ msgstr ""
 msgid "{m} min"
 msgstr ""
 
+#: src/lib/ui/Sheet.svelte
 #: src/lib/ui/Toast.svelte
 msgid "Zavřít"
 msgstr ""
@@ -1669,6 +1731,19 @@ msgid "Synchronizace selhala: {chyba}"
 msgstr ""
 
 #: src/routes/Prehled.svelte
+#: src/routes/m/ImportSouboru.svelte
+msgid "Aktivita"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "Výdaj"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "Vážení"
+msgstr ""
+
+#: src/routes/Prehled.svelte
 #: src/routes/m/Tabulka.svelte
 msgid "dnes"
 msgstr ""
@@ -1727,6 +1802,10 @@ msgstr ""
 
 #: src/routes/Prehled.svelte
 msgid "Načítám přehled"
+msgstr ""
+
+#: src/routes/Prehled.svelte
+msgid "Rychlý zápis"
 msgstr ""
 
 #: src/routes/Prehled.svelte
@@ -1795,11 +1874,6 @@ msgstr ""
 
 #: src/routes/Prehled.svelte
 msgid "Plán a skutečnost"
-msgstr ""
-
-#: src/routes/Prehled.svelte
-#: src/routes/m/ImportSouboru.svelte
-msgid "Aktivita"
 msgstr ""
 
 #: src/routes/Prehled.svelte
@@ -4386,6 +4460,18 @@ msgstr ""
 
 #: src/routes/sprava/Vzhled.svelte
 msgid "Ukázat potvrzení"
+msgstr ""
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Ukázat spodní list"
+msgstr ""
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Spodní list"
+msgstr ""
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Na telefonu vyjede zespodu na dosah palce, na širší obrazovce je uprostřed. Zavřeš ho stažením dolů, Escape nebo klepnutím mimo."
 msgstr ""
 
 #: src/routes/sprava/Vzhled.svelte

@@ -193,6 +193,18 @@
   dialog::backdrop {
     background: rgb(15 23 42 / 0.45);
   }
+  /* na telefonu spodní list na dosah palce (#256) */
+  @media (max-width: 860px) {
+    dialog[open] {
+      margin: auto 0 0;
+      width: 100%;
+      max-width: 100%;
+      max-height: 90vh;
+      border-radius: var(--r-xl) var(--r-xl) 0 0;
+      border-bottom: 0;
+      padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    }
+  }
   h2 {
     margin: 0 0 16px;
     font-size: var(--fs-lg);

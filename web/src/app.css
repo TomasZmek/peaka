@@ -150,6 +150,14 @@
   color-scheme: light;
 }
 
+/* dotykové ovládání (#256): cíle aspoň 44 px na prst */
+@media (pointer: coarse) {
+  :root {
+    --control-h: 44px;
+    --control-h-sm: 40px;
+  }
+}
+
 :root[data-theme='dark'] {
   --bg: #0b1120;
   --surface: #111827;

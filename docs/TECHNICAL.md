@@ -184,6 +184,22 @@ Systém vzhledu (tokeny v `web/src/app.css`, komponenty ve `web/src/lib/ui/`, st
 [DESIGN.md](DESIGN.md) (#236). Písma Inter a Space Grotesk
 jsou součástí buildu, aplikace nic nestahuje z cizích serverů.
 
+#### Instalace na plochu a offline (#256)
+
+- `web/public/manifest.webmanifest`, ikony v `web/public/icons/` (generuje `node scripts/icons.cjs` z loga),
+  `apple-touch-icon` a `theme-color` podle vzhledu v `index.html` / `lib/theme.svelte.ts`.
+- Manifest, ikony, `favicon.svg` a `sw.js` jsou jediné soubory pod `/app/` bez přihlášení (`auth::public_asset`):
+  prohlížeč je stahuje bez cookie a nic osobního neobsahují.
+- Service worker `web/public/sw.js` (rozsah `/app/`): vždy se nejdřív ptá sítě. Ukládá obal aplikace (`index.html`,
+  `assets/`) a poslední odpovědi `GET /api/v1/me`, `/nav`, `/prehled` a `/kalendar`; bez spojení vrátí uloženou kopii
+  s hlavičkou `x-peaka-saved` (čas uložení) a web ukáže pruh „Bez spojení: data z …“ (`lib/offline.svelte.ts`).
+  Nic jiného se neukládá (ostatní API, zápisy, přihlášení).
+- Odhlášení smaže uložená data (`clearOfflineData`) a při přihlášení jiného uživatele nebo přepnutí sportovce
+  se smažou také. Novou verzi service workeru přinese změna `VERSION` v `sw.js` (staré mezipaměti smaže).
+- Instalaci na Androidu nabídne tlačítko v Účtu (`beforeinstallprompt`), na iOS jen ručně přes Sdílet → Přidat na
+  plochu. Obojí potřebuje HTTPS (reverzní proxy nebo Tailscale); přes `http://` v domácí síti prohlížeč instalaci
+  ani service worker nenabídne (výjimkou je `localhost`).
+
 ## Přístup
 
 Celá aplikace je za přihlášením (BLUEPRINT.md kap. 6), veřejné jsou jen `/login`, `/prvni-spusteni` a `/health`.

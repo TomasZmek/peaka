@@ -65,7 +65,7 @@ Garmin Connect is only the data source and the way to your watch.
 **Built to last**
 - One small Rust binary and plain Parquet files. No SQL database to maintain.
 - Modules can be switched on and off at runtime. The core does not know any module.
-- Light and dark theme, works on a phone.
+- Light and dark theme. On a phone it works like an app: bottom bar, install to the home screen (PWA), Dashboard and Calendar readable offline.
 
 ## Screenshots
 

@@ -171,5 +171,8 @@ Ztracený telefon (a žádný záložní kód): `peaka admin disable-2fa <jméno
 
 - Do v0.2.0 Peaka nemá přihlášení. I s ním patří port 8080 jen do domácí sítě nebo VPN; HTTPS dělá
   reverzní proxy na NASu (pak se cookie posílá jen přes HTTPS).
+- Instalace Peaky na plochu telefonu (PWA) a čtení bez signálu potřebují HTTPS: reverzní proxy na NASu
+  (např. Synology → Login Portal → Reverse Proxy s certifikátem) nebo Tailscale (`tailscale serve`). Návod pro iOS
+  a Android je v aplikaci v Nastavení → Účet.
 - Most nemá publikovaný port, je dostupný jen v sítích `peaka` a `garmin-bridge`.
 - Tajné hodnoty jen v `.env` / proměnných stacku.
