@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Empty, Notice, PageHeader, Segmented, Skeleton } from '../../lib/ui';
   import { locale, t, tn, ts } from '../../lib/i18n.svelte';
-  import { get, post, del } from '../../lib/api';
+  import { get, post, put, del } from '../../lib/api';
   import { route, navigate, link } from '../../lib/router.svelte';
   import { num, dm, money } from '../../lib/format';
   import TrendChart from '../../components/TrendChart.svelte';
@@ -42,16 +42,33 @@
   const today = new Date().toISOString().slice(0, 10);
   let f = $state({ date: today, category: 'vybaveni', amount: '', note: '' });
   let formError = $state('');
-  async function add(e: SubmitEvent) {
+  // id upravovaného výdaje (#254); prázdné = nový zápis
+  let editing = $state('');
+  let form = $state<HTMLFormElement>();
+  async function save(e: SubmitEvent) {
     e.preventDefault();
     formError = '';
     try {
-      await post('/m/costs/data', f);
+      if (editing) await put('/m/costs/data/' + encodeURIComponent(editing), f);
+      else await post('/m/costs/data', f);
       f = { date: today, category: f.category, amount: '', note: '' };
+      editing = '';
       reload++;
     } catch (err) {
       formError = (err as Error).message;
     }
+  }
+  function edit(e: Own) {
+    editing = e.id;
+    formError = '';
+    f = { date: e.date, category: e.category, amount: String(e.amount), note: e.note };
+    form?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    form?.querySelector<HTMLInputElement>('input[inputmode="decimal"]')?.focus({ preventScroll: true });
+  }
+  function cancel() {
+    editing = '';
+    formError = '';
+    f = { date: today, category: f.category, amount: '', note: '' };
   }
   async function remove(id: string) {
     if (!confirm(t('Smazat výdaj?'))) return;
@@ -119,31 +136,37 @@
   <section class="card">
     <h2>{t('Ručně zapsané výdaje')}</h2>
     {#if data.can_write}
-      <form class="add" onsubmit={add}>
+      <form class={['add', { editing }]} onsubmit={save} bind:this={form}>
         <label>{t('Datum')}<input type="date" bind:value={f.date} required /></label>
         <label>{t('Kategorie')}
           <select bind:value={f.category}>{#each data.manual_categories as [k, l] (k)}<option value={k}>{ts(l)}</option>{/each}</select>
         </label>
         <label>{t('Částka ({mena})', { mena: data.currency })}<input inputmode="decimal" bind:value={f.amount} required placeholder="0" /></label>
         <label class="grow">{t('Poznámka')}<input bind:value={f.note} maxlength="200" placeholder={t('např. boty')} /></label>
-        <button class="btn btn-primary">{t('Zapsat')}</button>
+        <button class="btn btn-primary">{editing ? t('Uložit změny') : t('Zapsat')}</button>
+        {#if editing}<button type="button" class="btn" onclick={cancel}>{t('Zrušit')}</button>{/if}
       </form>
       {#if formError}<p class="msg-err" role="alert">{formError}</p>{/if}
     {/if}
     {#if data.own.length}
       <ul class="own">
         {#each data.own as e (e.id)}
-          <li>
+          <li class={{ current: e.id === editing }}>
             <span class="muted">{dm(e.date)}</span>
             <span class="pill">{ts(e.label)}</span>
             <span class="note">{e.note}</span>
             <b>{money(e.amount, e.currency, 2)}</b>
-            {#if data.can_write}<button class="link" onclick={() => remove(e.id)}>{t('Smazat')}</button>{/if}
+            {#if data.can_write}
+              <span class="acts">
+                <button class="link" onclick={() => edit(e)}>{t('Upravit')}</button>
+                <button class="link" onclick={() => remove(e.id)}>{t('Smazat')}</button>
+              </span>
+            {/if}
           </li>
         {/each}
       </ul>
     {/if}
-    <p class="muted small">{t('Platby z tabulky trenérky se mění jen v tabulce; tady jde mazat jen ručně zapsané výdaje.')}</p>
+    <p class="muted small">{t('Platby z tabulky trenérky se mění jen v tabulce; tady jde upravit a smazat jen ručně zapsané výdaje.')}</p>
     <p class="muted small">{t('Částky jsou v měně {mena}; změníš ji v nastavení modulu Náklady.', { mena: data.currency })} <a href="/app/moduly" onclick={link}>{t('Moduly')}</a></p>
   </section>
 {/if}
@@ -270,13 +293,31 @@
     border-radius: var(--r-full);
     background: var(--line-soft);
   }
+  .own li.current {
+    background: var(--accent-soft);
+  }
+  .add.editing {
+    padding: 10px;
+    border-radius: var(--radius-sm);
+    background: var(--accent-soft);
+  }
+  .acts {
+    display: flex;
+    gap: 4px;
+  }
   .link {
     border: 0;
     background: none;
-    color: var(--bad);
+    color: var(--accent);
     cursor: pointer;
     font: inherit;
     font-size: var(--fs-sm);
+    /* dotykový cíl aspoň 44 px na výšku */
+    min-height: 44px;
+    padding: 0 8px;
+  }
+  .link:last-child {
+    color: var(--bad);
   }
   .small {
     font-size: var(--fs-sm);

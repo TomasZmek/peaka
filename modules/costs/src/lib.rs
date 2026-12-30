@@ -183,6 +183,28 @@ pub fn manual_row(f: &BTreeMap<String, String>, nonce: &str, currency: &str) -> 
     )?)
 }
 
+/// Opravený ručně zapsaný výdaj (#254): stejná validace jako zápis, stejné `id` a měna záznamu.
+/// Platby z tabulky trenérky (zdroj `sheet`) se opravují v tabulce, další import by změnu přepsal.
+pub fn edited_row(f: &BTreeMap<String, String>, id: &str, currency: &str) -> Result<DataFrame> {
+    let Some(ext) = id.strip_prefix(&format!("{ID}:")).filter(|e| !e.is_empty()) else {
+        bail!(peaka_core::tr!("Upravit jde jen ručně zapsaný výdaj."))
+    };
+    let mut row = manual_row(f, "", currency)?;
+    row.with_column(Column::new("id".into(), [id]))?;
+    row.with_column(Column::new("external_id".into(), [ext]))?;
+    Ok(row)
+}
+
+fn form_of(v: &serde_json::Value) -> BTreeMap<String, String> {
+    v.as_object()
+        .map(|o| {
+            o.iter()
+                .map(|(k, v)| (k.clone(), v.as_str().map(str::to_string).unwrap_or_else(|| if v.is_null() { String::new() } else { v.to_string() })))
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
 #[derive(serde::Deserialize)]
 struct YearQuery {
     rok: Option<i32>,
@@ -276,19 +298,34 @@ fn json_err(msg: String) -> Response {
 
 /// Zápis výdaje z webové aplikace (JSON se stejnými poli jako formulář).
 async fn data_create(State(rt): State<Arc<Runtime>>, Json(v): Json<serde_json::Value>) -> Response {
-    let f: BTreeMap<String, String> = v
-        .as_object()
-        .map(|o| {
-            o.iter()
-                .map(|(k, v)| (k.clone(), v.as_str().map(str::to_string).unwrap_or_else(|| if v.is_null() { String::new() } else { v.to_string() })))
-                .collect()
-        })
-        .unwrap_or_default();
+    let f = form_of(&v);
     let nonce = format!("{:x}", Local::now().timestamp_nanos_opt().unwrap_or_default());
     match manual_row(&f, &nonce, &currency(&rt)).and_then(|row| rt.store.upsert(&EXPENSES, row)) {
         Ok(_) => {
             audit("costs-create", f.get("category").map(String::as_str).unwrap_or(""));
             StatusCode::CREATED.into_response()
+        }
+        Err(e) => json_err(e.to_string()),
+    }
+}
+
+/// Úprava ručně zapsaného výdaje (`PUT /m/costs/data/{id}`, #254).
+async fn data_update(State(rt): State<Arc<Runtime>>, UrlPath(id): UrlPath<String>, Json(v): Json<serde_json::Value>) -> Response {
+    if !id.starts_with(&format!("{ID}:")) {
+        return json_err(peaka_core::tr!("Upravit jde jen ručně zapsaný výdaj.").into());
+    }
+    let current = match load(&rt) {
+        Ok(ex) => ex.into_iter().find(|e| e.id == id),
+        Err(e) => return (StatusCode::INTERNAL_SERVER_ERROR, format!("{e:#}")).into_response(),
+    };
+    let Some(current) = current else {
+        return (StatusCode::NOT_FOUND, Json(serde_json::json!({ "error": peaka_core::tr!("Výdaj nenalezen.") }))).into_response();
+    };
+    // měna zůstává z původního záznamu (load ji vždy vyplní)
+    match edited_row(&form_of(&v), &id, &current.currency).and_then(|row| rt.store.upsert(&EXPENSES, row)) {
+        Ok(_) => {
+            audit("costs-update", &id);
+            StatusCode::NO_CONTENT.into_response()
         }
         Err(e) => json_err(e.to_string()),
     }
@@ -318,7 +355,7 @@ impl Module for Costs {
         Some(
             Router::new()
                 .route("/data", get(data_route).post(data_create))
-                .route("/data/{id}", axum::routing::delete(data_delete))
+                .route("/data/{id}", axum::routing::put(data_update).delete(data_delete))
                 .with_state(rt),
         )
     }
@@ -350,6 +387,17 @@ mod tests {
         let (rt, dir) = rt("mena");
         assert_eq!(currency(&rt), "CZK", "bez nastavení koruny");
         let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn uprava_vydaje() {
+        let f = form(&[("date", "2026-06-01"), ("category", "zdravi"), ("amount", "1200"), ("note", "masáž")]);
+        let r = edited_row(&f, "costs:2026-03-14:a1", "EUR").unwrap();
+        assert_eq!((col_str(&r, "id"), col_str(&r, "external_id")), (vec!["costs:2026-03-14:a1".to_string()], vec!["2026-03-14:a1".to_string()]));
+        assert_eq!((col_str(&r, "date"), col_f64(&r, "amount"), col_str(&r, "currency")), (vec!["2026-06-01".to_string()], vec![Some(1200.0)], vec!["EUR".to_string()]));
+        assert!(edited_row(&f, "sheet:2026-03-14", "CZK").is_err(), "platbu z tabulky jde opravit jen v tabulce");
+        assert!(edited_row(&f, "costs:", "CZK").is_err());
+        assert!(edited_row(&form(&[("date", "2026-06-01"), ("category", "zdravi"), ("amount", "0")]), "costs:x", "CZK").is_err());
     }
 
     #[test]

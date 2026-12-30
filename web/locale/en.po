@@ -121,6 +121,7 @@ msgstr "Delete"
 
 #: src/components/PlanDialog.svelte
 #: src/components/Spoluprace.svelte
+#: src/routes/m/Naklady.svelte
 #: src/routes/sprava/Tokeny.svelte
 #: src/routes/sprava/Ucet.svelte
 msgid "Zrušit"
@@ -1541,8 +1542,17 @@ msgid "např. boty"
 msgstr "e.g. shoes"
 
 #: src/routes/m/Naklady.svelte
-msgid "Platby z tabulky trenérky se mění jen v tabulce; tady jde mazat jen ručně zapsané výdaje."
-msgstr "Payments from the coach's sheet are changed only in the sheet; only manual expenses can be deleted here."
+msgid "Uložit změny"
+msgstr "Save changes"
+
+#: src/routes/m/Naklady.svelte
+#: src/routes/sprava/Vzhled.svelte
+msgid "Upravit"
+msgstr "Edit"
+
+#: src/routes/m/Naklady.svelte
+msgid "Platby z tabulky trenérky se mění jen v tabulce; tady jde upravit a smazat jen ručně zapsané výdaje."
+msgstr "Payments from the coach's sheet can only be changed in the sheet; here you can edit and delete only expenses you added yourself."
 
 #: src/routes/m/Naklady.svelte
 msgid "Částky jsou v měně {mena}; změníš ji v nastavení modulu Náklady."
@@ -2876,10 +2886,6 @@ msgid "Malé"
 msgstr "Small"
 
 #: src/routes/sprava/Vzhled.svelte
-msgid "Upravit"
-msgstr "Edit"
-
-#: src/routes/sprava/Vzhled.svelte
 msgid "Ukazatele"
 msgstr "Stats"
 
@@ -4104,6 +4110,14 @@ msgstr "the amount must be a positive number"
 #: modules/costs/src/lib.rs
 msgid "poznámka je delší než 200 znaků"
 msgstr "the note is longer than 200 characters"
+
+#: modules/costs/src/lib.rs
+msgid "Upravit jde jen ručně zapsaný výdaj."
+msgstr "Only expenses you added yourself can be edited."
+
+#: modules/costs/src/lib.rs
+msgid "Výdaj nenalezen."
+msgstr "Expense not found."
 
 #: modules/costs/src/lib.rs
 msgid "Smazat jde jen ručně zapsaný výdaj."
