@@ -1,7 +1,7 @@
 <script lang="ts">
   // Ranní check-in (#248): pět stupnic 1–5 (5 = nejlepší), příznaky nemoci a poznámka. Na mobilu jedním palcem:
   // každá stupnice je řada pěti velkých tlačítek s popisem obou konců (vzor: Daylio, wellness dotazníky ve sportu).
-  // Na Přehledu se po vyplnění sbalí na řádek se skóre (`compact`).
+  // Na Přehledu (`compact`) je jen do vyplnění dnešního check-inu.
   import { Button, Card, Notice } from '../lib/ui';
   import { del, get, put } from '../lib/api';
   import { t } from '../lib/i18n.svelte';
@@ -77,7 +77,7 @@
 
 {#if error}
   <Notice tone="bad">{t('Check-in nejde načíst: {chyba}', { chyba: error })}</Notice>
-{:else if data && (editing || !compact || data.today)}
+{:else if data && (editing || !compact)}
   <Card title={t('Jak se dnes cítíš?')} sub={editing ? t('Ranní check-in, zabere pár vteřin. 5 = nejlepší.') : ''}>
     {#snippet actions()}
       {#if !editing && data?.today && canEdit}<Button size="sm" variant="ghost" icon="pencil" onclick={start}>{t('Upravit')}</Button>{/if}
@@ -237,7 +237,7 @@
     color: var(--text-2);
   }
   .good {
-    color: var(--good);
+    color: var(--ok);
   }
   .mid {
     color: var(--warn);

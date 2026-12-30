@@ -1,13 +1,16 @@
 <script lang="ts">
   import { Notice, PageHeader, Skeleton } from '../../lib/ui';
   import { t, ts } from '../../lib/i18n.svelte';
-  import { get } from '../../lib/api';
+  import { get, type Me } from '../../lib/api';
+  import CheckIn from '../../components/CheckIn.svelte';
+
+  let { me }: { me: Me } = $props();
   import { num, change, dm } from '../../lib/format';
   import TrendChart from '../../components/TrendChart.svelte';
   import { link } from '../../lib/router.svelte';
 
   type Metric = { key: string; label: string; unit: string; week: number | null; base: number | null; higher_better: boolean };
-  type Day = { date: string; load: number; acwr: number | null; hrv: number | null; rhr: number | null; body_battery: number | null; sleep_h: number | null };
+  type Day = { date: string; load: number; acwr: number | null; hrv: number | null; rhr: number | null; body_battery: number | null; sleep_h: number | null; wellness: number | null; srpe: number | null };
   type Data = {
     acwr: number | null;
     acwr_label: string | null;
@@ -63,6 +66,8 @@
     </div>
   </section>
 
+  <div class="checkin"><CheckIn canEdit={me.can.wellness} /></div>
+
   <section class="metrics">
     {#each d.metrics as m (m.key)}
       <div class="card metric">
@@ -86,6 +91,16 @@
     <div class="card"><h2>HRV</h2><TrendChart label={t('HRV v ms')} points={series(d, 'hrv')} xfmt={dm} color="var(--c-hrv)" /></div>
     <div class="card"><h2>{t('Klidový tep')}</h2><TrendChart label={t('Klidový tep')} points={series(d, 'rhr')} xfmt={dm} color="var(--c-hr)" /></div>
     <div class="card"><h2>{t('Spánek')}</h2><TrendChart label={t('Spánek v hodinách')} points={series(d, 'sleep_h')} fmt={(v) => num(v, 1)} xfmt={dm} color="var(--c-sleep)" /></div>
+    {#if d.days.some((x) => x.wellness != null)}
+      <div class="card"><h2>{t('Subjektivní stav')}</h2><TrendChart label={t('Skóre ranního check-inu 0–100')} points={series(d, 'wellness')} xfmt={dm} color="var(--accent)" /></div>
+    {/if}
+    {#if d.days.some((x) => x.srpe != null)}
+      <div class="card">
+        <h2>{t('Zátěž podle pocitu')}</h2>
+        <TrendChart label={t('Session RPE: RPE × minuty')} kind="bar" points={series(d, 'srpe')} xfmt={dm} color="var(--c-load)" />
+        <p class="muted small">{t('RPE zapsané u aktivity nebo u plánu krát délka v minutách; doplňuje TRIMP z tepu.')}</p>
+      </div>
+    {/if}
     <div class="card"><h2>{t('Body battery ráno')}</h2><TrendChart label={t('Body battery')} points={series(d, 'body_battery')} xfmt={dm} color="var(--c-energy)" /></div>
   </section>
 
@@ -99,6 +114,9 @@
 {/await}
 
 <style>
+  .checkin {
+    margin-bottom: var(--gap);
+  }
   h2 {
     font-size: var(--fs-base);
     margin: 0 0 10px;

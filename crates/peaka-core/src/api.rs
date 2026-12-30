@@ -49,8 +49,10 @@ struct Can {
     sync: bool,
     users: bool,
     tokens: bool,
-    /// zapisovat ranní check-in (#248) a měnit profil sportovce (#244)
+    /// zapisovat RPE u aktivity a ranní check-in (#248)
+    activities: bool,
     wellness: bool,
+    /// měnit profil sportovce (#266)
     profile: bool,
 }
 
@@ -159,7 +161,7 @@ async fn me() -> Response {
         return (StatusCode::UNAUTHORIZED, crate::tr!("nepřihlášeno")).into_response();
     };
     let can = Can { sync: u.allows("jobs:run"), users: u.allows("users:manage"), tokens: u.allows("tokens:manage"),
-        wellness: u.allows("wellness:write"), profile: u.allows("profile:write") };
+        activities: u.allows("activities:write"), wellness: u.allows("wellness:write"), profile: u.allows("profile:write") };
     Json(Me { name: u.name.clone(), role: u.role.label().to_string(), csrf: u.csrf.clone(), can, athlete: u.athlete, lang: u.lang.clone() }).into_response()
 }
 

@@ -5,6 +5,7 @@
   import type { Overview, Day } from '../lib/types';
   import { num, km, pace, duration, dayShort, when, change, clock } from '../lib/format';
   import VolumeChart from '../components/VolumeChart.svelte';
+  import CheckIn from '../components/CheckIn.svelte';
   import { label } from '../lib/activity';
   import { PageHeader, Card, Stat, Button, Notice, Empty } from '../lib/ui';
 
@@ -115,6 +116,7 @@
   </div>
 {:else}
   <div class="stack">
+    {#if me.can.wellness}<CheckIn compact />{/if}
     <section class="hero" aria-label={t('Dnes')}>
       <div class="hero-main">
         <span class="label hero-label">{t('Dnes v plánu')}</span>

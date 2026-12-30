@@ -9,8 +9,10 @@
   import { findIntervals, sheetText, runSheet } from '../lib/intervals';
   import RouteMap from '../components/RouteMap.svelte';
   import StreamCharts from '../components/StreamCharts.svelte';
+  import ActivityFeel from '../components/ActivityFeel.svelte';
+  import type { Me } from '../lib/api';
 
-  let { params }: { params: { id: string } } = $props();
+  let { params, me }: { params: { id: string }; me: Me } = $props();
 
   let d = $state<ActivityDetail | null>(null);
   let error = $state('');
@@ -128,6 +130,8 @@
       </div>
     {/each}
   </section>
+
+  <div class="feel"><ActivityFeel id={a.id} bind:feel={d.feel} canEdit={me.can.activities} /></div>
 
   {#if iv}
     <section class="card intervals">
@@ -294,6 +298,9 @@
     stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
+  }
+  .feel {
+    margin-bottom: var(--gap);
   }
   .plan {
     display: flex;

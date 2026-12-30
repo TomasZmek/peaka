@@ -15,6 +15,89 @@ msgstr ""
 msgid "Aplikaci se nepodařilo načíst: {chyba}"
 msgstr ""
 
+#: src/components/ActivityFeel.svelte
+msgid "velmi lehké"
+msgstr ""
+
+#: src/components/ActivityFeel.svelte
+msgid "lehké"
+msgstr ""
+
+#: src/components/ActivityFeel.svelte
+msgid "středně těžké"
+msgstr ""
+
+#: src/components/ActivityFeel.svelte
+msgid "těžké"
+msgstr ""
+
+#: src/components/ActivityFeel.svelte
+msgid "velmi těžké"
+msgstr ""
+
+#: src/components/ActivityFeel.svelte
+msgid "maximum"
+msgstr ""
+
+#: src/components/ActivityFeel.svelte
+msgid "Jak to šlo"
+msgstr ""
+
+#: src/components/ActivityFeel.svelte
+#: src/components/AthleteProfile.svelte
+#: src/components/CheckIn.svelte
+#: src/routes/m/Naklady.svelte
+#: src/routes/sprava/Vzhled.svelte
+msgid "Upravit"
+msgstr ""
+
+#: src/components/ActivityFeel.svelte
+msgid "Zapsat RPE"
+msgstr ""
+
+#: src/components/ActivityFeel.svelte
+msgid "Námaha (RPE 1–10)"
+msgstr ""
+
+#: src/components/ActivityFeel.svelte
+msgid "1 = velmi lehké, 10 = maximum"
+msgstr ""
+
+#: src/components/ActivityFeel.svelte
+msgid "Pocit (nepovinné): nohy, dech, co šlo dobře…"
+msgstr ""
+
+#: src/components/ActivityFeel.svelte
+msgid "Pocit"
+msgstr ""
+
+#: src/components/ActivityFeel.svelte
+#: src/components/AthleteProfile.svelte
+#: src/components/CheckIn.svelte
+#: src/components/PlanDialog.svelte
+#: src/routes/NovaAktivita.svelte
+msgid "Uložit"
+msgstr ""
+
+#: src/components/ActivityFeel.svelte
+#: src/components/AthleteProfile.svelte
+#: src/components/CheckIn.svelte
+#: src/components/PlanDialog.svelte
+#: src/components/Spoluprace.svelte
+#: src/routes/m/Naklady.svelte
+#: src/routes/sprava/Tokeny.svelte
+#: src/routes/sprava/Ucet.svelte
+msgid "Zrušit"
+msgstr ""
+
+#: src/components/ActivityFeel.svelte
+msgid "z plánu"
+msgstr ""
+
+#: src/components/ActivityFeel.svelte
+msgid "Zatím bez hodnocení. RPE × délka dává zátěž podle pocitu."
+msgstr ""
+
 #: src/components/AthleteProfile.svelte
 msgid "Pohlaví"
 msgstr ""
@@ -92,12 +175,6 @@ msgid "Údaje z Garminu pro výpočty (zóny, BMI, analýza). Ruční hodnota m�
 msgstr ""
 
 #: src/components/AthleteProfile.svelte
-#: src/routes/m/Naklady.svelte
-#: src/routes/sprava/Vzhled.svelte
-msgid "Upravit"
-msgstr ""
-
-#: src/components/AthleteProfile.svelte
 msgid "Profil nejde načíst: {chyba}"
 msgstr ""
 
@@ -110,21 +187,6 @@ msgid "podle Garminu"
 msgstr ""
 
 #: src/components/AthleteProfile.svelte
-#: src/components/PlanDialog.svelte
-#: src/routes/NovaAktivita.svelte
-msgid "Uložit"
-msgstr ""
-
-#: src/components/AthleteProfile.svelte
-#: src/components/PlanDialog.svelte
-#: src/components/Spoluprace.svelte
-#: src/routes/m/Naklady.svelte
-#: src/routes/sprava/Tokeny.svelte
-#: src/routes/sprava/Ucet.svelte
-msgid "Zrušit"
-msgstr ""
-
-#: src/components/AthleteProfile.svelte
 msgid "Prázdné pole = hodnota z Garminu."
 msgstr ""
 
@@ -133,6 +195,125 @@ msgid "{n} rok"
 msgid_plural "{n} roky"
 msgstr[0] ""
 msgstr[1] ""
+
+#: src/components/CheckIn.svelte
+#: src/routes/Aktivita.svelte
+msgid "Energie"
+msgstr ""
+
+#: src/components/CheckIn.svelte
+msgid "vyčerpaný"
+msgstr ""
+
+#: src/components/CheckIn.svelte
+msgid "plný energie"
+msgstr ""
+
+#: src/components/CheckIn.svelte
+msgid "Svaly"
+msgstr ""
+
+#: src/components/CheckIn.svelte
+msgid "silná bolest"
+msgstr ""
+
+#: src/components/CheckIn.svelte
+msgid "svěží"
+msgstr ""
+
+#: src/components/CheckIn.svelte
+msgid "Nálada"
+msgstr ""
+
+#: src/components/CheckIn.svelte
+msgid "špatná"
+msgstr ""
+
+#: src/components/CheckIn.svelte
+msgid "skvělá"
+msgstr ""
+
+#: src/components/CheckIn.svelte
+#: src/routes/Prehled.svelte
+#: src/routes/m/Regenerace.svelte
+#: modules/readiness/src/lib.rs
+msgid "Spánek"
+msgstr ""
+
+#: src/components/CheckIn.svelte
+msgid "nevyspalý"
+msgstr ""
+
+#: src/components/CheckIn.svelte
+msgid "výborně"
+msgstr ""
+
+#: src/components/CheckIn.svelte
+msgid "Psychická pohoda"
+msgstr ""
+
+#: src/components/CheckIn.svelte
+msgid "velký stres"
+msgstr ""
+
+#: src/components/CheckIn.svelte
+msgid "klid"
+msgstr ""
+
+#: src/components/CheckIn.svelte
+msgid "Check-in nejde načíst: {chyba}"
+msgstr ""
+
+#: src/components/CheckIn.svelte
+msgid "Jak se dnes cítíš?"
+msgstr ""
+
+#: src/components/CheckIn.svelte
+msgid "Ranní check-in, zabere pár vteřin. 5 = nejlepší."
+msgstr ""
+
+#: src/components/CheckIn.svelte
+msgid "Příznaky nemoci (rýma, teplota, bolest v krku)"
+msgstr ""
+
+#: src/components/CheckIn.svelte
+msgid "Poznámka (nepovinné)"
+msgstr ""
+
+#: src/components/CheckIn.svelte
+#: src/routes/Kalendar.svelte
+#: src/routes/Zavody.svelte
+#: src/routes/Zony.svelte
+#: src/routes/m/Naklady.svelte
+#: src/routes/m/Telo.svelte
+#: src/routes/sprava/Vzhled.svelte
+msgid "Poznámka"
+msgstr ""
+
+#: src/components/CheckIn.svelte
+msgid "+ poznámka"
+msgstr ""
+
+#: src/components/CheckIn.svelte
+msgid "Dnes zatím bez check-inu."
+msgstr ""
+
+#: src/components/CheckIn.svelte
+msgid "Posledních 14 dní"
+msgstr ""
+
+#: src/components/CheckIn.svelte
+#: src/routes/Kalendar.svelte
+msgid "nemoc"
+msgstr ""
+
+#: src/components/CheckIn.svelte
+msgid "Průměr 7 dní {a}, 28 dní {b}"
+msgstr ""
+
+#: src/components/CheckIn.svelte
+msgid "Smazat dnešní"
+msgstr ""
 
 #: src/components/CostChart.svelte
 #: src/routes/m/Naklady.svelte
@@ -650,10 +831,6 @@ msgid "Převýšení"
 msgstr ""
 
 #: src/routes/Aktivita.svelte
-msgid "Energie"
-msgstr ""
-
-#: src/routes/Aktivita.svelte
 msgid "Aerobní efekt"
 msgstr ""
 
@@ -893,10 +1070,6 @@ msgid "služebka"
 msgstr ""
 
 #: src/routes/Kalendar.svelte
-msgid "nemoc"
-msgstr ""
-
-#: src/routes/Kalendar.svelte
 #: crates/peaka-core/src/workout.rs
 #: modules/costs/src/lib.rs
 msgid "jiné"
@@ -1046,15 +1219,6 @@ msgstr ""
 
 #: src/routes/Kalendar.svelte
 msgid "Druh"
-msgstr ""
-
-#: src/routes/Kalendar.svelte
-#: src/routes/Zavody.svelte
-#: src/routes/Zony.svelte
-#: src/routes/m/Naklady.svelte
-#: src/routes/m/Telo.svelte
-#: src/routes/sprava/Vzhled.svelte
-msgid "Poznámka"
 msgstr ""
 
 #: src/routes/Kalendar.svelte
@@ -1219,12 +1383,6 @@ msgstr ""
 
 #: src/routes/Prehled.svelte
 msgid "HRV (7 dní)"
-msgstr ""
-
-#: src/routes/Prehled.svelte
-#: src/routes/m/Regenerace.svelte
-#: modules/readiness/src/lib.rs
-msgid "Spánek"
 msgstr ""
 
 #: src/routes/Prehled.svelte
@@ -2054,6 +2212,27 @@ msgstr ""
 
 #: src/routes/m/Regenerace.svelte
 msgid "Spánek v hodinách"
+msgstr ""
+
+#: src/routes/m/Regenerace.svelte
+#: modules/readiness/src/lib.rs
+msgid "Subjektivní stav"
+msgstr ""
+
+#: src/routes/m/Regenerace.svelte
+msgid "Skóre ranního check-inu 0–100"
+msgstr ""
+
+#: src/routes/m/Regenerace.svelte
+msgid "Zátěž podle pocitu"
+msgstr ""
+
+#: src/routes/m/Regenerace.svelte
+msgid "Session RPE: RPE × minuty"
+msgstr ""
+
+#: src/routes/m/Regenerace.svelte
+msgid "RPE zapsané u aktivity nebo u plánu krát délka v minutách; doplňuje TRIMP z tepu."
 msgstr ""
 
 #: src/routes/m/Regenerace.svelte
@@ -3254,6 +3433,22 @@ msgid "číst denní zdraví (spánek, HRV, klidový tep)"
 msgstr ""
 
 #: crates/peaka-core/src/admin_api.rs
+msgid "číst ranní check-in (subjektivní stav)"
+msgstr ""
+
+#: crates/peaka-core/src/admin_api.rs
+msgid "zapisovat ranní check-in"
+msgstr ""
+
+#: crates/peaka-core/src/admin_api.rs
+msgid "číst profil sportovce"
+msgstr ""
+
+#: crates/peaka-core/src/admin_api.rs
+msgid "měnit profil sportovce"
+msgstr ""
+
+#: crates/peaka-core/src/admin_api.rs
 msgid "číst plán, kalendář, závody a zóny"
 msgstr ""
 
@@ -3919,6 +4114,38 @@ msgstr ""
 
 #: crates/peaka-core/src/watch_api.rs
 msgid "neplatné datum {s} (RRRR-MM-DD)"
+msgstr ""
+
+#: crates/peaka-core/src/wellness.rs
+msgid "datum ve tvaru RRRR-MM-DD"
+msgstr ""
+
+#: crates/peaka-core/src/wellness.rs
+msgid "check-in nejde zapsat do budoucna"
+msgstr ""
+
+#: crates/peaka-core/src/wellness.rs
+msgid "poznámka je delší než 1000 znaků"
+msgstr ""
+
+#: crates/peaka-core/src/wellness.rs
+msgid "stupnice musí být celé číslo 1–5"
+msgstr ""
+
+#: crates/peaka-core/src/wellness.rs
+msgid "vyplň aspoň jednu stupnici"
+msgstr ""
+
+#: crates/peaka-core/src/wellness.rs
+msgid "RPE musí být 1–10"
+msgstr ""
+
+#: crates/peaka-core/src/wellness.rs
+msgid "pocit je delší než 2000 znaků"
+msgstr ""
+
+#: crates/peaka-core/src/wellness.rs
+msgid "aktivita neexistuje"
 msgstr ""
 
 #: crates/peaka-core/src/workout.rs
@@ -5079,11 +5306,15 @@ msgid "vysoká – riziko přetížení"
 msgstr ""
 
 #: modules/readiness/src/lib.rs
+msgid "Hlásíš příznaky nemoci: dnes raději volno nebo jen lehký pohyb."
+msgstr ""
+
+#: modules/readiness/src/lib.rs
 msgid "Regenerace zaostává a zátěž roste rychle: zvaž lehčí den nebo volno a domluv se s trenérkou."
 msgstr ""
 
 #: modules/readiness/src/lib.rs
-msgid "Regenerace zaostává (HRV nebo klidový tep): dnešní trénink spíš lehčeji."
+msgid "Regenerace zaostává (HRV, klidový tep nebo tvůj pocit): dnešní trénink spíš lehčeji."
 msgstr ""
 
 #: modules/readiness/src/lib.rs
