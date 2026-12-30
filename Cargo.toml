@@ -18,6 +18,7 @@ peaka-mod-costs = { path = "modules/costs" }
 peaka-mod-body = { path = "modules/body" }
 peaka-mod-fit-import = { path = "modules/fit-import" }
 peaka-mod-plan-ai = { path = "modules/plan-ai" }
+peaka-mod-ai-analysis = { path = "modules/ai-analysis" }
 peaka-mod-plan-parser = { path = "modules/plan-parser" }
 axum = "0.8"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "sync", "fs"] }

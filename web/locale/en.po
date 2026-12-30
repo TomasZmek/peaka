@@ -84,6 +84,7 @@ msgstr "Save"
 #: src/components/CheckIn.svelte
 #: src/components/PlanDialog.svelte
 #: src/components/Spoluprace.svelte
+#: src/routes/m/AiRozbor.svelte
 #: src/routes/m/Naklady.svelte
 #: src/routes/sprava/Tokeny.svelte
 #: src/routes/sprava/Ucet.svelte
@@ -97,6 +98,77 @@ msgstr "from the plan"
 #: src/components/ActivityFeel.svelte
 msgid "Zatím bez hodnocení. RPE × délka dává zátěž podle pocitu."
 msgstr "Not rated yet. RPE × duration gives the load by feel."
+
+#: src/components/AiInsight.svelte
+#: modules/ai-analysis/src/lib.rs
+msgid "Dobře"
+msgstr "Good"
+
+#: src/components/AiInsight.svelte
+#: modules/ai-analysis/src/lib.rs
+msgid "V pořádku"
+msgstr "OK"
+
+#: src/components/AiInsight.svelte
+#: src/routes/sprava/Vzhled.svelte
+#: modules/ai-analysis/src/lib.rs
+msgid "Pozor"
+msgstr "Caution"
+
+#: src/components/AiInsight.svelte
+#: modules/ai-analysis/src/lib.rs
+msgid "Riziko"
+msgstr "Risk"
+
+#: src/components/AiInsight.svelte
+msgid "nízké"
+msgstr "low"
+
+#: src/components/AiInsight.svelte
+msgid "střední"
+msgstr "medium"
+
+#: src/components/AiInsight.svelte
+msgid "vysoké"
+msgstr "high"
+
+#: src/components/AiInsight.svelte
+msgid "Přetížení"
+msgstr "Overload"
+
+#: src/components/AiInsight.svelte
+msgid "Nemoc"
+msgstr "Illness"
+
+#: src/components/AiInsight.svelte
+#: src/components/CheckIn.svelte
+#: src/routes/Prehled.svelte
+#: src/routes/ZavodDetail.svelte
+#: src/routes/m/Regenerace.svelte
+#: modules/readiness/src/lib.rs
+msgid "Spánek"
+msgstr "Sleep"
+
+#: src/components/AiInsight.svelte
+msgid "Málo tréninku"
+msgstr "Undertraining"
+
+#: src/components/AiInsight.svelte
+msgid "Zranění"
+msgstr "Injury"
+
+#: src/components/AiInsight.svelte
+#: src/lib/activity.ts
+msgid "Jiné"
+msgstr "Other"
+
+#: src/components/AiInsight.svelte
+msgid "Rizika"
+msgstr "Risks"
+
+#: src/components/AiInsight.svelte
+msgid "Doporučení na další dny"
+msgstr "Recommendations for the next days"
 
 #: src/components/AthleteProfile.svelte
 msgid "Pohlaví"
@@ -260,14 +332,6 @@ msgstr "bad"
 #: src/components/CheckIn.svelte
 msgid "skvělá"
 msgstr "great"
-
-#: src/components/CheckIn.svelte
-#: src/routes/Prehled.svelte
-#: src/routes/ZavodDetail.svelte
-#: src/routes/m/Regenerace.svelte
-#: modules/readiness/src/lib.rs
-msgid "Spánek"
-msgstr "Sleep"
 
 #: src/components/CheckIn.svelte
 msgid "nevyspalý"
@@ -1030,10 +1094,6 @@ msgstr "Walk"
 #: src/lib/activity.ts
 msgid "Turistika"
 msgstr "Hike"
-
-#: src/lib/activity.ts
-msgid "Jiné"
-msgstr "Other"
 
 #: src/lib/format.ts
 msgid "{h} h {m} min"
@@ -2302,6 +2362,186 @@ msgstr "Lactate"
 msgid "Zatím žádný test."
 msgstr "No test yet."
 
+#: src/routes/m/AiRozbor.svelte
+msgid "Ověřuji spojení se serverem modelu…"
+msgstr "Checking the connection to the model server…"
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Spojení funguje a nastavení je uložené. Rozbor teď spustíš tlačítkem Analyzovat teď, jinak proběhne jednou týdně sám."
+msgstr "The connection works and the settings are saved. Start an analysis now with Analyze now, otherwise it runs once a week on its own."
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Vypnout AI rozbor a smazat uložený server a klíč? Uložené rozbory zůstanou."
+msgstr "Turn off AI analysis and delete the saved server and key? Saved analyses stay."
+
+#: src/routes/m/AiRozbor.svelte
+msgid "AI rozbor je vypnutý, do modelu se nic dalšího neposílá."
+msgstr "AI analysis is off, nothing more is sent to the model."
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Model rozebírá data, lokální model může potřebovat i pár minut…"
+msgstr "The model is analyzing your data; a local model may take a few minutes…"
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Lokální model (Ollama)"
+msgstr "Local model (Ollama)"
+
+#: src/routes/m/AiRozbor.svelte
+#: modules/ai-analysis/src/lib.rs
+msgid "AI rozbor tréninku"
+msgstr "AI training analysis"
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Jednou týdně pošle jazykovému modelu souhrn posledních 6 týdnů (objem, zátěž, regenerace, pocit, plnění plánu, nejbližší závod) a ukáže rozbor, rizika a doporučení k plánu."
+msgstr "Once a week, sends a language model a summary of the last 6 weeks (volume, load, recovery, how you feel, plan completion, next race) and shows an analysis, risks and recommendations for the plan."
+
+#: src/routes/m/AiRozbor.svelte
+#: src/routes/m/PlanAi.svelte
+msgid "Stránku nejde načíst: {chyba}"
+msgstr "Could not load the page: {chyba}"
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Rozbor"
+msgstr "Analysis"
+
+#: src/routes/m/AiRozbor.svelte
+msgid "{datum} · model {model}"
+msgstr "{datum} · model {model}"
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Analyzovat teď"
+msgstr "Analyze now"
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Skrýt odeslaná data"
+msgstr "Hide sent data"
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Co se poslalo do modelu"
+msgstr "What was sent to the model"
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Zatím žádný rozbor"
+msgstr "No analysis yet"
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Spusť první rozbor tlačítkem Analyzovat teď."
+msgstr "Run the first analysis with Analyze now."
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Nejdřív nastav server modelu vpravo (nebo níž na mobilu)."
+msgstr "First set up the model server on the right (or below on mobile)."
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Rozbor píše jazykový model: může se mýlit a nejde o lékařskou radu. Nic se podle něj samo nemění; plán od trenérky má přednost. Při bolesti nebo nemoci se poraď s lékařem."
+msgstr "The analysis is written by a language model: it can be wrong and it is not medical advice. Nothing changes automatically based on it; your coach's plan comes first. If you are in pain or ill, see a doctor."
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Server modelu"
+msgstr "Model server"
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Adresa"
+msgstr "Address"
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Model"
+msgstr "Model"
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Klíč"
+msgstr "Key"
+
+#: src/routes/m/AiRozbor.svelte
+msgid "bez klíče"
+msgstr "no key"
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Souhrn odchází mimo domácí síť"
+msgstr "The summary leaves your home network"
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Data zůstávají v domácí síti"
+msgstr "Data stays in your home network"
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Změnit"
+msgstr "Change"
+
+#: src/routes/m/AiRozbor.svelte
+#: src/routes/sprava/Moduly.svelte
+msgid "Vypnout"
+msgstr "Disable"
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Bez nastaveného serveru se nic neposílá. Zvol OpenAI (vlastní klíč) nebo lokální model na NASu, kdy data neopustí domácí síť."
+msgstr "Nothing is sent until a server is set up. Choose OpenAI (your own key) or a local model on your NAS, so the data never leaves your home network."
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Druh serveru"
+msgstr "Server type"
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Adresa API"
+msgstr "API address"
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Ollama s OpenAI API, např. http://nas:11434/v1"
+msgstr "Ollama with the OpenAI API, e.g. http://nas:11434/v1"
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Levný a stačí gpt-4o-mini; rozbor stojí zlomek centu."
+msgstr "The cheap gpt-4o-mini is enough; one analysis costs a fraction of a cent."
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Model musí být v Ollamě stažený (ollama pull)."
+msgstr "The model must be downloaded in Ollama (ollama pull)."
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Prázdné = ponechat uložený klíč."
+msgstr "Empty = keep the saved key."
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Klíč z platform.openai.com/api-keys; zpátky se ukazuje jen jeho konec."
+msgstr "Key from platform.openai.com/api-keys; only its end is shown back."
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Lokální server klíč obvykle nechce."
+msgstr "A local server usually needs no key."
+
+#: src/routes/m/AiRozbor.svelte
+#: src/routes/m/PlanAi.svelte
+msgid "Ověřit a uložit"
+msgstr "Verify and save"
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Server modelu nastavil jiný uživatel, týdenní rozbor běží s ním."
+msgstr "Another user set up the model server; the weekly analysis runs with it."
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Server modelu může nastavit jen uživatel s právem zápisu do tohoto modulu."
+msgstr "Only a user with write access to this module can set up the model server."
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Co se posílá"
+msgstr "What is sent"
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Jen čísla za posledních 6 týdnů a text plánu na příští týden. Žádné jméno, poloha, názvy aktivit, poznámky ani název závodu."
+msgstr "Only numbers for the last 6 weeks and the plan text for the next week. No name, location, activity names, notes or race name."
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Skrýt náhled"
+msgstr "Hide preview"
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Ukázat, co by se teď poslalo"
+msgstr "Show what would be sent now"
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Starší rozbory"
+msgstr "Earlier analyses"
+
 #: src/routes/m/ImportSouboru.svelte
 msgid "Smazat aktivitu „{nazev}“ z {datum}?"
 msgstr "Delete activity “{nazev}” from {datum}?"
@@ -2629,10 +2869,6 @@ msgid "Bez tvého klíče modul nic nedělá."
 msgstr "Without your key the module does nothing."
 
 #: src/routes/m/PlanAi.svelte
-msgid "Stránku nejde načíst: {chyba}"
-msgstr "Could not load the page: {chyba}"
-
-#: src/routes/m/PlanAi.svelte
 msgid "Klíč k OpenAI"
 msgstr "OpenAI key"
 
@@ -2671,10 +2907,6 @@ msgstr "Set a monthly spending limit in Billing → Limits. One conversion costs
 #: src/routes/m/PlanAi.svelte
 msgid "Klíč vlož sem. Peaka ho ověří u OpenAI a uloží jen k tvému účtu; zpátky se ukazuje jen jeho konec."
 msgstr "Paste the key here. Peaka verifies it with OpenAI and stores it only with your account; only its end is shown back."
-
-#: src/routes/m/PlanAi.svelte
-msgid "Ověřit a uložit"
-msgstr "Verify and save"
 
 #: src/routes/m/PlanAi.svelte
 msgid "Klíč může zadat jen uživatel s právem zápisu do tohoto modulu."
@@ -2792,6 +3024,15 @@ msgstr "Planned tomorrow"
 #: src/routes/m/Regenerace.svelte
 msgid "nic"
 msgstr "nothing"
+
+#: src/routes/m/Regenerace.svelte
+#: modules/ai-analysis/src/lib.rs
+msgid "AI rozbor"
+msgstr "AI analysis"
+
+#: src/routes/m/Regenerace.svelte
+msgid "Celý rozbor"
+msgstr "Full analysis"
 
 #: src/routes/m/Regenerace.svelte
 msgid "průměr 7 dní · základ 28 dní {hodnota}"
@@ -3331,10 +3572,6 @@ msgstr "No modules are installed. The core works without them."
 #: src/routes/sprava/Ucet.svelte
 msgid "Zapnout"
 msgstr "Enable"
-
-#: src/routes/sprava/Moduly.svelte
-msgid "Vypnout"
-msgstr "Disable"
 
 #: src/routes/sprava/Moduly.svelte
 msgid "povinné"
@@ -4000,10 +4237,6 @@ msgid "Informace: co se děje a proč."
 msgstr "Information: what is happening and why."
 
 #: src/routes/sprava/Vzhled.svelte
-msgid "Pozor"
-msgstr "Caution"
-
-#: src/routes/sprava/Vzhled.svelte
 msgid "Něco potřebuje kontrolu, ale aplikace funguje dál."
 msgstr "Something needs checking, but the app keeps working."
 
@@ -4174,6 +4407,7 @@ msgstr "Tokens"
 
 #: crates/peaka-core/src/api.rs
 #: crates/peaka-core/src/auth.rs
+#: modules/ai-analysis/src/lib.rs
 #: modules/plan-ai/src/lib.rs
 msgid "nepřihlášeno"
 msgstr "not signed in"
@@ -5016,6 +5250,106 @@ msgstr "unknown Mapy.com map set {set} ({sady})"
 #: modules/activity-map/src/lib.rs
 msgid "neznámý poskytovatel map {p} (osm, seznam, google)"
 msgstr "unknown map provider {p} (osm, seznam, google)"
+
+#: modules/ai-analysis/src/lib.rs
+msgid "Jednou týdně (nebo na tlačítko) pošle jazykovému modelu souhrn posledních týdnů a ukáže rozbor, rizika a doporučení k plánu. Funguje až po zadání vlastního serveru modelu (OpenAI, nebo lokální Ollama); do modelu jdou jen čísla, žádné jméno ani poloha."
+msgstr "Once a week (or on demand) sends a language model a summary of the last weeks and shows an analysis, risks and recommendations for the plan. Works only after you set up your own model server (OpenAI or a local Ollama); only numbers are sent, no name or location."
+
+#: modules/ai-analysis/src/lib.rs
+msgid "server modelu není nastavený, AI rozbor nic nedělá"
+msgstr "no model server is set up, AI analysis does nothing"
+
+#: modules/ai-analysis/src/lib.rs
+msgid "server modelu se nastavuje jen z přihlášeného prohlížeče, ne API tokenem"
+msgstr "the model server can only be set up from a signed-in browser, not with an API token"
+
+#: modules/ai-analysis/src/lib.rs
+msgid "rozbor nenalezen"
+msgstr "analysis not found"
+
+#: modules/ai-analysis/src/lib.rs
+msgid "adresa API musí být http(s)://…, např. https://api.openai.com/v1 nebo http://nas:11434/v1"
+msgstr "the API address must be http(s)://…, e.g. https://api.openai.com/v1 or http://nas:11434/v1"
+
+#: modules/ai-analysis/src/lib.rs
+msgid "zadej název modelu, např. gpt-4o-mini nebo llama3.1:8b"
+msgstr "enter a model name, e.g. gpt-4o-mini or llama3.1:8b"
+
+#: modules/ai-analysis/src/lib.rs
+msgid "klíč má neplatný tvar"
+msgstr "the key has an invalid format"
+
+#: modules/ai-analysis/src/lib.rs
+msgid "OpenAI potřebuje klíč (začíná „sk-“)"
+msgstr "OpenAI needs a key (starts with “sk-”)"
+
+#: modules/ai-analysis/src/lib.rs
+msgid "rozbor už běží"
+msgstr "an analysis is already running"
+
+#: modules/ai-analysis/src/lib.rs
+msgid "Týdenní AI rozbor"
+msgstr "Weekly AI analysis"
+
+#: modules/ai-analysis/src/lib.rs
+msgid "poslední rozbor je z {datum}, další za týden"
+msgstr "the last analysis is from {datum}, the next one in a week"
+
+#: modules/ai-analysis/src/lib.rs
+msgid "rozbor uložen (model {model})"
+msgstr "analysis saved (model {model})"
+
+#: modules/ai-analysis/src/lib.rs
+msgid "server modelu se nepodařilo ověřit: {e}"
+msgstr "could not verify the model server: {e}"
+
+#: modules/ai-analysis/src/llm.rs
+msgid "server modelu odmítl klíč (neplatný nebo zrušený klíč)"
+msgstr "the model server rejected the key (invalid or revoked key)"
+
+#: modules/ai-analysis/src/llm.rs
+msgid "server modelu odmítl přístup (klíč nemá oprávnění k modelu)"
+msgstr "the model server denied access (the key has no access to the model)"
+
+#: modules/ai-analysis/src/llm.rs
+msgid "server modelu hlásí limit požadavků nebo došel kredit"
+msgstr "the model server reports a rate limit or no credit left"
+
+#: modules/ai-analysis/src/llm.rs
+msgid "server modelu není dostupný (síť nebo adresa)"
+msgstr "the model server is unreachable (network or address)"
+
+#: modules/ai-analysis/src/llm.rs
+msgid "server modelu vrátil neplatnou odpověď"
+msgstr "the model server returned an invalid response"
+
+#: modules/ai-analysis/src/llm.rs
+msgid "model rozbor odmítl"
+msgstr "the model refused the analysis"
+
+#: modules/ai-analysis/src/llm.rs
+msgid "odpověď modelu nemá obsah"
+msgstr "the model response has no content"
+
+#: modules/ai-analysis/src/llm.rs
+msgid "model nevrátil platný JSON"
+msgstr "the model did not return valid JSON"
+
+#: modules/ai-analysis/src/llm.rs
+msgid "model vrátil prázdný rozbor"
+msgstr "the model returned an empty analysis"
+
+#: modules/ai-analysis/src/llm.rs
+msgid "model {model} na serveru není (nebo špatná adresa API)"
+msgstr "model {model} is not on the server (or wrong API address)"
+
+#: modules/ai-analysis/src/llm.rs
+msgid "server modelu je dočasně nedostupný (HTTP {c})"
+msgstr "the model server is temporarily unavailable (HTTP {c})"
+
+#: modules/ai-analysis/src/llm.rs
+msgid "server modelu vrátil HTTP {c}"
+msgstr "the model server returned HTTP {c}"
 
 #: modules/body/src/lib.rs
 msgid "Měření složení těla (hmotnost, tuk, svalová hmota, viscerální tuk…) s vývojem v čase; ruční zápis nebo import z obrázku protokolu (OCR)."

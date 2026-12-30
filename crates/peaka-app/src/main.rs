@@ -50,6 +50,8 @@ fn modules() -> Result<Vec<Arc<dyn Module>>> {
     m.push(Arc::new(peaka_mod_fit_import::FitImport));
     #[cfg(feature = "mod-plan-ai")]
     m.push(Arc::new(peaka_mod_plan_ai::PlanAi::default()));
+    #[cfg(feature = "mod-ai-analysis")]
+    m.push(Arc::new(peaka_mod_ai_analysis::AiAnalysis));
     Ok(m)
 }
 

@@ -43,6 +43,9 @@ Garmin Connect slouží jen jako zdroj dat a cesta k hodinkám.
 - **Tepové zóny** z laktátového testu s historií: každá aktivita se počítá podle zón platných v její den.
   Jde nahrát i PDF protokol z laboratoře.
 - **Složení těla** a **náklady na trénink**.
+- **AI rozbor tréninku** (volitelně): jednou týdně jazykový model přečte souhrn posledních 6 týdnů a napíše,
+  jak na tom jsi, jaká jsou rizika a jak upravit další dny vůči plánu od trenérky. S vlastním klíčem k OpenAI, nebo
+  s lokálním modelem (Ollama), kdy data neopustí domácí síť. Posílají se jen čísla a jde přesně vidět, jaká.
 
 **Plán do hodinek**
 - Import Google tabulky od trenérky (přes n8n): plán po dnech, tréninková tempa, závody, cesty a platby.
