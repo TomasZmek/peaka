@@ -197,6 +197,27 @@ msgid_plural "{n} roky"
 msgstr[0] "{n} year"
 msgstr[1] "{n} years"
 
+#: src/components/AvatarUpload.svelte
+#: crates/peaka-core/src/auth/avatar.rs
+msgid "Fotka je větší než 5 MB."
+msgstr "The photo is larger than 5 MB."
+
+#: src/components/AvatarUpload.svelte
+msgid "Změnit fotku"
+msgstr "Change photo"
+
+#: src/components/AvatarUpload.svelte
+msgid "Nahrát fotku"
+msgstr "Upload photo"
+
+#: src/components/AvatarUpload.svelte
+msgid "Odebrat"
+msgstr "Remove"
+
+#: src/components/AvatarUpload.svelte
+msgid "JPEG, PNG nebo WebP do 5 MB. Ořízne se na čtverec a odstraní se z ní údaje o poloze a fotoaparátu. Vidí ji jen přihlášení."
+msgstr "JPEG, PNG or WebP up to 5 MB. It is cropped to a square and location and camera data are removed. Only signed-in users can see it."
+
 #: src/components/CheckIn.svelte
 #: src/routes/Aktivita.svelte
 msgid "Energie"
@@ -3095,6 +3116,10 @@ msgid "Přihlášen jako"
 msgstr "Signed in as"
 
 #: src/routes/sprava/Ucet.svelte
+msgid "Profilová fotka"
+msgstr "Profile photo"
+
+#: src/routes/sprava/Ucet.svelte
 msgid "Jazyk"
 msgstr "Language"
 
@@ -3793,6 +3818,18 @@ msgstr "Second factor of user {name} turned off."
 #: crates/peaka-core/src/auth/api.rs
 msgid "Nové heslo pro {name}."
 msgstr "New password for {name}."
+
+#: crates/peaka-core/src/auth/avatar.rs
+msgid "Fotka musí být JPEG, PNG nebo WebP."
+msgstr "The photo must be JPEG, PNG or WebP."
+
+#: crates/peaka-core/src/auth/avatar.rs
+msgid "Fotku nejde přečíst."
+msgstr "The photo cannot be read."
+
+#: crates/peaka-core/src/auth/avatar.rs
+msgid "Fotka je příliš malá."
+msgstr "The photo is too small."
 
 #: crates/peaka-core/src/auth/links.rs
 msgid "k tomuto sportovci nemáš přístup"

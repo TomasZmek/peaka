@@ -39,7 +39,7 @@ regex = "1"
 # text z PDF protokolu laktátového testu (#110)
 pdf-extract = "0.9"
 # předzpracování obrázku pro OCR (#112)
-image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
 polars = { version = "0.50", default-features = false, features = ["lazy", "parquet"] }
 
 # Argon2 je v debug buildu pomalé (testy přihlášení); optimalizujeme jen jeho crate.

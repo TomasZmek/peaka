@@ -43,6 +43,7 @@ const MAX_FAILED: u32 = 5;
 const LOCK_SECS: i64 = 15 * 60;
 const IP_MAX_FAILED: u32 = 20;
 mod api;
+pub mod avatar;
 mod links;
 pub use links::{Link, LinkView};
 
@@ -155,12 +156,14 @@ pub struct CurrentUser {
     pub athlete: i64,
     /// Zvolený jazyk rozhraní (jen u relace z prohlížeče), jinak `None` (#216).
     pub lang: Option<String>,
+    /// Adresa profilové fotky (#246), `None` = bez fotky (jen u relace z prohlížeče).
+    pub avatar: Option<String>,
     pub(crate) audit: Option<Arc<AuditLog>>,
 }
 
 impl CurrentUser {
     fn new(name: String, role: Role, csrf: String, athlete: i64) -> Self {
-        CurrentUser { name, role, csrf, token: None, ip: String::new(), athlete, lang: None, audit: None }
+        CurrentUser { name, role, csrf, token: None, ip: String::new(), athlete, lang: None, avatar: None, audit: None }
     }
 
     /// Oprávnění: role uživatele, u tokenu navíc jeho rozsah.
@@ -412,6 +415,8 @@ const TICKET_SECS: i64 = 5 * 60;
 const BACKUP_CODES: usize = 10;
 
 pub struct Auth {
+    /// Profilové fotky účtů (#246), soubory mimo Parquet.
+    avatars: PathBuf,
     users: JsonFile<Vec<User>>,
     sessions: JsonFile<HashMap<String, Session>>,
     setup_code: Mutex<Option<String>>,
@@ -432,6 +437,7 @@ impl Auth {
             std::fs::set_permissions(dir, std::fs::Permissions::from_mode(0o700))?;
         }
         Ok(Arc::new(Auth {
+            avatars: dir.join("avatars"),
             users: JsonFile::new(dir.join("users.json")),
             sessions: JsonFile::new(dir.join("sessions.json")),
             setup_code: Mutex::new(None),
@@ -891,8 +897,10 @@ impl Auth {
         let u = self.users.load().ok()?.into_iter().find(|u| u.name == s.user && u.active)?;
         let athlete = self.effective_athlete(&u);
         let lang = u.lang.clone();
+        let avatar = self.avatar_url(&u.name);
         let mut cu = CurrentUser::new(u.name, u.role, s.csrf, athlete);
         cu.lang = lang;
+        cu.avatar = avatar;
         Some(cu)
     }
 }
