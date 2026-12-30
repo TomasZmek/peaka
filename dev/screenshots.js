@@ -79,9 +79,8 @@ const LANG = process.env.LANG_UI || 'cs'; // jazyk rozhraní na snímcích (#221
   await shot('/app/moduly', 'modules');
   // nové obrazovky (#293)
   const races = await (await api('GET', '/api/v1/zavody')).json();
-  const today = new Date().toISOString().slice(0, 10);
-  const list2 = (Array.isArray(races) ? races : races.items ?? races.races ?? []).filter((r) => r.date >= today);
-  const race = list2.sort((a, b) => a.date.localeCompare(b.date))[0];
+  // nejdelší nadcházející závod (v mocku půlmaraton), ať je předpověď i připravenost bohatší
+  const race = [...(races.upcoming ?? [])].sort((a, b) => (b.distance_m ?? 0) - (a.distance_m ?? 0))[0];
   if (race) {
     await p.setViewportSize({ width: 1440, height: 1500 });
     await shot(`/app/zavody/${encodeURIComponent(race.id)}`, 'race');
