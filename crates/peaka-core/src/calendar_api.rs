@@ -515,11 +515,10 @@ async fn plan_update(State(rt): State<Arc<Runtime>>, UrlPath(id): UrlPath<String
 /// a druh blokace, když cílový den spadá do dovolené, nemoci apod. (web varuje).
 async fn plan_move(State(rt): State<Arc<Runtime>>, UrlPath(id): UrlPath<String>, Json(v): Json<Value>) -> Response {
     let date = v.get("date").and_then(Value::as_str).unwrap_or_default().to_string();
-    let today = chrono::Local::now().date_naive();
     let res = (|| -> Result<(String, Option<String>)> {
         let old = find(&rt, &PLAN_ENTRIES, &id)?.ok_or_else(|| anyhow!(crate::tr!("položka plánu neexistuje")))?;
         let from = col_str(&old, "date").first().cloned().unwrap_or_default();
-        let row = plan_move_row(&old, &date, today)?;
+        let row = plan_move_row(&old, &date)?;
         let moved_from = col_str(&row, "moved_from").first().cloned().filter(|s| !s.is_empty());
         if from != date {
             rt.store.upsert(&PLAN_ENTRIES, row)?;
