@@ -4105,6 +4105,10 @@ msgid "cestovné a ubytování"
 msgstr ""
 
 #: modules/costs/src/lib.rs
+msgid "zdraví a regenerace"
+msgstr ""
+
+#: modules/costs/src/lib.rs
 msgid "chybí datum"
 msgstr ""
 
