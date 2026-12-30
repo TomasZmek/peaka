@@ -114,7 +114,7 @@ Moduly se do binárky kompilují jako cargo features aplikace (`mod-garmin-bridg
 | `GET/POST /login`, `POST /login/kod`, `POST /odhlasit` | přihlášení (i druhý faktor) a odhlášení |
 | `GET/POST /prvni-spusteni` | vytvoření prvního správce (jen dokud žádný uživatel neexistuje) |
 | `GET /health` | `ok` (veřejné, pro healthcheck) |
-| `GET /api/v1/me` | JSON: přihlášený uživatel, role, CSRF token pro zápisy, co smí (synchronizace, uživatelé, tokeny) |
+| `GET /api/v1/me` | JSON: přihlášený uživatel, role, CSRF token pro zápisy, co smí (synchronizace, uživatelé, tokeny), adresa profilové fotky a verze aplikace (#279) |
 | `GET /api/v1/prehled` | JSON přehledu (oprávnění `activities:read`): týden plán proti skutečnosti s napárovanými aktivitami, čas v pohybu proti minulému týdnu, km po týdnech za rok (i týdny bez běhu), HRV / klidový tep / spánek (poslední hodnota, průměr 7 a 28 dní), nejbližší závod, poslední aktivity a karty modulů |
 | `GET /api/v1/aktivity` | JSON seznamu aktivit (oprávnění `activities:read`), od nejnovější po 30: filtr `typ` (`beh`, `kolo`, `plavani`, `chuze`, `posilovani`, `jine`), `q` (název), `od` / `do` (datum), `strana`; součty za celý filtr |
 | `POST /api/v1/aktivity`, `DELETE /api/v1/aktivity/{id}` | ruční zápis aktivity (`source = manual`) a smazání ručně zapsané (`activities:write`, JSON) |

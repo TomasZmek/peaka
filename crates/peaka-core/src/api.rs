@@ -44,6 +44,8 @@ struct Me {
     lang: Option<String>,
     /// Adresa profilové fotky (#246), `None` = bez fotky.
     avatar: Option<String>,
+    /// Verze aplikace z `Cargo.toml` (#279).
+    version: &'static str,
 }
 
 #[derive(Serialize)]
@@ -164,7 +166,7 @@ async fn me() -> Response {
     };
     let can = Can { sync: u.allows("jobs:run"), users: u.allows("users:manage"), tokens: u.allows("tokens:manage"),
         activities: u.allows("activities:write"), wellness: u.allows("wellness:write"), profile: u.allows("profile:write") };
-    Json(Me { name: u.name.clone(), role: u.role.label().to_string(), csrf: u.csrf.clone(), can, athlete: u.athlete, lang: u.lang.clone(), avatar: u.avatar.clone() }).into_response()
+    Json(Me { name: u.name.clone(), role: u.role.label().to_string(), csrf: u.csrf.clone(), can, athlete: u.athlete, lang: u.lang.clone(), avatar: u.avatar.clone(), version: env!("CARGO_PKG_VERSION") }).into_response()
 }
 
 async fn overview(State(rt): State<Arc<Runtime>>) -> Response {
