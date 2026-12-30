@@ -176,9 +176,10 @@ pub static HEALTH_DAILY: Table = Table {
 };
 
 /// Položka plánu. `status`: planned | modified | done | skipped.
+/// Verze 2 přidala `moved_from`: původní den tréninku přesunutého v Peace (#251), jinak prázdné.
 pub static PLAN_ENTRIES: Table = Table {
     name: "plan_entries",
-    version: 1,
+    version: 2,
     key: &["athlete_id", "id"],
     columns: &[
         t("id"),
@@ -191,6 +192,7 @@ pub static PLAN_ENTRIES: Table = Table {
         f("rpe"),
         t("feeling"),
         t("activity_id"),
+        t("moved_from"),
     ],
 };
 

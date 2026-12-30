@@ -7,7 +7,7 @@ use crate::{
     calendar::{
         act_kind, add_months, block_row, load_acts, load_blocks, load_plans, load_races, month_start, pair, plan_kind, Plan, BLOCK_KINDS,
     },
-    manual::{delete_manual, find, plan_row, plan_update_row, race_row, F, PLAN_STATUS},
+    manual::{delete_manual, find, plan_move_row, plan_row, plan_update_row, race_row, F, PLAN_STATUS},
     runtime::Runtime,
     jobs::Event,
     schema::{CALENDAR_BLOCKS, PLAN_ENTRIES, RACES, SOURCE_MANUAL, WORKOUTS, WORKOUT_STATUS},
@@ -34,6 +34,7 @@ pub fn router(rt: Arc<Runtime>) -> Router {
         .route("/api/v1/kalendar/blokace/{id}", axum::routing::delete(block_delete))
         .route("/api/v1/plan", post(plan_create))
         .route("/api/v1/plan/{id}", post(plan_update).delete(plan_delete))
+        .route("/api/v1/plan/{id}/presun", post(plan_move))
         .route("/api/v1/zavody", get(races).post(race_create))
         .route("/api/v1/zavody/{id}", axum::routing::delete(race_delete))
         .with_state(rt)
@@ -77,6 +78,8 @@ pub struct PlanItem {
     pub act: Option<ActItem>,
     /// Trénink převedený z textu plánu (#29): kroky, nebo důvod, proč jde ke kontrole.
     pub workout: Option<WorkoutPreview>,
+    /// Původní den, když uživatel trénink v Peace přesunul (#251).
+    pub moved_from: Option<String>,
 }
 
 /// Náhled strukturovaného tréninku k položce plánu (tabulka `workouts`).
@@ -91,7 +94,8 @@ pub struct WorkoutPreview {
     pub km: Option<f64>,
     /// Odhad trvání v minutách (úseky na vzdálenost bez tempa volným tempem, včetně pauz).
     pub min: Option<f64>,
-    /// Odeslání do hodinek (#106): `pending` (nasucho, co by se stalo), `sent`, `failed`.
+    /// Odeslání do hodinek (#106): `pending` (nasucho, co by se stalo), `sent`, `failed`;
+    /// `queued`, když se trénink přesunul a do hodinek ještě nedošel nový den (#251).
     pub push: Option<PushState>,
 }
 
@@ -100,6 +104,9 @@ pub struct PushState {
     pub state: String,
     pub note: Option<String>,
     pub at: Option<String>,
+    /// Den, na který se trénink do hodinek poslal naposledy.
+    #[serde(skip)]
+    pub date: String,
 }
 
 /// Tréninky k položkám plánu podle `plan_entry_id`.
@@ -107,11 +114,12 @@ pub(crate) fn load_workouts(rt: &Runtime, easy: f64) -> Result<HashMap<String, W
     let Some(df) = rt.store.read(&WORKOUTS)? else { return Ok(HashMap::new()) };
     let mut pushed: HashMap<String, PushState> = HashMap::new();
     if let Some(ws) = rt.store.read(&WORKOUT_STATUS)? {
-        let (wid, state, err, at) = (col_str(&ws, "workout_id"), col_str(&ws, "state"), col_str(&ws, "error"), col_str(&ws, "sent_at"));
+        let (wid, state, err, at, date) =
+            (col_str(&ws, "workout_id"), col_str(&ws, "state"), col_str(&ws, "error"), col_str(&ws, "sent_at"), col_str(&ws, "date"));
         for i in 0..ws.height() {
             if ["pending", "sent", "failed"].contains(&state[i].as_str()) {
                 let opt = |s: &String| (!s.is_empty()).then(|| s.clone());
-                pushed.insert(wid[i].clone(), PushState { state: state[i].clone(), note: opt(&err[i]), at: opt(&at[i]) });
+                pushed.insert(wid[i].clone(), PushState { state: state[i].clone(), note: opt(&err[i]), at: opt(&at[i]), date: date[i].clone() });
             }
         }
     }
@@ -296,12 +304,16 @@ pub fn build(rt: &Runtime, start: NaiveDate, today: NaiveDate) -> Result<Month> 
     let paired: HashMap<&String, ()> = pairs.values().map(|(a, _)| (a, ())).collect();
 
     // RPE, pocity a zdroj položek plánu (load_plans je nenese)
-    let mut extra: HashMap<String, (Option<f64>, Option<String>, bool)> = HashMap::new();
+    // (rpe, pocity, ruční, přesunuto z)
+    type Extra = (Option<f64>, Option<String>, bool, Option<String>);
+    let mut extra: HashMap<String, Extra> = HashMap::new();
     if let Some(df) = rt.store.read(&PLAN_ENTRIES)? {
         let df = df.lazy().filter(col("date").gt_eq(lit(from.as_str())).and(col("date").lt_eq(lit(to.as_str())))).collect()?;
-        let (id, rpe, feel, src) = (col_str(&df, "id"), col_f64(&df, "rpe"), col_str(&df, "feeling"), col_str(&df, "source"));
+        let (id, rpe, feel, src, moved) =
+            (col_str(&df, "id"), col_f64(&df, "rpe"), col_str(&df, "feeling"), col_str(&df, "source"), col_str(&df, "moved_from"));
+        let some = |s: &String| Some(s.clone()).filter(|s| !s.is_empty());
         for i in 0..df.height() {
-            extra.insert(id[i].clone(), (rpe[i], Some(feel[i].clone()).filter(|s| !s.is_empty()), src[i] == SOURCE_MANUAL));
+            extra.insert(id[i].clone(), (rpe[i], some(&feel[i]), src[i] == SOURCE_MANUAL, some(&moved[i])));
         }
     }
 
@@ -359,7 +371,14 @@ pub fn build(rt: &Runtime, start: NaiveDate, today: NaiveDate) -> Result<Month> 
                     w.done += 1;
                     m_done += in_month as usize;
                 }
-                let (rpe, feeling, manual) = extra.get(&p.id).cloned().unwrap_or((None, None, false));
+                let (rpe, feeling, manual, moved_from) = extra.get(&p.id).cloned().unwrap_or((None, None, false, None));
+                let mut workout = workouts.get(&p.id).cloned();
+                // přesunutý trénink, jehož nový den v hodinkách ještě není: odesílá se
+                if let Some(ps) = workout.as_mut().and_then(|w| w.push.as_mut()) {
+                    if ps.state == "sent" && ps.date != ds && state == "planned" {
+                        *ps = PushState { state: "queued".into(), note: None, at: None, date: ps.date.clone() };
+                    }
+                }
                 let pw = assigned[pi].and_then(|wi| day_watch[wi].take());
                 day.plans.push(PlanItem {
                     id: p.id.clone(),
@@ -376,7 +395,8 @@ pub fn build(rt: &Runtime, start: NaiveDate, today: NaiveDate) -> Result<Month> 
                         .then_some(pw.is_some() || day_watch.iter().any(Option::is_some)),
                     watch: pw,
                     act: pa.and_then(|(a, _)| day_acts.get(a).cloned()),
-                    workout: workouts.get(&p.id).cloned(),
+                    workout,
+                    moved_from,
                 });
             }
             day.watch = day_watch.into_iter().flatten().collect();
@@ -486,6 +506,36 @@ async fn plan_update(State(rt): State<Arc<Runtime>>, UrlPath(id): UrlPath<String
             audit("plan-upraven", &id);
             rt.publish(Event::PlanChanged { source: SOURCE_MANUAL.into() });
             Json(serde_json::json!({ "id": id })).into_response()
+        }
+        Err(e) => bad(e),
+    }
+}
+
+/// Přesun tréninku na jiný den (přetažení v kalendáři, #251). Vrací původní den (pro **Zpět**)
+/// a druh blokace, když cílový den spadá do dovolené, nemoci apod. (web varuje).
+async fn plan_move(State(rt): State<Arc<Runtime>>, UrlPath(id): UrlPath<String>, Json(v): Json<Value>) -> Response {
+    let date = v.get("date").and_then(Value::as_str).unwrap_or_default().to_string();
+    let today = chrono::Local::now().date_naive();
+    let res = (|| -> Result<(String, Option<String>)> {
+        let old = find(&rt, &PLAN_ENTRIES, &id)?.ok_or_else(|| anyhow!(crate::tr!("položka plánu neexistuje")))?;
+        let from = col_str(&old, "date").first().cloned().unwrap_or_default();
+        let row = plan_move_row(&old, &date, today)?;
+        let moved_from = col_str(&row, "moved_from").first().cloned().filter(|s| !s.is_empty());
+        if from != date {
+            rt.store.upsert(&PLAN_ENTRIES, row)?;
+        }
+        Ok((from, moved_from))
+    })();
+    match res {
+        Ok((from, moved_from)) => {
+            if from != date {
+                audit("plan-presunut", &format!("{id} {from} → {date}"));
+                rt.publish(Event::PlanChanged { source: SOURCE_MANUAL.into() });
+                rt.publish(Event::PlanMoved { id: id.clone() });
+            }
+            // druh blokace cílového dne; popisek a varování přeloží web
+            let block = load_blocks(&rt, &date, &date).ok().and_then(|b| b.into_iter().next()).map(|b| b.3);
+            Json(serde_json::json!({ "id": id, "date": date, "from": from, "moved_from": moved_from, "block": block })).into_response()
         }
         Err(e) => bad(e),
     }

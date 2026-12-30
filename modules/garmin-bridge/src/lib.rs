@@ -622,11 +622,21 @@ impl Module for GarminBridge {
     /// Po importu nových aktivit hned stáhnout jejich detaily (grafy a mapu), nečekat na další běh.
     fn on_event(&self, rt: &Arc<Runtime>, event: &Event) -> BoxFuture<()> {
         let fresh = matches!(event, Event::ActivitiesImported { source, count } if source == SOURCE && *count > 0);
+        // přesunutý trénink (#251) hned do hodinek, nečekat na plánovač; režim (nasucho) hlídá job sám
+        let moved = matches!(event, Event::PlanMoved { .. });
         let rt = rt.clone();
         Box::pin(async move {
             if fresh {
                 // ve vlastní úloze: stahování trvá, smyčka událostí nesmí čekat
                 tokio::spawn(async move { jobs::run_job(&rt, SOURCE, "detaily").await });
+            } else if moved {
+                tokio::spawn(async move {
+                    // běží-li job právě teď, přesun by v něm už nemusel být: zkusit ještě jednou za chvíli
+                    if matches!(jobs::run_job(&rt, SOURCE, "hodinky").await, jobs::RunResult::Skipped) {
+                        tokio::time::sleep(std::time::Duration::from_secs(30)).await;
+                        jobs::run_job(&rt, SOURCE, "hodinky").await;
+                    }
+                });
             }
         })
     }

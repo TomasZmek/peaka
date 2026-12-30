@@ -32,7 +32,7 @@ Garmin Connect slouží jen jako zdroj dat a cesta k hodinkám.
   a odpočet do nejbližšího závodu.
 - **Aktivity:** rychlý seznam s filtry a hledáním. Detail má kola, intervaly podle hodinek, tepové zóny,
   grafy a mapu trasy.
-- **Kalendář:** plán od trenérky vedle toho, co jsi opravdu odběhl, s týdenními součty a splněním.
+- **Kalendář:** plán od trenérky vedle toho, co jsi opravdu odběhl, s týdenními součty a splněním. Trénink jde přetáhnout na jiný den (na mobilu podržením); přesun jde hned do hodinek a další import tabulky ho nevrátí.
   Upozorní na tréninky, které jsou v plánu, ale ještě nejsou v hodinkách.
 - **Závody:** nadcházející a proběhlé závody z Garmin Connect a příprava na ně: cílové tempo, objem po týdnech
   a dlouhé běhy proti délce závodu.

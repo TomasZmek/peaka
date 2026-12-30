@@ -160,14 +160,42 @@ fn sync(rt: &Runtime, t: &Table, df: DataFrame, keep: impl Fn(&str) -> bool) -> 
     Ok(gone.len())
 }
 
-/// Dosavadní plán ze zdroje `sheet`: id → (stav, rpe, pocity, aktivita).
-type Existing = BTreeMap<String, (String, Option<f64>, String, String)>;
+/// Dosavadní položka plánu ze zdroje `sheet` (úpravy z Peaky, které import zachová).
+#[derive(Clone, Debug, Default)]
+pub struct Prev {
+    pub status: String,
+    pub rpe: Option<f64>,
+    pub feeling: String,
+    pub activity: String,
+    pub date: String,
+    pub text: String,
+    /// Den z tabulky, když uživatel trénink v Peace přesunul (#251).
+    pub moved_from: String,
+}
+
+/// Dosavadní plán ze zdroje `sheet`: id → položka.
+pub type Existing = BTreeMap<String, Prev>;
 
 fn existing_plan(rt: &Runtime) -> Result<Existing> {
     let Some(df) = rt.store.read(&PLAN_ENTRIES)? else { return Ok(BTreeMap::new()) };
     let df = df.lazy().filter(col("source").eq(lit(SOURCE))).collect()?;
-    let (id, st, rpe, fe, act) = (col_str(&df, "id"), col_str(&df, "status"), col_f64(&df, "rpe"), col_str(&df, "feeling"), col_str(&df, "activity_id"));
-    Ok((0..df.height()).map(|i| (id[i].clone(), (st[i].clone(), rpe[i], fe[i].clone(), act[i].clone()))).collect())
+    let c = |k| col_str(&df, k);
+    let (id, st, rpe, fe, act, date, text, moved) =
+        (c("id"), c("status"), col_f64(&df, "rpe"), c("feeling"), c("activity_id"), c("date"), c("text"), c("moved_from"));
+    Ok((0..df.height())
+        .map(|i| {
+            let p = Prev {
+                status: st[i].clone(),
+                rpe: rpe[i],
+                feeling: fe[i].clone(),
+                activity: act[i].clone(),
+                date: date[i].clone(),
+                text: text[i].clone(),
+                moved_from: moved[i].clone(),
+            };
+            (id[i].clone(), p)
+        })
+        .collect())
 }
 
 fn opt(s: &str) -> Option<String> {
@@ -176,8 +204,8 @@ fn opt(s: &str) -> Option<String> {
 
 /// Řádky plánu se sloučením s úpravami z Peaky.
 pub fn plan_df(days: &[parse::PlanDay], old: &Existing) -> Result<DataFrame> {
-    let (mut ids, mut ext, mut date, mut text, mut status, mut rpe, mut feel, mut act) =
-        (vec![], vec![], vec![], vec![], vec![], vec![], vec![], vec![]);
+    let (mut ids, mut ext, mut date, mut text, mut status, mut rpe, mut feel, mut act, mut moved) =
+        (vec![], vec![], vec![], vec![], vec![], vec![], vec![], vec![], vec![]);
     for d in days {
         // id i external_id podle dne v tabulce, aby přesun nezměnil identitu záznamu (#22)
         let e = d.original.to_string();
@@ -191,21 +219,25 @@ pub fn plan_df(days: &[parse::PlanDay], old: &Existing) -> Result<DataFrame> {
         let st = if !d.actual.is_empty() && !parse::is_move(&d.actual) {
             "done".to_string()
         } else {
-            prev.map(|p| p.0.clone()).filter(|s| !s.is_empty()).unwrap_or_else(|| "planned".into())
+            prev.map(|p| p.status.clone()).filter(|s| !s.is_empty()).unwrap_or_else(|| "planned".into())
         };
+        // přesun z Peaky (#251) platí, dokud trenérka v tabulce nezmění den ani text; pak tabulka vyhrává
+        let kept = prev.filter(|p| !p.moved_from.is_empty() && p.moved_from == d.date.to_string() && p.text == d.text);
         ids.push(id);
         ext.push(e);
-        date.push(d.date.to_string());
+        date.push(kept.map(|p| p.date.clone()).unwrap_or_else(|| d.date.to_string()));
+        moved.push(kept.map(|p| p.moved_from.clone()));
         text.push(d.text.clone());
         status.push(st);
-        rpe.push(d.rpe.or(prev.and_then(|p| p.1)));
-        feel.push(opt(&sheet_feel).or_else(|| prev.and_then(|p| opt(&p.2))));
-        act.push(prev.and_then(|p| opt(&p.3)));
+        rpe.push(d.rpe.or(prev.and_then(|p| p.rpe)));
+        feel.push(opt(&sheet_feel).or_else(|| prev.and_then(|p| opt(&p.feeling))));
+        act.push(prev.and_then(|p| opt(&p.activity)));
     }
     let n = ids.len();
     Ok(df!(
         "id" => ids, "athlete_id" => vec![DEFAULT_ATHLETE; n], "source" => vec![SOURCE; n], "external_id" => ext,
-        "date" => date, "text" => text, "status" => status, "rpe" => rpe, "feeling" => feel, "activity_id" => act
+        "date" => date, "text" => text, "status" => status, "rpe" => rpe, "feeling" => feel, "activity_id" => act,
+        "moved_from" => moved
     )?)
 }
 
@@ -624,6 +656,31 @@ mod tests {
         assert_eq!(col_str(&p, "external_id"), vec!["2026-12-29"], "identita podle dne v tabulce");
         assert_eq!(col_str(&p, "date"), vec!["2026-12-31"], "běží se v cílový den");
         assert_eq!(col_str(&p, "status"), vec!["planned"], "přesun není hotovo");
+    }
+
+    #[test]
+    fn presun_z_peaky_preziji_import() {
+        let (rt, dir) = rt("presun-peaka");
+        let today = d(2026, 12, 22);
+        let plan = |text: &str| json!({"sheets": [{"name": "Tréninkový plán 2027", "values": [
+            ["28/12 - 3/1", "1", "Pondělí", "Volný běh 10km"],
+            ["", "", "Úterý", text]
+        ]}]});
+        let get = |rt: &Runtime| rt.store.read(&PLAN_ENTRIES).unwrap().unwrap().lazy().filter(col("id").eq(lit("sheet:2026-12-29"))).collect().unwrap();
+        import(&rt, body(plan("Intervaly 6x1km")), today).unwrap();
+        // uživatel v Peace přetáhne úterní trénink na čtvrtek
+        let moved = peaka_core::manual::plan_move_row(&get(&rt), "2026-12-31", today).unwrap();
+        rt.store.upsert(&PLAN_ENTRIES, moved).unwrap();
+        import(&rt, body(plan("Intervaly 6x1km")), today).unwrap();
+        let p = get(&rt);
+        assert_eq!(col_str(&p, "date"), vec!["2026-12-31"], "další import přesun nevrátí");
+        assert_eq!(col_str(&p, "moved_from"), vec!["2026-12-29"]);
+        // trenérka text změní: tabulka vyhrává, přesun se zruší
+        import(&rt, body(plan("Intervaly 8x1km")), today).unwrap();
+        let p = get(&rt);
+        let _ = std::fs::remove_dir_all(dir);
+        assert_eq!(col_str(&p, "date"), vec!["2026-12-29"]);
+        assert_eq!(col_str(&p, "moved_from"), vec![""]);
     }
 
     #[test]
