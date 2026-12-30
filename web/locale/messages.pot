@@ -15,6 +15,19 @@ msgstr ""
 msgid "Aplikaci se nepodařilo načíst: {chyba}"
 msgstr ""
 
+#: src/components/CostChart.svelte
+#: src/routes/m/Naklady.svelte
+msgid "Celkem"
+msgstr ""
+
+#: src/components/CostChart.svelte
+msgid "Letos od ledna"
+msgstr ""
+
+#: src/components/CostChart.svelte
+msgid "Loni od ledna"
+msgstr ""
+
 #: src/components/PlanDialog.svelte
 msgid "Smazat tuto položku plánu?"
 msgstr ""
@@ -406,6 +419,7 @@ msgid "Týden od {datum}"
 msgstr ""
 
 #: src/components/VolumeChart.svelte
+#: src/routes/m/Naklady.svelte
 #: src/routes/m/Priprava.svelte
 msgid "{n} běh"
 msgid_plural "{n} běhy"
@@ -794,6 +808,7 @@ msgid "Kalendář"
 msgstr ""
 
 #: src/routes/Kalendar.svelte
+#: src/routes/m/Naklady.svelte
 msgid "{km} km běhu"
 msgstr ""
 
@@ -805,6 +820,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/routes/Kalendar.svelte
+#: src/routes/m/Naklady.svelte
 #: src/routes/m/Vykonnost.svelte
 msgid "Měsíc"
 msgstr ""
@@ -895,6 +911,7 @@ msgid "Splněno {hotovo} z {plan}"
 msgstr ""
 
 #: src/routes/Kalendar.svelte
+#: src/routes/m/Naklady.svelte
 msgid "Legenda"
 msgstr ""
 
@@ -1480,57 +1497,23 @@ msgid "Kolik stojí trénink: platby z tabulky trenérky a ručně zapsané výd
 msgstr ""
 
 #: src/routes/m/Naklady.svelte
+msgid "Přidat výdaj"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
 msgid "Náklady nejdou načíst: {chyba}"
 msgstr ""
 
 #: src/routes/m/Naklady.svelte
-msgid "Celkem za rok"
+msgid "Upravit výdaj"
 msgstr ""
 
 #: src/routes/m/Naklady.svelte
-msgid "Loni"
-msgstr ""
-
-#: src/routes/m/Naklady.svelte
-msgid "Průměr za měsíc"
-msgstr ""
-
-#: src/routes/m/Naklady.svelte
-msgid "Nezaplaceno podle tabulky"
-msgstr ""
-
-#: src/routes/m/Naklady.svelte
-msgid "Po měsících"
-msgstr ""
-
-#: src/routes/m/Naklady.svelte
-msgid "Náklady po měsících {rok}"
-msgstr ""
-
-#: src/routes/m/Naklady.svelte
-msgid "Po kategoriích"
+msgid "Nový výdaj"
 msgstr ""
 
 #: src/routes/m/Naklady.svelte
 msgid "Kategorie"
-msgstr ""
-
-#: src/routes/m/Naklady.svelte
-msgid "Celkem"
-msgstr ""
-
-#: src/routes/m/Naklady.svelte
-msgid "{n} výdaj v jiné měně než {mena} není v součtech."
-msgid_plural "{n} výdajů v jiné měně než {mena} není v součtech."
-msgstr[0] ""
-msgstr[1] ""
-
-#: src/routes/m/Naklady.svelte
-msgid "Za tento rok žádné výdaje. Platby přicházejí z tabulky trenérky (modul Tabulka), další jde zapsat níž."
-msgstr ""
-
-#: src/routes/m/Naklady.svelte
-msgid "Ručně zapsané výdaje"
 msgstr ""
 
 #: src/routes/m/Naklady.svelte
@@ -1546,9 +1529,167 @@ msgid "Uložit změny"
 msgstr ""
 
 #: src/routes/m/Naklady.svelte
+msgid "Letos do dneška"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "Celkem za rok"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "{zmena} proti loňsku ke stejnému dni"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "{zmena} proti loňsku"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "Průměr za měsíc"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "loni {castka}"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "Největší kategorie"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "{kategorie} · {castka}"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "Nezaplaceno podle tabulky"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "platby bez „zaplaceno“"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "vše zaplaceno"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "Po měsících"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "Průběh roku"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "Sloupce po kategoriích; najetím uvidíš částky."
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "Součet od ledna, loňský rok čárkovaně."
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "Zobrazení"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "Měsíce"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "Průběh"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "Náklady po měsících {rok}"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "Podle kategorií"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "Klepnutím vyfiltruješ graf i seznam výdajů."
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "Kolik stojí trénink"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "Všechny výdaje roku vydělené během a závody v Peace."
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "Za kilometr"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "Za trénink"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "Za závod"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "startovné a cestovné · {n} závod"
+msgid_plural "startovné a cestovné · {n} závody"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/routes/m/Naklady.svelte
+msgid "Za tento rok žádné výdaje. Platby přicházejí z tabulky trenérky (modul Tabulka), další přidáš tlačítkem Přidat výdaj."
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "Výdaje"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "{n} položka"
+msgid_plural "{n} položky"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/routes/m/Naklady.svelte
+msgid "Zrušit filtr"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "Hledat v poznámce"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "Všechny kategorie"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "Celý rok"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "Žádný výdaj neodpovídá filtru."
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "z tabulky trenérky"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "nezaplaceno"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
 #: src/routes/sprava/Vzhled.svelte
 msgid "Upravit"
 msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "{n} výdaj v jiné měně než {mena} není v součtech."
+msgid_plural "{n} výdajů v jiné měně než {mena} není v součtech."
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/routes/m/Naklady.svelte
 msgid "Platby z tabulky trenérky se mění jen v tabulce; tady jde upravit a smazat jen ručně zapsané výdaje."
@@ -1562,6 +1703,18 @@ msgstr ""
 #: src/routes/sprava/Moduly.svelte
 #: crates/peaka-core/src/runtime.rs
 msgid "Moduly"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "Po letech"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "Náklady po letech"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "Tabulka po kategoriích a měsících"
 msgstr ""
 
 #: src/routes/m/PlanAi.svelte

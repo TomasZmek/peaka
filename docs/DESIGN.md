@@ -31,6 +31,7 @@ je v aplikaci: **Nastavení → Vzhled** (`/app/vzhled`), ve světlém i tmavém
 | Text | `--text` · `--text-2` · `--muted` · `--faint` | |
 | Tóny | `--accent` · `--info` · `--ok` · `--warn` · `--bad`, každý s `-soft` (pozadí) a `-line` (okraj) | accent = značka a hlavní akce |
 | Grafy | `--chart-grid` · `--chart-axis` · `--chart-text` · `--chart-band` | mřížka a osy tlumené |
+| Kategorie | `--cat-1` … `--cat-8` | stálé barvy kategorií (náklady) v pevném pořadí ověřeném na barvoslepost; barva patří kategorii, ne velikosti |
 | Veličiny | `--c-pace` tempo, objem · `--c-hr` tep · `--c-elev` převýšení · `--c-cadence` kadence · `--c-vo2` · `--c-hrv` · `--c-sleep` · `--c-energy` body battery · `--c-load` zátěž · `--c-plan` plán | stejná veličina = stejná barva na všech stránkách |
 | Zóny | `--z1` … `--z5` | zavedené barvy (šedá, modrá, zelená, oranžová, červená), vždy s popiskem |
 | Ostatní | `--control-h` 40 / `--control-h-sm` 32 · `--shadow` · `--shadow-2` · `--shadow-3` · `--focus` · `--dur` · `--ease` | |
@@ -68,6 +69,7 @@ nejmenší šířku karty určí `--min` (`style="--min: 200px"`).
 - Najetí myší ukáže hodnotu (svislá čára a popisek); popisek je text, ne barva veličiny.
 - Sloupce zaoblené nahoře, mezi sloupci mezera; pásmo normálu `--chart-band`.
 - Zóny v pevném pořadí Z1–Z5 s popiskem.
+- Kategorie (`--cat-N`): skládané sloupce se 2px mezerou, legenda u grafu, klik na kategorii filtruje; pod grafem tabulka pro čtečky.
 
 ## Rozvržení
 

@@ -15,6 +15,19 @@ msgstr "Loading…"
 msgid "Aplikaci se nepodařilo načíst: {chyba}"
 msgstr "Could not load the app: {chyba}"
 
+#: src/components/CostChart.svelte
+#: src/routes/m/Naklady.svelte
+msgid "Celkem"
+msgstr "Total"
+
+#: src/components/CostChart.svelte
+msgid "Letos od ledna"
+msgstr "This year since January"
+
+#: src/components/CostChart.svelte
+msgid "Loni od ledna"
+msgstr "Last year since January"
+
 #: src/components/PlanDialog.svelte
 msgid "Smazat tuto položku plánu?"
 msgstr "Delete this plan item?"
@@ -406,6 +419,7 @@ msgid "Týden od {datum}"
 msgstr "Week of {datum}"
 
 #: src/components/VolumeChart.svelte
+#: src/routes/m/Naklady.svelte
 #: src/routes/m/Priprava.svelte
 msgid "{n} běh"
 msgid_plural "{n} běhy"
@@ -794,6 +808,7 @@ msgid "Kalendář"
 msgstr "Calendar"
 
 #: src/routes/Kalendar.svelte
+#: src/routes/m/Naklady.svelte
 msgid "{km} km běhu"
 msgstr "{km} km run"
 
@@ -805,6 +820,7 @@ msgstr[0] "{hotovo} of {n} workout done"
 msgstr[1] "{hotovo} of {n} workouts done"
 
 #: src/routes/Kalendar.svelte
+#: src/routes/m/Naklady.svelte
 #: src/routes/m/Vykonnost.svelte
 msgid "Měsíc"
 msgstr "Month"
@@ -895,6 +911,7 @@ msgid "Splněno {hotovo} z {plan}"
 msgstr "Done {hotovo} of {plan}"
 
 #: src/routes/Kalendar.svelte
+#: src/routes/m/Naklady.svelte
 msgid "Legenda"
 msgstr "Legend"
 
@@ -1480,58 +1497,24 @@ msgid "Kolik stojí trénink: platby z tabulky trenérky a ručně zapsané výd
 msgstr "What training costs: payments from the coach's sheet and manually entered expenses."
 
 #: src/routes/m/Naklady.svelte
+msgid "Přidat výdaj"
+msgstr "Add expense"
+
+#: src/routes/m/Naklady.svelte
 msgid "Náklady nejdou načíst: {chyba}"
 msgstr "Could not load costs: {chyba}"
 
 #: src/routes/m/Naklady.svelte
-msgid "Celkem za rok"
-msgstr "Year total"
+msgid "Upravit výdaj"
+msgstr "Edit expense"
 
 #: src/routes/m/Naklady.svelte
-msgid "Loni"
-msgstr "Last year"
-
-#: src/routes/m/Naklady.svelte
-msgid "Průměr za měsíc"
-msgstr "Monthly average"
-
-#: src/routes/m/Naklady.svelte
-msgid "Nezaplaceno podle tabulky"
-msgstr "Unpaid per sheet"
-
-#: src/routes/m/Naklady.svelte
-msgid "Po měsících"
-msgstr "By month"
-
-#: src/routes/m/Naklady.svelte
-msgid "Náklady po měsících {rok}"
-msgstr "Costs by month {rok}"
-
-#: src/routes/m/Naklady.svelte
-msgid "Po kategoriích"
-msgstr "By category"
+msgid "Nový výdaj"
+msgstr "New expense"
 
 #: src/routes/m/Naklady.svelte
 msgid "Kategorie"
 msgstr "Category"
-
-#: src/routes/m/Naklady.svelte
-msgid "Celkem"
-msgstr "Total"
-
-#: src/routes/m/Naklady.svelte
-msgid "{n} výdaj v jiné měně než {mena} není v součtech."
-msgid_plural "{n} výdajů v jiné měně než {mena} není v součtech."
-msgstr[0] "{n} expense in a currency other than {mena} is not in the totals."
-msgstr[1] "{n} expenses in a currency other than {mena} are not in the totals."
-
-#: src/routes/m/Naklady.svelte
-msgid "Za tento rok žádné výdaje. Platby přicházejí z tabulky trenérky (modul Tabulka), další jde zapsat níž."
-msgstr "No expenses this year. Payments come from the coach's sheet (Sheet module); you can add more below."
-
-#: src/routes/m/Naklady.svelte
-msgid "Ručně zapsané výdaje"
-msgstr "Manual expenses"
 
 #: src/routes/m/Naklady.svelte
 msgid "Částka ({mena})"
@@ -1546,9 +1529,167 @@ msgid "Uložit změny"
 msgstr "Save changes"
 
 #: src/routes/m/Naklady.svelte
+msgid "Letos do dneška"
+msgstr "This year to date"
+
+#: src/routes/m/Naklady.svelte
+msgid "Celkem za rok"
+msgstr "Year total"
+
+#: src/routes/m/Naklady.svelte
+msgid "{zmena} proti loňsku ke stejnému dni"
+msgstr "{zmena} vs. last year to date"
+
+#: src/routes/m/Naklady.svelte
+msgid "{zmena} proti loňsku"
+msgstr "{zmena} vs. last year"
+
+#: src/routes/m/Naklady.svelte
+msgid "Průměr za měsíc"
+msgstr "Monthly average"
+
+#: src/routes/m/Naklady.svelte
+msgid "loni {castka}"
+msgstr "last year {castka}"
+
+#: src/routes/m/Naklady.svelte
+msgid "Největší kategorie"
+msgstr "Largest category"
+
+#: src/routes/m/Naklady.svelte
+msgid "{kategorie} · {castka}"
+msgstr "{kategorie} · {castka}"
+
+#: src/routes/m/Naklady.svelte
+msgid "Nezaplaceno podle tabulky"
+msgstr "Unpaid per sheet"
+
+#: src/routes/m/Naklady.svelte
+msgid "platby bez „zaplaceno“"
+msgstr "payments not marked “paid”"
+
+#: src/routes/m/Naklady.svelte
+msgid "vše zaplaceno"
+msgstr "all paid"
+
+#: src/routes/m/Naklady.svelte
+msgid "Po měsících"
+msgstr "By month"
+
+#: src/routes/m/Naklady.svelte
+msgid "Průběh roku"
+msgstr "Year so far"
+
+#: src/routes/m/Naklady.svelte
+msgid "Sloupce po kategoriích; najetím uvidíš částky."
+msgstr "Bars by category; hover to see the amounts."
+
+#: src/routes/m/Naklady.svelte
+msgid "Součet od ledna, loňský rok čárkovaně."
+msgstr "Running total since January, last year dashed."
+
+#: src/routes/m/Naklady.svelte
+msgid "Zobrazení"
+msgstr "View"
+
+#: src/routes/m/Naklady.svelte
+msgid "Měsíce"
+msgstr "Months"
+
+#: src/routes/m/Naklady.svelte
+msgid "Průběh"
+msgstr "Running total"
+
+#: src/routes/m/Naklady.svelte
+msgid "Náklady po měsících {rok}"
+msgstr "Costs by month {rok}"
+
+#: src/routes/m/Naklady.svelte
+msgid "Podle kategorií"
+msgstr "By category"
+
+#: src/routes/m/Naklady.svelte
+msgid "Klepnutím vyfiltruješ graf i seznam výdajů."
+msgstr "Tap to filter the chart and the expense list."
+
+#: src/routes/m/Naklady.svelte
+msgid "Kolik stojí trénink"
+msgstr "What training costs"
+
+#: src/routes/m/Naklady.svelte
+msgid "Všechny výdaje roku vydělené během a závody v Peace."
+msgstr "All expenses of the year divided by the runs and races in Peace."
+
+#: src/routes/m/Naklady.svelte
+msgid "Za kilometr"
+msgstr "Per kilometre"
+
+#: src/routes/m/Naklady.svelte
+msgid "Za trénink"
+msgstr "Per run"
+
+#: src/routes/m/Naklady.svelte
+msgid "Za závod"
+msgstr "Per race"
+
+#: src/routes/m/Naklady.svelte
+msgid "startovné a cestovné · {n} závod"
+msgid_plural "startovné a cestovné · {n} závody"
+msgstr[0] "entry fees and travel · {n} race"
+msgstr[1] "entry fees and travel · {n} races"
+
+#: src/routes/m/Naklady.svelte
+msgid "Za tento rok žádné výdaje. Platby přicházejí z tabulky trenérky (modul Tabulka), další přidáš tlačítkem Přidat výdaj."
+msgstr "No expenses this year. Payments come from the coach's sheet (Sheet module); add others with Add expense."
+
+#: src/routes/m/Naklady.svelte
+msgid "Výdaje"
+msgstr "Expenses"
+
+#: src/routes/m/Naklady.svelte
+msgid "{n} položka"
+msgid_plural "{n} položky"
+msgstr[0] "{n} item"
+msgstr[1] "{n} items"
+
+#: src/routes/m/Naklady.svelte
+msgid "Zrušit filtr"
+msgstr "Clear filter"
+
+#: src/routes/m/Naklady.svelte
+msgid "Hledat v poznámce"
+msgstr "Search notes"
+
+#: src/routes/m/Naklady.svelte
+msgid "Všechny kategorie"
+msgstr "All categories"
+
+#: src/routes/m/Naklady.svelte
+msgid "Celý rok"
+msgstr "Whole year"
+
+#: src/routes/m/Naklady.svelte
+msgid "Žádný výdaj neodpovídá filtru."
+msgstr "No expense matches the filter."
+
+#: src/routes/m/Naklady.svelte
+msgid "z tabulky trenérky"
+msgstr "from the coach's sheet"
+
+#: src/routes/m/Naklady.svelte
+msgid "nezaplaceno"
+msgstr "unpaid"
+
+#: src/routes/m/Naklady.svelte
 #: src/routes/sprava/Vzhled.svelte
 msgid "Upravit"
 msgstr "Edit"
+
+#: src/routes/m/Naklady.svelte
+msgid "{n} výdaj v jiné měně než {mena} není v součtech."
+msgid_plural "{n} výdajů v jiné měně než {mena} není v součtech."
+msgstr[0] "{n} expense in a currency other than {mena} is not in the totals."
+msgstr[1] "{n} expenses in a currency other than {mena} are not in the totals."
 
 #: src/routes/m/Naklady.svelte
 msgid "Platby z tabulky trenérky se mění jen v tabulce; tady jde upravit a smazat jen ručně zapsané výdaje."
@@ -1563,6 +1704,18 @@ msgstr "Amounts are in {mena}; change it in the Costs module settings."
 #: crates/peaka-core/src/runtime.rs
 msgid "Moduly"
 msgstr "Modules"
+
+#: src/routes/m/Naklady.svelte
+msgid "Po letech"
+msgstr "By year"
+
+#: src/routes/m/Naklady.svelte
+msgid "Náklady po letech"
+msgstr "Costs by year"
+
+#: src/routes/m/Naklady.svelte
+msgid "Tabulka po kategoriích a měsících"
+msgstr "Table by category and month"
 
 #: src/routes/m/PlanAi.svelte
 msgid "Ověřuji klíč u OpenAI…"
