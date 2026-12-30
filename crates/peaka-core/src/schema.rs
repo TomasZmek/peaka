@@ -305,6 +305,25 @@ pub static WELLNESS: Table = Table {
     ],
 };
 
+/// Vážení (#245): z Garminu (váha Index, ruční zápis v Garmin Connect) a rychlý ruční zápis v Peace.
+/// Složení těla má vlastní tabulku; denní řadu z obou skládá [`crate::weight`].
+pub static WEIGHT: Table = Table {
+    name: "weight",
+    version: 1,
+    key: &["athlete_id", "source", "id"],
+    columns: &[
+        t("id"),
+        i("athlete_id"),
+        t("source"),
+        t("date"),
+        // místní čas vážení `HH:MM`, prázdný = neznámý
+        t("time"),
+        f("weight_kg"),
+        // původ podle Garminu (např. INDEX_SCALE, MANUAL)
+        t("origin"),
+    ],
+};
+
 /// Pocit z aktivity (#248): RPE 1–10 a text, jeden na aktivitu.
 pub static ACTIVITY_FEEL: Table = Table {
     name: "activity_feel",
@@ -393,6 +412,7 @@ pub static TABLES: &[&Table] = &[
     &BODY_COMPOSITION,
     &WELLNESS,
     &ACTIVITY_FEEL,
+    &WEIGHT,
     &JOB_RUNS,
 ];
 

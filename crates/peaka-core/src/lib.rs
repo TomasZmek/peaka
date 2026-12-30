@@ -56,6 +56,7 @@ pub mod store;
 pub mod totp;
 pub mod watch_api;
 pub mod web;
+pub mod weight;
 pub mod wellness;
 pub mod workout;
 pub mod zones;

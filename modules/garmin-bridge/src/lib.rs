@@ -13,7 +13,7 @@ use peaka_core::{
     jobs::{self, BoxFuture, Event, JobOutcome, JobSpec},
     module::{Capability, ConfigField, Manifest, Module, ModuleConfig},
     runtime::Runtime,
-    schema::{ACTIVITIES, ACTIVITY_LAPS, DEFAULT_ATHLETE, HEALTH_DAILY, PROFILE, RACES, WORKOUT_STATUS},
+    schema::{ACTIVITIES, ACTIVITY_LAPS, DEFAULT_ATHLETE, HEALTH_DAILY, PROFILE, RACES, WEIGHT, WORKOUT_STATUS},
     web::{col_f64, col_str},
 };
 use std::{
@@ -149,6 +149,22 @@ async fn sync_athlete(rt: Arc<Runtime>, sc: Garmin) -> Result<JobOutcome> {
     let n = peaka_core::athlete::save_source(&rt, SOURCE, &today, &vals)?;
     // hodnoty jsou osobní: do výsledku jobu jen počty
     Ok(JobOutcome { records: n as i64, message: peaka_core::trf!("profil sportovce: {n} změn z {m} údajů", m = vals.len()) })
+}
+
+/// Vážení z Garminu (#245): poprvé rok zpět, pak 30 dní. Okno se nahradí celé, takže vážení smazané
+/// v Garmin Connect zmizí i z Peaky. Hodnoty jsou osobní: do výsledku jobu jen počet.
+async fn sync_weight(rt: Arc<Runtime>, sc: Garmin) -> Result<JobOutcome> {
+    use polars::prelude::*;
+    let today = Local::now().date_naive();
+    let have = rt.store.read(&WEIGHT)?.is_some_and(|df| col_str(&df, "source").iter().any(|s| s == SOURCE));
+    let from = today - Duration::days(if have { 30 } else { 365 });
+    let df = client::weigh_ins(&sc.get(&format!("/weigh-ins?start={from}&end={today}")).await?)?;
+    let n = df.height();
+    // nahradit od začátku okna, nebo od nejstaršího vráceného dne, kdyby most vrátil víc
+    let first = col_str(&df, "date").into_iter().min().filter(|d| *d < from.to_string()).unwrap_or_else(|| from.to_string());
+    let old = col("source").eq(lit(SOURCE)).and(col("date").gt_eq(lit(first)));
+    rt.store.replace(&WEIGHT, old, df)?;
+    Ok(JobOutcome { records: n as i64, message: peaka_core::trf!("vážení: {n}") })
 }
 
 /// Predikce závodních časů z Garminu do profilu (`pred_5k` … `pred_marathon`, sekundy).
@@ -610,7 +626,7 @@ impl Module for GarminBridge {
     fn jobs(&self) -> Vec<JobSpec> {
         let (http, http2, http3, http4, http5, http6, http7, pause) =
             (self.http.clone(), self.http.clone(), self.http.clone(), self.http.clone(), self.http.clone(), self.http.clone(), self.http.clone(), self.pause);
-        let (http8, http9) = (self.http.clone(), self.http.clone());
+        let (http8, http9, http10) = (self.http.clone(), self.http.clone(), self.http.clone());
         let fails = self.fails.clone();
         vec![
             JobSpec::new("aktivity", peaka_core::tr!("Aktivity z Garminu"), INTERVAL, move |rt| {
@@ -632,6 +648,10 @@ impl Module for GarminBridge {
             JobSpec::new("profil", peaka_core::tr!("Profil sportovce z Garminu"), INTERVAL * 12, move |rt| {
                 let sc = client(&http9, &rt.config(SOURCE));
                 sync_athlete(rt, sc)
+            }),
+            JobSpec::new("vaha", peaka_core::tr!("Vážení z Garminu"), INTERVAL * 4, move |rt| {
+                let sc = client(&http10, &rt.config(SOURCE));
+                sync_weight(rt, sc)
             }),
             JobSpec::new("zony", peaka_core::tr!("Tepové zóny z nastavení Garminu"), INTERVAL * 12, move |rt| {
                 let sc = client(&http6, &rt.config(SOURCE));
@@ -749,6 +769,7 @@ mod tests {
             .route("/wellness/hrv", get(|| async { Json(json!({"data": {"hrvSummary": {"lastNightAvg": 50.0}}})) }))
             .route("/wellness/rhr", get(|| async { Json(json!({"data": null})) }))
             .route("/wellness/summary", get(|| async { Json(json!({"data": {"totalSteps": 9000}})) }))
+            .route("/weigh-ins", get(|| async { Json(json!({"data": {"dailyWeightSummaries": [{"summaryDate": "2026-03-01", "allWeightMetrics": [{"samplePk": 1, "calendarDate": "2026-03-01", "weight": 77000.0}]}]}})) }))
             .route("/wellness/sleep", get(|| async { Json(json!({"data": {"dailySleepDTO": {"sleepTimeSeconds": 27000.0}}})) }))
             .route(
                 "/wellness/readiness",
@@ -884,6 +905,13 @@ mod tests {
         assert!(matches!(r, jobs::RunResult::Ok(ref o) if o.records == 0), "{r:?}");
 
         // zóny z nastavení Garminu: běžecký profil, podruhé beze změny
+        // vážení: okno se nahradí, podruhé stejný počet
+        for _ in 0..2 {
+            let r = jobs::run_job(&rt, SOURCE, "vaha").await;
+            assert!(matches!(r, jobs::RunResult::Ok(ref o) if o.records == 1), "{r:?}");
+        }
+        assert_eq!(rt.store.read(&WEIGHT).unwrap().unwrap().height(), 1);
+
         let r = jobs::run_job(&rt, SOURCE, "zony").await;
         assert!(matches!(r, jobs::RunResult::Ok(ref o) if o.records == 1), "{r:?}");
         let g = peaka_core::zones::list_garmin(&rt).unwrap();
@@ -1090,6 +1118,23 @@ mod tests {
         assert_eq!(sync_push(rt.clone(), sc(), "vypnuto".into(), None).await.unwrap().records, 0);
         assert!(sync_push(rt.clone(), sc(), "cokoli".into(), None).await.is_err());
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn vazeni_z_garminu() {
+        // 2026-03-02 06:45 jako místní čas v ms
+        let ms = 1_772_433_900_000i64;
+        let v = json!({"dailyWeightSummaries": [
+            {"summaryDate": "2026-03-02", "allWeightMetrics": [
+                {"samplePk": 11, "date": ms, "calendarDate": "2026-03-02", "weight": 76543.0, "sourceType": "INDEX_SCALE"},
+                {"samplePk": 12, "calendarDate": "2026-03-02", "weight": null}]},
+            {"summaryDate": "2026-03-01", "allWeightMetrics": [], "latestWeight": {"samplePk": 10, "calendarDate": "2026-03-01", "weight": 77.0, "sourceType": "MANUAL"}},
+            {"summaryDate": "2026-02-28", "allWeightMetrics": [{"samplePk": 9, "calendarDate": "2026-02-28", "weight": 900000.0}]}]});
+        let df = client::weigh_ins(&v).unwrap();
+        assert_eq!(col_f64(&df, "weight_kg"), [Some(76.5), Some(77.0)], "bez váhy a nesmysl se přeskočí");
+        assert_eq!(col_str(&df, "time"), ["06:45", ""]);
+        assert_eq!(col_str(&df, "origin"), ["INDEX_SCALE", "MANUAL"]);
+        assert_eq!(client::weigh_ins(&json!(null)).unwrap().height(), 0);
     }
 
     #[test]
