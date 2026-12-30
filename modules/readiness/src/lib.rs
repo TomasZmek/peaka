@@ -94,6 +94,13 @@ pub fn avg(series: &BTreeMap<NaiveDate, f64>, end: NaiveDate, days: i64) -> Opti
     (!v.is_empty()).then(|| v.iter().sum::<f64>() / v.len() as f64)
 }
 
+/// Sloupce denního zdraví, které stránka čte (od #247 i fáze spánku, stres, kroky a zátěž podle Garminu).
+const HEALTH_COLS: [&str; 23] = [
+    "hrv_avg", "rhr", "sleep_s", "sleep_score", "bb_max", "bb_min", "sleep_deep_s", "sleep_rem_s", "sleep_light_s", "sleep_awake_s",
+    "resp_sleep", "spo2_sleep", "stress_avg", "stress_high_s", "steps", "im_moderate", "im_vigorous", "load_acute", "load_chronic",
+    "load_aer_low", "load_aer_high", "load_anaer", "vo2max",
+];
+
 /// Denní zdraví: sloupec → (datum → hodnota), jeden zdroj na den podle pořadí důvěry.
 pub fn health(rt: &Runtime) -> Result<BTreeMap<&'static str, BTreeMap<NaiveDate, f64>>> {
     let mut out: BTreeMap<&'static str, BTreeMap<NaiveDate, f64>> = BTreeMap::new();
@@ -101,7 +108,7 @@ pub fn health(rt: &Runtime) -> Result<BTreeMap<&'static str, BTreeMap<NaiveDate,
     let trust = rt.trust();
     let df = by_trust(&df, &trust.iter().map(String::as_str).collect::<Vec<_>>())?;
     let dates: Vec<Option<NaiveDate>> = col_str(&df, "date").iter().map(|d| date(d)).collect();
-    for c in ["hrv_avg", "rhr", "sleep_s", "sleep_score", "bb_max", "bb_min"] {
+    for c in HEALTH_COLS {
         let m = out.entry(c).or_default();
         for (d, v) in dates.iter().zip(col_f64(&df, c)) {
             if let (Some(d), Some(v)) = (d, v) {
@@ -253,6 +260,36 @@ pub struct DayData {
     pub wellness: Option<f64>,
     /// Session RPE (RPE × minuty).
     pub srpe: Option<f64>,
+    /// Z Garminu (#247): průměrný stres, kroky, intenzivní minuty (střední + 2× vysoká), dech a SpO2 v noci.
+    pub stress: Option<f64>,
+    pub steps: Option<f64>,
+    pub intensity_min: Option<f64>,
+    pub resp: Option<f64>,
+    pub spo2: Option<f64>,
+}
+
+/// Fáze spánku: průměr za 7 dní v hodinách.
+#[derive(Serialize)]
+pub struct SleepStages {
+    pub deep: f64,
+    pub rem: f64,
+    pub light: f64,
+    pub awake: f64,
+    pub nights: usize,
+}
+
+/// Zátěž podle Garminu (#247): akutní a chronická, měsíční zátěž podle zaměření s cílovými pásmy a stav tréninku.
+#[derive(Serialize)]
+pub struct GarminLoad {
+    pub date: String,
+    pub acute: Option<f64>,
+    pub chronic: Option<f64>,
+    pub aer_low: Option<f64>,
+    pub aer_high: Option<f64>,
+    pub anaer: Option<f64>,
+    pub vo2max: Option<f64>,
+    /// Souhrn training statusu (fráze a cílová pásma), jak ho uložil modul mostu.
+    pub status: Option<serde_json::Value>,
 }
 
 /// Data stránky pro webovou aplikaci (`GET /m/readiness/data`).
@@ -273,6 +310,46 @@ pub struct Data {
     pub max_hr: f64,
     /// Odkud je max. tep (např. „laktátový test od 2026-10-01“).
     pub max_hr_source: String,
+    pub sleep_stages: Option<SleepStages>,
+    pub garmin: Option<GarminLoad>,
+}
+
+/// Poslední souhrn training statusu z profilu (klíč `garmin.training_status`).
+fn training_status(rt: &Runtime) -> Option<serde_json::Value> {
+    let df = rt.store.read(&peaka_core::schema::PROFILE).ok()??;
+    let (k, vf, v) = (col_str(&df, "key"), col_str(&df, "valid_from"), col_str(&df, "value_json"));
+    let i = (0..df.height()).filter(|i| k[*i] == "garmin.training_status").max_by(|a, b| vf[*a].cmp(&vf[*b]))?;
+    serde_json::from_str(&v[i]).ok()
+}
+
+fn sleep_stages(s: &Status, today: NaiveDate) -> Option<SleepStages> {
+    let g = |k: &str| s.health.get(k);
+    let (deep, rem, light) = (g("sleep_deep_s")?, g("sleep_rem_s")?, g("sleep_light_s")?);
+    let days: Vec<NaiveDate> = deep.range(today - Duration::days(6)..=today).map(|(d, _)| *d).filter(|d| rem.contains_key(d) && light.contains_key(d)).collect();
+    if days.is_empty() {
+        return None;
+    }
+    let h = |m: Option<&BTreeMap<NaiveDate, f64>>| {
+        let m = m?;
+        Some((days.iter().filter_map(|d| m.get(d)).sum::<f64>() / days.len() as f64 / 360.0).round() / 10.0)
+    };
+    Some(SleepStages { deep: h(Some(deep))?, rem: h(Some(rem))?, light: h(Some(light))?, awake: h(g("sleep_awake_s")).unwrap_or(0.0), nights: days.len() })
+}
+
+fn garmin_load(rt: &Runtime, s: &Status) -> Option<GarminLoad> {
+    let last = |k: &str| s.health.get(k).and_then(|m| m.iter().next_back()).map(|(d, v)| (*d, *v));
+    let (date, _) = ["load_acute", "load_aer_low", "vo2max"].iter().filter_map(|k| last(k)).max_by_key(|(d, _)| *d)?;
+    let on = |k: &str| s.health.get(k).and_then(|m| m.get(&date).copied());
+    Some(GarminLoad {
+        date: date.to_string(),
+        acute: on("load_acute"),
+        chronic: on("load_chronic"),
+        aer_low: on("load_aer_low"),
+        aer_high: on("load_aer_high"),
+        anaer: on("load_anaer"),
+        vo2max: last("vo2max").map(|(_, v)| v),
+        status: training_status(rt),
+    })
 }
 
 pub fn data(rt: &Runtime, today: NaiveDate) -> Result<Data> {
@@ -286,6 +363,10 @@ pub fn data(rt: &Runtime, today: NaiveDate) -> Result<Data> {
     };
     let m = |key, label, unit, (week, base): (Option<f64>, Option<f64>), higher_better| Metric { key, label, unit, week, base, higher_better };
     let series = |k: &str, d: &NaiveDate| s.health.get(k).and_then(|m| m.get(d).copied());
+    let pair = |k: &str| {
+        let m = s.health.get(k).cloned().unwrap_or_default();
+        (avg(&m, today, 7).map(f64::round), avg(&m, today, 28).map(f64::round))
+    };
     let days = (0..DAYS)
         .rev()
         .map(|i| today - Duration::days(i))
@@ -299,6 +380,14 @@ pub fn data(rt: &Runtime, today: NaiveDate) -> Result<Data> {
             sleep_h: series("sleep_s", &d).map(|v| (v / 360.0).round() / 10.0),
             wellness: s.wellness_days.get(&d).copied(),
             srpe: s.srpe.get(&d).map(|v| v.round()),
+            stress: series("stress_avg", &d),
+            steps: series("steps", &d),
+            intensity_min: match (series("im_moderate", &d), series("im_vigorous", &d)) {
+                (None, None) => None,
+                (m, v) => Some(m.unwrap_or(0.0) + 2.0 * v.unwrap_or(0.0)),
+            },
+            resp: series("resp_sleep", &d),
+            spo2: series("spo2_sleep", &d),
         })
         .collect();
     Ok(Data {
@@ -315,11 +404,17 @@ pub fn data(rt: &Runtime, today: NaiveDate) -> Result<Data> {
             m("rhr", peaka_core::tr!("Klidový tep"), peaka_core::tr!("tepů/min"), s.rhr, false),
             m("sleep", peaka_core::tr!("Spánek"), "h", s.sleep_h, true),
             m("wellness", peaka_core::tr!("Subjektivní stav"), "/100", s.wellness, true),
-        ],
+            m("stress", peaka_core::tr!("Stres přes den"), "", pair("stress_avg"), false),
+        ]
+        .into_iter()
+        .filter(|m| !matches!(m.key, "stress" | "wellness") || m.week.is_some())
+        .collect(),
         days,
         rest_hr: s.rest,
         max_hr: s.max.0,
-        max_hr_source: s.max.1,
+        max_hr_source: s.max.1.clone(),
+        sleep_stages: sleep_stages(&s, today),
+        garmin: garmin_load(rt, &s),
     })
 }
 

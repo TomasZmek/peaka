@@ -29,6 +29,15 @@ pub fn run(store: &Store) -> Result<()> {
             );
         }
         // Sem přibudou migrace mezi verzemi: `if stored < 2 { … }`.
+        if stored < t.version {
+            // přidané sloupce (např. health_daily v2, #247): přepsat soubor podle schématu, nové sloupce prázdné
+            let path = store.path(t);
+            if let Some(df) = read_file(&path)? {
+                let n = df.height();
+                write_file(&path, crate::store::conform(t, df)?)?;
+                tracing_info(&format!("migrace: {} v{stored} → v{} ({n} řádků)", t.name, t.version));
+            }
+        }
         versions.insert(t.name.to_string(), t.version);
     }
     store.save_versions(&versions)
@@ -113,6 +122,22 @@ mod tests {
         drop(s);
         let s = Store::open(&dir.0).unwrap();
         assert_eq!(s.read(&ACTIVITIES).unwrap().unwrap().height(), 2);
+    }
+
+    #[test]
+    fn doplni_nove_sloupce() {
+        let dir = TempDir::new("addcols");
+        let s = Store::open(&dir.0).unwrap();
+        // soubor ve staré verzi bez nových sloupců
+        write_file(&s.path(&HEALTH_DAILY), df!("athlete_id" => [1i64], "source" => ["a"], "date" => ["2026-01-01"], "rhr" => [50.0]).unwrap()).unwrap();
+        let mut v = s.versions().unwrap();
+        v.insert("health_daily".into(), 1);
+        s.save_versions(&v).unwrap();
+        drop(s);
+        let s = Store::open(&dir.0).unwrap();
+        let df = s.read(&HEALTH_DAILY).unwrap().unwrap();
+        assert!(df.column("steps").is_ok() && df.column("rhr").is_ok());
+        assert_eq!(s.versions().unwrap().get("health_daily"), Some(&HEALTH_DAILY.version));
     }
 
     #[test]

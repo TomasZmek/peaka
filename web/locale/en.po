@@ -328,6 +328,144 @@ msgstr "This year since January"
 msgid "Loni od ledna"
 msgstr "Last year since January"
 
+#: src/components/GarminLoad.svelte
+msgid "Produktivní"
+msgstr "Productive"
+
+#: src/components/GarminLoad.svelte
+msgid "Udržovací"
+msgstr "Maintaining"
+
+#: src/components/GarminLoad.svelte
+msgid "Zotavení"
+msgstr "Recovery"
+
+#: src/components/GarminLoad.svelte
+msgid "Neproduktivní"
+msgstr "Unproductive"
+
+#: src/components/GarminLoad.svelte
+msgid "Ztráta kondice"
+msgstr "Detraining"
+
+#: src/components/GarminLoad.svelte
+msgid "Přetěžování"
+msgstr "Overreaching"
+
+#: src/components/GarminLoad.svelte
+msgid "Vrchol formy"
+msgstr "Peaking"
+
+#: src/components/GarminLoad.svelte
+msgid "Vyčerpání"
+msgstr "Strained"
+
+#: src/components/GarminLoad.svelte
+msgid "Bez stavu"
+msgstr "No status"
+
+#: src/components/GarminLoad.svelte
+msgid "Vyvážená zátěž"
+msgstr "Balanced load"
+
+#: src/components/GarminLoad.svelte
+msgid "anaerobní"
+msgstr "anaerobic"
+
+#: src/components/GarminLoad.svelte
+msgid "vysoká aerobní"
+msgstr "high aerobic"
+
+#: src/components/GarminLoad.svelte
+msgid "nízká aerobní"
+msgstr "low aerobic"
+
+#: src/components/GarminLoad.svelte
+msgid "Chybí zátěž: {co}"
+msgstr "Load shortage: {co}"
+
+#: src/components/GarminLoad.svelte
+msgid "Zaměření: {co}"
+msgstr "Focus: {co}"
+
+#: src/components/GarminLoad.svelte
+msgid "Nízká aerobní"
+msgstr "Low aerobic"
+
+#: src/components/GarminLoad.svelte
+msgid "Vysoká aerobní"
+msgstr "High aerobic"
+
+#: src/components/GarminLoad.svelte
+msgid "Anaerobní"
+msgstr "Anaerobic"
+
+#: src/components/GarminLoad.svelte
+msgid "pod cílem"
+msgstr "below target"
+
+#: src/components/GarminLoad.svelte
+msgid "nad cílem"
+msgstr "above target"
+
+#: src/components/GarminLoad.svelte
+msgid "v cíli"
+msgstr "on target"
+
+#: src/components/GarminLoad.svelte
+msgid "Hluboký"
+msgstr "Deep"
+
+#: src/components/GarminLoad.svelte
+msgid "REM"
+msgstr "REM"
+
+#: src/components/GarminLoad.svelte
+msgid "Lehký"
+msgstr "Light"
+
+#: src/components/GarminLoad.svelte
+msgid "Bdění"
+msgstr "Awake"
+
+#: src/components/GarminLoad.svelte
+msgid "Zátěž podle Garminu"
+msgstr "Load by Garmin"
+
+#: src/components/GarminLoad.svelte
+msgid "Stav k {den}"
+msgstr "As of {den}"
+
+#: src/components/GarminLoad.svelte
+msgid "Stav tréninku"
+msgstr "Training status"
+
+#: src/components/GarminLoad.svelte
+msgid "Akutní / chronická"
+msgstr "Acute / chronic"
+
+#: src/components/GarminLoad.svelte
+msgid "Zátěž za 4 týdny podle zaměření"
+msgstr "4-week load by focus"
+
+#: src/components/GarminLoad.svelte
+msgid "cíl {od}–{do}"
+msgstr "target {od}–{do}"
+
+#: src/components/GarminLoad.svelte
+msgid "Šedé pásmo je cíl Garminu pro tvou kondici."
+msgstr "The grey band is Garmin's target for your fitness."
+
+#: src/components/GarminLoad.svelte
+msgid "Fáze spánku"
+msgstr "Sleep stages"
+
+#: src/components/GarminLoad.svelte
+msgid "Průměr za {n} noc"
+msgid_plural "Průměr za {n} noci"
+msgstr[0] "Average of {n} night"
+msgstr[1] "Average of {n} nights"
+
 #: src/components/PlanDialog.svelte
 msgid "Smazat tuto položku plánu?"
 msgstr "Delete this plan item?"
@@ -2234,6 +2372,39 @@ msgstr "Session RPE: RPE × minutes"
 #: src/routes/m/Regenerace.svelte
 msgid "RPE zapsané u aktivity nebo u plánu krát délka v minutách; doplňuje TRIMP z tepu."
 msgstr "RPE entered for the activity or the plan times duration in minutes; complements TRIMP from heart rate."
+
+#: src/routes/m/Regenerace.svelte
+#: modules/readiness/src/lib.rs
+msgid "Stres přes den"
+msgstr "Daytime stress"
+
+#: src/routes/m/Regenerace.svelte
+msgid "Průměrný stres podle Garminu (0–100)"
+msgstr "Average stress by Garmin (0–100)"
+
+#: src/routes/m/Regenerace.svelte
+msgid "Kroky"
+msgstr "Steps"
+
+#: src/routes/m/Regenerace.svelte
+msgid "Kroky za den"
+msgstr "Steps per day"
+
+#: src/routes/m/Regenerace.svelte
+msgid "Dech v noci"
+msgstr "Breathing at night"
+
+#: src/routes/m/Regenerace.svelte
+msgid "Průměrná dechová frekvence v noci (dechů/min)"
+msgstr "Average breathing rate at night (breaths/min)"
+
+#: src/routes/m/Regenerace.svelte
+msgid "SpO2 v noci"
+msgstr "SpO2 at night"
+
+#: src/routes/m/Regenerace.svelte
+msgid "Průměrné SpO2 v noci (%)"
+msgstr "Average SpO2 at night (%)"
 
 #: src/routes/m/Regenerace.svelte
 msgid "Body battery ráno"

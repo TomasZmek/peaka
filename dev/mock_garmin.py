@@ -200,7 +200,33 @@ def hrv(day: str): return {"hrvSummary": {"calendarDate": day, "lastNightAvg": r
 @app.get("/wellness/rhr")
 def rhr(day: str): return {"allMetrics": {"metricsMap": {"WELLNESS_RESTING_HEART_RATE": [{"calendarDate": day, "value": random.randint(46, 54)}]}}}
 @app.get("/wellness/sleep")
-def sleep(day: str): return {"dailySleepDTO": {"sleepTimeSeconds": random.randint(22000, 30000), "sleepScores": {"overall": {"value": random.randint(60, 90)}}}}
+def sleep(day: str):
+    total = random.randint(22000, 30000)
+    deep, rem, awake = int(total * random.uniform(0.15, 0.22)), int(total * random.uniform(0.18, 0.25)), random.randint(600, 2400)
+    return {"dailySleepDTO": {"sleepTimeSeconds": total, "sleepScores": {"overall": {"value": random.randint(60, 90)}},
+            "deepSleepSeconds": deep, "remSleepSeconds": rem, "lightSleepSeconds": total - deep - rem, "awakeSleepSeconds": awake,
+            "averageRespirationValue": round(random.uniform(12.5, 15.5), 1), "averageSpO2Value": round(random.uniform(93, 97), 1),
+            "avgSleepStress": round(random.uniform(10, 25), 1)}}
+@app.get("/wellness/summary")
+def summary(day: str):
+    return {"calendarDate": day, "totalSteps": random.randint(6000, 16000), "averageStressLevel": random.randint(22, 40),
+            "highStressDuration": random.randint(0, 3600), "moderateIntensityMinutes": random.randint(0, 40),
+            "vigorousIntensityMinutes": random.randint(0, 60)}
+@app.get("/wellness/training-status")
+def training_status(day: str):
+    acute, chronic = random.randint(350, 650), random.randint(400, 600)
+    return {"mostRecentVO2Max": {"generic": {"calendarDate": day, "vo2MaxPreciseValue": round(random.uniform(50.5, 52.5), 1)}},
+            "mostRecentTrainingStatus": {"latestTrainingStatusData": {"4242": {
+                "calendarDate": day, "trainingStatus": 7, "trainingStatusFeedbackPhrase": "PRODUCTIVE_1", "primaryTrainingDevice": True,
+                "acuteTrainingLoadDTO": {"dailyTrainingLoadAcute": acute, "dailyTrainingLoadChronic": chronic,
+                                          "dailyAcuteChronicWorkloadRatio": round(acute / chronic, 1)}}}},
+            "mostRecentTrainingLoadBalance": {"metricsTrainingLoadBalanceDTOMap": {"4242": {
+                "calendarDate": day, "primaryTrainingDevice": True, "trainingBalanceFeedbackPhrase": "BALANCED",
+                "monthlyLoadAerobicLow": random.randint(500, 900), "monthlyLoadAerobicHigh": random.randint(400, 800),
+                "monthlyLoadAnaerobic": random.randint(50, 250),
+                "monthlyLoadAerobicLowTargetMin": 600, "monthlyLoadAerobicLowTargetMax": 1000,
+                "monthlyLoadAerobicHighTargetMin": 450, "monthlyLoadAerobicHighTargetMax": 800,
+                "monthlyLoadAnaerobicTargetMin": 100, "monthlyLoadAnaerobicTargetMax": 300}}}}
 @app.get("/wellness/readiness")
 def ready(day: str):
     # Garmin vrací víc záznamů za den; Peaka bere ranní (AFTER_WAKEUP_RESET)
