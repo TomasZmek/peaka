@@ -32,7 +32,7 @@ Garmin Connect is only the data source and the way to your watch.
   training load and a countdown to your next race.
 - **Activities:** fast list with filters and search. The detail page has laps, intervals as your watch
   recorded them, heart-rate zones, charts and a route map.
-- **Calendar:** your coach's plan next to what you actually did, with weekly totals and completion.
+- **Calendar:** your coach's plan next to what you actually did, with weekly totals and completion. Drag a workout to another day (long-press on a phone); the move goes straight to your watch and survives the next import of the coach's sheet.
   It flags workouts that are planned but not on your watch yet.
 - **Races:** upcoming and past races from Garmin Connect, with race preparation: target pace, weekly volume
   and long runs against the race distance.

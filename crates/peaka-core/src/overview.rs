@@ -394,7 +394,7 @@ mod tests {
             lines: vec![],
             km: None,
             min: None,
-            push: push.map(|(s, n)| PushState { state: s.into(), note: n.map(Into::into), at: None }),
+            push: push.map(|(s, n)| PushState { state: s.into(), note: n.map(Into::into), at: None, date: String::new() }),
         };
         let plans = [
             plan("p4", "2026-03-05", "Závod 10 km", "planned"),
