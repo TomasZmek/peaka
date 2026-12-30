@@ -188,6 +188,9 @@ def handler_for(bridge, key):
                     result = bridge.call('get_calendar_events', *date_range(query, 366, 'udalosti'))
                 elif path.startswith('/wellness/') and path[10:] in WELLNESS_DAY:
                     result = bridge.call(WELLNESS_DAY[path[10:]], single_day(query))
+                elif path == '/weigh-ins':
+                    # vazeni z Garminu: vaha Index, rucni zapis v Garmin Connect (Peaka, #245)
+                    result = bridge.call('get_weigh_ins', *date_range(query, 366, 'vazeni'))
                 elif path == '/wellness/body-battery':
                     result = bridge.call('get_body_battery', *date_range(query, 31, 'body battery'))
                 elif path == '/running-tolerance':

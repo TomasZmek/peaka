@@ -2,7 +2,7 @@
   // Detail závodu (#252): předpověď času z více zdrojů, srovnání s cílem, připravenost z tréninku,
   // doporučené tempo s mezičasy a po závodě přesnost předpovědí. Data počítá modul race-prep.
   import { Badge, Button, Card, Empty, Notice, PageHeader, Segmented, Skeleton, Stat } from '../lib/ui';
-  import { locale, t, tn, ts } from '../lib/i18n.svelte';
+  import { locale, t, tc, tn, ts } from '../lib/i18n.svelte';
   import { get, ApiError } from '../lib/api';
   import { num, clock, dm } from '../lib/format';
   import Icon from '../components/Icon.svelte';
@@ -197,7 +197,7 @@
         <Stat label={t('Optimisticky')} value={clock(d.range.optimistic_s)} note={perKm(d.range.optimistic_s, d.race.distance_m)} />
       {/if}
       {#if d.race.goal_s}
-        <Stat label={t('Cíl')} value={clock(d.race.goal_s)} note={perKm(d.race.goal_s, d.race.distance_m)} />
+        <Stat label={tc('cílový čas', 'Cíl')} value={clock(d.race.goal_s)} note={perKm(d.race.goal_s, d.race.distance_m)} />
       {/if}
     </div>
 

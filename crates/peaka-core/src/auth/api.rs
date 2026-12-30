@@ -23,6 +23,11 @@ pub(super) fn router(cx: Arc<Ctx>) -> Router {
         .route("/api/v1/ucet/heslo", post(password))
         .route("/api/v1/ucet/2fa", post(twofa))
         .route("/api/v1/ucet/jazyk", post(set_lang))
+        .route(
+            "/api/v1/ucet/foto",
+            axum::routing::put(avatar_put).post(avatar_put).delete(avatar_delete).layer(axum::extract::DefaultBodyLimit::max(super::avatar::MAX_BYTES + 1024)),
+        )
+        .route("/api/v1/ucet/foto/{name}", get(avatar_get))
         .route("/api/v1/ucet/spoluprace", get(links).post(link_request))
         .route("/api/v1/ucet/spoluprace/{id}/prijmout", post(link_accept))
         .route("/api/v1/ucet/spoluprace/{id}", axum::routing::delete(link_remove))
@@ -113,6 +118,52 @@ async fn account(State(cx): State<Arc<Ctx>>) -> Response {
     }
 }
 
+/// Nahrání vlastní profilové fotky (#246): tělo požadavku je obrázek.
+async fn avatar_put(State(cx): State<Arc<Ctx>>, body: axum::body::Bytes) -> Response {
+    let u = match session_user() {
+        Ok(u) => u,
+        Err(r) => return r,
+    };
+    match cx.save_avatar(&u.name, &body) {
+        Ok(()) => {
+            audit("foto-ulozeno", "");
+            Json(json!({ "avatar": cx.avatar_url(&u.name) })).into_response()
+        }
+        Err(e) => (StatusCode::BAD_REQUEST, Json(json!({ "error": e.to_string() }))).into_response(),
+    }
+}
+
+async fn avatar_delete(State(cx): State<Arc<Ctx>>) -> Response {
+    let u = match session_user() {
+        Ok(u) => u,
+        Err(r) => return r,
+    };
+    match cx.delete_avatar(&u.name) {
+        Ok(()) => {
+            audit("foto-smazano", "");
+            StatusCode::NO_CONTENT.into_response()
+        }
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, format!("{e:#}")).into_response(),
+    }
+}
+
+/// Fotka účtu pro přihlášené (menu, seznam uživatelů, spolupráce). Adresa nese verzi (`?v=`),
+/// takže se smí dlouho držet v soukromé cache prohlížeče.
+async fn avatar_get(State(cx): State<Arc<Ctx>>, UrlPath(name): UrlPath<String>) -> Response {
+    match cx.avatar(&name) {
+        Some(jpg) => (
+            [
+                (axum::http::header::CONTENT_TYPE, "image/jpeg"),
+                (axum::http::header::CACHE_CONTROL, "private, max-age=31536000, immutable"),
+                (axum::http::header::X_CONTENT_TYPE_OPTIONS, "nosniff"),
+            ],
+            jpg,
+        )
+            .into_response(),
+        None => StatusCode::NOT_FOUND.into_response(),
+    }
+}
+
 /// Změna vlastního hesla; po ní se odhlásí všechna zařízení (204, klient přejde na přihlášení).
 async fn password(State(cx): State<Arc<Ctx>>, Json(v): Json<Value>) -> Response {
     let u = match session_user() {
@@ -184,6 +235,8 @@ struct UserItem {
     active: bool,
     locked: bool,
     totp: bool,
+    /// Adresa profilové fotky (#246).
+    avatar: Option<String>,
     me: bool,
     /// Sportovec, jehož data uživatel vidí (#185).
     athlete: i64,
@@ -211,6 +264,7 @@ fn users_data(cx: &Ctx) -> anyhow::Result<Users> {
             totp: u.has_totp(),
             me: u.name == me,
             athlete: u.athlete,
+            avatar: cx.avatar_url(&u.name),
             name: u.name,
         })
         .collect();

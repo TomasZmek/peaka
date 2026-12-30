@@ -120,6 +120,7 @@ aktivitu (Garmin neoficiální i oficiální), jádro je spáruje podle času za
 | `profile` | klíč + platnost od | tepové zóny, tréninková tempa, PB, cíle, váha – s historií |
 | `wellness` | datum + source | ranní check-in: energie, svaly, nálada, spánek, stres (1–5), nemoc, poznámka |
 | `activity_feel` | id aktivity | RPE (1–10) a pocit z aktivity |
+| `weight` | id vážení + source | vážení z Garminu a ruční zápis; denní řadu se složením těla skládá `weight.rs` |
 | `expenses` | id | datum/měsíc, kategorie (trénink, výživa, vybavení), částka |
 | `job_runs` | id | modul, job, začátek, konec, výsledek, počty záznamů |
 | `users`, `roles`, `api_tokens`, `sessions` | id | přístup (kap. 6); hesla a tokeny jen jako otisky |

@@ -1,10 +1,11 @@
 <script lang="ts">
+  import Avatar from '../../components/Avatar.svelte';
   import { Notice, PageHeader, Skeleton } from '../../lib/ui';
   import { t, tn, ts } from '../../lib/i18n.svelte';
   import { get, post } from '../../lib/api';
   import SettingsTabs from '../../components/SettingsTabs.svelte';
 
-  type User = { name: string; role: string; role_label: string; active: boolean; locked: boolean; totp: boolean; me: boolean; athlete: number };
+  type User = { name: string; role: string; role_label: string; active: boolean; locked: boolean; totp: boolean; me: boolean; athlete: number; avatar: string | null };
   type Data = { users: User[]; roles: { id: string; label: string }[]; min_password: number; athletes: number[] };
 
   let data = $state<Data | null>(null);
@@ -81,7 +82,7 @@
         <tbody>
           {#each data.users as u (u.name)}
             <tr>
-              <td><b>{u.name}</b>{#if u.me} <span class="muted small">{t('(ty)')}</span>{/if}</td>
+              <td><span class="who"><Avatar name={u.name} src={u.avatar} size={26} /><b>{u.name}</b></span>{#if u.me} <span class="muted small">{t('(ty)')}</span>{/if}</td>
               <td>
                 <select class="input sm" value={u.role} disabled={busy || u.me} aria-label={t('Role uživatele {jmeno}', { jmeno: u.name })} onchange={(e) => act(u, 'role', { role: e.currentTarget.value })}>
                   {#each data.roles as r (r.id)}<option value={r.id}>{ts(r.label)}</option>{/each}
@@ -143,6 +144,11 @@
 {/if}
 
 <style>
+  .who {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sp-2);
+  }
   h2 {
     font-size: var(--fs-base);
     margin: 0 0 12px;

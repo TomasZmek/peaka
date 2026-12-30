@@ -113,6 +113,8 @@ msgid "Výška"
 msgstr ""
 
 #: src/components/AthleteProfile.svelte
+#: src/components/WeightCard.svelte
+#: modules/body/src/lib.rs
 msgid "Váha"
 msgstr ""
 
@@ -152,11 +154,13 @@ msgid "muž"
 msgstr ""
 
 #: src/components/AthleteProfile.svelte
+#: src/components/WeightCard.svelte
 #: src/routes/Zavody.svelte
 msgid "ručně"
 msgstr ""
 
 #: src/components/AthleteProfile.svelte
+#: src/components/WeightCard.svelte
 #: src/routes/ZavodDetail.svelte
 msgid "Garmin"
 msgstr ""
@@ -199,6 +203,27 @@ msgid_plural "{n} roky"
 msgstr[0] "{n} rok"
 msgstr[1] "{n} roky"
 msgstr[2] "{n} let"
+
+#: src/components/AvatarUpload.svelte
+#: crates/peaka-core/src/auth/avatar.rs
+msgid "Fotka je větší než 5 MB."
+msgstr ""
+
+#: src/components/AvatarUpload.svelte
+msgid "Změnit fotku"
+msgstr ""
+
+#: src/components/AvatarUpload.svelte
+msgid "Nahrát fotku"
+msgstr ""
+
+#: src/components/AvatarUpload.svelte
+msgid "Odebrat"
+msgstr ""
+
+#: src/components/AvatarUpload.svelte
+msgid "JPEG, PNG nebo WebP do 5 MB. Ořízne se na čtverec a odstraní se z ní údaje o poloze a fotoaparátu. Vidí ji jen přihlášení."
+msgstr ""
 
 #: src/components/CheckIn.svelte
 #: src/routes/Aktivita.svelte
@@ -565,6 +590,7 @@ msgid "Aktivita propojená ručně."
 msgstr ""
 
 #: src/components/PlanDialog.svelte
+#: src/components/WeightCard.svelte
 #: src/routes/Aktivita.svelte
 #: src/routes/Kalendar.svelte
 #: src/routes/Zavody.svelte
@@ -582,7 +608,6 @@ msgid "Start"
 msgstr ""
 
 #: src/components/RouteMap.svelte
-#: src/routes/ZavodDetail.svelte
 msgid "Cíl"
 msgstr ""
 
@@ -835,6 +860,7 @@ msgid "Kilometry po týdnech"
 msgstr ""
 
 #: src/components/VolumeChart.svelte
+#: src/components/WeightCard.svelte
 msgid "Období"
 msgstr ""
 
@@ -876,6 +902,75 @@ msgstr ""
 
 #: src/components/VolumeChart.svelte
 msgid "tento týden"
+msgstr ""
+
+#: src/components/WeightCard.svelte
+msgid "váha Garmin Index"
+msgstr ""
+
+#: src/components/WeightCard.svelte
+msgid "Garmin Connect"
+msgstr ""
+
+#: src/components/WeightCard.svelte
+msgid "složení těla"
+msgstr ""
+
+#: src/components/WeightCard.svelte
+msgid "{n} vážení"
+msgid_plural "{n} vážení"
+msgstr[0] "{n} vážení"
+msgstr[1] "{n} vážení"
+msgstr[2] "{n} vážení"
+
+#: src/components/WeightCard.svelte
+msgid "Zatím žádné vážení. Zapiš ho níž, nebo ho stáhne job „Vážení z Garminu“ (váha Index, ruční zápis v Garmin Connect)."
+msgstr ""
+
+#: src/components/WeightCard.svelte
+msgid "Poslední"
+msgstr ""
+
+#: src/components/WeightCard.svelte
+msgid "7denní průměr"
+msgstr ""
+
+#: src/components/WeightCard.svelte
+msgid "týden"
+msgstr ""
+
+#: src/components/WeightCard.svelte
+msgid "3 měsíce"
+msgstr ""
+
+#: src/components/WeightCard.svelte
+msgid "rok"
+msgstr ""
+
+#: src/components/WeightCard.svelte
+msgid "Váha a 7denní průměr"
+msgstr ""
+
+#: src/components/WeightCard.svelte
+msgid "průměr {kg} kg"
+msgstr ""
+
+#: src/components/WeightCard.svelte
+#: src/routes/NovaAktivita.svelte
+#: src/routes/Zavody.svelte
+#: src/routes/m/Naklady.svelte
+#: src/routes/m/Priprava.svelte
+#: src/routes/m/Telo.svelte
+#: src/routes/sprava/Vzhled.svelte
+msgid "Datum"
+msgstr ""
+
+#: src/components/WeightCard.svelte
+msgid "Váha (kg)"
+msgstr ""
+
+#: src/components/WeightCard.svelte
+msgid "Zapsat vážení"
 msgstr ""
 
 #: src/lib/activity.ts
@@ -1396,15 +1491,6 @@ msgstr ""
 
 #: src/routes/NovaAktivita.svelte
 msgid "K zápisu aktivit nemáš oprávnění."
-msgstr ""
-
-#: src/routes/NovaAktivita.svelte
-#: src/routes/Zavody.svelte
-#: src/routes/m/Naklady.svelte
-#: src/routes/m/Priprava.svelte
-#: src/routes/m/Telo.svelte
-#: src/routes/sprava/Vzhled.svelte
-msgid "Datum"
 msgstr ""
 
 #: src/routes/NovaAktivita.svelte
@@ -3493,6 +3579,10 @@ msgid "Přihlášen jako"
 msgstr ""
 
 #: src/routes/sprava/Ucet.svelte
+msgid "Profilová fotka"
+msgstr ""
+
+#: src/routes/sprava/Ucet.svelte
 msgid "Jazyk"
 msgstr ""
 
@@ -4191,6 +4281,18 @@ msgstr ""
 msgid "Nové heslo pro {name}."
 msgstr ""
 
+#: crates/peaka-core/src/auth/avatar.rs
+msgid "Fotka musí být JPEG, PNG nebo WebP."
+msgstr ""
+
+#: crates/peaka-core/src/auth/avatar.rs
+msgid "Fotku nejde přečíst."
+msgstr ""
+
+#: crates/peaka-core/src/auth/avatar.rs
+msgid "Fotka je příliš malá."
+msgstr ""
+
 #: crates/peaka-core/src/auth/links.rs
 msgid "k tomuto sportovci nemáš přístup"
 msgstr ""
@@ -4713,6 +4815,19 @@ msgstr ""
 msgid "neplatné datum {s} (RRRR-MM-DD)"
 msgstr ""
 
+#: crates/peaka-core/src/weight.rs
+msgid "Datum vážení ve tvaru RRRR-MM-DD."
+msgstr ""
+
+#: crates/peaka-core/src/weight.rs
+msgid "Čas vážení ve tvaru HH:MM."
+msgstr ""
+
+#: crates/peaka-core/src/weight.rs
+#: modules/body/src/lib.rs
+msgid "Váha musí být mezi 25 a 250 kg."
+msgstr ""
+
 #: crates/peaka-core/src/wellness.rs
 msgid "datum ve tvaru RRRR-MM-DD"
 msgstr ""
@@ -5019,6 +5134,10 @@ msgid "Smazat jde jen měření zapsané tady."
 msgstr ""
 
 #: modules/body/src/lib.rs
+msgid "Smazat jde jen vážení zapsané tady."
+msgstr ""
+
+#: modules/body/src/lib.rs
 msgid "Chybí obrázek."
 msgstr ""
 
@@ -5028,6 +5147,14 @@ msgstr ""
 
 #: modules/body/src/lib.rs
 msgid "{label}: nesmyslná hodnota."
+msgstr ""
+
+#: modules/body/src/lib.rs
+msgid "7denní průměr {prumer} kg · {zmena} kg za 30 dní"
+msgstr ""
+
+#: modules/body/src/lib.rs
+msgid "7denní průměr {prumer} kg"
 msgstr ""
 
 #: modules/body/src/ocr.rs
@@ -5335,6 +5462,10 @@ msgid "Profil sportovce z Garminu"
 msgstr ""
 
 #: modules/garmin-bridge/src/lib.rs
+msgid "Vážení z Garminu"
+msgstr ""
+
+#: modules/garmin-bridge/src/lib.rs
 msgid "Tepové zóny z nastavení Garminu"
 msgstr ""
 
@@ -5356,6 +5487,10 @@ msgstr ""
 
 #: modules/garmin-bridge/src/lib.rs
 msgid "profil sportovce: {n} změn z {m} údajů"
+msgstr ""
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "vážení: {n}"
 msgstr ""
 
 #: modules/garmin-bridge/src/lib.rs
@@ -5950,6 +6085,7 @@ msgstr ""
 msgid "tělo musí být JSON {sheets} nebo {valueRanges}: {e}"
 msgstr ""
 
+#: src/routes/ZavodDetail.svelte
 #: src/routes/Zavody.svelte
 #: src/routes/m/Priprava.svelte
 msgctxt "cílový čas"

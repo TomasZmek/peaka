@@ -30,10 +30,13 @@
   import PlanAi from './routes/m/PlanAi.svelte';
   import type { Component } from 'svelte';
 
-  const ready = Promise.all([loadMe(), get<NavItem[]>('/api/v1/nav')]).then(async ([me, nav]) => {
+  // reaktivní: změna fotky v Účtu se hned ukáže i v menu (#246)
+  let me = $state<Me>() as Me;
+  const ready = Promise.all([loadMe(), get<NavItem[]>('/api/v1/nav')]).then(async ([m, nav]) => {
+    me = m;
     navState.items = nav;
     await applyUserLang(me.lang);
-    return [me, nav] as const;
+    return nav;
   });
 
   // /nastaveni = první karta Nastavení, na kterou má uživatel oprávnění (#194)
@@ -80,9 +83,9 @@
 
 {#await ready}
   <div class="loading" aria-busy="true">{t('Načítám…')}</div>
-{:then [me, nav]}
+{:then nav}
   <div class="shell">
-    <aside><Sidebar me={me as Me} nav={nav as NavItem[]} /></aside>
+    <aside><Sidebar {me} {nav} /></aside>
     <main>
       {#key current.page}
         <current.page {me} params={current.params} />

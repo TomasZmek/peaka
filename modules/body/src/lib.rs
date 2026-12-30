@@ -18,9 +18,9 @@ use chrono::NaiveDate;
 use polars::prelude::*;
 use peaka_core::{
     audit::audit,
-    module::{Capability, Manifest, Module, NavEntry},
+    module::{Capability, Card, Manifest, Module, NavEntry},
     runtime::Runtime,
-    schema::{record_id, BODY_COMPOSITION, DEFAULT_ATHLETE},
+    schema::{record_id, BODY_COMPOSITION, DEFAULT_ATHLETE, SOURCE_MANUAL, WEIGHT},
     web::{col_f64, col_str},
 };
 use serde::Serialize;
@@ -206,6 +206,105 @@ async fn data_delete(State(rt): State<Arc<Runtime>>, UrlPath(id): UrlPath<String
     }
 }
 
+/// Váha jako jedna řada (#245): denní body (poslední vážení dne) se 7denním průměrem a zdrojem.
+#[derive(Serialize)]
+struct WeightData {
+    points: Vec<WeightPoint>,
+    /// Kolik vážení je celkem (všechny zdroje, i víc za den).
+    count: usize,
+    can_write: bool,
+}
+#[derive(Serialize)]
+struct WeightPoint {
+    #[serde(flatten)]
+    w: peaka_core::weight::WeighIn,
+    avg7: Option<f64>,
+}
+
+async fn weight_route(State(rt): State<Arc<Runtime>>) -> Response {
+    match peaka_core::weight::all(&rt) {
+        Ok(all) => {
+            let daily = peaka_core::weight::daily(&all);
+            let avg = peaka_core::weight::rolling_avg(&daily, 7);
+            Json(WeightData {
+                count: all.len(),
+                points: daily.into_iter().zip(avg).map(|(w, avg7)| WeightPoint { w, avg7 }).collect(),
+                can_write: peaka_core::auth::may("body:write"),
+            })
+            .into_response()
+        }
+        Err(e) => json_err(StatusCode::INTERNAL_SERVER_ERROR, format!("{e:#}")),
+    }
+}
+
+async fn weight_create(State(rt): State<Arc<Runtime>>, Json(v): Json<serde_json::Value>) -> Response {
+    let s = |k: &str| v.get(k).and_then(|x| x.as_str()).unwrap_or("").to_string();
+    let kg = match v.get("kg") {
+        Some(serde_json::Value::Number(n)) => n.as_f64(),
+        Some(serde_json::Value::String(x)) => x.trim().replace(',', ".").parse().ok(),
+        _ => None,
+    };
+    let Some(kg) = kg else {
+        return json_err(StatusCode::BAD_REQUEST, peaka_core::tr!("Váha musí být mezi 25 a 250 kg.").into());
+    };
+    match peaka_core::weight::manual_row(&s("date"), &s("time"), kg).and_then(|row| rt.store.upsert(&WEIGHT, row)) {
+        Ok(_) => {
+            // hodnota je osobní: do auditu jen den
+            audit("vaha-ulozeno", &s("date"));
+            StatusCode::CREATED.into_response()
+        }
+        Err(e) => json_err(StatusCode::BAD_REQUEST, e.to_string()),
+    }
+}
+
+async fn weight_delete(State(rt): State<Arc<Runtime>>, UrlPath(id): UrlPath<String>) -> Response {
+    if !id.starts_with(&format!("{SOURCE_MANUAL}:")) {
+        return json_err(StatusCode::BAD_REQUEST, peaka_core::tr!("Smazat jde jen vážení zapsané tady.").into());
+    }
+    match rt.store.delete_ids(&WEIGHT, std::slice::from_ref(&id)) {
+        Ok(_) => {
+            audit("vaha-smazano", &id);
+            StatusCode::NO_CONTENT.into_response()
+        }
+        Err(e) => json_err(StatusCode::INTERNAL_SERVER_ERROR, format!("{e:#}")),
+    }
+}
+
+/// Dlaždice váhy na přehled: poslední hodnota, 7denní průměr a změna průměru za 30 dní (od 3 vážení).
+pub fn weight_card(all: &[peaka_core::weight::WeighIn]) -> Option<Card> {
+    if all.len() <= 2 {
+        return None;
+    }
+    let daily = peaka_core::weight::daily(all);
+    let avg = peaka_core::weight::rolling_avg(&daily, 7);
+    let last = daily.last()?;
+    let d = |s: &str| NaiveDate::parse_from_str(s, "%Y-%m-%d").ok();
+    let now = avg.last().copied().flatten();
+    let cutoff = d(&last.date)? - chrono::Duration::days(30);
+    let before = daily.iter().zip(&avg).rev().find(|(w, _)| d(&w.date).is_some_and(|x| x <= cutoff)).and_then(|(_, a)| *a);
+    // čísla s desetinnou čárkou; celá poznámka je jedna šablona, ať ji web přeloží (#220)
+    let dec = |x: f64| format!("{x:.1}").replace('.', ",");
+    let note = match (now, before) {
+        (Some(a), Some(b)) => {
+            let ch = a - b;
+            let sign = if ch > 0.05 { "+" } else if ch < -0.05 { "−" } else { "±" };
+            peaka_core::trf!("7denní průměr {prumer} kg · {zmena} kg za 30 dní", prumer = dec(a), zmena = format!("{sign}{}", dec(ch.abs())))
+        }
+        (Some(a), None) => peaka_core::trf!("7denní průměr {prumer} kg", prumer = dec(a)),
+        _ => String::new(),
+    };
+    Some(Card {
+        module: "",
+        title: peaka_core::tr!("Váha").into(),
+        value: format!("{:.1}", last.kg),
+        unit: "kg".into(),
+        note,
+        tone: "",
+        href: format!("/m/{ID}"),
+        permission: Some("body:read"),
+    })
+}
+
 /// Obrázek protokolu v těle požadavku → návrh hodnot (nic se neukládá).
 async fn import(body: Bytes) -> Response {
     if body.is_empty() {
@@ -224,6 +323,9 @@ impl Module for Body {
     fn manifest(&self) -> &'static Manifest {
         &MANIFEST
     }
+    fn cards(&self, rt: &Runtime) -> Vec<Card> {
+        peaka_core::weight::all(rt).ok().and_then(|a| weight_card(&a)).into_iter().collect()
+    }
     fn router(&self, rt: Arc<Runtime>) -> Option<Router> {
         ocr::warm_up();
         Some(
@@ -231,6 +333,8 @@ impl Module for Body {
                 .route("/data", get(data_route).post(data_create))
                 .route("/data/{id}", axum::routing::delete(data_delete))
                 .route("/import", post(import).layer(DefaultBodyLimit::max(15 * 1024 * 1024)))
+                .route("/vaha", get(weight_route).post(weight_create))
+                .route("/vaha/{id}", axum::routing::delete(weight_delete))
                 .with_state(rt),
         )
     }
@@ -241,6 +345,15 @@ mod tests {
     use super::*;
     use peaka_core::store::Store;
     use serde_json::json;
+
+    #[test]
+    fn dlazdice_vahy() {
+        let w = |date: &str, kg: f64| peaka_core::weight::WeighIn { id: date.into(), date: date.into(), time: String::new(), kg, source: "manual".into(), origin: String::new() };
+        assert!(weight_card(&[w("2026-03-01", 80.0), w("2026-03-02", 79.8)]).is_none(), "do dvou vážení nic");
+        let c = weight_card(&[w("2026-02-01", 81.0), w("2026-02-02", 81.2), w("2026-03-05", 79.9), w("2026-03-06", 79.7)]).unwrap();
+        assert_eq!((c.value.as_str(), c.unit.as_str()), ("79.7", "kg"));
+        assert_eq!(c.note, "7denní průměr 79,8 kg · −1,3 kg za 30 dní");
+    }
 
     #[test]
     fn rucni_mereni() {

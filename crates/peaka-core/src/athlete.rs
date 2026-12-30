@@ -123,6 +123,12 @@ pub fn resolve_at(rt: &Runtime, today: NaiveDate) -> Result<Profile> {
             p.fields.insert("resting_hr".into(), FieldValue { value: json!(r), source: "health".into(), since: today.to_string() });
         }
     }
+    // váha: novější vážení (#245) má přednost před hodnotou z profilu Garminu; ruční zadání vyhrává vždy
+    if p.fields.get("weight_kg").is_none_or(|f| f.source != SOURCE_MANUAL) {
+        if let Some(w) = crate::weight::latest(rt)?.filter(|w| p.fields.get("weight_kg").is_none_or(|f| w.date >= f.since)) {
+            p.fields.insert("weight_kg".into(), FieldValue { value: json!(w.kg), source: "weight".into(), since: w.date });
+        }
+    }
     p.age = p.text("birth_date").and_then(|b| age(b, today));
     Ok(p)
 }
