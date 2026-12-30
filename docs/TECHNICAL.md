@@ -175,7 +175,8 @@ Při sestavení se `.po` převede na JSON (plugin ve `web/vite.config.ts`) a pro
   `complete: true` až je přeložené všechno (#221).
 - Hodnota karty modulu na Přehledu (`Card::value`) je desetinné číslo s tečkou, web ho naformátuje podle jazyka.
 
-Design tokeny (barvy, mezery, písmo, světlý a tmavý režim) jsou v `web/src/app.css`. Písma Inter a Space Grotesk
+Systém vzhledu (tokeny v `web/src/app.css`, komponenty ve `web/src/lib/ui/`, stránka Nastavení → Vzhled) popisuje
+[DESIGN.md](DESIGN.md) (#236). Písma Inter a Space Grotesk
 jsou součástí buildu, aplikace nic nestahuje z cizích serverů.
 
 ## Přístup

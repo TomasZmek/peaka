@@ -20,6 +20,7 @@ msgid "Smazat tuto položku plánu?"
 msgstr "Delete this plan item?"
 
 #: src/components/PlanDialog.svelte
+#: src/routes/sprava/Vzhled.svelte
 #: crates/peaka-core/src/calendar_api.rs
 msgid "Trénink"
 msgstr "Workout"
@@ -82,6 +83,7 @@ msgstr "Peaka cannot convert this entry into steps and will not send it to the w
 
 #: src/components/PlanDialog.svelte
 #: src/routes/sprava/Uzivatele.svelte
+#: src/routes/sprava/Vzhled.svelte
 msgid "Stav"
 msgstr "Status"
 
@@ -113,6 +115,7 @@ msgstr "Activity linked manually."
 #: src/routes/m/ImportSouboru.svelte
 #: src/routes/m/Naklady.svelte
 #: src/routes/m/Telo.svelte
+#: src/routes/sprava/Vzhled.svelte
 msgid "Smazat"
 msgstr "Delete"
 
@@ -148,14 +151,17 @@ msgid "Nastavení"
 msgstr "Settings"
 
 #: src/components/Sidebar.svelte
+#: src/routes/sprava/Vzhled.svelte
 msgid "Podle systému"
 msgstr "System"
 
 #: src/components/Sidebar.svelte
+#: src/routes/sprava/Vzhled.svelte
 msgid "Světlý"
 msgstr "Light"
 
 #: src/components/Sidebar.svelte
+#: src/routes/sprava/Vzhled.svelte
 msgid "Tmavý"
 msgstr "Dark"
 
@@ -188,6 +194,8 @@ msgid "Účet a spolupráce"
 msgstr "Account and coaching"
 
 #: src/components/Sidebar.svelte
+#: src/routes/sprava/Vzhled.svelte
+#: crates/peaka-core/src/api.rs
 msgid "Vzhled"
 msgstr "Appearance"
 
@@ -424,6 +432,7 @@ msgid "tento týden"
 msgstr "this week"
 
 #: src/lib/activity.ts
+#: src/routes/sprava/Vzhled.svelte
 #: modules/plan-parser/src/parse.rs
 msgid "Běh"
 msgstr "Run"
@@ -441,6 +450,7 @@ msgid "Dráha"
 msgstr "Track"
 
 #: src/lib/activity.ts
+#: src/routes/sprava/Vzhled.svelte
 msgid "Kolo"
 msgstr "Ride"
 
@@ -469,6 +479,7 @@ msgid "Volná voda"
 msgstr "Open water"
 
 #: src/lib/activity.ts
+#: src/routes/sprava/Vzhled.svelte
 msgid "Posilování"
 msgstr "Strength"
 
@@ -500,6 +511,7 @@ msgstr "Delete this manually entered activity?"
 #: src/routes/Zavody.svelte
 #: src/routes/m/ImportSouboru.svelte
 #: src/routes/m/Priprava.svelte
+#: src/routes/sprava/Vzhled.svelte
 msgid "Vzdálenost"
 msgstr "Distance"
 
@@ -557,6 +569,7 @@ msgid "Podle plánu"
 msgstr "As planned"
 
 #: src/routes/Aktivita.svelte
+#: src/routes/sprava/Vzhled.svelte
 msgid "Intervaly"
 msgstr "Intervals"
 
@@ -580,10 +593,12 @@ msgstr "pace"
 
 #: src/routes/Aktivita.svelte
 #: src/routes/Prehled.svelte
+#: src/routes/sprava/Vzhled.svelte
 msgid "tep"
 msgstr "HR"
 
 #: src/routes/Aktivita.svelte
+#: src/routes/sprava/Vzhled.svelte
 msgid "kadence"
 msgstr "cadence"
 
@@ -602,6 +617,7 @@ msgstr "Copied"
 
 #: src/routes/Aktivita.svelte
 #: src/routes/sprava/Tokeny.svelte
+#: src/routes/sprava/Vzhled.svelte
 msgid "Kopírovat"
 msgstr "Copy"
 
@@ -619,6 +635,7 @@ msgstr "The map and charts are not downloaded yet; the module fills them in grad
 
 #: src/routes/Aktivita.svelte
 #: src/routes/Zony.svelte
+#: src/routes/sprava/Vzhled.svelte
 msgid "Tepové zóny"
 msgstr "Heart rate zones"
 
@@ -677,6 +694,7 @@ msgid "Typ aktivity"
 msgstr "Activity type"
 
 #: src/routes/Aktivity.svelte
+#: src/routes/sprava/Vzhled.svelte
 msgid "Vše"
 msgstr "All"
 
@@ -718,6 +736,7 @@ msgstr "Delete this block?"
 
 #: src/routes/Kalendar.svelte
 #: src/routes/Prehled.svelte
+#: src/routes/sprava/Vzhled.svelte
 msgid "splněno"
 msgstr "done"
 
@@ -726,6 +745,7 @@ msgid "bez aktivity"
 msgstr "no activity"
 
 #: src/routes/Kalendar.svelte
+#: src/routes/sprava/Vzhled.svelte
 msgid "vynecháno"
 msgstr "skipped"
 
@@ -736,6 +756,7 @@ msgstr "rest"
 
 #: src/routes/Kalendar.svelte
 #: src/routes/Prehled.svelte
+#: src/routes/sprava/Vzhled.svelte
 msgid "naplánováno"
 msgstr "planned"
 
@@ -830,6 +851,7 @@ msgstr "not on the watch"
 #: src/routes/Kalendar.svelte
 #: src/routes/Prehled.svelte
 #: src/routes/m/PlanAi.svelte
+#: src/routes/sprava/Vzhled.svelte
 msgid "ke kontrole"
 msgstr "to review"
 
@@ -863,6 +885,7 @@ msgid "Plánované km podle převedených tréninků (odhad)"
 msgstr "Planned km from converted workouts (estimate)"
 
 #: src/routes/Kalendar.svelte
+#: src/routes/sprava/Vzhled.svelte
 #: crates/peaka-core/src/module.rs
 msgid "plán"
 msgstr "plan"
@@ -912,6 +935,7 @@ msgstr "Kind"
 #: src/routes/Zony.svelte
 #: src/routes/m/Naklady.svelte
 #: src/routes/m/Telo.svelte
+#: src/routes/sprava/Vzhled.svelte
 msgid "Poznámka"
 msgstr "Note"
 
@@ -944,6 +968,7 @@ msgstr "You are not allowed to add activities."
 #: src/routes/m/Naklady.svelte
 #: src/routes/m/Priprava.svelte
 #: src/routes/m/Telo.svelte
+#: src/routes/sprava/Vzhled.svelte
 msgid "Datum"
 msgstr "Date"
 
@@ -952,6 +977,7 @@ msgid "Čas (nepovinný)"
 msgstr "Time (optional)"
 
 #: src/routes/NovaAktivita.svelte
+#: src/routes/sprava/Vzhled.svelte
 msgid "Typ"
 msgstr "Type"
 
@@ -1098,6 +1124,7 @@ msgid "Klíčová čísla"
 msgstr "Key numbers"
 
 #: src/routes/Prehled.svelte
+#: src/routes/sprava/Vzhled.svelte
 msgid "Tento týden"
 msgstr "This week"
 
@@ -1215,6 +1242,7 @@ msgstr "Add race"
 
 #: src/routes/Zavody.svelte
 #: src/routes/sprava/Tokeny.svelte
+#: src/routes/sprava/Vzhled.svelte
 msgid "Název"
 msgstr "Name"
 
@@ -1768,6 +1796,7 @@ msgid "Denní zátěž TRIMP"
 msgstr "Daily TRIMP load"
 
 #: src/routes/m/Regenerace.svelte
+#: src/routes/sprava/Vzhled.svelte
 msgid "Poměr zátěže"
 msgstr "Load ratio"
 
@@ -2166,6 +2195,7 @@ msgid "Zpráva"
 msgstr "Message"
 
 #: src/routes/sprava/Moduly.svelte
+#: src/routes/sprava/Vzhled.svelte
 msgid "Uloženo."
 msgstr "Saved."
 
@@ -2300,6 +2330,7 @@ msgid "Nový zdroj"
 msgstr "New source"
 
 #: src/routes/sprava/Moduly.svelte
+#: src/routes/sprava/Vzhled.svelte
 msgid "Přidat"
 msgstr "Add"
 
@@ -2667,6 +2698,296 @@ msgid "Heslo (aspoň {n} znak)"
 msgid_plural "Heslo (aspoň {n} znaků)"
 msgstr[0] "Password (at least {n} character)"
 msgstr[1] "Password (at least {n} characters)"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Plochy a text"
+msgstr "Surfaces and text"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "pozadí stránky"
+msgstr "page background"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "karta"
+msgstr "card"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "vnořená plocha"
+msgstr "inset surface"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "najetí myší"
+msgstr "hover"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "okraj"
+msgstr "border"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "text"
+msgstr "text"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "text 2"
+msgstr "text 2"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "tlumený text"
+msgstr "muted text"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Tóny"
+msgstr "Tones"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "hlavní akce, značka"
+msgstr "primary action, brand"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "odkazy, informace"
+msgstr "links, information"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "splněno, v pořádku"
+msgstr "done, fine"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "pozor"
+msgstr "caution"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "chyba, vynecháno"
+msgstr "error, skipped"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Veličiny v grafech"
+msgstr "Chart measures"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "tempo, objem"
+msgstr "pace, volume"
+
+#: src/routes/sprava/Vzhled.svelte
+#: crates/peaka-core/src/manual.rs
+msgid "převýšení"
+msgstr "elevation gain"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "VO2max"
+msgstr "VO2max"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "spánek"
+msgstr "sleep"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Nadpis stránky"
+msgstr "Page title"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Velký ukazatel"
+msgstr "Large stat"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Hodnota ukazatele"
+msgstr "Stat value"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Nadpis karty"
+msgstr "Card title"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Běžný text"
+msgstr "Body text"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Tlačítka a formuláře"
+msgstr "Buttons and forms"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Sekundární text, tabulky"
+msgstr "Secondary text, tables"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Pomocný text, legendy"
+msgstr "Helper text, legends"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Systém vzhledu: barvy, písmo, mezery a společné prvky, ze kterých se skládají všechny stránky. Popis pravidel je v docs/DESIGN.md."
+msgstr "The design system: colours, typography, spacing and the shared building blocks every page is made of. The rules are described in docs/DESIGN.md."
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Režim"
+msgstr "Mode"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Barvy"
+msgstr "Colours"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Sémantické tokeny: stránky nepoužívají barvy natvrdo. Tmavý režim má vlastní odstíny, ne převrácené."
+msgstr "Semantic tokens: pages never hard-code colours. Dark mode has its own shades, not inverted ones."
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Písmo"
+msgstr "Typography"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Inter pro text, Space Grotesk pro nadpisy a čísla (stejně široké číslice)."
+msgstr "Inter for text, Space Grotesk for headings and numbers (tabular figures)."
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Mezery a zaoblení"
+msgstr "Spacing and radius"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Mezery jsou násobky 4 px. Karty mají zaoblení 16 px, tlačítka a pole 10 px."
+msgstr "Spacing is a multiple of 4 px. Cards have a 16 px radius, buttons and fields 10 px."
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Tlačítka"
+msgstr "Buttons"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Hlavní akce (oranžová) je na obrazovce nejvýš jedna. Ostatní jsou obyčejná, méně důležitá průhledná."
+msgstr "There is at most one primary (orange) action per screen. Others are regular, less important ones are transparent."
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Hlavní akce"
+msgstr "Primary action"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Obyčejné"
+msgstr "Regular"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Průhledné"
+msgstr "Ghost"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Jen ikona"
+msgstr "Icon only"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Pracuje…"
+msgstr "Working…"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Nedostupné"
+msgstr "Unavailable"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Malé"
+msgstr "Small"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Upravit"
+msgstr "Edit"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Ukazatele"
+msgstr "Stats"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Popisek, hodnota s jednotkou a poznámka. Barva poznámky nese stav jen spolu s textem."
+msgstr "Label, value with unit and a note. The note's colour carries state only together with text."
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "3 z 5 tréninků"
+msgstr "3 of 5 workouts"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "+1 za 3 měsíce"
+msgstr "+1 over 3 months"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "roste rychle"
+msgstr "rising fast"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Štítky"
+msgstr "Badges"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Stav nebo kategorie, vždy s textem."
+msgstr "A state or category, always with text."
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "neutrální"
+msgstr "neutral"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Upozornění"
+msgstr "Notices"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Informace: co se děje a proč."
+msgstr "Information: what is happening and why."
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Pozor"
+msgstr "Caution"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Něco potřebuje kontrolu, ale aplikace funguje dál."
+msgstr "Something needs checking, but the app keeps working."
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Chyba: co se nepovedlo a co s tím."
+msgstr "Error: what went wrong and what to do about it."
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Formuláře"
+msgstr "Forms"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Nápověda pod polem"
+msgstr "Hint below the field"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "např. Dlouhý běh"
+msgstr "e.g. Long run"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Zadej číslo"
+msgstr "Enter a number"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Zaškrtávací pole"
+msgstr "Checkbox"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Prázdný stav a načítání"
+msgstr "Empty state and loading"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Zatím nic"
+msgstr "Nothing yet"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Krátce, proč tu nic není a co s tím."
+msgstr "Briefly, why there is nothing here and what to do."
+
+#: src/routes/sprava/Vzhled.svelte
+#: modules/sheet/src/lib.rs
+msgid "Tabulka"
+msgstr "Sheet"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Volný běh"
+msgstr "Easy run"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Grafy"
+msgstr "Charts"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Tlumená mřížka a osy, barva patří veličině. Najetí myší ukáže hodnotu."
+msgstr "Muted grid and axes, colour belongs to the measure. Hover shows the value."
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Ukázka"
+msgstr "Sample"
 
 #: crates/peaka-app/src/main.rs
 msgid "použití: peaka admin reset-password <jméno> | disable-2fa <jméno> | users"
@@ -3254,10 +3575,6 @@ msgstr "average heart rate"
 #: crates/peaka-core/src/manual.rs
 msgid "maximální tep"
 msgstr "maximum heart rate"
-
-#: crates/peaka-core/src/manual.rs
-msgid "převýšení"
-msgstr "elevation gain"
 
 #: crates/peaka-core/src/manual.rs
 msgid "neznámý stav"
@@ -4512,10 +4829,6 @@ msgstr "Plan, paces from the questionnaire, races, blocks and payments from a Go
 #: modules/sheet/src/lib.rs
 msgid "Závody z listu Poznámky (ano / ne; závody se jinak berou z Garmin Connect)"
 msgstr "Races from the Notes sheet (yes / no; otherwise races come from Garmin Connect)"
-
-#: modules/sheet/src/lib.rs
-msgid "Tabulka"
-msgstr "Sheet"
 
 #: modules/sheet/src/lib.rs
 msgid "žádné listy (sheets ani valueRanges)"
