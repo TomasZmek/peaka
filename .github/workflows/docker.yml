@@ -128,7 +128,16 @@ jobs:
           IMG=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/${{ matrix.image }}
           TAGS="-t $IMG:${GITHUB_SHA::7}"
           if [ "$RELEASE" = true ]; then TAGS="$TAGS -t $IMG:$TAG -t $IMG:latest"; fi
-          docker buildx imagetools create $TAGS $IMG:${GITHUB_SHA}-amd64 $IMG:${GITHUB_SHA}-arm64
+          # GitHub propojí balíček s repozitářem podle anotace indexu, ne podle LABEL v obrazech (#290)
+          case "${{ matrix.image }}" in
+            peaka-core) DESC="Peaka: jádro a moduly" ;;
+            *) DESC="Peaka: Garmin most (garmin-connect)" ;;
+          esac
+          docker buildx imagetools create $TAGS \
+            --annotation "index:org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+            --annotation "index:org.opencontainers.image.description=$DESC" \
+            --annotation "index:org.opencontainers.image.licenses=MIT" \
+            $IMG:${GITHUB_SHA}-amd64 $IMG:${GITHUB_SHA}-arm64
           docker buildx imagetools inspect $IMG:${GITHUB_SHA::7}
 
   release:
