@@ -21,6 +21,8 @@
     { key: 'vo2max', label: t('VO2max'), kind: 'num' },
   ];
 
+  let { canEdit = true }: { canEdit?: boolean } = $props();
+
   let p = $state<Profile | null>(null);
   let error = $state('');
   let editing = $state(false);
@@ -88,7 +90,7 @@
 
 <Card title={t('Profil sportovce')} sub={t('Údaje z Garminu pro výpočty (zóny, BMI, analýza). Ruční hodnota má přednost před Garminem.')}>
   {#snippet actions()}
-    {#if p && !editing}<Button size="sm" icon="pencil" onclick={startEdit}>{t('Upravit')}</Button>{/if}
+    {#if p && !editing && canEdit}<Button size="sm" icon="pencil" onclick={startEdit}>{t('Upravit')}</Button>{/if}
   {/snippet}
   {#if error}
     <Notice tone="bad">{t('Profil nejde načíst: {chyba}', { chyba: error })}</Notice>

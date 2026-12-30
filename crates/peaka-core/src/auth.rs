@@ -110,6 +110,8 @@ pub fn required_permission(method: &Method, path: &str) -> Option<String> {
         _ if path.starts_with("/api/v1/aktivity") => p(if read { "activities:read" } else { "activities:write" }),
         _ if path.starts_with("/api/v1/kalendar") || path.starts_with("/api/v1/plan") || path.starts_with("/api/v1/zavody")
             || path.starts_with("/api/v1/zony") => p(if read { "plan:read" } else { "plan:write" }),
+        // profil sportovce (#244, #266): číst smí, kdo vidí data sportovce, měnit jen sportovec a správce
+        "/api/v1/ucet/profil" => p(if read { "profile:read" } else { "profile:write" }),
         _ if path.starts_with("/api/ingest/") => Some(format!("ingest:{}", &path["/api/ingest/".len()..])),
         "/odhlasit" => None,
         _ if path == "/ucet" || path.starts_with("/ucet/") || path == "/api/v1/ucet" || path.starts_with("/api/v1/ucet/") => None,
@@ -1306,6 +1308,10 @@ mod tests {
         assert_eq!(g("/api/v1/moduly").as_deref(), Some("modules:read"));
         assert_eq!(g("/api/v1/ucet").as_deref(), None);
         assert_eq!(po("/api/v1/ucet/heslo").as_deref(), None);
+        assert_eq!(g("/api/v1/ucet/profil").as_deref(), Some("profile:read"));
+        assert_eq!(po("/api/v1/ucet/profil").as_deref(), Some("profile:write"));
+        assert!(Role::Coach.allows("profile:read") && !Role::Coach.allows("profile:write") && !Role::Viewer.allows("profile:write"));
+        assert!(Role::Athlete.allows("profile:write"));
         assert_eq!(g("/api/v1/uzivatele").as_deref(), Some("users:manage"));
         assert_eq!(po("/api/v1/moduly/garmin-bridge/nastaveni").as_deref(), Some("modules:config"));
         assert_eq!(po("/api/v1/moduly/garmin-bridge/zapnout").as_deref(), Some("modules:manage"));
