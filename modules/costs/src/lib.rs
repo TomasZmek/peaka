@@ -53,9 +53,11 @@ pub const CATEGORIES: &[(&str, &str)] = &[
     ("vybaveni", peaka_core::tr!("vybavení")),
     ("startovne", peaka_core::tr!("startovné")),
     ("cestovne", peaka_core::tr!("cestovné a ubytování")),
+    // fyzioterapie, masáže, sportovní lékař, vyšetření, regenerace (#253)
+    ("zdravi", peaka_core::tr!("zdraví a regenerace")),
     ("jine", peaka_core::tr!("jiné")),
 ];
-const MANUAL_CATEGORIES: &[&str] = &["vybaveni", "startovne", "cestovne", "vyziva", "jine"];
+const MANUAL_CATEGORIES: &[&str] = &["vybaveni", "startovne", "cestovne", "vyziva", "zdravi", "jine"];
 
 /// Měna, když v nastavení modulu žádná není (platby z tabulky trenérky jsou v korunách).
 pub const DEFAULT_CURRENCY: &str = "CZK";
@@ -357,6 +359,8 @@ mod tests {
         assert_eq!(col_str(&r, "id"), ["costs:2026-03-14:a1"]);
         assert_eq!(col_f64(&r, "amount"), [Some(3490.5)]);
         assert_eq!(col_str(&r, "currency"), ["EUR"], "ruční zápis v měně sportovce");
+        let r = manual_row(&form(&[("date", "2026-05-02"), ("category", "zdravi"), ("amount", "900"), ("note", "fyzioterapie")]), "a2", "CZK").unwrap();
+        assert_eq!((col_str(&r, "category"), label("zdravi")), (vec!["zdravi".to_string()], "zdraví a regenerace".to_string()));
         assert!(manual_row(&form(&[("date", "2026-03-14"), ("category", "plan"), ("amount", "1")]), "x", "CZK").is_err());
         assert!(manual_row(&form(&[("date", "2026-03-14"), ("category", "jine"), ("amount", "-5")]), "x", "CZK").is_err());
         assert!(manual_row(&form(&[("date", "14.3."), ("category", "jine"), ("amount", "5")]), "x", "CZK").is_err());
