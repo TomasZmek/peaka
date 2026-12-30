@@ -152,12 +152,14 @@ fn json_err(code: StatusCode, msg: String) -> Response {
 }
 
 async fn data_route(State(rt): State<Arc<Runtime>>) -> Response {
+    // obvykle už zjištěno při startu; jinak počkat mimo asynchronní vlákna (#242)
+    let ocr = tokio::task::spawn_blocking(ocr::available).await.unwrap_or(false);
     match load(&rt) {
         Ok(m) => Json(Data {
             metrics: METRICS.iter().map(|(key, label, unit)| MetricInfo { key, label, unit }).collect(),
             measurements: m,
             can_write: peaka_core::auth::may("body:write"),
-            ocr: ocr::available(),
+            ocr,
         })
         .into_response(),
         Err(e) => json_err(StatusCode::INTERNAL_SERVER_ERROR, format!("{e:#}")),
@@ -206,6 +208,7 @@ impl Module for Body {
         &MANIFEST
     }
     fn router(&self, rt: Arc<Runtime>) -> Option<Router> {
+        ocr::warm_up();
         Some(
             Router::new()
                 .route("/data", get(data_route).post(data_create))

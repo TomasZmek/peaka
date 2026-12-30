@@ -8,7 +8,7 @@ use anyhow::{bail, Context, Result};
 use image::{imageops::FilterType, DynamicImage, GrayImage};
 use regex::Regex;
 use serde::Serialize;
-use std::{collections::BTreeMap, path::PathBuf, process::Command};
+use std::{collections::BTreeMap, path::PathBuf, process::Command, sync::OnceLock};
 
 /// Šířka a výška šablony (protokol exportovaný jako A4 obrázek).
 const TPL: (f64, f64) = (794.0, 1123.0);
@@ -113,8 +113,16 @@ pub fn parse_tsv(tsv: &str, scale: f64) -> Vec<Word> {
 }
 
 /// Je k dispozici příkaz `tesseract`?
+/// Je Tesseract k dispozici? Zjistí se jednou za běh (v kontejneru se nemění) a výsledek se pamatuje:
+/// spuštění `tesseract` ze studeného disku po startu kontejneru trvá i několik sekund (#242).
 pub fn available() -> bool {
-    Command::new("tesseract").arg("--version").output().is_ok_and(|o| o.status.success())
+    static OCR: OnceLock<bool> = OnceLock::new();
+    *OCR.get_or_init(|| Command::new("tesseract").arg("--version").output().is_ok_and(|o| o.status.success()))
+}
+
+/// Zjistí dostupnost OCR na pozadí hned po startu, ať první otevření stránky nečeká.
+pub fn warm_up() {
+    std::thread::spawn(available);
 }
 
 struct Tmp(PathBuf);
