@@ -61,6 +61,9 @@ services:
       GARMIN_PUSH: ${GARMIN_PUSH:-nasucho}
       GARMIN_DEVICE_ID: ${GARMIN_DEVICE_ID:-}
       SHEET_RACES: ${SHEET_RACES:-ne}
+      # přímé čtení Google tabulky (#250): cesta ke klíči servisního účtu uvnitř kontejneru, prázdné = jen n8n
+      GOOGLE_SERVICE_ACCOUNT_FILE: ${GOOGLE_SERVICE_ACCOUNT_FILE:-}
+      SHEET_SPREADSHEET_ID: ${SHEET_SPREADSHEET_ID:-}
       # mapy v detailu aktivity: osm, nebo seznam (Mapy.com, klíč MAPY_API_KEY)
       MAP_PROVIDER: ${MAP_PROVIDER:-osm}
       MAPY_API_KEY: ${MAPY_API_KEY:-}
@@ -68,6 +71,8 @@ services:
       TZ: ${TZ:-Europe/Prague}
     volumes:
       - ${PEAKA_DATA_DIR:-${RUNLAB_DATA_DIR:?nastav PEAKA_DATA_DIR (složka pro data Peaky)}}:/data
+      # tajné soubory (klíč servisního účtu Google), jen pro čtení; mimo data, nezálohuje se s nimi
+      - ${PEAKA_SECRETS_DIR:-./secrets}:/secrets:ro
     networks: [peaka]
     healthcheck:
       test: ["CMD", "peaka", "healthcheck"]

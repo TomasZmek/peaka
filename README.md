@@ -50,7 +50,8 @@ Garmin Connect is only the data source and the way to your watch.
   see exactly what.
 
 **Plan to watch**
-- Imports the coach's Google Sheet (via n8n): daily plan, training paces, races, trips and payments.
+- Imports the coach's Google Sheet directly via the Google Sheets API (a read-only service account), or via n8n:
+  daily plan, training paces, races, trips and payments.
 - Turns shorthand like `R2km, ABC 5min, 6x1km (@5:30) s p-2min, V2km` into structured workouts, without AI.
   Optional OpenAI fallback handles the rest, with each user's own key.
 - Sends the next two weeks of workouts to your Garmin watch, with pace and heart-rate targets.

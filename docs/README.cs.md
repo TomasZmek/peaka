@@ -48,7 +48,8 @@ Garmin Connect slouží jen jako zdroj dat a cesta k hodinkám.
   s lokálním modelem (Ollama), kdy data neopustí domácí síť. Posílají se jen čísla a jde přesně vidět, jaká.
 
 **Plán do hodinek**
-- Import Google tabulky od trenérky (přes n8n): plán po dnech, tréninková tempa, závody, cesty a platby.
+- Import Google tabulky od trenérky přímo přes Google Sheets API (servisní účet jen pro čtení), nebo přes n8n:
+  plán po dnech, tréninková tempa, závody, cesty a platby.
 - Zápisy jako `R2km, ABC 5min, 6x1km (@5:30) s p-2min, V2km` převede bez AI na strukturované tréninky.
   Co nejde převést jednoznačně, může volitelně převést OpenAI, každý uživatel s vlastním klíčem.
 - Tréninky na příští dva týdny pošle do hodinek Garmin, s cíli tempa a tepu.

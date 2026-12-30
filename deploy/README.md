@@ -43,6 +43,9 @@ Staré obrazy `runlab-core` a `runlab-garmin` na ghcr.io zůstanou, jen se už n
 | `TZ` | `Europe/Prague` | časové pásmo |
 | `GARMIN_PUSH` | `nasucho` | tréninky z plánu do hodinek: `vypnuto`, `nasucho` (jen ukáže, co by poslal), `zapisovat` |
 | `GARMIN_DEVICE_ID` | (prázdné) | hodinky pro odeslání; prázdné = jediné nebo hlavní zařízení v Garminu |
+| `PEAKA_SECRETS_DIR` | `/volume1/docker/peaka/secrets` | složka s tajnými soubory (klíč servisního účtu Google), v kontejneru `/secrets` jen pro čtení |
+| `GOOGLE_SERVICE_ACCOUNT_FILE` | (prázdné) | klíč servisního účtu pro přímé čtení tabulky, např. `/secrets/google-sheets.json`; prázdné = tabulku posílá n8n |
+| `SHEET_SPREADSHEET_ID` | (prázdné) | ID nebo adresa tabulky trenérky (jde zadat i ve webu v nastavení modulu) |
 | `SHEET_RACES` | `ne` | `ano` = závody i z listu Poznámky v tabulce; jinak jen z Garmin Connect |
 | `MAP_PROVIDER` | `osm` | mapy trasy: `osm`, nebo `seznam` (Mapy.com) |
 | `MAPY_API_KEY` | (prázdné) | API klíč Mapy.com pro `MAP_PROVIDER=seznam` (jen v `.env`, nikam necommitovat) |
@@ -56,6 +59,25 @@ Staré obrazy `runlab-core` a `runlab-garmin` na ghcr.io zůstanou, jen se už n
 3. Nastav `GARMIN_PUSH=zapisovat` (proměnná nebo stránka Moduly) a nasaď znovu.
 
 Klíč nikdy nepiš do `docker-compose.yml` ani do gitu.
+
+### Přímé čtení Google tabulky bez n8n (#250)
+Peaka umí tabulku trenérky číst sama přes Google Sheets API se servisním účtem (bez přihlašování
+tvým Google účtem). n8n může mezitím posílat dál, oba způsoby jdou stejným importem.
+1. V [Google Cloud Console](https://console.cloud.google.com/) založ projekt, v *APIs & Services → Library*
+   zapni **Google Sheets API**.
+2. *IAM & Admin → Service Accounts → Create*: název třeba `peaka`, role žádná. U účtu *Keys → Add key →
+   JSON* stáhni klíč.
+3. Klíč ulož na NAS do `PEAKA_SECRETS_DIR` (např. `/volume1/docker/peaka/secrets/google-sheets.json`,
+   práva jen pro tebe) a v `.env` nastav `GOOGLE_SERVICE_ACCOUNT_FILE=/secrets/google-sheets.json`.
+   Klíč nikdy nedávej do gitu ani do složky s daty.
+4. Nasaď znovu. Na stránce **Tabulka** se ukáže e-mail servisního účtu (`…@….iam.gserviceaccount.com`):
+   požádej trenérku, ať s ním tabulku nasdílí **jen pro čtení**.
+5. Adresu tabulky dej do `SHEET_SPREADSHEET_ID` nebo do Nastavení → Moduly → Tabulka trenérky.
+   Pak tlačítko **Načíst teď**; dál se tabulka načítá každou hodinu.
+6. Až to sedí, můžeš v n8n vypnout workflow, které tabulku posílá do Peaky. Do té doby se n8n nic nemění.
+
+Peaka stahuje jen listy, které zná (Tréninkový plán RRRR, Dotazník, Poznámky, Platby); `Info`, `VÝŽIVA`
+a další listy se nenačítají vůbec.
 
 ## Náhrada stávajícího garmin-connect (#27)
 

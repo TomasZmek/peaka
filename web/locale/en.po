@@ -1207,11 +1207,13 @@ msgid "Zápis intervalů do tabulky"
 msgstr "Interval entry for the sheet"
 
 #: src/routes/Aktivita.svelte
+#: src/routes/m/Tabulka.svelte
 #: src/routes/sprava/Tokeny.svelte
 msgid "Zkopírováno"
 msgstr "Copied"
 
 #: src/routes/Aktivita.svelte
+#: src/routes/m/Tabulka.svelte
 #: src/routes/sprava/Tokeny.svelte
 #: src/routes/sprava/Vzhled.svelte
 msgid "Kopírovat"
@@ -3153,20 +3155,32 @@ msgid "Tabulka trenérky"
 msgstr "Coach's sheet"
 
 #: src/routes/m/Tabulka.svelte
-msgid "Plán, tempa, závody a platby přicházejí z tabulky přes n8n. Tady je, co přineslo poslední načtení."
-msgstr "Plan, paces, races and payments come from the sheet via n8n. Here is what the latest import brought."
+msgid "Plán, tempa, závody a platby z Google tabulky trenérky. Tady je, co přineslo poslední načtení."
+msgstr "Plan, paces, races and payments from the coach's Google Sheet. Here is what the last import brought."
+
+#: src/routes/m/Tabulka.svelte
+msgid "Načíst teď"
+msgstr "Import now"
 
 #: src/routes/m/Tabulka.svelte
 msgid "Zatím žádný import."
 msgstr "No import yet."
 
 #: src/routes/m/Tabulka.svelte
-msgid "Až n8n pošle tabulku, objeví se tu souhrn."
-msgstr "Once n8n sends the sheet, a summary appears here."
+msgid "Až se tabulka načte (přímo z Google nebo přes n8n), objeví se tu souhrn."
+msgstr "Once the sheet is imported (directly from Google or via n8n), a summary appears here."
 
 #: src/routes/m/Tabulka.svelte
 msgid "Poslední import"
 msgstr "Latest import"
+
+#: src/routes/m/Tabulka.svelte
+msgid "přímo z Google"
+msgstr "directly from Google"
+
+#: src/routes/m/Tabulka.svelte
+msgid "přes n8n"
+msgstr "via n8n"
 
 #: src/routes/m/Tabulka.svelte
 msgid "dní plánu"
@@ -3199,6 +3213,46 @@ msgstr "unread rows"
 #: src/routes/m/Tabulka.svelte
 msgid "Neimportované listy: {listy}"
 msgstr "Tabs not imported: {listy}"
+
+#: src/routes/m/Tabulka.svelte
+msgid "Přímé čtení z Google"
+msgstr "Direct import from Google"
+
+#: src/routes/m/Tabulka.svelte
+msgid "Peaka čte tabulku sama každou hodinu, bez n8n. Stahuje jen listy plánu, dotazníku, poznámek a plateb."
+msgstr "Peaka reads the sheet itself every hour, without n8n. It downloads only the plan, questionnaire, notes and payments tabs."
+
+#: src/routes/m/Tabulka.svelte
+msgid "Zapnuto"
+msgstr "On"
+
+#: src/routes/m/Tabulka.svelte
+msgid "servisní účet"
+msgstr "service account"
+
+#: src/routes/m/Tabulka.svelte
+msgid "V Google Cloud Console vytvoř projekt, zapni Google Sheets API a vytvoř servisní účet s klíčem JSON."
+msgstr "In Google Cloud Console, create a project, enable the Google Sheets API and create a service account with a JSON key."
+
+#: src/routes/m/Tabulka.svelte
+msgid "Soubor dej na NAS do složky se tajnými soubory a nastav cestu v"
+msgstr "Put the file on the NAS in the secrets folder and set its path in"
+
+#: src/routes/m/Tabulka.svelte
+msgid "(viz deploy/README.md)."
+msgstr "(see deploy/README.md)."
+
+#: src/routes/m/Tabulka.svelte
+msgid "Požádej trenérku, ať tabulku nasdílí e-mailu servisního účtu jen pro čtení"
+msgstr "Ask your coach to share the sheet read-only with the service account email"
+
+#: src/routes/m/Tabulka.svelte
+msgid "Adresu tabulky vlož do nastavení modulu Tabulka trenérky (Nastavení → Moduly)."
+msgstr "Paste the sheet address into the Coach's sheet module settings (Settings → Modules)."
+
+#: src/routes/m/Tabulka.svelte
+msgid "n8n může data posílat dál jako zálohu, oba způsoby jdou stejným importem."
+msgstr "n8n can keep sending the data as a backup; both go through the same import."
 
 #: src/routes/m/Tabulka.svelte
 msgid "Tabulku posílá n8n na"
@@ -6376,9 +6430,61 @@ msgstr "bpm"
 msgid "Poměr zátěže 7/28 dní"
 msgstr "Load ratio 7/28 days"
 
+#: modules/sheet/src/google.rs
+msgid "soubor s klíčem není JSON klíč servisního účtu Google"
+msgstr "the key file is not a Google service account JSON key"
+
+#: modules/sheet/src/google.rs
+msgid "soukromý klíč servisního účtu je poškozený"
+msgstr "the service account private key is corrupted"
+
+#: modules/sheet/src/google.rs
+msgid "Google odmítl servisní účet (zrušený klíč nebo špatné hodiny serveru)"
+msgstr "Google rejected the service account (revoked key or wrong server clock)"
+
+#: modules/sheet/src/google.rs
+msgid "servisní účet nemá k tabulce přístup: sdílej ji s jeho e-mailem (stačí čtení) a zapni Google Sheets API v projektu"
+msgstr "the service account has no access to the sheet: share it with its email (read-only is enough) and enable the Google Sheets API in the project"
+
+#: modules/sheet/src/google.rs
+msgid "tabulka s tímto ID neexistuje"
+msgstr "no spreadsheet with this ID exists"
+
+#: modules/sheet/src/google.rs
+msgid "Google hlásí limit požadavků, zkusí se to příště"
+msgstr "Google reports a rate limit; it will be retried next time"
+
+#: modules/sheet/src/google.rs
+msgid "Google není dostupný (síť)"
+msgstr "Google is unreachable (network)"
+
+#: modules/sheet/src/google.rs
+msgid "Google nevrátil přístupový token"
+msgstr "Google returned no access token"
+
+#: modules/sheet/src/google.rs
+msgid "v tabulce není žádný list, který Peaka zná (Tréninkový plán RRRR, Dotazník, Poznámky, Platby)"
+msgstr "the spreadsheet has no tab Peaka knows (Tréninkový plán YYYY, Dotazník, Poznámky, Platby)"
+
+#: modules/sheet/src/google.rs
+msgid "Google vrátil neplatnou odpověď"
+msgstr "Google returned an invalid response"
+
+#: modules/sheet/src/google.rs
+msgid "soubor s klíčem servisního účtu nejde přečíst ({path})"
+msgstr "cannot read the service account key file ({path})"
+
+#: modules/sheet/src/google.rs
+msgid "Google vrátil HTTP {c}"
+msgstr "Google returned HTTP {c}"
+
 #: modules/sheet/src/lib.rs
-msgid "Plán, tempa z dotazníku, závody, blokace a platby z Google tabulky. Data posílá n8n na /m/sheet/import (token sheet:write)."
-msgstr "Plan, paces from the questionnaire, races, blocks and payments from a Google Sheet. Data is sent by n8n to /m/sheet/import (token sheet:write)."
+msgid "Plán, tempa z dotazníku, závody, blokace a platby z Google tabulky. Peaka ji čte sama přes Google Sheets API se servisním účtem, nebo ji posílá n8n na /m/sheet/import (token sheet:write)."
+msgstr "Plan, questionnaire paces, races, blocks and payments from a Google Sheet. Peaka reads it itself via the Google Sheets API with a service account, or n8n sends it to /m/sheet/import (token sheet:write)."
+
+#: modules/sheet/src/lib.rs
+msgid "ID nebo adresa Google tabulky (pro přímé čtení přes Google Sheets API)"
+msgstr "Google Sheet ID or address (for direct import via the Google Sheets API)"
 
 #: modules/sheet/src/lib.rs
 msgid "Závody z listu Poznámky (ano / ne; závody se jinak berou z Garmin Connect)"
@@ -6389,12 +6495,32 @@ msgid "žádné listy (sheets ani valueRanges)"
 msgstr "no sheets (neither sheets nor valueRanges)"
 
 #: modules/sheet/src/lib.rs
+msgid "v nastavení modulu chybí ID Google tabulky"
+msgstr "the module settings have no Google Sheet ID"
+
+#: modules/sheet/src/lib.rs
+msgid "přímé čtení není nastavené (GOOGLE_SERVICE_ACCOUNT_FILE), tabulku posílá n8n"
+msgstr "direct import is not set up (GOOGLE_SERVICE_ACCOUNT_FILE); n8n sends the sheet"
+
+#: modules/sheet/src/lib.rs
+msgid "načítání už běží nebo je modul vypnutý"
+msgstr "an import is already running or the module is off"
+
+#: modules/sheet/src/lib.rs
+msgid "Načtení Google tabulky"
+msgstr "Google Sheet import"
+
+#: modules/sheet/src/lib.rs
 msgid "Skutečnost: {skutecnost}"
 msgstr "Actual: {skutecnost}"
 
 #: modules/sheet/src/lib.rs
 msgid "tělo musí být JSON {sheets} nebo {valueRanges}: {e}"
 msgstr "body must be JSON {sheets} or {valueRanges}: {e}"
+
+#: modules/sheet/src/lib.rs
+msgid "z tabulky: plán {plan}, závody {races}, blokace {blocks}, platby {expenses}"
+msgstr "from the sheet: plan {plan}, races {races}, blocks {blocks}, payments {expenses}"
 
 #: src/routes/ZavodDetail.svelte
 #: src/routes/Zavody.svelte
