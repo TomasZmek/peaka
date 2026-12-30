@@ -4,6 +4,9 @@
   import { t } from '../lib/i18n.svelte';
   import { install } from '../lib/offline.svelte';
   import { Button, Notice } from '../lib/ui';
+  import { link } from '../lib/router.svelte';
+
+  let { canTokens = false }: { canTokens?: boolean } = $props();
 
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const secure = isSecureContext;
@@ -46,6 +49,11 @@
       </div>
     </div>
   {/if}
+  <h3 class="w">{t('Widget na ploše')}</h3>
+  <p class="muted">
+    {t('Dnešní trénink, týden a regeneraci můžeš mít ve widgetu (Scriptable, Zkratky, widget v aplikaci Claude). Stačí mu token jen s oprávněním widget:read, který nic jiného neumí.')}
+    {#if canTokens}<a href="/app/tokeny" onclick={link}>{t('Vytvořit token')}</a>{/if}
+  </p>
 </section>
 
 <style>
@@ -79,6 +87,9 @@
     padding-left: 1.2em;
     font-size: var(--fs-sm);
     color: var(--text-2);
+  }
+  .w {
+    margin-top: var(--sp-4);
   }
   li + li {
     margin-top: 2px;

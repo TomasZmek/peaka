@@ -110,7 +110,7 @@
     {#if langMsg}<p class="msg-err small" role="alert">{langMsg}</p>{/if}
   </section>
 
-  <InstallApp />
+  <InstallApp canTokens={me.can.tokens} />
 
   <section class="card">
     <h2>{t('Změna hesla')}</h2>

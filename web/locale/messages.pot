@@ -153,6 +153,7 @@ msgstr ""
 #: src/routes/Prehled.svelte
 #: src/routes/ZavodDetail.svelte
 #: src/routes/m/Regenerace.svelte
+#: crates/peaka-core/src/widget.rs
 #: modules/readiness/src/lib.rs
 msgid "Spánek"
 msgstr ""
@@ -207,6 +208,7 @@ msgstr ""
 #: src/routes/Prehled.svelte
 #: src/routes/ZavodDetail.svelte
 #: src/routes/m/Regenerace.svelte
+#: crates/peaka-core/src/widget.rs
 #: modules/readiness/src/lib.rs
 msgid "Klidový tep"
 msgstr ""
@@ -663,6 +665,18 @@ msgstr ""
 
 #: src/components/InstallApp.svelte
 msgid "Klepni na Nainstalovat výše, nebo v nabídce ⋮ vyber Přidat na plochu / Nainstalovat aplikaci."
+msgstr ""
+
+#: src/components/InstallApp.svelte
+msgid "Widget na ploše"
+msgstr ""
+
+#: src/components/InstallApp.svelte
+msgid "Dnešní trénink, týden a regeneraci můžeš mít ve widgetu (Scriptable, Zkratky, widget v aplikaci Claude). Stačí mu token jen s oprávněním widget:read, který nic jiného neumí."
+msgstr ""
+
+#: src/components/InstallApp.svelte
+msgid "Vytvořit token"
 msgstr ""
 
 #: src/components/PlanDialog.svelte
@@ -1509,6 +1523,7 @@ msgstr ""
 
 #: src/routes/Kalendar.svelte
 #: src/routes/Prehled.svelte
+#: crates/peaka-core/src/widget.rs
 msgid "Dnes"
 msgstr ""
 
@@ -1547,6 +1562,7 @@ msgid "Přesunuto z {den}"
 msgstr ""
 
 #: src/routes/Kalendar.svelte
+#: crates/peaka-core/src/widget.rs
 msgid "odesílá se"
 msgstr ""
 
@@ -1575,6 +1591,7 @@ msgstr ""
 
 #: src/routes/Kalendar.svelte
 #: src/routes/Prehled.svelte
+#: crates/peaka-core/src/widget.rs
 msgid "v hodinkách"
 msgstr ""
 
@@ -1775,6 +1792,7 @@ msgid "Odesílání běží nasucho: Peaka jen ukazuje, co by poslala. Zapisovat
 msgstr ""
 
 #: src/routes/Prehled.svelte
+#: crates/peaka-core/src/widget.rs
 msgid "nepovedlo se odeslat"
 msgstr ""
 
@@ -1816,6 +1834,7 @@ msgid "Volný den, nebo plán ještě není v kalendáři."
 msgstr ""
 
 #: src/routes/Prehled.svelte
+#: crates/peaka-core/src/widget.rs
 msgid "HRV (7 dní)"
 msgstr ""
 
@@ -4529,6 +4548,10 @@ msgid "číst aktivity a přehled"
 msgstr ""
 
 #: crates/peaka-core/src/admin_api.rs
+msgid "jen souhrn pro widget na ploše telefonu (dnešní trénink, týden, regenerace, závod)"
+msgstr ""
+
+#: crates/peaka-core/src/admin_api.rs
 msgid "zapisovat a mazat ruční aktivity"
 msgstr ""
 
@@ -5276,6 +5299,22 @@ msgstr ""
 
 #: crates/peaka-core/src/wellness.rs
 msgid "aktivita neexistuje"
+msgstr ""
+
+#: crates/peaka-core/src/widget.rs
+msgid "připraveno nasucho"
+msgstr ""
+
+#: crates/peaka-core/src/widget.rs
+msgid "Zítra"
+msgstr ""
+
+#: crates/peaka-core/src/widget.rs
+msgid "splněno {done} z {planned}"
+msgstr ""
+
+#: crates/peaka-core/src/widget.rs
+msgid "dní do závodu: {n}"
 msgstr ""
 
 #: crates/peaka-core/src/workout.rs
