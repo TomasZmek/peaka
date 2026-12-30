@@ -133,7 +133,8 @@ pub static ACTIVITY_STREAMS: Table = Table {
 };
 
 /// Denní zdraví. Každý zdroj má vlastní řádek, pohled si vybere podle pořadí důvěry.
-/// Verze 2 (#247): fáze spánku, dech a SpO2 v noci, stres, kroky, intenzivní minuty, zátěž a VO2max z Garminu.
+/// Verze 2 (#247): fáze spánku, dech a SpO2 v noci, stres, kroky, intenzivní minuty, zátěž, VO2max,
+/// endurance a hill score z Garminu.
 pub static HEALTH_DAILY: Table = Table {
     name: "health_daily",
     version: 2,
@@ -168,6 +169,9 @@ pub static HEALTH_DAILY: Table = Table {
         f("load_aer_high"),
         f("load_anaer"),
         f("vo2max"),
+        // skóre vytrvalosti a kopců podle Garminu
+        f("endurance_score"),
+        f("hill_score"),
     ],
 };
 

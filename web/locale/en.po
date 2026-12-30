@@ -133,6 +133,7 @@ msgid "Tep na laktátovém prahu"
 msgstr "Lactate threshold heart rate"
 
 #: src/components/AthleteProfile.svelte
+#: src/routes/m/Vykonnost.svelte
 msgid "Tempo na laktátovém prahu"
 msgstr "Lactate threshold pace"
 
@@ -2586,8 +2587,8 @@ msgid "Vývoj výkonnosti"
 msgstr "Performance trend"
 
 #: src/routes/m/Vykonnost.svelte
-msgid "Jak se zlepšuješ: predikce závodních časů, VO2max, tempo při stejném tepu a objem po měsících."
-msgstr "How you are improving: race time predictions, VO2max, pace at the same heart rate and monthly volume."
+msgid "Jak se zlepšuješ: predikce závodních časů, VO2max, skóre vytrvalosti a kopců, laktátový práh, tempo při stejném tepu a objem po měsících."
+msgstr "How you are improving: race time predictions, VO2max, endurance and hill scores, lactate threshold, pace at the same heart rate and monthly volume."
 
 #: src/routes/m/Vykonnost.svelte
 msgid "{zmena} za 3 měsíce"
@@ -2620,6 +2621,34 @@ msgstr "Prediction history is still being collected (the “predictions” job i
 #: src/routes/m/Vykonnost.svelte
 msgid "VO2max z běhů"
 msgstr "VO2max from runs"
+
+#: src/routes/m/Vykonnost.svelte
+msgid "Endurance score"
+msgstr "Endurance score"
+
+#: src/routes/m/Vykonnost.svelte
+msgid "Vytrvalost podle Garminu, po týdnech"
+msgstr "Endurance by Garmin, weekly"
+
+#: src/routes/m/Vykonnost.svelte
+msgid "Hill score"
+msgstr "Hill score"
+
+#: src/routes/m/Vykonnost.svelte
+msgid "Síla a vytrvalost do kopce podle Garminu, po týdnech"
+msgstr "Uphill strength and endurance by Garmin, weekly"
+
+#: src/routes/m/Vykonnost.svelte
+msgid "Laktátový práh"
+msgstr "Lactate threshold"
+
+#: src/routes/m/Vykonnost.svelte
+msgid "{tep} tepů/min"
+msgstr "{tep} bpm"
+
+#: src/routes/m/Vykonnost.svelte
+msgid "Historie se sbírá z profilu sportovce: každá změna prahu v Garminu přidá bod."
+msgstr "History is collected from the athlete profile: each threshold change in Garmin adds a point."
 
 #: src/routes/m/Vykonnost.svelte
 msgid "Tempo při stejném tepu"

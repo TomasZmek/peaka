@@ -122,6 +122,8 @@ pub async fn fetch_wellness_day(sc: &Garmin, day: NaiveDate) -> Result<DataFrame
     let bb = sc.get(&format!("/wellness/body-battery?start={d}&end={d}")).await.unwrap_or(Value::Null);
     let sum = sc.get(&format!("/wellness/summary?day={d}")).await.unwrap_or(Value::Null);
     let ts = sc.get(&format!("/wellness/training-status?day={d}")).await.unwrap_or(Value::Null);
+    let endurance = sc.get(&format!("/wellness/endurance-score?day={d}")).await.unwrap_or(Value::Null);
+    let hill = sc.get(&format!("/wellness/hill-score?day={d}")).await.unwrap_or(Value::Null);
 
     let hrv_avg = hrv.pointer("/hrvSummary/lastNightAvg").and_then(Value::as_f64);
     let rhr_v = rhr
@@ -139,7 +141,8 @@ pub async fn fetch_wellness_day(sc: &Garmin, day: NaiveDate) -> Result<DataFrame
         "readiness" => vec![ready_score], "bb_max" => vec![bb_max], "bb_min" => vec![bb_min]
     )
     .context("wellness df")?;
-    for (k, v) in day_extras(&sleep, &sum, &ts) {
+    let scores = [("endurance_score", overall_score(&endurance, "enduranceScoreDTO")), ("hill_score", overall_score(&hill, "hillScoreDTO"))];
+    for (k, v) in day_extras(&sleep, &sum, &ts).into_iter().chain(scores) {
         df.with_column(Column::new(k.into(), [v]))?;
     }
     Ok(df)
@@ -154,6 +157,12 @@ fn pos(v: &Value, ptr: &str) -> Option<f64> {
 pub fn device_entry<'a>(v: &'a Value, ptr: &str) -> Option<&'a Value> {
     let m = v.pointer(ptr)?.as_object()?;
     m.values().find(|e| e.get("primaryTrainingDevice").and_then(Value::as_bool) == Some(true)).or_else(|| m.values().next())
+}
+
+/// `overallScore` ze skóre Garminu: přímo, ve vnořeném DTO, nebo v prvním prvku seznamu.
+pub fn overall_score(v: &Value, dto: &str) -> Option<f64> {
+    let v = v.as_array().and_then(|a| a.first()).unwrap_or(v);
+    pos(v, "/overallScore").or_else(|| pos(v, &format!("/{dto}/overallScore"))).filter(|x| *x > 0.0)
 }
 
 /// Další denní metriky (#247) ze spánku, denního souhrnu a training statusu: (sloupec, hodnota).

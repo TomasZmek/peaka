@@ -227,6 +227,15 @@ def training_status(day: str):
                 "monthlyLoadAerobicLowTargetMin": 600, "monthlyLoadAerobicLowTargetMax": 1000,
                 "monthlyLoadAerobicHighTargetMin": 450, "monthlyLoadAerobicHighTargetMax": 800,
                 "monthlyLoadAnaerobicTargetMin": 100, "monthlyLoadAnaerobicTargetMax": 300}}}}
+@app.get("/wellness/endurance-score")
+def endurance_score(day: str):
+    # pomalu rostoucí skóre podle dne v roce, ať graf ukazuje trend
+    base = 6200 + date.fromisoformat(day).timetuple().tm_yday * 2
+    return {"calendarDate": day, "overallScore": base + random.randint(-30, 30), "classification": 3, "feedbackPhrase": 22}
+@app.get("/wellness/hill-score")
+def hill_score(day: str):
+    return {"calendarDate": day, "overallScore": random.randint(58, 62), "strengthScore": random.randint(45, 55),
+            "enduranceScore": random.randint(60, 70), "hillScoreClassificationId": 3}
 @app.get("/wellness/readiness")
 def ready(day: str):
     # Garmin vrací víc záznamů za den; Peaka bere ranní (AFTER_WAKEUP_RESET)

@@ -1107,6 +1107,9 @@ mod tests {
         let s = client::training_status_summary(&ts).unwrap();
         assert_eq!((s["status_phrase"].as_str(), s["targets"]["anaer"][0].as_f64()), (Some("PRODUCTIVE_1"), Some(100.0)));
         assert!(client::training_status_summary(&json!(null)).is_none());
+        assert_eq!(client::overall_score(&json!({"overallScore": 6400}), "enduranceScoreDTO"), Some(6400.0));
+        assert_eq!(client::overall_score(&json!([{"hillScoreDTO": {"overallScore": 61}}]), "hillScoreDTO"), Some(61.0));
+        assert_eq!(client::overall_score(&json!({"overallScore": 0}), "x"), None);
         assert!(client::day_extras(&json!(null), &json!(null), &json!(null)).iter().all(|(_, v)| v.is_none()));
     }
 

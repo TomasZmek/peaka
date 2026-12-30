@@ -143,6 +143,10 @@ class BridgeTest(unittest.TestCase):
         self.assertEqual(self.req('GET', '/wellness/nic?day=2026-12-20')[0], 404)
         self.req('GET', '/wellness/summary?day=2026-12-20')
         self.assertEqual(self.last()[:2], ('get_user_summary', ('2026-12-20',)))
+        self.req('GET', '/wellness/endurance-score?day=2026-12-20')
+        self.assertEqual(self.last()[:2], ('get_endurance_score', ('2026-12-20',)))
+        self.req('GET', '/wellness/hill-score?day=2026-12-20')
+        self.assertEqual(self.last()[:2], ('get_hill_score', ('2026-12-20',)))
 
     def test_body_battery_and_predictions(self):
         self.req('GET', '/wellness/body-battery?start=2026-12-20&end=2026-12-21')

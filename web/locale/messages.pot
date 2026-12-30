@@ -133,6 +133,7 @@ msgid "Tep na laktátovém prahu"
 msgstr ""
 
 #: src/components/AthleteProfile.svelte
+#: src/routes/m/Vykonnost.svelte
 msgid "Tempo na laktátovém prahu"
 msgstr ""
 
@@ -2586,7 +2587,7 @@ msgid "Vývoj výkonnosti"
 msgstr ""
 
 #: src/routes/m/Vykonnost.svelte
-msgid "Jak se zlepšuješ: predikce závodních časů, VO2max, tempo při stejném tepu a objem po měsících."
+msgid "Jak se zlepšuješ: predikce závodních časů, VO2max, skóre vytrvalosti a kopců, laktátový práh, tempo při stejném tepu a objem po měsících."
 msgstr ""
 
 #: src/routes/m/Vykonnost.svelte
@@ -2619,6 +2620,34 @@ msgstr ""
 
 #: src/routes/m/Vykonnost.svelte
 msgid "VO2max z běhů"
+msgstr ""
+
+#: src/routes/m/Vykonnost.svelte
+msgid "Endurance score"
+msgstr ""
+
+#: src/routes/m/Vykonnost.svelte
+msgid "Vytrvalost podle Garminu, po týdnech"
+msgstr ""
+
+#: src/routes/m/Vykonnost.svelte
+msgid "Hill score"
+msgstr ""
+
+#: src/routes/m/Vykonnost.svelte
+msgid "Síla a vytrvalost do kopce podle Garminu, po týdnech"
+msgstr ""
+
+#: src/routes/m/Vykonnost.svelte
+msgid "Laktátový práh"
+msgstr ""
+
+#: src/routes/m/Vykonnost.svelte
+msgid "{tep} tepů/min"
+msgstr ""
+
+#: src/routes/m/Vykonnost.svelte
+msgid "Historie se sbírá z profilu sportovce: každá změna prahu v Garminu přidá bod."
 msgstr ""
 
 #: src/routes/m/Vykonnost.svelte

@@ -17,14 +17,17 @@
     band_changed: boolean;
     long_km: number;
     months: Month[];
+    scores: { date: string; endurance: number | null; hill: number | null }[];
+    lt_history: [string, number | null, number | null][];
   };
 
   const load = get<Data>('/m/progress/data');
   let pick = $state(2); // půlmaraton
+  const last = <T,>(a: T[]) => a[a.length - 1];
   const delta = (p: Prediction) => (p.now_s != null && p.then_s != null ? p.now_s - p.then_s : null);
 </script>
 
-<PageHeader title={t('Vývoj výkonnosti')} subtitle={t('Jak se zlepšuješ: predikce závodních časů, VO2max, tempo při stejném tepu a objem po měsících.')} />
+<PageHeader title={t('Vývoj výkonnosti')} subtitle={t('Jak se zlepšuješ: predikce závodních časů, VO2max, skóre vytrvalosti a kopců, laktátový práh, tempo při stejném tepu a objem po měsících.')} />
 
 {#await load}
   <div aria-busy="true"><Skeleton height="400px" /></div>
@@ -71,6 +74,39 @@
       <TrendChart label={t('VO2max z běhů')} points={d.vo2_history.map(([x, y]) => ({ x, y }))} fmt={(v) => num(v, 1)} xfmt={dm} color="var(--c-vo2)" />
     </div>
   </section>
+
+  {#if d.scores.length || d.lt_history.length}
+    <section class="grid3">
+      {#if d.scores.some((s) => s.endurance != null)}
+        <div class="card">
+          <h2>{t('Endurance score')}</h2>
+          <span class="v">{num(last(d.scores.filter((s) => s.endurance != null)).endurance)}</span>
+          <TrendChart label={t('Vytrvalost podle Garminu, po týdnech')} points={d.scores.map((s) => ({ x: s.date, y: s.endurance }))} xfmt={dm} color="var(--c-vo2)" />
+        </div>
+      {/if}
+      {#if d.scores.some((s) => s.hill != null)}
+        <div class="card">
+          <h2>{t('Hill score')}</h2>
+          <span class="v">{num(last(d.scores.filter((s) => s.hill != null)).hill)}</span>
+          <TrendChart label={t('Síla a vytrvalost do kopce podle Garminu, po týdnech')} points={d.scores.map((s) => ({ x: s.date, y: s.hill }))} xfmt={dm} color="var(--c-elev)" />
+        </div>
+      {/if}
+      {#if d.lt_history.length}
+        <div class="card">
+          <h2>{t('Laktátový práh')}</h2>
+          <div class="vo2">
+            {#if last(d.lt_history)[2] != null}<span class="v">{clock(last(d.lt_history)[2]!)}<small class="muted"> /km</small></span>{/if}
+            {#if last(d.lt_history)[1] != null}<span class="chg muted">{t('{tep} tepů/min', { tep: num(last(d.lt_history)[1]) })}</span>{/if}
+          </div>
+          {#if d.lt_history.filter((x) => x[2] != null).length >= 2}
+            <TrendChart label={t('Tempo na laktátovém prahu')} points={d.lt_history.map(([x, , y]) => ({ x, y }))} fmt={clock} xfmt={dm} invert color="var(--c-pace)" />
+          {:else}
+            <p class="muted small">{t('Historie se sbírá z profilu sportovce: každá změna prahu v Garminu přidá bod.')}</p>
+          {/if}
+        </div>
+      {/if}
+    </section>
+  {/if}
 
   <section class="grid2">
     <div class="card">
@@ -155,6 +191,12 @@
   .grid2 {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr));
+    gap: var(--gap);
+    margin-bottom: var(--gap);
+  }
+  .grid3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
     gap: var(--gap);
     margin-bottom: var(--gap);
   }
