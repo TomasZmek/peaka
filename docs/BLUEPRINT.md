@@ -112,7 +112,7 @@ aktivitu (Garmin neoficiální i oficiální), jádro je spáruje podle času za
 | `activity_laps` | id + pořadí | kola / mezičasy |
 | `activity_streams/{id}.parquet` | čas | časová řada: tep, tempo, výška, kadence, GPS |
 | `health_daily` | datum + source | HRV, klidový tep, spánek (i fáze), skóre spánku, dech a SpO2 v noci, připravenost, body battery, stres, kroky, intenzivní minuty, zátěž, VO2max, endurance a hill score podle Garminu |
-| `plan_entries` | id | datum, text plánu, stav (naplánováno / upraveno / hotovo / vynecháno), RPE, pocity, vazba na aktivitu |
+| `plan_entries` | id | datum, text plánu, stav (naplánováno / upraveno / hotovo / vynecháno), RPE, pocity, vazba na aktivitu, původní den u tréninku přesunutého v Peace (`moved_from`, #251) |
 | `workouts` | id | strukturovaný trénink (kroky, cíle tempa/tepu), vazba na položku plánu |
 | `workout_status` | id tréninku + cíl | kde trénink je (např. v kalendáři Garminu), externí id, čas odeslání, chyba |
 | `races` | id | datum, název, vzdálenost, cílový čas |

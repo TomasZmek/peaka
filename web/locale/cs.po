@@ -586,7 +586,19 @@ msgid "např. 10 km klus, 6×400 m"
 msgstr ""
 
 #: src/components/PlanDialog.svelte
-msgid "Položka je z importu plánu, text a den se mění v tabulce trenéra."
+msgid "Položka je z importu plánu, text se mění v tabulce trenéra."
+msgstr ""
+
+#: src/components/PlanDialog.svelte
+msgid "Přesunuto z {den}; když trenér trénink v tabulce změní, platí tabulka."
+msgstr ""
+
+#: src/components/PlanDialog.svelte
+msgid "Přesunout na"
+msgstr ""
+
+#: src/components/PlanDialog.svelte
+msgid "Přesunout"
 msgstr ""
 
 #: src/components/PlanDialog.svelte
@@ -611,7 +623,12 @@ msgid "V hodinkách (odesláno {kdy})"
 msgstr ""
 
 #: src/components/PlanDialog.svelte
+#: src/routes/Kalendar.svelte
 msgid "Odeslání se nepovedlo: {duvod}"
+msgstr ""
+
+#: src/components/PlanDialog.svelte
+msgid "Trénink se přesunul, odesílá se do hodinek…"
 msgstr ""
 
 #: src/components/PlanDialog.svelte
@@ -1109,6 +1126,10 @@ msgstr ""
 msgid "{m} min"
 msgstr ""
 
+#: src/lib/ui/Toast.svelte
+msgid "Zavřít"
+msgstr ""
+
 #: src/routes/Aktivita.svelte
 msgid "Smazat tuto ručně zapsanou aktivitu?"
 msgstr ""
@@ -1340,6 +1361,22 @@ msgid "Smazat blokaci?"
 msgstr ""
 
 #: src/routes/Kalendar.svelte
+msgid "Trénink se nepodařilo přesunout: {chyba}"
+msgstr ""
+
+#: src/routes/Kalendar.svelte
+msgid "Pozor: {blokace} ({den})"
+msgstr ""
+
+#: src/routes/Kalendar.svelte
+msgid "Vráceno na {den}"
+msgstr ""
+
+#: src/routes/Kalendar.svelte
+msgid "Přesunuto na {den}"
+msgstr ""
+
+#: src/routes/Kalendar.svelte
 #: src/routes/Prehled.svelte
 #: src/routes/sprava/Vzhled.svelte
 msgid "splněno"
@@ -1453,6 +1490,22 @@ msgid "není v hodinkách"
 msgstr ""
 
 #: src/routes/Kalendar.svelte
+msgid "Přesunuto z {den}"
+msgstr ""
+
+#: src/routes/Kalendar.svelte
+msgid "odesílá se"
+msgstr ""
+
+#: src/routes/Kalendar.svelte
+msgid "do hodinek"
+msgstr ""
+
+#: src/routes/Kalendar.svelte
+msgid "nejde do hodinek"
+msgstr ""
+
+#: src/routes/Kalendar.svelte
 #: src/routes/Prehled.svelte
 #: src/routes/m/PlanAi.svelte
 #: src/routes/sprava/Vzhled.svelte
@@ -1537,6 +1590,12 @@ msgstr ""
 
 #: src/routes/Kalendar.svelte
 msgid "Přidat blokaci"
+msgstr ""
+
+#: src/routes/Kalendar.svelte
+#: src/routes/sprava/Vzhled.svelte
+#: crates/peaka-core/src/auth.rs
+msgid "Zpět"
 msgstr ""
 
 #: src/routes/NotFound.svelte
@@ -4326,6 +4385,14 @@ msgid "Chyba: co se nepovedlo a co s tím."
 msgstr ""
 
 #: src/routes/sprava/Vzhled.svelte
+msgid "Ukázat potvrzení"
+msgstr ""
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Přesunuto na čtvrtek"
+msgstr ""
+
+#: src/routes/sprava/Vzhled.svelte
 msgid "Formuláře"
 msgstr ""
 
@@ -4691,10 +4758,6 @@ msgid "heslo nesouhlasí"
 msgstr ""
 
 #: crates/peaka-core/src/auth.rs
-msgid "Zpět"
-msgstr ""
-
-#: crates/peaka-core/src/auth.rs
 msgid "Přístup odepřen"
 msgstr ""
 
@@ -5024,6 +5087,18 @@ msgstr ""
 
 #: crates/peaka-core/src/manual.rs
 msgid "vyplň název závodu"
+msgstr ""
+
+#: crates/peaka-core/src/manual.rs
+msgid "do minulosti trénink přesunout nejde"
+msgstr ""
+
+#: crates/peaka-core/src/manual.rs
+msgid "hotový trénink přesunout nejde"
+msgstr ""
+
+#: crates/peaka-core/src/manual.rs
+msgid "minulý trénink přesunout nejde"
 msgstr ""
 
 #: crates/peaka-core/src/manual.rs

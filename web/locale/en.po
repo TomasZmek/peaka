@@ -584,8 +584,20 @@ msgid "např. 10 km klus, 6×400 m"
 msgstr "e.g. 10 km easy, 6×400 m"
 
 #: src/components/PlanDialog.svelte
-msgid "Položka je z importu plánu, text a den se mění v tabulce trenéra."
-msgstr "This item comes from the plan import; text and day are changed in the coach's sheet."
+msgid "Položka je z importu plánu, text se mění v tabulce trenéra."
+msgstr "This entry comes from the imported plan; its text is changed in the coach's sheet."
+
+#: src/components/PlanDialog.svelte
+msgid "Přesunuto z {den}; když trenér trénink v tabulce změní, platí tabulka."
+msgstr "Moved from {den}; if the coach changes this workout in the sheet, the sheet wins."
+
+#: src/components/PlanDialog.svelte
+msgid "Přesunout na"
+msgstr "Move to"
+
+#: src/components/PlanDialog.svelte
+msgid "Přesunout"
+msgstr "Move"
 
 #: src/components/PlanDialog.svelte
 msgid "Trénink do hodinek"
@@ -609,8 +621,13 @@ msgid "V hodinkách (odesláno {kdy})"
 msgstr "On the watch (sent {kdy})"
 
 #: src/components/PlanDialog.svelte
+#: src/routes/Kalendar.svelte
 msgid "Odeslání se nepovedlo: {duvod}"
 msgstr "Sending failed: {duvod}"
+
+#: src/components/PlanDialog.svelte
+msgid "Trénink se přesunul, odesílá se do hodinek…"
+msgstr "The workout was moved and is being sent to the watch…"
 
 #: src/components/PlanDialog.svelte
 msgid "Do hodinek zatím neposláno ({duvod})"
@@ -1103,6 +1120,10 @@ msgstr "{h} h {m} min"
 msgid "{m} min"
 msgstr "{m} min"
 
+#: src/lib/ui/Toast.svelte
+msgid "Zavřít"
+msgstr "Close"
+
 #: src/routes/Aktivita.svelte
 msgid "Smazat tuto ručně zapsanou aktivitu?"
 msgstr "Delete this manually entered activity?"
@@ -1333,6 +1354,22 @@ msgid "Smazat blokaci?"
 msgstr "Delete this block?"
 
 #: src/routes/Kalendar.svelte
+msgid "Trénink se nepodařilo přesunout: {chyba}"
+msgstr "Could not move the workout: {chyba}"
+
+#: src/routes/Kalendar.svelte
+msgid "Pozor: {blokace} ({den})"
+msgstr "Note: {blokace} ({den})"
+
+#: src/routes/Kalendar.svelte
+msgid "Vráceno na {den}"
+msgstr "Moved back to {den}"
+
+#: src/routes/Kalendar.svelte
+msgid "Přesunuto na {den}"
+msgstr "Moved to {den}"
+
+#: src/routes/Kalendar.svelte
 #: src/routes/Prehled.svelte
 #: src/routes/sprava/Vzhled.svelte
 msgid "splněno"
@@ -1444,6 +1481,22 @@ msgid "není v hodinkách"
 msgstr "not on the watch"
 
 #: src/routes/Kalendar.svelte
+msgid "Přesunuto z {den}"
+msgstr "Moved from {den}"
+
+#: src/routes/Kalendar.svelte
+msgid "odesílá se"
+msgstr "sending"
+
+#: src/routes/Kalendar.svelte
+msgid "do hodinek"
+msgstr "to the watch"
+
+#: src/routes/Kalendar.svelte
+msgid "nejde do hodinek"
+msgstr "not sent to watch"
+
+#: src/routes/Kalendar.svelte
 #: src/routes/Prehled.svelte
 #: src/routes/m/PlanAi.svelte
 #: src/routes/sprava/Vzhled.svelte
@@ -1529,6 +1582,12 @@ msgstr "Kind"
 #: src/routes/Kalendar.svelte
 msgid "Přidat blokaci"
 msgstr "Add block"
+
+#: src/routes/Kalendar.svelte
+#: src/routes/sprava/Vzhled.svelte
+#: crates/peaka-core/src/auth.rs
+msgid "Zpět"
+msgstr "Back"
 
 #: src/routes/NotFound.svelte
 msgid "Stránka nenalezena"
@@ -4299,6 +4358,14 @@ msgid "Chyba: co se nepovedlo a co s tím."
 msgstr "Error: what went wrong and what to do about it."
 
 #: src/routes/sprava/Vzhled.svelte
+msgid "Ukázat potvrzení"
+msgstr "Show confirmation"
+
+#: src/routes/sprava/Vzhled.svelte
+msgid "Přesunuto na čtvrtek"
+msgstr "Moved to Thursday"
+
+#: src/routes/sprava/Vzhled.svelte
 msgid "Formuláře"
 msgstr "Forms"
 
@@ -4664,10 +4731,6 @@ msgid "heslo nesouhlasí"
 msgstr "the password doesn't match"
 
 #: crates/peaka-core/src/auth.rs
-msgid "Zpět"
-msgstr "Back"
-
-#: crates/peaka-core/src/auth.rs
 msgid "Přístup odepřen"
 msgstr "Access denied"
 
@@ -4998,6 +5061,18 @@ msgstr "fill in the workout text"
 #: crates/peaka-core/src/manual.rs
 msgid "vyplň název závodu"
 msgstr "fill in the race name"
+
+#: crates/peaka-core/src/manual.rs
+msgid "do minulosti trénink přesunout nejde"
+msgstr "a workout can't be moved into the past"
+
+#: crates/peaka-core/src/manual.rs
+msgid "hotový trénink přesunout nejde"
+msgstr "a completed workout can't be moved"
+
+#: crates/peaka-core/src/manual.rs
+msgid "minulý trénink přesunout nejde"
+msgstr "a past workout can't be moved"
 
 #: crates/peaka-core/src/manual.rs
 msgid "{what}: neplatné číslo"

@@ -142,7 +142,11 @@ export type CalPlan = {
   act: CalAct | null;
   /** Trénink převedený z textu plánu (#29): kroky, nebo důvod, proč jde ke kontrole. */
   workout: CalWorkout | null;
+  /** Původní den, když uživatel trénink v Peace přesunul (#251). */
+  moved_from: string | null;
 };
+/** Odpověď na přesun tréninku (#251): `from` pro Zpět, `block` = druh blokace cílového dne. */
+export type PlanMoved = { id: string; date: string; from: string; moved_from: string | null; block: string | null };
 export type CalWorkout = {
   name: string;
   status: 'ok' | 'review';
@@ -151,8 +155,8 @@ export type CalWorkout = {
   km: number | null;
   /** Odhad trvání v minutách (#33). */
   min: number | null;
-  /** Odeslání do hodinek: pending = nasucho (co by Peaka udělala), sent, failed. */
-  push: { state: 'pending' | 'sent' | 'failed'; note: string | null; at: string | null } | null;
+  /** Odeslání do hodinek: pending = nasucho (co by Peaka udělala), sent, failed, queued = přesunutý trénink se odesílá (#251). */
+  push: { state: 'pending' | 'sent' | 'failed' | 'queued'; note: string | null; at: string | null } | null;
 };
 export type CalWatch = { name: string; sport: string | null };
 export type CalAct = { id: string; name: string; type: string; group: string; km: number | null; paired: boolean };

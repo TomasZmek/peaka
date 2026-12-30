@@ -1,7 +1,7 @@
 <script lang="ts">
   import { locale, t } from '../lib/i18n.svelte';
   import { post, del } from '../lib/api';
-  import type { CalPlan, EasyPace } from '../lib/types';
+  import type { CalPlan, EasyPace, PlanMoved } from '../lib/types';
   import { duration, paceSec } from '../lib/format';
 
   // `plan` = úprava existující položky, jinak nová na den `date`
@@ -11,13 +11,26 @@
     date = '',
     statuses,
     easy = null,
+    today = '',
     onsaved,
-  }: { open?: boolean; plan?: CalPlan | null; date?: string; statuses: [string, string][]; easy?: EasyPace | null; onsaved: () => void } = $props();
+    onmoved,
+  }: {
+    open?: boolean;
+    plan?: CalPlan | null;
+    date?: string;
+    statuses: [string, string][];
+    easy?: EasyPace | null;
+    today?: string;
+    onsaved: () => void;
+    /** Přesun na jiný den (#251): rodič ukáže potvrzení se Zpět. */
+    onmoved?: (p: CalPlan, r: PlanMoved) => void;
+  } = $props();
 
   let dlg: HTMLDialogElement;
   let f = $state({ date: '', text: '', status: 'planned', rpe: '', feeling: '' });
   let error = $state('');
   let busy = $state(false);
+  let moveTo = $state('');
 
   $effect(() => {
     if (!dlg) return;
@@ -30,12 +43,16 @@
         feeling: plan?.feeling ?? '',
       };
       error = '';
+      moveTo = '';
       dlg.showModal();
     } else if (!open && dlg.open) dlg.close();
   });
 
   const editable = $derived(!plan || plan.manual);
+  // přesunout jde naplánovaný trénink od dneška dál, a jen na dnešek a dál (#251)
+  const movable = $derived(!!plan && plan.state === 'planned' && !!today && date >= today);
   const ps = $derived(plan?.workout?.push ?? null);
+  const fmtDay = (d: string) => new Date(d + 'T12:00:00').toLocaleDateString(locale(), { weekday: 'short', day: 'numeric', month: 'numeric' });
   const fmtAt = (s: string | null) => (s ? new Date(s).toLocaleString(locale(), { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }) : '');
   // kroky tréninku: odsazené řádky patří pod opakování nad nimi
   const steps = $derived.by(() => {
@@ -54,10 +71,27 @@
     try {
       const body: Record<string, string> = { status: f.status, rpe: f.rpe, feeling: f.feeling };
       if (editable) Object.assign(body, { date: f.date, text: f.text });
+      // změna dne u ručního tréninku jde přes přesun: hlídá minulost a hned posílá do hodinek
+      if (plan && editable && movable && f.date !== date) await post('/api/v1/plan/' + encodeURIComponent(plan.id) + '/presun', { date: f.date });
       if (plan) await post('/api/v1/plan/' + encodeURIComponent(plan.id), body);
       else await post('/api/v1/plan', body);
       open = false;
       onsaved();
+    } catch (err) {
+      error = (err as Error).message;
+    } finally {
+      busy = false;
+    }
+  }
+
+  async function move() {
+    if (!plan || !moveTo) return;
+    busy = true;
+    error = '';
+    try {
+      const r = await post<PlanMoved>('/api/v1/plan/' + encodeURIComponent(plan.id) + '/presun', { date: moveTo });
+      open = false;
+      onmoved?.(plan, r);
     } catch (err) {
       error = (err as Error).message;
     } finally {
@@ -88,7 +122,14 @@
       <label>{t('Trénink')}<textarea rows="3" bind:value={f.text} required placeholder={t('např. 10 km klus, 6×400 m')}></textarea></label>
     {:else}
       <p class="text">{plan?.text}</p>
-      <p class="muted small">{t('Položka je z importu plánu, text a den se mění v tabulce trenéra.')}</p>
+      <p class="muted small">{t('Položka je z importu plánu, text se mění v tabulce trenéra.')}</p>
+      {#if plan?.moved_from}<p class="muted small">{t('Přesunuto z {den}; když trenér trénink v tabulce změní, platí tabulka.', { den: fmtDay(plan.moved_from) })}</p>{/if}
+      {#if movable}
+        <div class="move">
+          <label>{t('Přesunout na')}<input type="date" min={today} bind:value={moveTo} /></label>
+          <button type="button" class="btn" onclick={move} disabled={busy || !moveTo || moveTo === date}>{t('Přesunout')}</button>
+        </div>
+      {/if}
     {/if}
     {#if plan?.workout}
       <section class="wo" aria-label={t('Trénink do hodinek')}>
@@ -101,6 +142,7 @@
             <p class={['push', ps.state]}>
               {#if ps.state === 'sent'}✓ {t('V hodinkách (odesláno {kdy})', { kdy: fmtAt(ps.at) })}
               {:else if ps.state === 'failed'}⚠ {t('Odeslání se nepovedlo: {duvod}', { duvod: ps.note })}
+              {:else if ps.state === 'queued'}{t('Trénink se přesunul, odesílá se do hodinek…')}
               {:else}{t('Do hodinek zatím neposláno ({duvod})', { duvod: ps.note })}{/if}
             </p>
           {/if}
@@ -184,9 +226,13 @@
   textarea {
     resize: vertical;
   }
-  .row {
+  .row,
+  .move {
     display: flex;
     gap: 12px;
+  }
+  .move {
+    align-items: flex-end;
   }
   .wo {
     border: 1px solid var(--line);

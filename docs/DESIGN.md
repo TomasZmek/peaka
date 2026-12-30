@@ -41,7 +41,7 @@ Starší názvy `--radius`, `--radius-sm` a `--gap` zůstávají jako aliasy.
 ## Komponenty (`web/src/lib/ui/`)
 
 ```svelte
-import { PageHeader, Card, Stat, Button, Badge, Field, Notice, Empty, Segmented, Skeleton } from '../lib/ui';
+import { PageHeader, Card, Stat, Button, Badge, Field, Notice, Empty, Segmented, Skeleton, Toast } from '../lib/ui';
 ```
 
 | Komponenta | Kdy | Hlavní vlastnosti |
@@ -53,6 +53,7 @@ import { PageHeader, Card, Stat, Button, Badge, Field, Notice, Empty, Segmented,
 | `Badge` | stav, kategorie | `tone`, `icon`, `dot` |
 | `Field` | pole formuláře | `label`, `hint`, `error`, `required`, `wide`; uvnitř `<input class="input">`, `select`, `textarea` |
 | `Notice` | upozornění v obsahu | `tone` info / ok / warn / bad / accent, `title`, snippet `actions` |
+| `Toast` | krátké potvrzení akce dole na obrazovce, s možností ji vrátit | `message`, `note`, `tone`, `action` + `onaction` (např. **Zpět**), `ondismiss`, `timeout` (výchozí 8 s, najetí myší ho zastaví) |
 | `Empty` | prázdný seznam, chybějící data | `title`, `icon`, text, snippet `action` |
 | `Segmented` | přepínač jedné volby (filtr, rok, režim) | `options` (`value`, `label`, ikona `icon` z Lucide nebo vlastní cesta `path`), `bind:value` nebo `onchange`, `label` |
 | `Skeleton` | načítání | `lines` nebo `width` × `height`; místo celé stránky `<Skeleton height="400px" />` |
