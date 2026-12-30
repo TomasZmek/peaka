@@ -44,7 +44,15 @@ const LANG = process.env.LANG_UI || 'cs'; // jazyk rozhraní na snímcích (#221
     await p.waitForTimeout(4000);
   }
   await api('POST', '/api/v1/joby/plan-parser/prevod');
+  // další data z Garminu: metriky zdraví, predikce, profil, zóny, vážení, závody, kalendář hodinek (#293)
+  for (const job of ['zdravi', 'predikce', 'profil', 'zony', 'vaha', 'zavody', 'hodinky', 'kalendar']) {
+    await api('POST', `/api/v1/joby/garmin-bridge/${job}`);
+  }
   await p.waitForTimeout(3000);
+  // AI rozbor proti falešnému modelu v mocku (jen vymyšlený text)
+  const ai = await api('PUT', '/m/ai-analysis/nastaveni', { base: `${process.env.MOCK_URL || 'http://127.0.0.1:8010'}/llm/v1`, model: 'mock', lang: LANG });
+  if (ai.ok()) await api('POST', '/m/ai-analysis/analyzovat');
+  else console.log('AI rozbor: ', ai.status(), await ai.text());
 
   const shot = async (path, name, opts = {}) => {
     await p.goto(`${URL}${path}`);
@@ -69,6 +77,20 @@ const LANG = process.env.LANG_UI || 'cs'; // jazyk rozhraní na snímcích (#221
   await shot('/app/m/readiness', 'readiness');
   await shot('/app/m/race-prep', 'race-prep');
   await shot('/app/moduly', 'modules');
+  // nové obrazovky (#293)
+  const races = await (await api('GET', '/api/v1/zavody')).json();
+  const today = new Date().toISOString().slice(0, 10);
+  const list2 = (Array.isArray(races) ? races : races.items ?? races.races ?? []).filter((r) => r.date >= today);
+  const race = list2.sort((a, b) => a.date.localeCompare(b.date))[0];
+  if (race) {
+    await p.setViewportSize({ width: 1440, height: 1500 });
+    await shot(`/app/zavody/${encodeURIComponent(race.id)}`, 'race');
+    await p.setViewportSize({ width: 1440, height: 900 });
+  } else console.log('žádný budoucí závod, snímek race chybí');
+  await shot('/app/m/costs', 'costs');
+  await shot('/app/m/ai-analysis', 'ai-analysis');
+  await shot('/app/m/body', 'body');
+  await shot('/app/m/sheet', 'sheet');
 
   // tmavý režim
   await p.evaluate(() => localStorage.setItem('runlab-theme', 'dark'));

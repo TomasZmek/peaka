@@ -19,7 +19,7 @@ for lang in ${1:-en cs}; do
   app=$!
   for _ in $(seq 1 30); do grep -qs 'jednorázový kód' "$tmp/Peaka-$lang.log" && break; sleep 1; done
   code=$(grep -o 'jednorázový kód: [A-Za-z0-9-]*' "$tmp/Peaka-$lang.log" | head -1 | cut -d' ' -f3)
-  PEAKA_URL=http://127.0.0.1:8090 SETUP_CODE="$code" SHEET="$tmp/sheet.json" LANG_UI=$lang OUT=docs/screenshots/$lang node dev/screenshots.js
+  MOCK_URL=http://127.0.0.1:8010 PEAKA_URL=http://127.0.0.1:8090 SETUP_CODE="$code" SHEET="$tmp/sheet.json" LANG_UI=$lang OUT=docs/screenshots/$lang node dev/screenshots.js
   kill $app $mock; wait $app $mock 2>/dev/null || true
 done
 # menší soubory: paleta 256 barev (u snímků rozhraní bez viditelné ztráty), když je k dispozici Pillow
