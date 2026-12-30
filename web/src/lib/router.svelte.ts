@@ -1,5 +1,7 @@
 // Jednoduché směrování v aplikaci pod /app (History API, bez knihovny).
 
+import { checkVersion, isStale } from './version';
+
 const BASE = '/app';
 
 function currentPath(): string {
@@ -12,6 +14,13 @@ export const route = $state({ path: currentPath(), search: location.search });
 /** Přejde na cestu v aplikaci (`/aktivity?typ=beh`), bez načtení stránky. `replace` = bez nového záznamu v historii. */
 export function navigate(path: string, { replace = false, scroll = true } = {}) {
   const url = new URL(BASE + path, location.origin);
+  // server má nový build: přejít plným načtením, ať neběží starý kód proti novému API (#272)
+  if (isStale()) {
+    if (replace) location.replace(url);
+    else location.assign(url);
+    return;
+  }
+  void checkVersion();
   if (replace) history.replaceState(null, '', url);
   else history.pushState(null, '', url);
   route.path = url.pathname.slice(BASE.length) || '/';
