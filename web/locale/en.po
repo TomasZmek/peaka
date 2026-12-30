@@ -153,6 +153,7 @@ msgstr "Illness"
 #: src/routes/Prehled.svelte
 #: src/routes/ZavodDetail.svelte
 #: src/routes/m/Regenerace.svelte
+#: crates/peaka-core/src/widget.rs
 #: modules/readiness/src/lib.rs
 msgid "Spánek"
 msgstr "Sleep"
@@ -207,6 +208,7 @@ msgstr "Max HR"
 #: src/routes/Prehled.svelte
 #: src/routes/ZavodDetail.svelte
 #: src/routes/m/Regenerace.svelte
+#: crates/peaka-core/src/widget.rs
 #: modules/readiness/src/lib.rs
 msgid "Klidový tep"
 msgstr "Resting HR"
@@ -664,6 +666,18 @@ msgstr "Open Peaka in Chrome."
 #: src/components/InstallApp.svelte
 msgid "Klepni na Nainstalovat výše, nebo v nabídce ⋮ vyber Přidat na plochu / Nainstalovat aplikaci."
 msgstr "Tap Install above, or choose Add to Home screen / Install app in the ⋮ menu."
+
+#: src/components/InstallApp.svelte
+msgid "Widget na ploše"
+msgstr "Home screen widget"
+
+#: src/components/InstallApp.svelte
+msgid "Dnešní trénink, týden a regeneraci můžeš mít ve widgetu (Scriptable, Zkratky, widget v aplikaci Claude). Stačí mu token jen s oprávněním widget:read, který nic jiného neumí."
+msgstr "You can have today's workout, your week and recovery in a widget (Scriptable, Shortcuts, a widget in the Claude app). It only needs a token with the widget:read permission, which can't do anything else."
+
+#: src/components/InstallApp.svelte
+msgid "Vytvořit token"
+msgstr "Create a token"
 
 #: src/components/PlanDialog.svelte
 msgid "Smazat tuto položku plánu?"
@@ -1509,6 +1523,7 @@ msgstr "Previous month"
 
 #: src/routes/Kalendar.svelte
 #: src/routes/Prehled.svelte
+#: crates/peaka-core/src/widget.rs
 msgid "Dnes"
 msgstr "Today"
 
@@ -1547,6 +1562,7 @@ msgid "Přesunuto z {den}"
 msgstr "Moved from {den}"
 
 #: src/routes/Kalendar.svelte
+#: crates/peaka-core/src/widget.rs
 msgid "odesílá se"
 msgstr "sending"
 
@@ -1575,6 +1591,7 @@ msgstr "On the watch: {nazev}"
 
 #: src/routes/Kalendar.svelte
 #: src/routes/Prehled.svelte
+#: crates/peaka-core/src/widget.rs
 msgid "v hodinkách"
 msgstr "on the watch"
 
@@ -1775,6 +1792,7 @@ msgid "Odesílání běží nasucho: Peaka jen ukazuje, co by poslala. Zapisovat
 msgstr "Sending runs as a dry run: Peaka only shows what it would send. It starts writing with"
 
 #: src/routes/Prehled.svelte
+#: crates/peaka-core/src/widget.rs
 msgid "nepovedlo se odeslat"
 msgstr "failed to send"
 
@@ -1816,6 +1834,7 @@ msgid "Volný den, nebo plán ještě není v kalendáři."
 msgstr "Rest day, or the plan is not in the calendar yet."
 
 #: src/routes/Prehled.svelte
+#: crates/peaka-core/src/widget.rs
 msgid "HRV (7 dní)"
 msgstr "HRV (7 days)"
 
@@ -4529,6 +4548,10 @@ msgid "číst aktivity a přehled"
 msgstr "read activities and the overview"
 
 #: crates/peaka-core/src/admin_api.rs
+msgid "jen souhrn pro widget na ploše telefonu (dnešní trénink, týden, regenerace, závod)"
+msgstr "only the summary for a phone home screen widget (today's workout, week, recovery, race)"
+
+#: crates/peaka-core/src/admin_api.rs
 msgid "zapisovat a mazat ruční aktivity"
 msgstr "write and delete manual activities"
 
@@ -5277,6 +5300,22 @@ msgstr "the feeling is longer than 2000 characters"
 #: crates/peaka-core/src/wellness.rs
 msgid "aktivita neexistuje"
 msgstr "activity does not exist"
+
+#: crates/peaka-core/src/widget.rs
+msgid "připraveno nasucho"
+msgstr "ready (dry run)"
+
+#: crates/peaka-core/src/widget.rs
+msgid "Zítra"
+msgstr "Tomorrow"
+
+#: crates/peaka-core/src/widget.rs
+msgid "splněno {done} z {planned}"
+msgstr "done {done} of {planned}"
+
+#: crates/peaka-core/src/widget.rs
+msgid "dní do závodu: {n}"
+msgstr "days to race: {n}"
 
 #: crates/peaka-core/src/workout.rs
 msgid "rozklus"

@@ -291,6 +291,7 @@ async fn run_job(State(rt): State<Arc<Runtime>>, UrlPath((module, job)): UrlPath
 /// Oprávnění jádra s popisem (skupina, oprávnění, popis).
 const CORE_PERMISSIONS: &[(&str, &str, &str)] = &[
     (crate::tr!("Data"), "activities:read", crate::tr!("číst aktivity a přehled")),
+    (crate::tr!("Data"), "widget:read", crate::tr!("jen souhrn pro widget na ploše telefonu (dnešní trénink, týden, regenerace, závod)")),
     (crate::tr!("Data"), "activities:write", crate::tr!("zapisovat a mazat ruční aktivity")),
     (crate::tr!("Data"), "health:read", crate::tr!("číst denní zdraví (spánek, HRV, klidový tep)")),
     (crate::tr!("Data"), "wellness:read", crate::tr!("číst ranní check-in (subjektivní stav)")),
