@@ -669,7 +669,7 @@ mod tests {
         let get = |rt: &Runtime| rt.store.read(&PLAN_ENTRIES).unwrap().unwrap().lazy().filter(col("id").eq(lit("sheet:2026-12-29"))).collect().unwrap();
         import(&rt, body(plan("Intervaly 6x1km")), today).unwrap();
         // uživatel v Peace přetáhne úterní trénink na čtvrtek
-        let moved = peaka_core::manual::plan_move_row(&get(&rt), "2026-12-31", today).unwrap();
+        let moved = peaka_core::manual::plan_move_row(&get(&rt), "2026-12-31").unwrap();
         rt.store.upsert(&PLAN_ENTRIES, moved).unwrap();
         import(&rt, body(plan("Intervaly 6x1km")), today).unwrap();
         let p = get(&rt);
