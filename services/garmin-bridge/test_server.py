@@ -149,6 +149,10 @@ class BridgeTest(unittest.TestCase):
         self.assertEqual(self.req('GET', '/hr-zones')[1]['data']['method'], 'get_heart_rate_zones')
         self.assertEqual(self.req('GET', '/hr-zones?x=1')[0], 400)
 
+    def test_profile(self):
+        self.assertEqual(self.req('GET', '/profile')[1]['data']['method'], 'get_user_profile')
+        self.assertEqual(self.req('GET', '/profile?x=1')[0], 400)
+
 
 if __name__ == '__main__':
     unittest.main()

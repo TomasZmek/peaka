@@ -40,6 +40,7 @@ Odpověď je `{"data": …}`, chyba `{"error": "KÓD: popis"}` (`GARMIN_LOGIN_RE
 | `GET /wellness/{hrv\|rhr\|sleep\|readiness\|training-status\|max-metrics}?day` | Peaka | denní zdraví |
 | `GET /wellness/body-battery?start&end` (max 31 dní), `GET /race-predictions` | Peaka | |
 | `GET /hr-zones` | Peaka | aktuální nastavení tepových zón v Garmin Connect (`get_heart_rate_zones`) |
+| `GET /profile` | Peaka | profil sportovce: pohlaví, datum narození, výška, váha, VO2max, laktátový práh (`get_user_profile`) |
 | `GET /events?start&end` (max 366 dní) | Peaka | závody a cíle z kalendáře Garminu (`get_calendar_events`) |
 
 Mazání tréninků most záměrně nenabízí. Endpointy, které volá n8n, se nesmí měnit (hlídají je testy).

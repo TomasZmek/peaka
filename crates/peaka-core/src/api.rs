@@ -49,6 +49,8 @@ struct Can {
     sync: bool,
     users: bool,
     tokens: bool,
+    /// měnit profil sportovce (#266)
+    profile: bool,
 }
 
 /// Cesty menu (jádro a moduly) → stránky webové aplikace; stejné staré adresy přesměrují.
@@ -155,7 +157,7 @@ async fn me() -> Response {
     let Some(u) = auth::current() else {
         return (StatusCode::UNAUTHORIZED, crate::tr!("nepřihlášeno")).into_response();
     };
-    let can = Can { sync: u.allows("jobs:run"), users: u.allows("users:manage"), tokens: u.allows("tokens:manage") };
+    let can = Can { sync: u.allows("jobs:run"), users: u.allows("users:manage"), tokens: u.allows("tokens:manage"), profile: u.allows("profile:write") };
     Json(Me { name: u.name.clone(), role: u.role.label().to_string(), csrf: u.csrf.clone(), can, athlete: u.athlete, lang: u.lang.clone() }).into_response()
 }
 
@@ -180,7 +182,8 @@ pub fn router(rt: Arc<Runtime>, web_dir: PathBuf) -> Router {
         .merge(crate::calendar_api::router(rt.clone()))
         .merge(crate::watch_api::router(rt.clone()))
         .merge(crate::admin_api::router(rt.clone()))
-        .merge(crate::zones::router(rt));
+        .merge(crate::zones::router(rt.clone()))
+        .merge(crate::athlete::router(rt));
     let app = Router::new()
         .route("/app", get(|| async { (StatusCode::PERMANENT_REDIRECT, [(header::LOCATION, "/app/")]) }))
         .route("/app/", get(index))

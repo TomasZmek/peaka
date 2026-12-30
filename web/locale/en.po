@@ -15,6 +15,138 @@ msgstr "Loading…"
 msgid "Aplikaci se nepodařilo načíst: {chyba}"
 msgstr "Could not load the app: {chyba}"
 
+#: src/components/AthleteProfile.svelte
+msgid "Pohlaví"
+msgstr "Sex"
+
+#: src/components/AthleteProfile.svelte
+msgid "Datum narození"
+msgstr "Date of birth"
+
+#: src/components/AthleteProfile.svelte
+#: src/components/StreamCharts.svelte
+#: modules/body/src/lib.rs
+msgid "Výška"
+msgstr "Elevation"
+
+#: src/components/AthleteProfile.svelte
+msgid "Váha"
+msgstr "Weight"
+
+#: src/components/AthleteProfile.svelte
+#: src/routes/NovaAktivita.svelte
+msgid "Maximální tep"
+msgstr "Max HR"
+
+#: src/components/AthleteProfile.svelte
+#: src/routes/Prehled.svelte
+#: src/routes/m/Regenerace.svelte
+#: modules/readiness/src/lib.rs
+msgid "Klidový tep"
+msgstr "Resting HR"
+
+#: src/components/AthleteProfile.svelte
+msgid "Tep na laktátovém prahu"
+msgstr "Lactate threshold heart rate"
+
+#: src/components/AthleteProfile.svelte
+msgid "Tempo na laktátovém prahu"
+msgstr "Lactate threshold pace"
+
+#: src/components/AthleteProfile.svelte
+#: src/routes/sprava/Vzhled.svelte
+msgid "VO2max"
+msgstr "VO2max"
+
+#: src/components/AthleteProfile.svelte
+msgid "žena"
+msgstr "female"
+
+#: src/components/AthleteProfile.svelte
+msgid "muž"
+msgstr "male"
+
+#: src/components/AthleteProfile.svelte
+#: src/routes/Zavody.svelte
+msgid "ručně"
+msgstr "manual"
+
+#: src/components/AthleteProfile.svelte
+msgid "Garmin"
+msgstr "Garmin"
+
+#: src/components/AthleteProfile.svelte
+msgid "ze zón Garminu"
+msgstr "from Garmin zones"
+
+#: src/components/AthleteProfile.svelte
+msgid "průměr 14 dní"
+msgstr "14-day average"
+
+#: src/components/AthleteProfile.svelte
+msgid "Profil sportovce"
+msgstr "Athlete profile"
+
+#: src/components/AthleteProfile.svelte
+msgid "Údaje z Garminu pro výpočty (zóny, BMI, analýza). Ruční hodnota má přednost před Garminem."
+msgstr "Data from Garmin used for calculations (zones, BMI, analysis). A value you enter takes precedence over Garmin."
+
+#: src/components/AthleteProfile.svelte
+#: src/routes/m/Naklady.svelte
+#: src/routes/sprava/Vzhled.svelte
+msgid "Upravit"
+msgstr "Edit"
+
+#: src/components/AthleteProfile.svelte
+msgid "Profil nejde načíst: {chyba}"
+msgstr "Cannot load the profile: {chyba}"
+
+#: src/components/AthleteProfile.svelte
+msgid "Garmin: {hodnota}"
+msgstr "Garmin: {hodnota}"
+
+#: src/components/AthleteProfile.svelte
+msgid "podle Garminu"
+msgstr "from Garmin"
+
+#: src/components/AthleteProfile.svelte
+#: src/components/PlanDialog.svelte
+#: src/routes/NovaAktivita.svelte
+msgid "Uložit"
+msgstr "Save"
+
+#: src/components/AthleteProfile.svelte
+#: src/components/PlanDialog.svelte
+#: src/components/Spoluprace.svelte
+#: src/routes/m/Naklady.svelte
+#: src/routes/sprava/Tokeny.svelte
+#: src/routes/sprava/Ucet.svelte
+msgid "Zrušit"
+msgstr "Cancel"
+
+#: src/components/AthleteProfile.svelte
+msgid "Prázdné pole = hodnota z Garminu."
+msgstr "Empty field = value from Garmin."
+
+#: src/components/AthleteProfile.svelte
+msgid "{n} rok"
+msgid_plural "{n} roky"
+msgstr[0] "{n} year"
+msgstr[1] "{n} years"
+
+#: src/components/CostChart.svelte
+#: src/routes/m/Naklady.svelte
+msgid "Celkem"
+msgstr "Total"
+
+#: src/components/CostChart.svelte
+msgid "Letos od ledna"
+msgstr "This year since January"
+
+#: src/components/CostChart.svelte
+msgid "Loni od ledna"
+msgstr "Last year since January"
+
 #: src/components/PlanDialog.svelte
 msgid "Smazat tuto položku plánu?"
 msgstr "Delete this plan item?"
@@ -118,18 +250,6 @@ msgstr "Activity linked manually."
 #: src/routes/sprava/Vzhled.svelte
 msgid "Smazat"
 msgstr "Delete"
-
-#: src/components/PlanDialog.svelte
-#: src/components/Spoluprace.svelte
-#: src/routes/sprava/Tokeny.svelte
-#: src/routes/sprava/Ucet.svelte
-msgid "Zrušit"
-msgstr "Cancel"
-
-#: src/components/PlanDialog.svelte
-#: src/routes/NovaAktivita.svelte
-msgid "Uložit"
-msgstr "Save"
 
 #: src/components/RouteMap.svelte
 #: src/routes/sprava/Joby.svelte
@@ -333,11 +453,6 @@ msgid "tep/min"
 msgstr "bpm"
 
 #: src/components/StreamCharts.svelte
-#: modules/body/src/lib.rs
-msgid "Výška"
-msgstr "Elevation"
-
-#: src/components/StreamCharts.svelte
 msgid "m n. m."
 msgstr "m a.s.l."
 
@@ -405,6 +520,7 @@ msgid "Týden od {datum}"
 msgstr "Week of {datum}"
 
 #: src/components/VolumeChart.svelte
+#: src/routes/m/Naklady.svelte
 #: src/routes/m/Priprava.svelte
 msgid "{n} běh"
 msgid_plural "{n} běhy"
@@ -793,6 +909,7 @@ msgid "Kalendář"
 msgstr "Calendar"
 
 #: src/routes/Kalendar.svelte
+#: src/routes/m/Naklady.svelte
 msgid "{km} km běhu"
 msgstr "{km} km run"
 
@@ -804,6 +921,7 @@ msgstr[0] "{hotovo} of {n} workout done"
 msgstr[1] "{hotovo} of {n} workouts done"
 
 #: src/routes/Kalendar.svelte
+#: src/routes/m/Naklady.svelte
 #: src/routes/m/Vykonnost.svelte
 msgid "Měsíc"
 msgstr "Month"
@@ -894,6 +1012,7 @@ msgid "Splněno {hotovo} z {plan}"
 msgstr "Done {hotovo} of {plan}"
 
 #: src/routes/Kalendar.svelte
+#: src/routes/m/Naklady.svelte
 msgid "Legenda"
 msgstr "Legend"
 
@@ -1006,10 +1125,6 @@ msgid "Průměrný tep"
 msgstr "Average HR"
 
 #: src/routes/NovaAktivita.svelte
-msgid "Maximální tep"
-msgstr "Max HR"
-
-#: src/routes/NovaAktivita.svelte
 msgid "Převýšení (m)"
 msgstr "Elevation gain (m)"
 
@@ -1109,12 +1224,6 @@ msgstr "HRV (7 days)"
 #: src/routes/Prehled.svelte
 #: src/routes/m/Regenerace.svelte
 #: modules/readiness/src/lib.rs
-msgid "Klidový tep"
-msgstr "Resting HR"
-
-#: src/routes/Prehled.svelte
-#: src/routes/m/Regenerace.svelte
-#: modules/readiness/src/lib.rs
 msgid "Spánek"
 msgstr "Sleep"
 
@@ -1195,10 +1304,6 @@ msgstr "No activities yet."
 #: src/routes/Zavody.svelte
 msgid "z tabulky"
 msgstr "from the sheet"
-
-#: src/routes/Zavody.svelte
-msgid "ručně"
-msgstr "manual"
 
 #: src/routes/Zavody.svelte
 msgid "z Garminu"
@@ -1479,58 +1584,24 @@ msgid "Kolik stojí trénink: platby z tabulky trenérky a ručně zapsané výd
 msgstr "What training costs: payments from the coach's sheet and manually entered expenses."
 
 #: src/routes/m/Naklady.svelte
+msgid "Přidat výdaj"
+msgstr "Add expense"
+
+#: src/routes/m/Naklady.svelte
 msgid "Náklady nejdou načíst: {chyba}"
 msgstr "Could not load costs: {chyba}"
 
 #: src/routes/m/Naklady.svelte
-msgid "Celkem za rok"
-msgstr "Year total"
+msgid "Upravit výdaj"
+msgstr "Edit expense"
 
 #: src/routes/m/Naklady.svelte
-msgid "Loni"
-msgstr "Last year"
-
-#: src/routes/m/Naklady.svelte
-msgid "Průměr za měsíc"
-msgstr "Monthly average"
-
-#: src/routes/m/Naklady.svelte
-msgid "Nezaplaceno podle tabulky"
-msgstr "Unpaid per sheet"
-
-#: src/routes/m/Naklady.svelte
-msgid "Po měsících"
-msgstr "By month"
-
-#: src/routes/m/Naklady.svelte
-msgid "Náklady po měsících {rok}"
-msgstr "Costs by month {rok}"
-
-#: src/routes/m/Naklady.svelte
-msgid "Po kategoriích"
-msgstr "By category"
+msgid "Nový výdaj"
+msgstr "New expense"
 
 #: src/routes/m/Naklady.svelte
 msgid "Kategorie"
 msgstr "Category"
-
-#: src/routes/m/Naklady.svelte
-msgid "Celkem"
-msgstr "Total"
-
-#: src/routes/m/Naklady.svelte
-msgid "{n} výdaj v jiné měně než {mena} není v součtech."
-msgid_plural "{n} výdajů v jiné měně než {mena} není v součtech."
-msgstr[0] "{n} expense in a currency other than {mena} is not in the totals."
-msgstr[1] "{n} expenses in a currency other than {mena} are not in the totals."
-
-#: src/routes/m/Naklady.svelte
-msgid "Za tento rok žádné výdaje. Platby přicházejí z tabulky trenérky (modul Tabulka), další jde zapsat níž."
-msgstr "No expenses this year. Payments come from the coach's sheet (Sheet module); you can add more below."
-
-#: src/routes/m/Naklady.svelte
-msgid "Ručně zapsané výdaje"
-msgstr "Manual expenses"
 
 #: src/routes/m/Naklady.svelte
 msgid "Částka ({mena})"
@@ -1541,8 +1612,170 @@ msgid "např. boty"
 msgstr "e.g. shoes"
 
 #: src/routes/m/Naklady.svelte
-msgid "Platby z tabulky trenérky se mění jen v tabulce; tady jde mazat jen ručně zapsané výdaje."
-msgstr "Payments from the coach's sheet are changed only in the sheet; only manual expenses can be deleted here."
+msgid "Uložit změny"
+msgstr "Save changes"
+
+#: src/routes/m/Naklady.svelte
+msgid "Letos do dneška"
+msgstr "This year to date"
+
+#: src/routes/m/Naklady.svelte
+msgid "Celkem za rok"
+msgstr "Year total"
+
+#: src/routes/m/Naklady.svelte
+msgid "{zmena} proti loňsku ke stejnému dni"
+msgstr "{zmena} vs. last year to date"
+
+#: src/routes/m/Naklady.svelte
+msgid "{zmena} proti loňsku"
+msgstr "{zmena} vs. last year"
+
+#: src/routes/m/Naklady.svelte
+msgid "Průměr za měsíc"
+msgstr "Monthly average"
+
+#: src/routes/m/Naklady.svelte
+msgid "loni {castka}"
+msgstr "last year {castka}"
+
+#: src/routes/m/Naklady.svelte
+msgid "Největší kategorie"
+msgstr "Largest category"
+
+#: src/routes/m/Naklady.svelte
+msgid "{kategorie} · {castka}"
+msgstr "{kategorie} · {castka}"
+
+#: src/routes/m/Naklady.svelte
+msgid "Nezaplaceno podle tabulky"
+msgstr "Unpaid per sheet"
+
+#: src/routes/m/Naklady.svelte
+msgid "platby bez „zaplaceno“"
+msgstr "payments not marked “paid”"
+
+#: src/routes/m/Naklady.svelte
+msgid "vše zaplaceno"
+msgstr "all paid"
+
+#: src/routes/m/Naklady.svelte
+msgid "Po měsících"
+msgstr "By month"
+
+#: src/routes/m/Naklady.svelte
+msgid "Průběh roku"
+msgstr "Year so far"
+
+#: src/routes/m/Naklady.svelte
+msgid "Sloupce po kategoriích; najetím uvidíš částky."
+msgstr "Bars by category; hover to see the amounts."
+
+#: src/routes/m/Naklady.svelte
+msgid "Součet od ledna, loňský rok čárkovaně."
+msgstr "Running total since January, last year dashed."
+
+#: src/routes/m/Naklady.svelte
+msgid "Zobrazení"
+msgstr "View"
+
+#: src/routes/m/Naklady.svelte
+msgid "Měsíce"
+msgstr "Months"
+
+#: src/routes/m/Naklady.svelte
+msgid "Průběh"
+msgstr "Running total"
+
+#: src/routes/m/Naklady.svelte
+msgid "Náklady po měsících {rok}"
+msgstr "Costs by month {rok}"
+
+#: src/routes/m/Naklady.svelte
+msgid "Podle kategorií"
+msgstr "By category"
+
+#: src/routes/m/Naklady.svelte
+msgid "Klepnutím vyfiltruješ graf i seznam výdajů."
+msgstr "Tap to filter the chart and the expense list."
+
+#: src/routes/m/Naklady.svelte
+msgid "Kolik stojí trénink"
+msgstr "What training costs"
+
+#: src/routes/m/Naklady.svelte
+msgid "Všechny výdaje roku vydělené během a závody v Peace."
+msgstr "All expenses of the year divided by the runs and races in Peace."
+
+#: src/routes/m/Naklady.svelte
+msgid "Za kilometr"
+msgstr "Per kilometre"
+
+#: src/routes/m/Naklady.svelte
+msgid "Za trénink"
+msgstr "Per run"
+
+#: src/routes/m/Naklady.svelte
+msgid "Za závod"
+msgstr "Per race"
+
+#: src/routes/m/Naklady.svelte
+msgid "startovné a cestovné · {n} závod"
+msgid_plural "startovné a cestovné · {n} závody"
+msgstr[0] "entry fees and travel · {n} race"
+msgstr[1] "entry fees and travel · {n} races"
+
+#: src/routes/m/Naklady.svelte
+msgid "Za tento rok žádné výdaje. Platby přicházejí z tabulky trenérky (modul Tabulka), další přidáš tlačítkem Přidat výdaj."
+msgstr "No expenses this year. Payments come from the coach's sheet (Sheet module); add others with Add expense."
+
+#: src/routes/m/Naklady.svelte
+msgid "Výdaje"
+msgstr "Expenses"
+
+#: src/routes/m/Naklady.svelte
+msgid "{n} položka"
+msgid_plural "{n} položky"
+msgstr[0] "{n} item"
+msgstr[1] "{n} items"
+
+#: src/routes/m/Naklady.svelte
+msgid "Zrušit filtr"
+msgstr "Clear filter"
+
+#: src/routes/m/Naklady.svelte
+msgid "Hledat v poznámce"
+msgstr "Search notes"
+
+#: src/routes/m/Naklady.svelte
+msgid "Všechny kategorie"
+msgstr "All categories"
+
+#: src/routes/m/Naklady.svelte
+msgid "Celý rok"
+msgstr "Whole year"
+
+#: src/routes/m/Naklady.svelte
+msgid "Žádný výdaj neodpovídá filtru."
+msgstr "No expense matches the filter."
+
+#: src/routes/m/Naklady.svelte
+msgid "z tabulky trenérky"
+msgstr "from the coach's sheet"
+
+#: src/routes/m/Naklady.svelte
+msgid "nezaplaceno"
+msgstr "unpaid"
+
+#: src/routes/m/Naklady.svelte
+msgid "{n} výdaj v jiné měně než {mena} není v součtech."
+msgid_plural "{n} výdajů v jiné měně než {mena} není v součtech."
+msgstr[0] "{n} expense in a currency other than {mena} is not in the totals."
+msgstr[1] "{n} expenses in a currency other than {mena} are not in the totals."
+
+#: src/routes/m/Naklady.svelte
+msgid "Platby z tabulky trenérky se mění jen v tabulce; tady jde upravit a smazat jen ručně zapsané výdaje."
+msgstr "Payments from the coach's sheet can only be changed in the sheet; here you can edit and delete only expenses you added yourself."
 
 #: src/routes/m/Naklady.svelte
 msgid "Částky jsou v měně {mena}; změníš ji v nastavení modulu Náklady."
@@ -1553,6 +1786,18 @@ msgstr "Amounts are in {mena}; change it in the Costs module settings."
 #: crates/peaka-core/src/runtime.rs
 msgid "Moduly"
 msgstr "Modules"
+
+#: src/routes/m/Naklady.svelte
+msgid "Po letech"
+msgstr "By year"
+
+#: src/routes/m/Naklady.svelte
+msgid "Náklady po letech"
+msgstr "Costs by year"
+
+#: src/routes/m/Naklady.svelte
+msgid "Tabulka po kategoriích a měsících"
+msgstr "Table by category and month"
 
 #: src/routes/m/PlanAi.svelte
 msgid "Ověřuji klíč u OpenAI…"
@@ -2768,10 +3013,6 @@ msgid "převýšení"
 msgstr "elevation gain"
 
 #: src/routes/sprava/Vzhled.svelte
-msgid "VO2max"
-msgstr "VO2max"
-
-#: src/routes/sprava/Vzhled.svelte
 msgid "spánek"
 msgstr "sleep"
 
@@ -2874,10 +3115,6 @@ msgstr "Unavailable"
 #: src/routes/sprava/Vzhled.svelte
 msgid "Malé"
 msgstr "Small"
-
-#: src/routes/sprava/Vzhled.svelte
-msgid "Upravit"
-msgstr "Edit"
 
 #: src/routes/sprava/Vzhled.svelte
 msgid "Ukazatele"
@@ -3017,6 +3254,14 @@ msgid "číst denní zdraví (spánek, HRV, klidový tep)"
 msgstr "read daily health (sleep, HRV, resting HR)"
 
 #: crates/peaka-core/src/admin_api.rs
+msgid "číst profil sportovce"
+msgstr "read the athlete profile"
+
+#: crates/peaka-core/src/admin_api.rs
+msgid "měnit profil sportovce"
+msgstr "change the athlete profile"
+
+#: crates/peaka-core/src/admin_api.rs
 msgid "číst plán, kalendář, závody a zóny"
 msgstr "read the plan, calendar, races and zones"
 
@@ -3085,6 +3330,26 @@ msgstr "not signed in"
 #: crates/peaka-core/src/api.rs
 msgid "webová aplikace není sestavená (adresář PEAKA_WEB)"
 msgstr "the web app is not built (PEAKA_WEB directory)"
+
+#: crates/peaka-core/src/athlete.rs
+msgid "neznámé pole profilu"
+msgstr "unknown profile field"
+
+#: crates/peaka-core/src/athlete.rs
+msgid "pohlaví musí být muž nebo žena"
+msgstr "sex must be male or female"
+
+#: crates/peaka-core/src/athlete.rs
+msgid "datum narození musí být ve tvaru RRRR-MM-DD"
+msgstr "date of birth must be YYYY-MM-DD"
+
+#: crates/peaka-core/src/athlete.rs
+msgid "chybí hodnoty profilu"
+msgstr "profile values are missing"
+
+#: crates/peaka-core/src/athlete.rs
+msgid "hodnota mimo rozsah {lo}–{hi}"
+msgstr "value out of range {lo}–{hi}"
 
 #: crates/peaka-core/src/auth/api.rs
 msgid "účet jde měnit jen po přihlášení, ne API tokenem"
@@ -4086,6 +4351,10 @@ msgid "cestovné a ubytování"
 msgstr "travel and accommodation"
 
 #: modules/costs/src/lib.rs
+msgid "zdraví a regenerace"
+msgstr "health and recovery"
+
+#: modules/costs/src/lib.rs
 msgid "chybí datum"
 msgstr "missing date"
 
@@ -4100,6 +4369,14 @@ msgstr "the amount must be a positive number"
 #: modules/costs/src/lib.rs
 msgid "poznámka je delší než 200 znaků"
 msgstr "the note is longer than 200 characters"
+
+#: modules/costs/src/lib.rs
+msgid "Upravit jde jen ručně zapsaný výdaj."
+msgstr "Only expenses you added yourself can be edited."
+
+#: modules/costs/src/lib.rs
+msgid "Výdaj nenalezen."
+msgstr "Expense not found."
 
 #: modules/costs/src/lib.rs
 msgid "Smazat jde jen ručně zapsaný výdaj."
@@ -4170,6 +4447,10 @@ msgid "Hodinky pro odeslání (deviceId; prázdné = jediné nebo hlavní zaří
 msgstr "Watch to send to (deviceId; empty = the only or primary device)"
 
 #: modules/garmin-bridge/src/lib.rs
+msgid "Garmin profil nevrátil"
+msgstr "Garmin returned no profile"
+
+#: modules/garmin-bridge/src/lib.rs
 msgid "Garmin predikce nevrátil"
 msgstr "Garmin returned no predictions"
 
@@ -4234,6 +4515,10 @@ msgid "Predikce závodních časů z Garminu"
 msgstr "Race time predictions from Garmin"
 
 #: modules/garmin-bridge/src/lib.rs
+msgid "Profil sportovce z Garminu"
+msgstr "Athlete profile from Garmin"
+
+#: modules/garmin-bridge/src/lib.rs
 msgid "Tepové zóny z nastavení Garminu"
 msgstr "Heart rate zones from Garmin settings"
 
@@ -4252,6 +4537,10 @@ msgstr "Workouts from the plan to the watch"
 #: modules/garmin-bridge/src/lib.rs
 msgid "tréninky v kalendáři Garminu {from} až {to}: {n}"
 msgstr "workouts in the Garmin calendar {from} to {to}: {n}"
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "profil sportovce: {n} změn z {m} údajů"
+msgstr "athlete profile: {n} changes of {m} values"
 
 #: modules/garmin-bridge/src/lib.rs
 msgid "změněné predikce: {n} (k {day})"

@@ -90,6 +90,19 @@ pub fn load(rt: &Runtime) -> Result<Vec<Measurement>> {
     Ok(out)
 }
 
+/// Doplní BMI k měřením s hmotností a bez BMI: z výšky v měření, jinak z profilu sportovce (#244).
+pub fn fill_bmi(m: &mut [Measurement], profile_height_cm: Option<f64>) {
+    for x in m.iter_mut() {
+        if x.values.contains_key("bmi") {
+            continue;
+        }
+        let (Some(w), Some(h)) = (x.values.get("weight_kg").copied(), x.values.get("height_cm").copied().or(profile_height_cm)) else { continue };
+        if h > 0.0 {
+            x.values.insert("bmi".into(), (w / (h / 100.0).powi(2) * 10.0).round() / 10.0);
+        }
+    }
+}
+
 /// Řádek ručního měření; id podle data, takže druhý zápis téhož dne přepíše první.
 pub fn manual_row(v: &serde_json::Value) -> Result<DataFrame> {
     let date = v.get("date").and_then(|d| d.as_str()).unwrap_or("").trim();
@@ -154,7 +167,11 @@ fn json_err(code: StatusCode, msg: String) -> Response {
 async fn data_route(State(rt): State<Arc<Runtime>>) -> Response {
     // obvykle už zjištěno při startu; jinak počkat mimo asynchronní vlákna (#242)
     let ocr = tokio::task::spawn_blocking(ocr::available).await.unwrap_or(false);
-    match load(&rt) {
+    let height = peaka_core::athlete::resolve(&rt).ok().and_then(|p| p.num("height_cm"));
+    match load(&rt).map(|mut m| {
+        fill_bmi(&mut m, height);
+        m
+    }) {
         Ok(m) => Json(Data {
             metrics: METRICS.iter().map(|(key, label, unit)| MetricInfo { key, label, unit }).collect(),
             measurements: m,
@@ -251,6 +268,9 @@ mod tests {
         assert_eq!(m[1].values["weight_kg"], 81.5);
         rt.store.delete_ids(&BODY_COMPOSITION, &["body:2026-03-01".to_string()]).unwrap();
         assert_eq!(load(&rt).unwrap().len(), 1);
+        let mut m = load(&rt).unwrap();
+        fill_bmi(&mut m, Some(180.0));
+        assert_eq!(m[0].values.get("bmi"), Some(&25.2), "81,5 kg a 180 cm z profilu");
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

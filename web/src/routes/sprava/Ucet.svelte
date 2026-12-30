@@ -1,8 +1,11 @@
 <script lang="ts">
   import { Notice, PageHeader, Skeleton } from '../../lib/ui';
-  import { get, post } from '../../lib/api';
+  import { get, post, type Me } from '../../lib/api';
   import Spoluprace from '../../components/Spoluprace.svelte';
+  import AthleteProfile from '../../components/AthleteProfile.svelte';
   import { LANGS, applyUserLang, t, tn, ts } from '../../lib/i18n.svelte';
+
+  let { me }: { me: Me } = $props();
 
   type Account = {
     name: string;
@@ -83,6 +86,8 @@
   <div aria-busy="true"><Skeleton height="300px" /></div>
 {:else}
   <p class="muted lead">{t('Přihlášen jako')} <b>{a.name}</b> · {ts(a.role_label)}</p>
+
+  <AthleteProfile canEdit={me.can.profile} />
 
   <section class="card">
     <h2>{t('Jazyk')}</h2>

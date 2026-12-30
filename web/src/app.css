@@ -109,6 +109,15 @@
   --chart-axis: #cbd5e1;
   --chart-text: #64748b;
   --chart-band: rgb(21 128 61 / 0.08); /* pásmo normálu */
+  /* kategorie (náklady, #255): pevné pořadí ověřené na barvoslepost, barva patří kategorii, ne velikosti */
+  --cat-1: #257de0;
+  --cat-2: #f47230;
+  --cat-3: #00b894;
+  --cat-4: #f2a600;
+  --cat-5: #ee7fac;
+  --cat-6: #008a17;
+  --cat-7: #6a4ce2;
+  --cat-8: #ec4647;
   --c-pace: #ea580c; /* tempo, rychlost, objem km */
   --c-hr: #dc2626; /* tep */
   --c-elev: #64748b; /* nadmořská výška */
@@ -181,6 +190,14 @@
   --chart-axis: #334155;
   --chart-text: #94a3b8;
   --chart-band: rgb(74 222 128 / 0.08);
+  --cat-1: #338ced;
+  --cat-2: #e76624;
+  --cat-3: #00a888;
+  --cat-4: #d28e05;
+  --cat-5: #e24d8b;
+  --cat-6: #0aac23;
+  --cat-7: #9887ef;
+  --cat-8: #eb6263;
   --c-pace: #fb923c;
   --c-hr: #f87171;
   --c-elev: #94a3b8;

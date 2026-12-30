@@ -193,6 +193,11 @@ def handler_for(bridge, key):
                     if query:
                         raise RequestError(400, 'Bez parametru.')
                     result = bridge.call('get_heart_rate_zones')
+                elif path == '/profile':
+                    # profil sportovce: userData (pohlavi, narozeni, vyska, vaha, VO2max, prah) (Peaka, #244)
+                    if query:
+                        raise RequestError(400, 'Bez parametru.')
+                    result = bridge.call('get_user_profile')
                 else:
                     raise RequestError(404, 'NOT_FOUND')
                 self.reply(200, {'data': result})
