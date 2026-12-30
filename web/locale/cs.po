@@ -121,6 +121,7 @@ msgstr ""
 
 #: src/components/PlanDialog.svelte
 #: src/components/Spoluprace.svelte
+#: src/routes/m/Naklady.svelte
 #: src/routes/sprava/Tokeny.svelte
 #: src/routes/sprava/Ucet.svelte
 msgid "Zrušit"
@@ -1553,7 +1554,16 @@ msgid "např. boty"
 msgstr ""
 
 #: src/routes/m/Naklady.svelte
-msgid "Platby z tabulky trenérky se mění jen v tabulce; tady jde mazat jen ručně zapsané výdaje."
+msgid "Uložit změny"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+#: src/routes/sprava/Vzhled.svelte
+msgid "Upravit"
+msgstr ""
+
+#: src/routes/m/Naklady.svelte
+msgid "Platby z tabulky trenérky se mění jen v tabulce; tady jde upravit a smazat jen ručně zapsané výdaje."
 msgstr ""
 
 #: src/routes/m/Naklady.svelte
@@ -2895,10 +2905,6 @@ msgid "Malé"
 msgstr ""
 
 #: src/routes/sprava/Vzhled.svelte
-msgid "Upravit"
-msgstr ""
-
-#: src/routes/sprava/Vzhled.svelte
 msgid "Ukazatele"
 msgstr ""
 
@@ -4122,6 +4128,14 @@ msgstr ""
 
 #: modules/costs/src/lib.rs
 msgid "poznámka je delší než 200 znaků"
+msgstr ""
+
+#: modules/costs/src/lib.rs
+msgid "Upravit jde jen ručně zapsaný výdaj."
+msgstr ""
+
+#: modules/costs/src/lib.rs
+msgid "Výdaj nenalezen."
 msgstr ""
 
 #: modules/costs/src/lib.rs
