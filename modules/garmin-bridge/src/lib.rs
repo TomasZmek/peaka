@@ -161,17 +161,35 @@ async fn sync_predictions(rt: Arc<Runtime>, sc: Garmin) -> Result<JobOutcome> {
     Ok(JobOutcome { records: n as i64, message: peaka_core::trf!("změněné predikce: {n} (k {day})") })
 }
 
-/// Závody z kalendáře Garminu (#144): rok zpět a rok dopředu, jediný zdroj závodů, na které se člověk připravuje.
-/// Závody, které z Garminu zmizely, se v tomto období smažou.
+/// Nejstarší rok historie závodů (ochrana před tisíci požadavky při velmi starém `sync_from`).
+const RACE_HISTORY_YEARS: i64 = 10;
+
+/// Závody z kalendáře Garminu (#144): celá historie od `sync_from` (aspoň rok zpět, nejvýš 10 let) a rok dopředu,
+/// po ročních blocích (most bere nejvýš 366 dní). Závody, které z Garminu zmizely, se v tomto období smažou.
 async fn sync_races(rt: Arc<Runtime>, sc: Garmin) -> Result<JobOutcome> {
     use polars::prelude::*;
     let today = Local::now().date_naive();
-    let (from, mid, to) = (today - Duration::days(365), today, today + Duration::days(365));
-    let mut events = client::race_events(&sc.get(&format!("/events?start={from}&end={mid}")).await?);
-    events.extend(client::race_events(&sc.get(&format!("/events?start={}&end={to}", mid + Duration::days(1))).await?));
+    let year_back = today - Duration::days(365);
+    let from = rt
+        .config(SOURCE)
+        .get("sync_from")
+        .and_then(|s| NaiveDate::parse_from_str(s, "%Y-%m-%d").ok())
+        .map_or(year_back, |d| d.min(year_back))
+        .max(today - Duration::days(365 * RACE_HISTORY_YEARS));
+    let to = today + Duration::days(365);
+    let (mut events, mut total, mut start) = (vec![], 0usize, from);
+    while start <= to {
+        let end = (start + Duration::days(365)).min(to);
+        let v = sc.get(&format!("/events?start={start}&end={end}")).await?;
+        total += client::event_items(&v).len();
+        events.extend(client::race_events(&v));
+        start = end + Duration::days(1);
+    }
     let mut seen = std::collections::HashSet::new();
     events.retain(|e| seen.insert(e.id.clone()));
     let n = events.len();
+    // události, které nejsou závod nebo jsou neúplné (bez id či data), se jen spočítají (#258)
+    let skipped = total.saturating_sub(n);
     let note = |e: &client::RaceEvent| {
         let mut parts = vec![];
         if e.primary {
@@ -199,9 +217,16 @@ async fn sync_races(rt: Arc<Runtime>, sc: Garmin) -> Result<JobOutcome> {
     let next = events.iter().filter(|e| e.date >= today.to_string()).min_by(|a, b| a.date.cmp(&b.date));
     Ok(JobOutcome {
         records: n as i64,
-        message: match next {
-            Some(e) => peaka_core::trf!("{n} závodů, nejbližší {datum} {nazev}", datum = e.date, nazev = e.name),
-            None => peaka_core::trf!("{n} závodů, žádný nadcházející"),
+        message: {
+            let m = match next {
+                Some(e) => peaka_core::trf!("{n} závodů, nejbližší {datum} {nazev}", datum = e.date, nazev = e.name),
+                None => peaka_core::trf!("{n} závodů, žádný nadcházející"),
+            };
+            if skipped > 0 {
+                format!("{m}; {}", peaka_core::trf!("přeskočeno {k} událostí (ne závod)", k = skipped))
+            } else {
+                m
+            }
         },
     })
 }
@@ -1032,12 +1057,23 @@ mod tests {
              "completionTarget": {"value": 21.0975, "unit": "kilometer", "unitType": "distance"},
              "eventCustomization": {"customGoal": {"value": 6300.0, "unit": "second", "unitType": "time"}, "isPrimaryEvent": true}},
             {"id": 2, "eventName": "Cíl: 1000 km", "date": "2027-12-31", "race": false},
+            // závod z katalogu (Ahotu) má v Garminu race: false (#258)
+            {"id": 6, "eventName": "Noční desítka", "date": "2026-09-05", "race": false, "eventType": "running", "provider": "ahotu",
+             "eventRef": "1-2", "completionTarget": {"value": 10000.0, "unit": "meter", "unitType": "distance"},
+             "eventCustomization": {"customGoal": {"value": 3000.0, "unit": "second", "unitType": "time"}, "isPrimaryEvent": false}},
+            // vlastní běžecká událost bez katalogu: rozhoduje sport a vzdálenost
+            {"id": 7, "eventName": "Vlastní závod", "date": "2026-10-10", "race": false, "eventType": "running",
+             "completionTarget": {"value": 5, "unit": "kilometer", "unitType": "distance"}},
+            {"id": 8, "eventName": "Roční cíl", "date": "2026-12-31", "race": false, "eventType": "running",
+             "completionTarget": {"value": 1000, "unit": "kilometer", "unitType": "distance"}},
             {"id": "3", "title": "Míle", "date": "2027-06-01T09:00:00", "completionTarget": {"value": 1, "unit": "mile"}},
             {"eventName": "bez id", "date": "2027-06-02"},
             {"id": 5, "eventName": "Divné datum", "date": "brzy"}
         ]);
         let e = client::race_events(&v);
-        assert_eq!(e.len(), 2);
+        assert_eq!(e.iter().map(|e| e.id.as_str()).collect::<Vec<_>>(), ["1", "6", "7", "3"]);
+        assert_eq!((e[1].distance_m, e[1].goal_time_s), (Some(10000.0), Some(3000.0)));
+        let e: Vec<_> = e.into_iter().filter(|e| e.id == "1" || e.id == "3").collect();
         assert_eq!((e[0].distance_m, e[0].goal_time_s, e[0].primary, e[0].location.as_deref()), (Some(21097.5), Some(6300.0), true, Some("Praha")));
         assert_eq!((e[1].id.as_str(), e[1].date.as_str(), e[1].name.as_str(), e[1].distance_m), ("3", "2027-06-01", "Míle", Some(1609.344)));
     }
@@ -1049,10 +1085,18 @@ mod tests {
             "/events",
             get(|Query(q): Query<HashMap<String, String>>| async move {
                 let start = NaiveDate::parse_from_str(&q["start"], "%Y-%m-%d").unwrap();
+                let end = NaiveDate::parse_from_str(&q["end"], "%Y-%m-%d").unwrap();
+                assert!(end - start <= Duration::days(366), "most bere nejvýš 366 dní");
                 let today = Local::now().date_naive();
-                let d = if start > today { today + Duration::days(30) } else { today - Duration::days(30) };
-                Json(json!({"data": [{"id": if start > today { 2 } else { 1 }, "eventName": "Syntetický závod", "date": d.to_string(),
-                    "completionTarget": {"value": 10, "unit": "kilometer"}}]}))
+                // minulý, budoucí, starší než rok (historie od sync_from) a cíl, který není závod
+                let all = [(1, today - Duration::days(30), true), (2, today + Duration::days(30), true), (3, today - Duration::days(500), true), (4, today - Duration::days(10), false)];
+                let data: Vec<_> = all
+                    .iter()
+                    .filter(|(_, d, _)| *d >= start && *d <= end)
+                    .map(|(id, d, race)| json!({"id": id, "eventName": if *race { "Syntetický závod" } else { "Cíl" }, "date": d.to_string(), "race": race,
+                        "completionTarget": {"value": 10, "unit": "kilometer"}}))
+                    .collect();
+                Json(json!({"data": data}))
             }),
         );
         let l = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -1065,13 +1109,14 @@ mod tests {
             "date" => [(Local::now().date_naive() + Duration::days(5)).to_string(), "2027-01-01".to_string()], "name" => ["Zrušený", "Ruční"]).unwrap();
         rt.store.upsert(&RACES, old).unwrap();
         let o = sync_races(rt.clone(), client(&reqwest::Client::new(), &rt.config(SOURCE))).await.unwrap();
-        assert_eq!(o.records, 2, "{}", o.message);
-        assert!(o.message.contains("nejbližší"), "{}", o.message);
+        // i závod starší než rok (sync_from 2025-01-01), cíl se jen spočítá jako přeskočený
+        assert_eq!(o.records, 3, "{}", o.message);
+        assert!(o.message.contains("nejbližší") && o.message.contains("přeskočeno 1"), "{}", o.message);
         let r = rt.store.read(&RACES).unwrap().unwrap();
         let mut names = col_str(&r, "name");
         names.sort();
-        assert_eq!(names, ["Ruční", "Syntetický závod", "Syntetický závod"]);
-        assert_eq!(col_f64(&r, "distance_m").iter().flatten().copied().collect::<Vec<_>>(), [10000.0, 10000.0]);
+        assert_eq!(names, ["Ruční", "Syntetický závod", "Syntetický závod", "Syntetický závod"]);
+        assert_eq!(col_f64(&r, "distance_m").iter().flatten().copied().collect::<Vec<_>>(), [10000.0; 3]);
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

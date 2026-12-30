@@ -376,18 +376,52 @@ pub struct RaceEvent {
     pub location: Option<String>,
 }
 
-/// Závody z odpovědi `/events`: jen položky, které nejsou výslovně jen cílem (`race: false`).
-pub fn race_events(v: &Value) -> Vec<RaceEvent> {
-    let items: &[Value] = match v {
+/// Položky odpovědi `/events` (pole přímo, nebo první pole v objektu, např. `{data: [...]}`).
+pub fn event_items(v: &Value) -> &[Value] {
+    match v {
         Value::Array(a) => a,
         Value::Object(o) => o.values().find_map(Value::as_array).map(Vec::as_slice).unwrap_or(&[]),
         _ => &[],
-    };
+    }
+}
+
+/// Sporty, u kterých je událost se vzdáleností závod (`eventType` z Garminu).
+const RACE_SPORTS: &[&str] = &["running", "trail_running", "cycling", "road_biking", "mountain_biking", "gravel_cycling", "swimming", "open_water_swimming", "triathlon", "multi_sport", "duathlon", "walking", "hiking"];
+
+/// Je událost závod? Příznak `race` nestačí: Garmin dává `race: false` i závodům z katalogu (#258).
+/// Závod je: `race: true`, událost z katalogu závodů (`provider`/`eventRef`), nebo sport se vzdáleností
+/// do 400 km. Bez toho (např. dlouhodobý cíl „1000 km“) se přeskočí.
+fn is_race(it: &Value) -> bool {
+    let flag = it.get("race").or_else(|| it.get("isRace")).and_then(Value::as_bool);
+    if flag != Some(false) {
+        return true;
+    }
+    let has = |k: &str| it.get(k).is_some_and(|v| !v.is_null() && v.as_str() != Some(""));
+    if has("provider") || has("eventRef") {
+        return true;
+    }
+    let sport = it.get("eventType").and_then(Value::as_str).is_some_and(|t| RACE_SPORTS.contains(&t));
+    let t = it.get("completionTarget");
+    let distance = t.is_some_and(|t| t.get("unitType").and_then(Value::as_str).is_none_or(|u| u == "distance"))
+        && t.and_then(|t| t.get("value")).and_then(Value::as_f64).is_some_and(|v| {
+            let m = v * match t.and_then(|t| t.get("unit")).and_then(Value::as_str).unwrap_or("meter") {
+                "kilometer" | "km" => 1000.0,
+                "mile" | "mi" => 1609.344,
+                _ => 1.0,
+            };
+            m > 0.0 && m <= 400_000.0
+        });
+    sport && distance
+}
+
+/// Závody z odpovědi `/events` (viz [`is_race`]).
+pub fn race_events(v: &Value) -> Vec<RaceEvent> {
+    let items = event_items(v);
     let num = |v: Option<&Value>| v.and_then(|x| x.as_f64().or_else(|| x.as_str()?.trim().parse().ok()));
     let text = |it: &Value, p: &[&str]| p.iter().find_map(|p| it.pointer(p)?.as_str()).map(str::trim).filter(|s| !s.is_empty()).map(String::from);
     items
         .iter()
-        .filter(|it| it.get("race").or_else(|| it.get("isRace")).and_then(Value::as_bool) != Some(false))
+        .filter(|it| is_race(it))
         .filter_map(|it| {
             let id = match it.get("id").or_else(|| it.get("eventId"))? {
                 Value::Number(n) => n.to_string(),
