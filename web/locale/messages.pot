@@ -672,6 +672,10 @@ msgstr ""
 msgid "Odhlásit"
 msgstr ""
 
+#: src/components/Sidebar.svelte
+msgid "Poznámky k vydání"
+msgstr ""
+
 #: src/components/Spoluprace.svelte
 msgid "Žádost pro {jmeno} odeslána, čeká na schválení."
 msgstr ""
