@@ -1,9 +1,10 @@
 <script lang="ts">
-  import { Notice, PageHeader, Skeleton } from '../../lib/ui';
+  import { Button, Card, Notice, PageHeader, Skeleton } from '../../lib/ui';
   import { t, ts } from '../../lib/i18n.svelte';
   import { get, type Me } from '../../lib/api';
   import CheckIn from '../../components/CheckIn.svelte';
   import GarminLoad, { type Garmin, type Stages } from '../../components/GarminLoad.svelte';
+  import AiInsight, { type Insight } from '../../components/AiInsight.svelte';
 
   let { me }: { me: Me } = $props();
   import { num, change, dm } from '../../lib/format';
@@ -32,6 +33,11 @@
   };
 
   const load = get<Data>('/m/readiness/data');
+  // poslední AI rozbor (#249), když je modul zapnutý a rozbor čerstvý; jinak nic
+  let ai = $state<Insight | null>(null);
+  get<{ latest: Insight | null }>('/m/ai-analysis/data')
+    .then((d) => (ai = d.latest && Date.now() - new Date(d.latest.date).getTime() < 14 * 86400e3 ? d.latest : null))
+    .catch(() => (ai = null));
   const series = (d: Data, k: keyof Day) => d.days.map((x) => ({ x: x.date, y: x[k] as number | null }));
   const dec = (m: Metric) => (m.key === 'sleep' ? 1 : 0);
   // u HRV a spánku je dobře víc, u klidového tepu míň; ±5 % je běžný šum
@@ -71,6 +77,15 @@
   </section>
 
   <div class="checkin"><CheckIn canEdit={me.can.wellness} /></div>
+
+  {#if ai}
+    <div class="ai">
+      <Card title={t('AI rozbor')} sub={dm(ai.date)}>
+        {#snippet actions()}<Button size="sm" variant="ghost" href="/app/m/ai-analysis">{t('Celý rozbor')}</Button>{/snippet}
+        <AiInsight insight={ai} compact />
+      </Card>
+    </div>
+  {/if}
 
   <section class="metrics">
     {#each d.metrics as m (m.key)}
@@ -132,6 +147,9 @@
 {/await}
 
 <style>
+  .ai {
+    margin-bottom: var(--gap);
+  }
   .checkin {
     margin-bottom: var(--gap);
   }

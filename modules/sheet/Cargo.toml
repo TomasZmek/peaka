@@ -1,6 +1,6 @@
 [package]
 name = "peaka-mod-sheet"
-description = "Modul: import Google tabulky od trenérky (plán, dotazník, poznámky, platby), data posílá n8n."
+description = "Modul: import Google tabulky od trenérky (plán, dotazník, poznámky, platby): přímo přes Google Sheets API se servisním účtem, nebo z n8n."
 version.workspace = true
 edition.workspace = true
 
@@ -12,6 +12,8 @@ serde_json.workspace = true
 chrono.workspace = true
 anyhow.workspace = true
 polars.workspace = true
-
-[dev-dependencies]
+reqwest.workspace = true
 tokio.workspace = true
+ring.workspace = true
+base64.workspace = true
+

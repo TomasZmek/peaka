@@ -24,7 +24,7 @@ Návrh architektury: co je **jádro** (musí být vždy a funguje samo) a co jso
 │ garmin-bridge     garmin-bridge      plan-parser       race-prep             │
 │ sheet             notion-mirror      plan-ai           progress, readiness   │
 │ fit-import        …                  …                 costs, activity-map   │
-│ garmin-official                                                              │
+│ garmin-official                                        ai-analysis           │
 └───────────────▲──────────────────────────▲────────────────────▲─────────────┘
                 │ capability traity        │ události           │ routy, karty
 ┌───────────────┴──────────────────────────┴────────────────────┴─────────────┐
@@ -121,6 +121,7 @@ aktivitu (Garmin neoficiální i oficiální), jádro je spáruje podle času za
 | `wellness` | datum + source | ranní check-in: energie, svaly, nálada, spánek, stres (1–5), nemoc, poznámka |
 | `activity_feel` | id aktivity | RPE (1–10) a pocit z aktivity |
 | `weight` | id vážení + source | vážení z Garminu a ruční zápis; denní řadu se složením těla skládá `weight.rs` |
+| `insights` | id + source | rozbory dat (AI rozbor #249): den, model, co odešlo do modelu, zkontrolovaný výstup |
 | `expenses` | id | datum/měsíc, kategorie (trénink, výživa, vybavení), částka |
 | `job_runs` | id | modul, job, začátek, konec, výsledek, počty záznamů |
 | `users`, `roles`, `api_tokens`, `sessions` | id | přístup (kap. 6); hesla a tokeny jen jako otisky |
@@ -222,6 +223,7 @@ se stejnými schopnostmi, zbytek aplikace se nemění.
 | `fit-import` | ActivitySource | nahraný FIT/GPX soubor | import souboru bez Garminu (#31) |
 | `plan-parser` | PlanTransformer | – (deterministický parser zkratek) | převod a náhled v kalendáři (#29), odeslání do hodinek přes most (#106) |
 | `plan-ai` | PlanTransformer | OpenAI (klíč zadaný uživatelem ve webu) | převod běhů, které parser nepřevedl (#30); další poskytovatelé později |
+| `ai-analysis` | View | OpenAI nebo lokální model přes API kompatibilní s OpenAI (server a klíč zadaný uživatelem) | týdenní AI rozbor ze souhrnu dat, uložený v `insights` (#249) |
 | `notion-mirror` | Mirror | Notion API | jen pokud bude Notion jako doplněk |
 | `race-prep` | View | – (races, plan, activities, laps, profile, health) | hotové (#23), detail závodu s předpovědí a připraveností (#252) |
 | `progress` | View | – (activities, profile, predikce) | hotové (#24) |

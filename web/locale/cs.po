@@ -84,6 +84,7 @@ msgstr ""
 #: src/components/CheckIn.svelte
 #: src/components/PlanDialog.svelte
 #: src/components/Spoluprace.svelte
+#: src/routes/m/AiRozbor.svelte
 #: src/routes/m/Naklady.svelte
 #: src/routes/sprava/Tokeny.svelte
 #: src/routes/sprava/Ucet.svelte
@@ -96,6 +97,77 @@ msgstr ""
 
 #: src/components/ActivityFeel.svelte
 msgid "Zatím bez hodnocení. RPE × délka dává zátěž podle pocitu."
+msgstr ""
+
+#: src/components/AiInsight.svelte
+#: modules/ai-analysis/src/lib.rs
+msgid "Dobře"
+msgstr ""
+
+#: src/components/AiInsight.svelte
+#: modules/ai-analysis/src/lib.rs
+msgid "V pořádku"
+msgstr ""
+
+#: src/components/AiInsight.svelte
+#: src/routes/sprava/Vzhled.svelte
+#: modules/ai-analysis/src/lib.rs
+msgid "Pozor"
+msgstr ""
+
+#: src/components/AiInsight.svelte
+#: modules/ai-analysis/src/lib.rs
+msgid "Riziko"
+msgstr ""
+
+#: src/components/AiInsight.svelte
+msgid "nízké"
+msgstr ""
+
+#: src/components/AiInsight.svelte
+msgid "střední"
+msgstr ""
+
+#: src/components/AiInsight.svelte
+msgid "vysoké"
+msgstr ""
+
+#: src/components/AiInsight.svelte
+msgid "Přetížení"
+msgstr ""
+
+#: src/components/AiInsight.svelte
+msgid "Nemoc"
+msgstr ""
+
+#: src/components/AiInsight.svelte
+#: src/components/CheckIn.svelte
+#: src/routes/Prehled.svelte
+#: src/routes/ZavodDetail.svelte
+#: src/routes/m/Regenerace.svelte
+#: modules/readiness/src/lib.rs
+msgid "Spánek"
+msgstr ""
+
+#: src/components/AiInsight.svelte
+msgid "Málo tréninku"
+msgstr ""
+
+#: src/components/AiInsight.svelte
+msgid "Zranění"
+msgstr ""
+
+#: src/components/AiInsight.svelte
+#: src/lib/activity.ts
+msgid "Jiné"
+msgstr ""
+
+#: src/components/AiInsight.svelte
+msgid "Rizika"
+msgstr ""
+
+#: src/components/AiInsight.svelte
+msgid "Doporučení na další dny"
 msgstr ""
 
 #: src/components/AthleteProfile.svelte
@@ -260,14 +332,6 @@ msgstr ""
 
 #: src/components/CheckIn.svelte
 msgid "skvělá"
-msgstr ""
-
-#: src/components/CheckIn.svelte
-#: src/routes/Prehled.svelte
-#: src/routes/ZavodDetail.svelte
-#: src/routes/m/Regenerace.svelte
-#: modules/readiness/src/lib.rs
-msgid "Spánek"
 msgstr ""
 
 #: src/components/CheckIn.svelte
@@ -674,6 +738,10 @@ msgstr ""
 msgid "Odhlásit"
 msgstr ""
 
+#: src/components/Sidebar.svelte
+msgid "Poznámky k vydání"
+msgstr ""
+
 #: src/components/Spoluprace.svelte
 msgid "Žádost pro {jmeno} odeslána, čeká na schválení."
 msgstr ""
@@ -1033,10 +1101,6 @@ msgstr ""
 msgid "Turistika"
 msgstr ""
 
-#: src/lib/activity.ts
-msgid "Jiné"
-msgstr ""
-
 #: src/lib/format.ts
 msgid "{h} h {m} min"
 msgstr ""
@@ -1149,11 +1213,13 @@ msgid "Zápis intervalů do tabulky"
 msgstr ""
 
 #: src/routes/Aktivita.svelte
+#: src/routes/m/Tabulka.svelte
 #: src/routes/sprava/Tokeny.svelte
 msgid "Zkopírováno"
 msgstr ""
 
 #: src/routes/Aktivita.svelte
+#: src/routes/m/Tabulka.svelte
 #: src/routes/sprava/Tokeny.svelte
 #: src/routes/sprava/Vzhled.svelte
 msgid "Kopírovat"
@@ -2313,6 +2379,186 @@ msgstr ""
 msgid "Zatím žádný test."
 msgstr ""
 
+#: src/routes/m/AiRozbor.svelte
+msgid "Ověřuji spojení se serverem modelu…"
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Spojení funguje a nastavení je uložené. Rozbor teď spustíš tlačítkem Analyzovat teď, jinak proběhne jednou týdně sám."
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Vypnout AI rozbor a smazat uložený server a klíč? Uložené rozbory zůstanou."
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+msgid "AI rozbor je vypnutý, do modelu se nic dalšího neposílá."
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Model rozebírá data, lokální model může potřebovat i pár minut…"
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Lokální model (Ollama)"
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+#: modules/ai-analysis/src/lib.rs
+msgid "AI rozbor tréninku"
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Jednou týdně pošle jazykovému modelu souhrn posledních 6 týdnů (objem, zátěž, regenerace, pocit, plnění plánu, nejbližší závod) a ukáže rozbor, rizika a doporučení k plánu."
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+#: src/routes/m/PlanAi.svelte
+msgid "Stránku nejde načíst: {chyba}"
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Rozbor"
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+msgid "{datum} · model {model}"
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Analyzovat teď"
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Skrýt odeslaná data"
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Co se poslalo do modelu"
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Zatím žádný rozbor"
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Spusť první rozbor tlačítkem Analyzovat teď."
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Nejdřív nastav server modelu vpravo (nebo níž na mobilu)."
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Rozbor píše jazykový model: může se mýlit a nejde o lékařskou radu. Nic se podle něj samo nemění; plán od trenérky má přednost. Při bolesti nebo nemoci se poraď s lékařem."
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Server modelu"
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Adresa"
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Model"
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Klíč"
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+msgid "bez klíče"
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Souhrn odchází mimo domácí síť"
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Data zůstávají v domácí síti"
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Změnit"
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+#: src/routes/sprava/Moduly.svelte
+msgid "Vypnout"
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Bez nastaveného serveru se nic neposílá. Zvol OpenAI (vlastní klíč) nebo lokální model na NASu, kdy data neopustí domácí síť."
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Druh serveru"
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Adresa API"
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Ollama s OpenAI API, např. http://nas:11434/v1"
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Levný a stačí gpt-4o-mini; rozbor stojí zlomek centu."
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Model musí být v Ollamě stažený (ollama pull)."
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Prázdné = ponechat uložený klíč."
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Klíč z platform.openai.com/api-keys; zpátky se ukazuje jen jeho konec."
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Lokální server klíč obvykle nechce."
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+#: src/routes/m/PlanAi.svelte
+msgid "Ověřit a uložit"
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Server modelu nastavil jiný uživatel, týdenní rozbor běží s ním."
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Server modelu může nastavit jen uživatel s právem zápisu do tohoto modulu."
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Co se posílá"
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Jen čísla za posledních 6 týdnů a text plánu na příští týden. Žádné jméno, poloha, názvy aktivit, poznámky ani název závodu."
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Skrýt náhled"
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Ukázat, co by se teď poslalo"
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Starší rozbory"
+msgstr ""
+
 #: src/routes/m/ImportSouboru.svelte
 msgid "Smazat aktivitu „{nazev}“ z {datum}?"
 msgstr ""
@@ -2645,10 +2891,6 @@ msgid "Bez tvého klíče modul nic nedělá."
 msgstr ""
 
 #: src/routes/m/PlanAi.svelte
-msgid "Stránku nejde načíst: {chyba}"
-msgstr ""
-
-#: src/routes/m/PlanAi.svelte
 msgid "Klíč k OpenAI"
 msgstr ""
 
@@ -2686,10 +2928,6 @@ msgstr ""
 
 #: src/routes/m/PlanAi.svelte
 msgid "Klíč vlož sem. Peaka ho ověří u OpenAI a uloží jen k tvému účtu; zpátky se ukazuje jen jeho konec."
-msgstr ""
-
-#: src/routes/m/PlanAi.svelte
-msgid "Ověřit a uložit"
 msgstr ""
 
 #: src/routes/m/PlanAi.svelte
@@ -2812,6 +3050,15 @@ msgid "nic"
 msgstr ""
 
 #: src/routes/m/Regenerace.svelte
+#: modules/ai-analysis/src/lib.rs
+msgid "AI rozbor"
+msgstr ""
+
+#: src/routes/m/Regenerace.svelte
+msgid "Celý rozbor"
+msgstr ""
+
+#: src/routes/m/Regenerace.svelte
 msgid "průměr 7 dní · základ 28 dní {hodnota}"
 msgstr ""
 
@@ -2931,7 +3178,11 @@ msgid "Tabulka trenérky"
 msgstr ""
 
 #: src/routes/m/Tabulka.svelte
-msgid "Plán, tempa, závody a platby přicházejí z tabulky přes n8n. Tady je, co přineslo poslední načtení."
+msgid "Plán, tempa, závody a platby z Google tabulky trenérky. Tady je, co přineslo poslední načtení."
+msgstr ""
+
+#: src/routes/m/Tabulka.svelte
+msgid "Načíst teď"
 msgstr ""
 
 #: src/routes/m/Tabulka.svelte
@@ -2939,11 +3190,19 @@ msgid "Zatím žádný import."
 msgstr ""
 
 #: src/routes/m/Tabulka.svelte
-msgid "Až n8n pošle tabulku, objeví se tu souhrn."
+msgid "Až se tabulka načte (přímo z Google nebo přes n8n), objeví se tu souhrn."
 msgstr ""
 
 #: src/routes/m/Tabulka.svelte
 msgid "Poslední import"
+msgstr ""
+
+#: src/routes/m/Tabulka.svelte
+msgid "přímo z Google"
+msgstr ""
+
+#: src/routes/m/Tabulka.svelte
+msgid "přes n8n"
 msgstr ""
 
 #: src/routes/m/Tabulka.svelte
@@ -2976,6 +3235,46 @@ msgstr ""
 
 #: src/routes/m/Tabulka.svelte
 msgid "Neimportované listy: {listy}"
+msgstr ""
+
+#: src/routes/m/Tabulka.svelte
+msgid "Přímé čtení z Google"
+msgstr ""
+
+#: src/routes/m/Tabulka.svelte
+msgid "Peaka čte tabulku sama každou hodinu, bez n8n. Stahuje jen listy plánu, dotazníku, poznámek a plateb."
+msgstr ""
+
+#: src/routes/m/Tabulka.svelte
+msgid "Zapnuto"
+msgstr ""
+
+#: src/routes/m/Tabulka.svelte
+msgid "servisní účet"
+msgstr ""
+
+#: src/routes/m/Tabulka.svelte
+msgid "V Google Cloud Console vytvoř projekt, zapni Google Sheets API a vytvoř servisní účet s klíčem JSON."
+msgstr ""
+
+#: src/routes/m/Tabulka.svelte
+msgid "Soubor dej na NAS do složky se tajnými soubory a nastav cestu v"
+msgstr ""
+
+#: src/routes/m/Tabulka.svelte
+msgid "(viz deploy/README.md)."
+msgstr ""
+
+#: src/routes/m/Tabulka.svelte
+msgid "Požádej trenérku, ať tabulku nasdílí e-mailu servisního účtu jen pro čtení"
+msgstr ""
+
+#: src/routes/m/Tabulka.svelte
+msgid "Adresu tabulky vlož do nastavení modulu Tabulka trenérky (Nastavení → Moduly)."
+msgstr ""
+
+#: src/routes/m/Tabulka.svelte
+msgid "n8n může data posílat dál jako zálohu, oba způsoby jdou stejným importem."
 msgstr ""
 
 #: src/routes/m/Tabulka.svelte
@@ -3350,10 +3649,6 @@ msgstr ""
 #: src/routes/sprava/Moduly.svelte
 #: src/routes/sprava/Ucet.svelte
 msgid "Zapnout"
-msgstr ""
-
-#: src/routes/sprava/Moduly.svelte
-msgid "Vypnout"
 msgstr ""
 
 #: src/routes/sprava/Moduly.svelte
@@ -4023,10 +4318,6 @@ msgid "Informace: co se děje a proč."
 msgstr ""
 
 #: src/routes/sprava/Vzhled.svelte
-msgid "Pozor"
-msgstr ""
-
-#: src/routes/sprava/Vzhled.svelte
 msgid "Něco potřebuje kontrolu, ale aplikace funguje dál."
 msgstr ""
 
@@ -4197,6 +4488,7 @@ msgstr ""
 
 #: crates/peaka-core/src/api.rs
 #: crates/peaka-core/src/auth.rs
+#: modules/ai-analysis/src/lib.rs
 #: modules/plan-ai/src/lib.rs
 msgid "nepřihlášeno"
 msgstr ""
@@ -5038,6 +5330,106 @@ msgstr ""
 
 #: modules/activity-map/src/lib.rs
 msgid "neznámý poskytovatel map {p} (osm, seznam, google)"
+msgstr ""
+
+#: modules/ai-analysis/src/lib.rs
+msgid "Jednou týdně (nebo na tlačítko) pošle jazykovému modelu souhrn posledních týdnů a ukáže rozbor, rizika a doporučení k plánu. Funguje až po zadání vlastního serveru modelu (OpenAI, nebo lokální Ollama); do modelu jdou jen čísla, žádné jméno ani poloha."
+msgstr ""
+
+#: modules/ai-analysis/src/lib.rs
+msgid "server modelu není nastavený, AI rozbor nic nedělá"
+msgstr ""
+
+#: modules/ai-analysis/src/lib.rs
+msgid "server modelu se nastavuje jen z přihlášeného prohlížeče, ne API tokenem"
+msgstr ""
+
+#: modules/ai-analysis/src/lib.rs
+msgid "rozbor nenalezen"
+msgstr ""
+
+#: modules/ai-analysis/src/lib.rs
+msgid "adresa API musí být http(s)://…, např. https://api.openai.com/v1 nebo http://nas:11434/v1"
+msgstr ""
+
+#: modules/ai-analysis/src/lib.rs
+msgid "zadej název modelu, např. gpt-4o-mini nebo llama3.1:8b"
+msgstr ""
+
+#: modules/ai-analysis/src/lib.rs
+msgid "klíč má neplatný tvar"
+msgstr ""
+
+#: modules/ai-analysis/src/lib.rs
+msgid "OpenAI potřebuje klíč (začíná „sk-“)"
+msgstr ""
+
+#: modules/ai-analysis/src/lib.rs
+msgid "rozbor už běží"
+msgstr ""
+
+#: modules/ai-analysis/src/lib.rs
+msgid "Týdenní AI rozbor"
+msgstr ""
+
+#: modules/ai-analysis/src/lib.rs
+msgid "poslední rozbor je z {datum}, další za týden"
+msgstr ""
+
+#: modules/ai-analysis/src/lib.rs
+msgid "rozbor uložen (model {model})"
+msgstr ""
+
+#: modules/ai-analysis/src/lib.rs
+msgid "server modelu se nepodařilo ověřit: {e}"
+msgstr ""
+
+#: modules/ai-analysis/src/llm.rs
+msgid "server modelu odmítl klíč (neplatný nebo zrušený klíč)"
+msgstr ""
+
+#: modules/ai-analysis/src/llm.rs
+msgid "server modelu odmítl přístup (klíč nemá oprávnění k modelu)"
+msgstr ""
+
+#: modules/ai-analysis/src/llm.rs
+msgid "server modelu hlásí limit požadavků nebo došel kredit"
+msgstr ""
+
+#: modules/ai-analysis/src/llm.rs
+msgid "server modelu není dostupný (síť nebo adresa)"
+msgstr ""
+
+#: modules/ai-analysis/src/llm.rs
+msgid "server modelu vrátil neplatnou odpověď"
+msgstr ""
+
+#: modules/ai-analysis/src/llm.rs
+msgid "model rozbor odmítl"
+msgstr ""
+
+#: modules/ai-analysis/src/llm.rs
+msgid "odpověď modelu nemá obsah"
+msgstr ""
+
+#: modules/ai-analysis/src/llm.rs
+msgid "model nevrátil platný JSON"
+msgstr ""
+
+#: modules/ai-analysis/src/llm.rs
+msgid "model vrátil prázdný rozbor"
+msgstr ""
+
+#: modules/ai-analysis/src/llm.rs
+msgid "model {model} na serveru není (nebo špatná adresa API)"
+msgstr ""
+
+#: modules/ai-analysis/src/llm.rs
+msgid "server modelu je dočasně nedostupný (HTTP {c})"
+msgstr ""
+
+#: modules/ai-analysis/src/llm.rs
+msgid "server modelu vrátil HTTP {c}"
 msgstr ""
 
 #: modules/body/src/lib.rs
@@ -6065,8 +6457,60 @@ msgstr ""
 msgid "Poměr zátěže 7/28 dní"
 msgstr ""
 
+#: modules/sheet/src/google.rs
+msgid "soubor s klíčem není JSON klíč servisního účtu Google"
+msgstr ""
+
+#: modules/sheet/src/google.rs
+msgid "soukromý klíč servisního účtu je poškozený"
+msgstr ""
+
+#: modules/sheet/src/google.rs
+msgid "Google odmítl servisní účet (zrušený klíč nebo špatné hodiny serveru)"
+msgstr ""
+
+#: modules/sheet/src/google.rs
+msgid "servisní účet nemá k tabulce přístup: sdílej ji s jeho e-mailem (stačí čtení) a zapni Google Sheets API v projektu"
+msgstr ""
+
+#: modules/sheet/src/google.rs
+msgid "tabulka s tímto ID neexistuje"
+msgstr ""
+
+#: modules/sheet/src/google.rs
+msgid "Google hlásí limit požadavků, zkusí se to příště"
+msgstr ""
+
+#: modules/sheet/src/google.rs
+msgid "Google není dostupný (síť)"
+msgstr ""
+
+#: modules/sheet/src/google.rs
+msgid "Google nevrátil přístupový token"
+msgstr ""
+
+#: modules/sheet/src/google.rs
+msgid "v tabulce není žádný list, který Peaka zná (Tréninkový plán RRRR, Dotazník, Poznámky, Platby)"
+msgstr ""
+
+#: modules/sheet/src/google.rs
+msgid "Google vrátil neplatnou odpověď"
+msgstr ""
+
+#: modules/sheet/src/google.rs
+msgid "soubor s klíčem servisního účtu nejde přečíst ({path})"
+msgstr ""
+
+#: modules/sheet/src/google.rs
+msgid "Google vrátil HTTP {c}"
+msgstr ""
+
 #: modules/sheet/src/lib.rs
-msgid "Plán, tempa z dotazníku, závody, blokace a platby z Google tabulky. Data posílá n8n na /m/sheet/import (token sheet:write)."
+msgid "Plán, tempa z dotazníku, závody, blokace a platby z Google tabulky. Peaka ji čte sama přes Google Sheets API se servisním účtem, nebo ji posílá n8n na /m/sheet/import (token sheet:write)."
+msgstr ""
+
+#: modules/sheet/src/lib.rs
+msgid "ID nebo adresa Google tabulky (pro přímé čtení přes Google Sheets API)"
 msgstr ""
 
 #: modules/sheet/src/lib.rs
@@ -6078,11 +6522,31 @@ msgid "žádné listy (sheets ani valueRanges)"
 msgstr ""
 
 #: modules/sheet/src/lib.rs
+msgid "v nastavení modulu chybí ID Google tabulky"
+msgstr ""
+
+#: modules/sheet/src/lib.rs
+msgid "přímé čtení není nastavené (GOOGLE_SERVICE_ACCOUNT_FILE), tabulku posílá n8n"
+msgstr ""
+
+#: modules/sheet/src/lib.rs
+msgid "načítání už běží nebo je modul vypnutý"
+msgstr ""
+
+#: modules/sheet/src/lib.rs
+msgid "Načtení Google tabulky"
+msgstr ""
+
+#: modules/sheet/src/lib.rs
 msgid "Skutečnost: {skutecnost}"
 msgstr ""
 
 #: modules/sheet/src/lib.rs
 msgid "tělo musí být JSON {sheets} nebo {valueRanges}: {e}"
+msgstr ""
+
+#: modules/sheet/src/lib.rs
+msgid "z tabulky: plán {plan}, závody {races}, blokace {blocks}, platby {expenses}"
 msgstr ""
 
 #: src/routes/ZavodDetail.svelte

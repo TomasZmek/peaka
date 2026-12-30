@@ -145,6 +145,9 @@
           </select>
         </label>
         <button class="btn" onclick={logout}>{t('Odhlásit')}</button>
+        <a class="version" href={`https://github.com/TomasZmek/peaka/releases/tag/v${me.version}`} target="_blank" rel="noopener noreferrer" title={t('Poznámky k vydání')}>
+          Peaka v{me.version}
+        </a>
       </div>
     </details>
   </div>
@@ -344,6 +347,14 @@
     flex-direction: column;
     gap: 6px;
     z-index: 20;
+  }
+  .pop .version {
+    padding: 2px 12px 0;
+    font-size: var(--fs-sm);
+    color: var(--text-2);
+  }
+  .pop .version:hover {
+    color: var(--text);
   }
   .pop .theme {
     padding: 0 12px;

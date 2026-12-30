@@ -28,6 +28,7 @@
   import Telo from './routes/m/Telo.svelte';
   import ImportSouboru from './routes/m/ImportSouboru.svelte';
   import PlanAi from './routes/m/PlanAi.svelte';
+  import AiRozbor from './routes/m/AiRozbor.svelte';
   import type { Component } from 'svelte';
 
   // reaktivní: změna fotky v Účtu se hned ukáže i v menu (#246)
@@ -71,6 +72,7 @@
     ['/m/body', Telo],
     ['/m/fit-import', ImportSouboru],
     ['/m/plan-ai', PlanAi],
+    ['/m/ai-analysis', AiRozbor],
   ];
   const current = $derived.by((): { page: Component<any>; params: Record<string, string> } => {
     for (const [pattern, page] of pages) {

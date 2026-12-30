@@ -15,6 +15,8 @@ random.seed(1)
 
 @app.middleware("http")
 async def wrap(request: Request, call_next):
+    if request.url.path.startswith("/llm/"):
+        return await call_next(request)
     if not request.headers.get("authorization", "").startswith("Bearer "):
         return JSONResponse({"error": "UNAUTHORIZED"}, status_code=401)
     resp = await call_next(request)
@@ -333,3 +335,32 @@ def details(aid: int):
                                   {"metricsIndex": 4, "key": "sumDistance"}, {"metricsIndex": 5, "key": "directRunCadence"},
                                   {"metricsIndex": 6, "key": "directLatitude"}, {"metricsIndex": 7, "key": "directLongitude"}],
             "activityDetailMetrics": rows}
+
+
+# Falešný server modelu kompatibilní s OpenAI pro AI rozbor (#249): adresa http://127.0.0.1:8000/llm/v1, model „mock“.
+# Bez klíče (jako lokální Ollama); odpověď staví z poslaného souhrnu, nic se neposílá ven.
+@app.get("/llm/v1/models")
+def llm_models():
+    return {"object": "list", "data": [{"id": "mock", "object": "model"}]}
+
+
+@app.post("/llm/v1/chat/completions")
+async def llm_chat(request: Request):
+    import json
+    body = await request.json()
+    s = json.loads(body["messages"][1]["content"])
+    weeks = s.get("weekly") or [{}]
+    km = weeks[-2].get("run_km", 0) if len(weeks) > 1 else 0
+    rec = s.get("recovery") or {}
+    acwr = (s.get("load") or {}).get("acwr")
+    nxt = (s.get("plan") or {}).get("next") or []
+    risky = acwr is not None and acwr > 1.3
+    out = {
+        "status": "caution" if risky else "good",
+        "headline": "Zátěž roste rychle, hlídej regeneraci." if risky else "Trénink drží rytmus, regenerace v normě.",
+        "summary": f"Minulý týden {km} km. HRV za 7 dní {rec.get('hrv_7d')} ms proti {rec.get('hrv_28d')} ms předtím, "
+                   f"spánek {rec.get('sleep_h_7d')} h. Poměr zátěže {acwr}.",
+        "risks": [{"kind": "overload", "level": "medium", "text": "Poměr zátěže je nad 1,3."}] if risky else [],
+        "recommendations": [{"date": nxt[0]["date"], "text": "Drž plán, klidné tempo."}] if nxt else [{"date": None, "text": "Drž plán."}],
+    }
+    return {"choices": [{"message": {"role": "assistant", "content": json.dumps(out, ensure_ascii=False)}}]}

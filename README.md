@@ -44,9 +44,14 @@ Garmin Connect is only the data source and the way to your watch.
 - **Heart-rate zones** from a lactate test, with history: each activity uses the zones valid on its day.
   The lab's PDF report can be imported.
 - **Body composition** and **training costs**.
+- **AI training analysis** (optional): once a week a language model reads a summary of the last 6 weeks and
+  writes how you are doing, the risks and how to adjust the next days to the coach's plan. Use your own OpenAI
+  key, or a local model (Ollama) so the data never leaves your home network. Only numbers are sent, and you can
+  see exactly what.
 
 **Plan to watch**
-- Imports the coach's Google Sheet (via n8n): daily plan, training paces, races, trips and payments.
+- Imports the coach's Google Sheet directly via the Google Sheets API (a read-only service account), or via n8n:
+  daily plan, training paces, races, trips and payments.
 - Turns shorthand like `R2km, ABC 5min, 6x1km (@5:30) s p-2min, V2km` into structured workouts, without AI.
   Optional OpenAI fallback handles the rest, with each user's own key.
 - Sends the next two weeks of workouts to your Garmin watch, with pace and heart-rate targets.
