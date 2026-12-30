@@ -1711,6 +1711,7 @@ dependencies = [
  "axum",
  "peaka-core",
  "peaka-mod-activity-map",
+ "peaka-mod-ai-analysis",
  "peaka-mod-body",
  "peaka-mod-costs",
  "peaka-mod-fit-import",
@@ -1765,6 +1766,21 @@ dependencies = [
  "reqwest",
  "serde_json",
  "sha2",
+ "tokio",
+]
+
+[[package]]
+name = "peaka-mod-ai-analysis"
+version = "0.21.0"
+dependencies = [
+ "anyhow",
+ "axum",
+ "chrono",
+ "peaka-core",
+ "polars",
+ "reqwest",
+ "serde",
+ "serde_json",
  "tokio",
 ]
 

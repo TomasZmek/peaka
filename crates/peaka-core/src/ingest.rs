@@ -25,7 +25,7 @@ use std::sync::Arc;
 /// Nejvíc řádků v jednom požadavku.
 pub const MAX_ROWS: usize = 5000;
 /// Tabulky, které přes ingest nejdou (provozní data jádra).
-const BLOCKED: &[&str] = &["job_runs"];
+const BLOCKED: &[&str] = &["job_runs", "insights"];
 
 pub fn router(rt: Arc<Runtime>) -> Router {
     Router::new().route("/api/ingest/{table}", post(ingest)).with_state(rt)

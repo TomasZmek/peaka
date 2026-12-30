@@ -168,7 +168,7 @@
         note={Math.abs(movingDiff) < 60 ? t('stejně jako minulý týden') : movingDiff > 0 ? t('o {cas} víc než minulý týden do dneška', { cas: duration(movingDiff) }) : t('o {cas} míň než minulý týden do dneška', { cas: duration(-movingDiff) })}
       />
       {#each data.cards as c (c.module + c.title)}
-        <Stat label={ts(c.title)} value={cardValue(c.value)} unit={c.unit} note={ts(c.note)} tone={(c.tone as 'ok' | 'warn' | 'bad') || ''} href={c.href} />
+        <Stat label={ts(c.title)} value={ts(cardValue(c.value))} unit={c.unit} note={ts(c.note)} tone={(c.tone as 'ok' | 'warn' | 'bad') || ''} href={c.href} />
       {/each}
       {#if data.next_race}
         {const r = $derived(data.next_race)}

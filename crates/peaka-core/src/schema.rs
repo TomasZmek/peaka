@@ -381,6 +381,26 @@ pub static EXPENSES: Table = Table {
     ],
 };
 
+/// Rozbory dat (#249), např. týdenní AI rozbor. `input_json` = co přesně odešlo do modelu,
+/// `output_json` = zkontrolovaný výstup (nedůvěryhodný text, jen se zobrazí).
+pub static INSIGHTS: Table = Table {
+    name: "insights",
+    version: 1,
+    key: &["athlete_id", "source", "id"],
+    columns: &[
+        t("id"),
+        i("athlete_id"),
+        t("source"),
+        // den, ke kterému rozbor je
+        t("date"),
+        // čas vytvoření RFC 3339
+        t("created_at"),
+        t("model"),
+        t("input_json"),
+        t("output_json"),
+    ],
+};
+
 /// Historie běhů jobů (plánovač, #9). Nepatří sportovci.
 pub static JOB_RUNS: Table = Table {
     name: "job_runs",
@@ -413,6 +433,7 @@ pub static TABLES: &[&Table] = &[
     &WELLNESS,
     &ACTIVITY_FEEL,
     &WEIGHT,
+    &INSIGHTS,
     &JOB_RUNS,
 ];
 
