@@ -4285,6 +4285,10 @@ msgid "{n} závodů, žádný nadcházející"
 msgstr ""
 
 #: modules/garmin-bridge/src/lib.rs
+msgid "přeskočeno {k} událostí (ne závod)"
+msgstr ""
+
+#: modules/garmin-bridge/src/lib.rs
 msgid "neznámý režim odesílání {x} (vypnuto / nasucho / zapisovat)"
 msgstr ""
 
