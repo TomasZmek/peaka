@@ -1,13 +1,15 @@
 //! Modul `sheet`: import Google tabulky od trenérky (#19, formát docs/sheet-format.md).
 //!
-//! Tabulku čte n8n (existující Google credential) a posílá ji na `POST /m/sheet/import`
-//! s API tokenem `sheet:write`. Modul nikam sám nepřistupuje. Tělo je buď
+//! Tabulku buď čte Peaka sama přes Google Sheets API se servisním účtem ([`google`], #250: job
+//! `nacist` a tlačítko „Načíst teď“), nebo ji čte n8n a posílá na `POST /m/sheet/import`
+//! s API tokenem `sheet:write`. Obě cesty jdou stejným importem. Tělo z n8n je buď
 //! `{"sheets": [{"name": "…", "values": [[…]]}]}`, nebo rovnou odpověď Google Sheets API
 //! `values:batchGet` (`{"valueRanges": [{"range": "'List'!A1:Z", "values": [[…]]}]}`).
 //!
 //! Každý typ listu se synchronizuje celý: co z tabulky zmizí, zmizí i z Peaky (jen záznamy
 //! se zdrojem `sheet`). U plánu zůstávají úpravy z Peaky (vazba na aktivitu, stav, RPE, pocity),
 //! pokud tabulka v daném poli nic neříká.
+pub mod google;
 pub mod parse;
 
 use anyhow::{Context, Result};
@@ -23,7 +25,7 @@ use parse::{Grid, Note};
 use polars::prelude::*;
 use peaka_core::{
     audit::audit,
-    jobs::Event,
+    jobs::{self, Event, JobOutcome, JobSpec, RunResult},
     module::{Capability, ConfigField, Manifest, Module, NavEntry},
     runtime::Runtime,
     schema::{record_id, Table, CALENDAR_BLOCKS, DEFAULT_ATHLETE, EXPENSES, PLAN_ENTRIES, PROFILE, RACES},
@@ -41,17 +43,27 @@ const MAX_BODY: usize = 20 * 1024 * 1024;
 static MANIFEST: Manifest = Manifest {
     id: ID,
     name: peaka_core::tr!("Tabulka trenérky"),
-    description: peaka_core::tr!("Plán, tempa z dotazníku, závody, blokace a platby z Google tabulky. Data posílá n8n na /m/sheet/import (token sheet:write)."),
+    description: peaka_core::tr!("Plán, tempa z dotazníku, závody, blokace a platby z Google tabulky. Peaka ji čte sama přes Google Sheets API se servisním účtem, nebo ji posílá n8n na /m/sheet/import (token sheet:write)."),
     version: 1,
     capabilities: &[Capability::PlanSource],
-    config: &[ConfigField {
+    config: &[
+    ConfigField {
+        key: "spreadsheet_id",
+        label: peaka_core::tr!("ID nebo adresa Google tabulky (pro přímé čtení přes Google Sheets API)"),
+        env: "SHEET_SPREADSHEET_ID",
+        secret: false,
+        required: false,
+        default: None,
+    },
+    ConfigField {
         key: "races",
         label: peaka_core::tr!("Závody z listu Poznámky (ano / ne; závody se jinak berou z Garmin Connect)"),
         env: "SHEET_RACES",
         secret: false,
         required: false,
         default: Some("ne"),
-    }],
+    },
+    ],
     permissions: &["sheet:read", "sheet:write"],
     nav: &[NavEntry { label: peaka_core::tr!("Tabulka"), path: "", place: peaka_core::module::NavPlace::Analysis, icon: "table-2" }],
     default_enabled: true,
@@ -124,6 +136,9 @@ pub struct Report {
     pub removed: usize,
     pub skipped_rows: usize,
     pub ignored_sheets: Vec<String>,
+    /// odkud data přišla: `google` (přímo přes Sheets API) nebo `n8n` (POST /import)
+    #[serde(default)]
+    pub via: String,
 }
 
 fn ids_of(rt: &Runtime, t: &Table) -> Result<Vec<String>> {
@@ -376,7 +391,8 @@ async fn import_route(State(rt): State<Arc<Runtime>>, body: Result<Json<Body>, a
         return err(StatusCode::BAD_REQUEST, peaka_core::tr!("žádné listy (sheets ani valueRanges)").into());
     }
     match import(&rt, sheets, Local::now().date_naive()) {
-        Ok(rep) => {
+        Ok(mut rep) => {
+            rep.via = "n8n".into();
             let _ = save_report(&rt, &rep);
             audit(
                 "sheet-import",
@@ -385,6 +401,72 @@ async fn import_route(State(rt): State<Arc<Runtime>>, body: Result<Json<Body>, a
             Json(rep).into_response()
         }
         Err(e) => err(StatusCode::INTERNAL_SERVER_ERROR, format!("{e:#}")),
+    }
+}
+
+/// Přímé čtení přes Google Sheets API: přihlášení, načtení známých listů a import (#250).
+pub async fn pull(rt: &Runtime, sa: &google::ServiceAccount, token_url: &str, base: &str) -> Result<Report> {
+    let id = rt.config(ID).get("spreadsheet_id").and_then(google::spreadsheet_id).context(peaka_core::tr!("v nastavení modulu chybí ID Google tabulky"))?;
+    let http = google::client();
+    let token = google::token(&http, sa, token_url).await?;
+    let (sheets, skipped) = google::fetch(&http, base, &token, &id).await?;
+    let mut rep = import(rt, sheets, Local::now().date_naive())?;
+    rep.ignored_sheets.extend(skipped);
+    rep.via = "google".into();
+    save_report(rt, &rep)?;
+    audit(
+        "sheet-nacteni",
+        &format!("plán {}, profil {}, závody {}, blokace {}, platby {}, smazáno {}", rep.plan, rep.profile_changed, rep.races, rep.blocks, rep.expenses, rep.plan_removed + rep.removed),
+    );
+    Ok(rep)
+}
+
+/// Job `nacist`: přímé čtení, je-li nastavený klíč servisního účtu i ID tabulky; jinak nic (data posílá n8n).
+async fn job(rt: Arc<Runtime>) -> Result<JobOutcome> {
+    let Some(sa) = google::ServiceAccount::from_env() else {
+        return Ok(JobOutcome { records: 0, message: peaka_core::tr!("přímé čtení není nastavené (GOOGLE_SERVICE_ACCOUNT_FILE), tabulku posílá n8n").into() });
+    };
+    if !rt.config(ID).is_set("spreadsheet_id") {
+        return Ok(JobOutcome { records: 0, message: peaka_core::tr!("v nastavení modulu chybí ID Google tabulky").into() });
+    }
+    let rep = pull(&rt, &sa?, google::TOKEN_URL, google::SHEETS_BASE).await?;
+    Ok(JobOutcome {
+        records: (rep.plan + rep.races + rep.blocks + rep.expenses) as i64,
+        message: peaka_core::trf!("z tabulky: plán {plan}, závody {races}, blokace {blocks}, platby {expenses}", plan = rep.plan, races = rep.races, blocks = rep.blocks, expenses = rep.expenses),
+    })
+}
+
+/// Stav přímého čtení pro stránku Tabulka.
+#[derive(Serialize)]
+struct Direct {
+    /// je nastavená proměnná prostředí s klíčem
+    key_set: bool,
+    /// e-mail servisního účtu (s ním se tabulka sdílí)
+    client_email: Option<String>,
+    /// klíč nejde načíst
+    key_error: Option<String>,
+    spreadsheet_set: bool,
+    can_run: bool,
+}
+
+async fn direct_route(State(rt): State<Arc<Runtime>>) -> Json<Direct> {
+    let sa = google::ServiceAccount::from_env();
+    let (client_email, key_error) = match &sa {
+        Some(Ok(sa)) => (Some(sa.client_email.clone()), None),
+        Some(Err(e)) => (None, Some(e.to_string())),
+        None => (None, None),
+    };
+    let spreadsheet_set = rt.config(ID).get("spreadsheet_id").and_then(google::spreadsheet_id).is_some();
+    Json(Direct { key_set: sa.is_some(), can_run: client_email.is_some() && spreadsheet_set && peaka_core::auth::may("sheet:write"), client_email, key_error, spreadsheet_set })
+}
+
+/// Tlačítko „Načíst teď“.
+async fn run_route(State(rt): State<Arc<Runtime>>) -> Response {
+    let err = |s: StatusCode, m: String| (s, Json(json!({ "error": m }))).into_response();
+    match jobs::run_job(&rt, ID, "nacist").await {
+        RunResult::Ok(_) => data_route(State(rt)).await.into_response(),
+        RunResult::Failed(e) => err(StatusCode::BAD_GATEWAY, e),
+        RunResult::Skipped => err(StatusCode::CONFLICT, peaka_core::tr!("načítání už běží nebo je modul vypnutý").into()),
     }
 }
 
@@ -403,9 +485,15 @@ impl Module for Sheet {
             Router::new()
                 .route("/import", post(import_route))
                 .route("/data", get(data_route))
+                .route("/prime", get(direct_route))
+                .route("/nacist", post(run_route))
                 .layer(DefaultBodyLimit::max(MAX_BODY))
                 .with_state(rt),
         )
+    }
+
+    fn jobs(&self) -> Vec<JobSpec> {
+        vec![JobSpec::new("nacist", peaka_core::tr!("Načtení Google tabulky"), std::time::Duration::from_secs(3600), job)]
     }
 }
 
@@ -427,6 +515,91 @@ mod tests {
 
     fn body(v: Value) -> Vec<(String, Grid)> {
         serde_json::from_value::<Body>(v).unwrap().into_sheets()
+    }
+
+    /// Testovací klíč servisního účtu vygenerovaný při běhu testu (žádný klíč v gitu); bez openssl test nic nedělá.
+    fn test_key(dir: &std::path::Path) -> Option<std::path::PathBuf> {
+        std::fs::create_dir_all(dir).ok()?;
+        let pem = dir.join("k.pem");
+        let ok = std::process::Command::new("openssl")
+            .args(["genpkey", "-algorithm", "RSA", "-pkeyopt", "rsa_keygen_bits:2048", "-out"])
+            .arg(&pem)
+            .stderr(std::process::Stdio::null())
+            .status()
+            .ok()?
+            .success();
+        if !ok {
+            return None;
+        }
+        let key = std::fs::read_to_string(&pem).ok()?;
+        let p = dir.join("sa.json");
+        std::fs::write(&p, json!({"type": "service_account", "client_email": "peaka@test.iam.gserviceaccount.com", "private_key": key}).to_string()).ok()?;
+        Some(p)
+    }
+
+    #[tokio::test]
+    async fn prime_cteni_pres_sheets_api() {
+        use axum::extract::{Form, Query};
+        use std::collections::HashMap;
+        let (rt, dir) = rt("google");
+        let Some(key) = test_key(&dir.join("sa")) else {
+            eprintln!("openssl chybí, test přímého čtení přeskočen");
+            return;
+        };
+        let sa = google::ServiceAccount::load(key.to_str().unwrap()).unwrap();
+        assert!(!format!("{sa:?}").contains("PRIVATE"), "Debug nesmí vypsat klíč");
+        // podpis RS256 jde ověřit veřejným klíčem
+        let jwt = sa.assertion("https://oauth2.googleapis.com/token", 1_700_000_000).unwrap();
+        let (input, sig) = jwt.rsplit_once('.').unwrap();
+        let sig = base64::Engine::decode(&base64::engine::general_purpose::URL_SAFE_NO_PAD, sig).unwrap();
+        let kp = sa.key_pair().unwrap();
+        ring::signature::UnparsedPublicKey::new(&ring::signature::RSA_PKCS1_2048_8192_SHA256, ring::signature::KeyPair::public_key(&kp).as_ref())
+            .verify(input.as_bytes(), &sig)
+            .expect("platný podpis");
+
+        async fn token(Form(f): Form<HashMap<String, String>>) -> Response {
+            let jwt = f.get("assertion").cloned().unwrap_or_default();
+            let parts: Vec<&str> = jwt.split('.').collect();
+            let claims: Value = serde_json::from_slice(&base64::Engine::decode(&base64::engine::general_purpose::URL_SAFE_NO_PAD, parts[1]).unwrap()).unwrap();
+            if f.get("grant_type").map(String::as_str) != Some("urn:ietf:params:oauth:grant-type:jwt-bearer")
+                || claims["scope"] != "https://www.googleapis.com/auth/spreadsheets.readonly"
+                || parts.len() != 3
+            {
+                return StatusCode::BAD_REQUEST.into_response();
+            }
+            Json(json!({"access_token": "tok", "expires_in": 3600})).into_response()
+        }
+        async fn meta(headers: axum::http::HeaderMap) -> Response {
+            if headers.get("authorization").and_then(|h| h.to_str().ok()) != Some("Bearer tok") {
+                return StatusCode::UNAUTHORIZED.into_response();
+            }
+            Json(json!({"sheets": [{"properties": {"title": "Tréninkový plán 2027"}}, {"properties": {"title": "VÝŽIVA"}}, {"properties": {"title": "Info"}}]})).into_response()
+        }
+        async fn values(Query(q): Query<Vec<(String, String)>>) -> Response {
+            let ranges: Vec<&str> = q.iter().filter(|(k, _)| k == "ranges").map(|(_, v)| v.as_str()).collect();
+            assert_eq!(ranges, ["'Tréninkový plán 2027'"], "stahují se jen známé listy");
+            Json(json!({"valueRanges": [{"range": "'Tréninkový plán 2027'!A1:Z3", "values": [
+                ["Datum", "Týden", "Den", "Trénink - plán"],
+                ["28/12 - 3/1", "1", "Pondělí", "Volný běh 10km"],
+                ["", "", "Úterý", "Intervaly 6x1km"]
+            ]}]})).into_response()
+        }
+        let id = "1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789";
+        let app = Router::new()
+            .route("/token", post(token))
+            .route(&format!("/v4/spreadsheets/{id}"), get(meta))
+            .route(&format!("/v4/spreadsheets/{id}/values:batchGet"), get(values));
+        let l = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = l.local_addr().unwrap();
+        tokio::spawn(async move { axum::serve(l, app).await.unwrap() });
+
+        let (tok, base) = (format!("http://{addr}/token"), format!("http://{addr}/v4/spreadsheets"));
+        assert!(pull(&rt, &sa, &tok, &base).await.is_err(), "bez ID tabulky nic");
+        rt.set_config(ID, &[("spreadsheet_id".to_string(), format!("https://docs.google.com/spreadsheets/d/{id}/edit"))].into()).unwrap();
+        let rep = pull(&rt, &sa, &tok, &base).await.unwrap();
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!((rep.plan, rep.via.as_str()), (2, "google"));
+        assert_eq!(rep.ignored_sheets, ["VÝŽIVA", "Info"]);
     }
 
     #[test]
