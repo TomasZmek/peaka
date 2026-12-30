@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Empty, Notice, PageHeader, Segmented, Skeleton } from '../../lib/ui';
   import { locale, t, tn, ts } from '../../lib/i18n.svelte';
   import { get, post, del } from '../../lib/api';
   import { route, navigate, link } from '../../lib/router.svelte';
@@ -63,24 +64,18 @@
   }
 </script>
 
-<header class="head">
-  <div>
-    <h1>{t('Náklady {rok}', { rok: data?.year ?? '' })}</h1>
-    <p class="muted">{t('Kolik stojí trénink: platby z tabulky trenérky a ručně zapsané výdaje.')}</p>
-  </div>
-  {#if data && data.years.length > 1}
-    <div class="years" role="group" aria-label={t('Rok')}>
-      {#each data.years as y (y)}
-        <button class={['chip', { on: y === data.year }]} aria-pressed={y === data.year} onclick={() => navigate('/m/costs?rok=' + y, { replace: true, scroll: false })}>{y}</button>
-      {/each}
-    </div>
-  {/if}
-</header>
+<PageHeader title={t('Náklady {rok}', { rok: data?.year ?? '' })} subtitle={t('Kolik stojí trénink: platby z tabulky trenérky a ručně zapsané výdaje.')}>
+  {#snippet actions()}
+    {#if data && data.years.length > 1}
+      <Segmented label={t('Rok')} value={data.year} options={data.years.map((y) => ({ value: y, label: String(y) }))} onchange={(y) => navigate('/m/costs?rok=' + y, { replace: true, scroll: false })} />
+    {/if}
+  {/snippet}
+</PageHeader>
 
 {#if error}
-  <div class="card err">{t('Náklady nejdou načíst: {chyba}', { chyba: error })}</div>
+  <Notice tone="bad">{t('Náklady nejdou načíst: {chyba}', { chyba: error })}</Notice>
 {:else if !data}
-  <div class="card sk" aria-busy="true"></div>
+  <div aria-busy="true"><Skeleton height="400px" /></div>
 {:else}
   <section class="kpis">
     <div class="card kpi"><span class="label">{t('Celkem za rok')}</span><b>{czk(data.total)}</b></div>
@@ -118,7 +113,7 @@
       {#if data.other_currency}<p class="muted small">{tn('{n} výdaj v jiné měně než {mena} není v součtech.', '{n} výdajů v jiné měně než {mena} není v součtech.', data.other_currency, { mena: data.currency })}</p>{/if}
     </section>
   {:else}
-    <div class="card empty muted">{t('Za tento rok žádné výdaje. Platby přicházejí z tabulky trenérky (modul Tabulka), další jde zapsat níž.')}</div>
+    <div class="card"><Empty compact icon="wallet" title={t('Za tento rok žádné výdaje. Platby přicházejí z tabulky trenérky (modul Tabulka), další jde zapsat níž.')} /></div>
   {/if}
 
   <section class="card">
@@ -133,7 +128,7 @@
         <label class="grow">{t('Poznámka')}<input bind:value={f.note} maxlength="200" placeholder={t('např. boty')} /></label>
         <button class="btn btn-primary">{t('Zapsat')}</button>
       </form>
-      {#if formError}<p class="err" role="alert">{formError}</p>{/if}
+      {#if formError}<p class="msg-err" role="alert">{formError}</p>{/if}
     {/if}
     {#if data.own.length}
       <ul class="own">
@@ -154,42 +149,9 @@
 {/if}
 
 <style>
-  .head {
-    display: flex;
-    justify-content: space-between;
-    align-items: end;
-    gap: 16px;
-    flex-wrap: wrap;
-    margin-bottom: 20px;
-  }
-  h1 {
-    margin: 0 0 4px;
-  }
-  .head p {
-    margin: 0;
-  }
   h2 {
-    font-size: 0.9375rem;
+    font-size: var(--fs-base);
     margin: 0 0 12px;
-  }
-  .years {
-    display: flex;
-    gap: 6px;
-  }
-  .chip {
-    font: inherit;
-    font-size: 0.875rem;
-    padding: 6px 14px;
-    border-radius: 999px;
-    border: 1px solid var(--line);
-    background: var(--surface);
-    color: var(--text-2);
-    cursor: pointer;
-  }
-  .chip.on {
-    background: var(--text);
-    border-color: var(--text);
-    color: var(--surface);
   }
   .kpis {
     display: grid;
@@ -204,8 +166,8 @@
   }
   .kpi b {
     font-family: var(--font-num);
-    font-size: 1.5rem;
-    font-weight: 600;
+    font-size: var(--fs-2xl);
+    font-weight: var(--fw-semibold);
   }
   .kpi.warn b {
     color: var(--warn);
@@ -219,7 +181,7 @@
   table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
   }
   th,
   td {
@@ -228,9 +190,9 @@
     white-space: nowrap;
   }
   thead th {
-    font-weight: 500;
+    font-weight: var(--fw-medium);
     color: var(--muted);
-    font-size: 0.6875rem;
+    font-size: var(--fs-2xs);
     text-transform: uppercase;
     letter-spacing: 0.04em;
     border-bottom: 1px solid var(--line);
@@ -260,7 +222,7 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
     color: var(--text-2);
   }
   .add .grow {
@@ -270,7 +232,7 @@
   .add input,
   .add select {
     font: inherit;
-    font-size: 0.9375rem;
+    font-size: var(--fs-base);
     padding: 9px 10px;
     border: 1px solid var(--line);
     border-radius: var(--radius-sm);
@@ -303,9 +265,9 @@
     font-family: var(--font-num);
   }
   .pill {
-    font-size: 0.75rem;
+    font-size: var(--fs-xs);
     padding: 2px 10px;
-    border-radius: 999px;
+    border-radius: var(--r-full);
     background: var(--line-soft);
   }
   .link {
@@ -314,21 +276,10 @@
     color: var(--bad);
     cursor: pointer;
     font: inherit;
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
   }
   .small {
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
     margin: 8px 0 0;
-  }
-  .empty {
-    padding: 28px;
-    text-align: center;
-    margin-bottom: var(--gap);
-  }
-  .err {
-    color: var(--bad);
-  }
-  .sk {
-    height: 400px;
   }
 </style>

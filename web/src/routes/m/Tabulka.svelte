@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Empty, Notice, PageHeader, Skeleton } from '../../lib/ui';
   import { locale, t, tn } from '../../lib/i18n.svelte';
   import { get } from '../../lib/api';
   import { link } from '../../lib/router.svelte';
@@ -27,17 +28,13 @@
   };
 </script>
 
-<h1>{t('Tabulka trenérky')}</h1>
-<p class="muted lead">{t('Plán, tempa, závody a platby přicházejí z tabulky přes n8n. Tady je, co přineslo poslední načtení.')}</p>
+<PageHeader title={t('Tabulka trenérky')} subtitle={t('Plán, tempa, závody a platby přicházejí z tabulky přes n8n. Tady je, co přineslo poslední načtení.')} />
 
 {#await load}
-  <div class="card sk" aria-busy="true"></div>
+  <div aria-busy="true"><Skeleton height="240px" /></div>
 {:then r}
   {#if !r}
-    <div class="card empty">
-      <p>{t('Zatím žádný import.')}</p>
-      <p class="muted">{t('Až n8n pošle tabulku, objeví se tu souhrn.')}</p>
-    </div>
+    <div class="card"><Empty icon="sheet" title={t('Zatím žádný import.')}>{t('Až n8n pošle tabulku, objeví se tu souhrn.')}</Empty></div>
   {:else}
     <section class="card">
       <p class="when"><span class="label">{t('Poslední import')}</span> <b>{when(r.at)}</b></p>
@@ -60,16 +57,10 @@
     {t('(stránka Tokeny). Úpravy plánu v aplikaci Peaka (stav, RPE, vazba na aktivitu) další import nepřepíše.')}
   </p>
 {:catch e}
-  <div class="card err">{t('Data nejdou načíst: {chyba}', { chyba: e.message })}</div>
+  <Notice tone="bad">{t('Data nejdou načíst: {chyba}', { chyba: e.message })}</Notice>
 {/await}
 
 <style>
-  h1 {
-    margin: 0 0 4px;
-  }
-  .lead {
-    margin: 0 0 20px;
-  }
   .when {
     margin: 0 0 16px;
     display: flex;
@@ -97,33 +88,20 @@
   }
   .stat b {
     font-family: var(--font-num);
-    font-size: 1.5rem;
-    font-weight: 600;
+    font-size: var(--fs-2xl);
+    font-weight: var(--fw-semibold);
   }
   .stat span {
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
     color: var(--text-2);
   }
   .stat.warn b {
     color: var(--warn);
   }
   .small {
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
   }
   .hint {
     margin: 16px 4px 0;
-  }
-  .empty {
-    text-align: center;
-    padding: 32px;
-  }
-  .empty p {
-    margin: 4px 0;
-  }
-  .err {
-    color: var(--bad);
-  }
-  .sk {
-    height: 240px;
   }
 </style>

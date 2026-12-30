@@ -6,6 +6,7 @@
   import { num, km, pace, duration, dayShort, when, change, clock } from '../lib/format';
   import VolumeChart from '../components/VolumeChart.svelte';
   import { label } from '../lib/activity';
+  import { PageHeader, Card, Stat, Button, Notice, Empty } from '../lib/ui';
 
   let { me }: { me: Me } = $props();
   // hodnota karty modulu: desetinné číslo s tečkou naformátovat podle jazyka (1.04 → 1,04 v češtině)
@@ -68,23 +69,18 @@
 
 </script>
 
-<header class="top">
-  <div>
-    <div class="muted date">{todayLabel}</div>
-    <h1>{t('Přehled')}</h1>
-  </div>
-  {#if me.can.sync}
-    <button class="btn" onclick={sync} disabled={syncing}>{syncing ? t('Synchronizuji…') : t('Synchronizovat')}</button>
-  {/if}
-</header>
-{#if msg}<p class="msg" role="status">{msg}</p>{/if}
+<PageHeader title={t('Přehled')} eyebrow={todayLabel.charAt(0).toUpperCase() + todayLabel.slice(1)}>
+  {#snippet actions()}
+    {#if me.can.sync}
+      <Button icon="refresh-cw" onclick={sync} busy={syncing}>{syncing ? t('Synchronizuji…') : t('Synchronizovat')}</Button>
+    {/if}
+  {/snippet}
+</PageHeader>
+{#if msg}<div class="msg" role="status"><Notice tone="info">{msg}</Notice></div>{/if}
 
 {#snippet watchCard(w: Overview['watch'])}
-  <section class="card" aria-label={t('Do hodinek')}>
-    <div class="sec-head">
-      <h2>{t('Do hodinek')}</h2>
-      <a href={`/app/kalendar?mesic=${w.from.slice(0, 7)}`} class="more" onclick={link}>{t('Kalendář')}</a>
-    </div>
+  <Card title={t('Do hodinek')}>
+    {#snippet actions()}<Button size="sm" variant="ghost" href={`/app/kalendar?mesic=${w.from.slice(0, 7)}`}>{t('Kalendář')}</Button>{/snippet}
     <p class="w-sum">
       {tn('Příštích 14 dní: {n} běh', 'Příštích 14 dní: {n} běhy', w.runs)}, {t('v hodinkách')} <b class="num">{w.sent}</b>{#if w.pending}, {t('nasucho připraveno')}
         <b class="num">{w.pending}</b>{/if}{#if w.issues.length}, {t('ke kontrole')} <b class="num warn">{w.issues.length}</b>{/if}
@@ -107,13 +103,13 @@
     {:else}
       <p class="ok">{w.sent ? t('Všechny tréninky z plánu jsou převedené a v hodinkách.') : t('Všechny tréninky z plánu jsou převedené.')}</p>
     {/if}
-  </section>
+  </Card>
 {/snippet}
 
 {#if error}
-  <div class="card" role="alert">{t('Přehled se nepodařilo načíst: {chyba}', { chyba: error })}</div>
+  <Notice tone="bad">{t('Přehled se nepodařilo načíst: {chyba}', { chyba: error })}</Notice>
 {:else if !data}
-  <div class="skeleton" aria-busy="true" aria-label={t('Načítám přehled')}>
+  <div class="loading" aria-busy="true" aria-label={t('Načítám přehled')}>
     <div class="sk hero-sk"></div>
     <div class="kpis">{#each [1, 2, 3, 4] as i (i)}<div class="sk kpi-sk"></div>{/each}</div>
   </div>
@@ -161,49 +157,31 @@
     </section>
 
     <section class="kpis" aria-label={t('Klíčová čísla')}>
-      <div class="card kpi">
-        <span class="k-label">{t('Tento týden')}</span>
-        <span class="k-value num">{num(data.week.km, 1)} <small>km</small></span>
-        {#if data.week.planned}
-          <div class="bar" aria-hidden="true"><div style:width={`${donePct}%`}></div></div>
-          <span class="k-note">{tn('splněno {hotovo} z {n} tréninku', 'splněno {hotovo} z {n} tréninků', data.week.planned, { hotovo: data.week.done })}</span>
-        {:else}
-          <span class="k-note">{t('bez plánu na tento týden')}</span>
-        {/if}
-      </div>
-      <div class="card kpi">
-        <span class="k-label">{t('Čas v pohybu')}</span>
-        <span class="k-value num">{duration(data.week.moving_s)}</span>
-        <span class="k-note"
-          >{#if Math.abs(movingDiff) < 60}{t('stejně jako minulý týden')}{:else if movingDiff > 0}{t('o {cas} víc než minulý týden do dneška', { cas: duration(movingDiff) })}{:else}{t('o {cas} míň než minulý týden do dneška', { cas: duration(-movingDiff) })}{/if}</span
-        >
-      </div>
+      <Stat label={t('Tento týden')} value={num(data.week.km, 1)} unit="km" note={data.week.planned ? tn('splněno {hotovo} z {n} tréninku', 'splněno {hotovo} z {n} tréninků', data.week.planned, { hotovo: data.week.done }) : t('bez plánu na tento týden')}>
+        {#if data.week.planned}<div class="bar" aria-hidden="true"><div style:width={`${donePct}%`}></div></div>{/if}
+      </Stat>
+      <Stat
+        label={t('Čas v pohybu')}
+        value={duration(data.week.moving_s)}
+        note={Math.abs(movingDiff) < 60 ? t('stejně jako minulý týden') : movingDiff > 0 ? t('o {cas} víc než minulý týden do dneška', { cas: duration(movingDiff) }) : t('o {cas} míň než minulý týden do dneška', { cas: duration(-movingDiff) })}
+      />
       {#each data.cards as c (c.module + c.title)}
-        <a class="card kpi link" href={c.href || undefined}>
-          <span class="k-label">{ts(c.title)}</span>
-          <span class="k-value num">{cardValue(c.value)} {#if c.unit}<small>{c.unit}</small>{/if}</span>
-          <span class={['k-note', c.tone]}>{ts(c.note)}</span>
-        </a>
+        <Stat label={ts(c.title)} value={cardValue(c.value)} unit={c.unit} note={ts(c.note)} tone={(c.tone as 'ok' | 'warn' | 'bad') || ''} href={c.href} />
       {/each}
       {#if data.next_race}
         {const r = $derived(data.next_race)}
-        <a class="card kpi link" href="/app/zavody" onclick={link}>
-          <span class="k-label">{r.name}</span>
-          <span class="k-value num">{r.days} <small>{tn('den', 'dny', r.days)}</small></span>
-          <span class="k-note"
-            >{r.distance_m ? `${km(r.distance_m, 1)} km` : ''}{r.goal_time_s ? ` · ${t('cíl {cas}', { cas: clock(r.goal_time_s) })}` : ''}{r.goal_time_s && r.distance_m
-              ? ` · ${pace(r.distance_m / r.goal_time_s)} /km`
-              : ''}</span
-          >
-        </a>
+        <Stat
+          label={r.name}
+          value={r.days}
+          unit={tn('den', 'dny', r.days)}
+          href="/app/zavody"
+          note={`${r.distance_m ? `${km(r.distance_m, 1)} km` : ''}${r.goal_time_s ? ` · ${t('cíl {cas}', { cas: clock(r.goal_time_s) })}` : ''}${r.goal_time_s && r.distance_m ? ` · ${pace(r.distance_m / r.goal_time_s)} /km` : ''}`}
+        />
       {/if}
     </section>
 
-    <section class="card" aria-label={t('Týden')}>
-      <div class="sec-head">
-        <h2>{t('Plán a skutečnost')}</h2>
-        <a href="/app/kalendar" class="more" onclick={link}>{t('Kalendář')}</a>
-      </div>
+    <Card title={t('Plán a skutečnost')}>
+      {#snippet actions()}<Button size="sm" variant="ghost" href="/app/kalendar">{t('Kalendář')}</Button>{/snippet}
       <div class="week">
         {#each data.week.days as d (d.date)}
           <div class={['day', dayState(d)]}>
@@ -215,26 +193,21 @@
           </div>
         {/each}
       </div>
-    </section>
+    </Card>
 
     {#if data.watch.runs}
       {@render watchCard(data.watch)}
     {/if}
 
-    <section class="card" aria-label={t('Objem')}>
-      {#if data.volume.length}
-        <VolumeChart weeks={data.volume} />
-      {:else}
-        <h2>{t('Kilometry po týdnech')}</h2>
-        <p class="muted">{t('Zatím žádné běhy. Klikni na Synchronizovat.')}</p>
-      {/if}
-    </section>
+    {#if data.volume.length}
+      <Card><VolumeChart weeks={data.volume} /></Card>
+    {:else}
+      <Card title={t('Kilometry po týdnech')}><Empty compact icon="trending-up" title={t('Zatím žádné běhy. Klikni na Synchronizovat.')} /></Card>
+    {/if}
 
-    <section class="card list" aria-label={t('Poslední aktivity')}>
-      <div class="sec-head pad">
-        <h2>{t('Poslední aktivity')}</h2>
-        <a href="/app/aktivity" class="more" onclick={link}>{t('Všechny aktivity')}</a>
-      </div>
+    <Card title={t('Poslední aktivity')} flush>
+      {#snippet actions()}<Button size="sm" variant="ghost" href="/app/aktivity">{t('Všechny aktivity')}</Button>{/snippet}
+      <div class="rows">
       {#each data.recent as a (a.id)}
         <a class="act" href={`/app/aktivity/${encodeURIComponent(a.id)}`} onclick={link}>
           <span class="ico" aria-hidden="true"
@@ -254,27 +227,16 @@
           </span>
         </a>
       {:else}
-        <p class="muted pad">{t('Zatím žádné aktivity.')}</p>
+        <Empty compact icon="activity" title={t('Zatím žádné aktivity.')} />
       {/each}
-    </section>
+      </div>
+    </Card>
   </div>
 {/if}
 
 <style>
-  .top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 20px;
-  }
-  .date::first-letter {
-    text-transform: uppercase;
-  }
   .msg {
-    margin: -8px 0 16px;
-    color: var(--text-2);
+    margin: calc(-1 * var(--sp-2)) 0 var(--sp-4);
   }
   .stack {
     display: flex;
@@ -285,7 +247,7 @@
   .hero {
     background: var(--hero-bg);
     color: var(--hero-text);
-    border-radius: 20px;
+    border-radius: var(--r-xl);
     padding: 24px 28px;
     display: flex;
     flex-wrap: wrap;
@@ -300,15 +262,15 @@
     flex: 1 1 320px;
   }
   .hero-label {
-    color: #fdba74;
+    color: var(--hero-accent);
   }
   .hero-title {
-    font-size: 26px;
-    font-weight: 600;
+    font-size: var(--fs-2xl);
+    font-weight: var(--fw-semibold);
     letter-spacing: -0.01em;
   }
   .hero-sub {
-    color: #cbd5e1;
+    color: var(--hero-muted);
   }
   .hero-stats {
     display: flex;
@@ -321,21 +283,21 @@
     gap: 2px;
   }
   .hs-label {
-    font-size: 13px;
+    font-size: var(--fs-sm);
     color: var(--hero-muted);
   }
   .hs-value {
-    font-size: 22px;
-    font-weight: 600;
+    font-size: var(--fs-xl);
+    font-weight: var(--fw-semibold);
   }
   .hs-value small {
-    font-size: 14px;
+    font-size: var(--fs-md);
   }
   .good {
-    color: #86efac;
+    color: var(--hero-ok);
   }
   .low {
-    color: #fca5a5;
+    color: var(--hero-bad);
   }
 
   .kpis {
@@ -343,72 +305,16 @@
     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
     gap: 16px;
   }
-  .kpi {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 18px 20px;
-    color: var(--text);
-    text-decoration: none;
-  }
-  .kpi.link:hover {
-    border-color: var(--accent-faint);
-  }
-  .k-label {
-    font-size: 13px;
-    color: var(--muted);
-  }
-  .k-value {
-    font-size: 30px;
-    font-weight: 600;
-    line-height: 1.1;
-  }
-  .k-value small {
-    font-size: 16px;
-    color: var(--muted);
-    font-weight: 500;
-  }
-  .k-note {
-    font-size: 13px;
-    color: var(--text-2);
-  }
-  .k-note.ok {
-    color: var(--ok);
-    font-weight: 600;
-  }
-  .k-note.warn {
-    color: var(--warn);
-    font-weight: 600;
-  }
-  .k-note.bad {
-    color: var(--bad);
-    font-weight: 600;
-  }
   .bar {
     height: 8px;
-    border-radius: 4px;
+    margin: var(--sp-1) 0;
+    border-radius: var(--r-xs);
     background: var(--line-soft);
   }
   .bar div {
     height: 8px;
-    border-radius: 4px;
+    border-radius: var(--r-xs);
     background: var(--accent);
-  }
-
-  .sec-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 12px;
-    margin-bottom: 14px;
-  }
-  .sec-head.pad {
-    padding: 12px 12px 0;
-    margin-bottom: 6px;
-  }
-  .more {
-    font-size: 14px;
-    font-weight: 500;
   }
 
   .week {
@@ -417,7 +323,7 @@
     gap: 10px;
   }
   .day {
-    border-radius: 12px;
+    border-radius: var(--r-md);
     padding: 12px;
     display: flex;
     flex-direction: column;
@@ -427,12 +333,12 @@
     background: var(--surface);
   }
   .d-name {
-    font-size: 12px;
-    font-weight: 600;
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
     color: var(--text-2);
   }
   .d-plan {
-    font-size: 13px;
+    font-size: var(--fs-sm);
     line-height: 1.35;
   }
   .d-plan.extra {
@@ -441,8 +347,8 @@
   }
   .d-result {
     margin-top: auto;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-semibold);
     color: var(--muted);
   }
   .day.done {
@@ -501,12 +407,8 @@
     color: var(--ok);
     margin: 0;
   }
-  .list {
-    padding: 8px 8px 12px;
-  }
-  .pad {
-    padding-left: 12px;
-    padding-right: 12px;
+  .rows {
+    padding: var(--sp-2) var(--sp-2) var(--sp-3);
   }
   .act {
     display: flex;
@@ -514,7 +416,7 @@
     align-items: center;
     gap: 12px 24px;
     padding: 12px;
-    border-radius: 12px;
+    border-radius: var(--r-md);
     color: var(--text);
     text-decoration: none;
   }
@@ -524,7 +426,7 @@
   .ico {
     width: 44px;
     height: 44px;
-    border-radius: 12px;
+    border-radius: var(--r-md);
     background: var(--accent-soft);
     color: var(--accent-strong);
     display: flex;
@@ -540,11 +442,11 @@
     min-width: 0;
   }
   .a-name {
-    font-size: 15px;
-    font-weight: 600;
+    font-size: var(--fs-base);
+    font-weight: var(--fw-semibold);
   }
   .a-when {
-    font-size: 13px;
+    font-size: var(--fs-sm);
   }
   .a-stats {
     display: flex;
@@ -557,11 +459,11 @@
     min-width: 44px;
   }
   .a-stats b {
-    font-size: 17px;
-    font-weight: 600;
+    font-size: var(--fs-lg);
+    font-weight: var(--fw-semibold);
   }
   .a-stats small {
-    font-size: 12px;
+    font-size: var(--fs-xs);
     color: var(--muted);
   }
   .a-plan {
@@ -569,7 +471,7 @@
     max-width: 180px;
   }
   .a-plan b {
-    font-size: 13px !important;
+    font-size: var(--fs-sm) !important;
   }
   .a-plan small {
     white-space: nowrap;
@@ -587,18 +489,14 @@
       width: 100%;
     }
     .hs-value {
-      font-size: 18px;
+      font-size: var(--fs-lg);
+    }
+    .hero-title {
+      font-size: var(--fs-xl);
     }
     .kpis {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
-    }
-    .kpi {
-      padding: 14px 16px;
-      gap: 4px;
-    }
-    .k-value {
-      font-size: 24px;
     }
     .week {
       grid-template-columns: minmax(0, 1fr);
@@ -638,7 +536,7 @@
     }
   }
 
-  .skeleton {
+  .loading {
     display: flex;
     flex-direction: column;
     gap: var(--gap);

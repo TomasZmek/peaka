@@ -134,18 +134,18 @@
     cursor: crosshair;
   }
   .grid {
-    stroke: var(--line-soft);
+    stroke: var(--chart-grid);
   }
   .band {
-    fill: color-mix(in srgb, var(--ok) 10%, transparent);
+    fill: var(--chart-band);
   }
   .cursor {
     stroke: var(--text);
     opacity: 0.3;
   }
   .axis {
-    font-size: 11px;
-    fill: var(--muted);
+    font-size: var(--fs-2xs);
+    fill: var(--chart-text);
     font-family: var(--font-num);
   }
   .tip {
@@ -154,9 +154,9 @@
     transform: translateX(-50%);
     background: var(--text);
     color: var(--surface);
-    font-size: 0.75rem;
+    font-size: var(--fs-xs);
     padding: 3px 8px;
-    border-radius: 6px;
+    border-radius: var(--r-xs);
     pointer-events: none;
     white-space: nowrap;
   }
@@ -168,7 +168,7 @@
     font-family: var(--font-num);
   }
   .empty {
-    font-size: 0.875rem;
+    font-size: var(--fs-md);
     margin: 12px 0;
   }
 </style>

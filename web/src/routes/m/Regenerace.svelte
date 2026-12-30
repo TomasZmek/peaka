@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Notice, PageHeader, Skeleton } from '../../lib/ui';
   import { t, ts } from '../../lib/i18n.svelte';
   import { get } from '../../lib/api';
   import { num, change, dm } from '../../lib/format';
@@ -39,11 +40,10 @@
   }
 </script>
 
-<h1>{t('Zátěž a regenerace')}</h1>
-<p class="muted lead">{t('Jestli tělo stíhá trénink: poměr zátěže posledního týdne a měsíce a regenerace podle HRV, klidového tepu a spánku.')}</p>
+<PageHeader title={t('Zátěž a regenerace')} subtitle={t('Jestli tělo stíhá trénink: poměr zátěže posledního týdne a měsíce a regenerace podle HRV, klidového tepu a spánku.')} />
 
 {#await load}
-  <div class="card sk" aria-busy="true"></div>
+  <div aria-busy="true"><Skeleton height="400px" /></div>
 {:then d}
   <section class="hero">
     <div class={['card', 'acwr', d.tone]}>
@@ -80,13 +80,13 @@
     <div class="card"><h2>{t('Zátěž po dnech')}</h2><TrendChart label={t('Denní zátěž TRIMP')} kind="bar" points={series(d, 'load')} xfmt={dm} /></div>
     <div class="card">
       <h2>{t('Poměr zátěže')}</h2>
-      <TrendChart label={t('Poměr akutní a chronické zátěže')} points={series(d, 'acwr')} fmt={(v) => num(v, 2)} xfmt={dm} band={[0.8, 1.3]} color="var(--info)" />
+      <TrendChart label={t('Poměr akutní a chronické zátěže')} points={series(d, 'acwr')} fmt={(v) => num(v, 2)} xfmt={dm} band={[0.8, 1.3]} color="var(--c-load)" />
       <p class="muted small">{t('Zelené pásmo 0,8–1,3 je obvyklé, nad 1,5 roste zátěž příliš rychle.')}</p>
     </div>
-    <div class="card"><h2>HRV</h2><TrendChart label={t('HRV v ms')} points={series(d, 'hrv')} xfmt={dm} color="var(--ok)" /></div>
-    <div class="card"><h2>{t('Klidový tep')}</h2><TrendChart label={t('Klidový tep')} points={series(d, 'rhr')} xfmt={dm} color="var(--bad)" /></div>
-    <div class="card"><h2>{t('Spánek')}</h2><TrendChart label={t('Spánek v hodinách')} points={series(d, 'sleep_h')} fmt={(v) => num(v, 1)} xfmt={dm} color="#8b5cf6" /></div>
-    <div class="card"><h2>{t('Body battery ráno')}</h2><TrendChart label={t('Body battery')} points={series(d, 'body_battery')} xfmt={dm} color="var(--warn)" /></div>
+    <div class="card"><h2>HRV</h2><TrendChart label={t('HRV v ms')} points={series(d, 'hrv')} xfmt={dm} color="var(--c-hrv)" /></div>
+    <div class="card"><h2>{t('Klidový tep')}</h2><TrendChart label={t('Klidový tep')} points={series(d, 'rhr')} xfmt={dm} color="var(--c-hr)" /></div>
+    <div class="card"><h2>{t('Spánek')}</h2><TrendChart label={t('Spánek v hodinách')} points={series(d, 'sleep_h')} fmt={(v) => num(v, 1)} xfmt={dm} color="var(--c-sleep)" /></div>
+    <div class="card"><h2>{t('Body battery ráno')}</h2><TrendChart label={t('Body battery')} points={series(d, 'body_battery')} xfmt={dm} color="var(--c-energy)" /></div>
   </section>
 
   <p class="muted small foot">
@@ -95,19 +95,12 @@
     {t('Je to orientační ukazatel, ne lékařská rada.')}
   </p>
 {:catch e}
-  <div class="card err">{t('Data nejdou načíst: {chyba}', { chyba: e.message })}</div>
+  <Notice tone="bad">{t('Data nejdou načíst: {chyba}', { chyba: e.message })}</Notice>
 {/await}
 
 <style>
-  h1 {
-    margin: 0 0 4px;
-  }
-  .lead {
-    margin: 0 0 20px;
-    max-width: 70ch;
-  }
   h2 {
-    font-size: 0.9375rem;
+    font-size: var(--fs-base);
     margin: 0 0 10px;
   }
   .hero {
@@ -133,12 +126,12 @@
   }
   .big {
     font-family: var(--font-num);
-    font-size: 3rem;
-    font-weight: 600;
+    font-size: var(--fs-3xl);
+    font-weight: var(--fw-semibold);
     line-height: 1;
   }
   .state {
-    font-weight: 600;
+    font-weight: var(--fw-semibold);
   }
   .ok .state,
   b.ok {
@@ -161,7 +154,7 @@
     margin: 0;
     padding: 10px 14px;
     border-radius: var(--radius-sm);
-    font-weight: 600;
+    font-weight: var(--fw-semibold);
   }
   .advice {
     background: color-mix(in srgb, var(--warn) 14%, transparent);
@@ -187,12 +180,12 @@
   }
   .v {
     font-family: var(--font-num);
-    font-size: 1.75rem;
-    font-weight: 600;
+    font-size: var(--fs-2xl);
+    font-weight: var(--fw-semibold);
   }
   .v small {
     font-family: var(--font);
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
     font-weight: 400;
     color: var(--muted);
     margin-left: 4px;
@@ -203,7 +196,7 @@
     gap: var(--gap);
   }
   .small {
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
   }
   .charts .small {
     margin: 8px 0 0;
@@ -213,9 +206,6 @@
   }
   .err {
     color: var(--bad);
-  }
-  .sk {
-    height: 400px;
   }
   @media (max-width: 860px) {
     .hero {

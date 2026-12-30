@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Notice, PageHeader, Skeleton } from '../../lib/ui';
   import { locale, t, ts } from '../../lib/i18n.svelte';
   import { get, post } from '../../lib/api';
   import SettingsTabs from '../../components/SettingsTabs.svelte';
@@ -55,13 +56,12 @@
 
 <SettingsTabs />
 
-<h1>{t('Joby')}</h1>
-<p class="muted lead">{t('Úlohy modulů, které běží samy v intervalu: stahování z Garminu, mapy, predikce. Tady je jde spustit hned.')}</p>
+<PageHeader title={t('Joby')} subtitle={t('Úlohy modulů, které běží samy v intervalu: stahování z Garminu, mapy, predikce. Tady je jde spustit hned.')} />
 
 {#if error}
-  <div class="card err">{t('Joby nejdou načíst: {chyba}', { chyba: error })}</div>
+  <Notice tone="bad">{t('Joby nejdou načíst: {chyba}', { chyba: error })}</Notice>
 {:else if !data}
-  <div class="card sk" aria-busy="true"></div>
+  <div aria-busy="true"><Skeleton height="300px" /></div>
 {:else}
   <section class="card">
     {#if !data.jobs.length}
@@ -84,7 +84,7 @@
         {/each}
       </ul>
     {/if}
-    {#if msg}<p class="err small" role="alert">{msg}</p>{/if}
+    {#if msg}<p class="msg-err" role="alert">{msg}</p>{/if}
   </section>
 
   <section class="card">
@@ -116,14 +116,8 @@
 {/if}
 
 <style>
-  h1 {
-    margin: 0 0 4px;
-  }
-  .lead {
-    margin: 0 0 20px;
-  }
   h2 {
-    font-size: 0.9375rem;
+    font-size: var(--fs-base);
     margin: 0;
   }
   section {
@@ -157,7 +151,7 @@
     display: inline-flex;
     gap: 8px;
     align-items: center;
-    font-size: 0.875rem;
+    font-size: var(--fs-md);
     color: var(--accent-strong);
     padding: 0 6px;
   }
@@ -185,7 +179,7 @@
   table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
   }
   th,
   td {
@@ -193,9 +187,9 @@
     text-align: left;
   }
   thead th {
-    font-weight: 500;
+    font-weight: var(--fw-medium);
     color: var(--muted);
-    font-size: 0.6875rem;
+    font-size: var(--fs-2xs);
     text-transform: uppercase;
     letter-spacing: 0.04em;
     border-bottom: 1px solid var(--line);
@@ -218,7 +212,7 @@
     color: var(--text-2);
   }
   .small {
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
   }
   .ok {
     color: var(--ok);
@@ -226,9 +220,6 @@
   .bad,
   .err {
     color: var(--bad);
-  }
-  .sk {
-    height: 300px;
   }
   @media (max-width: 640px) {
     .jobs li {

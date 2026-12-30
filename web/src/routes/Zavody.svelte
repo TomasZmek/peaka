@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Empty, Notice, PageHeader, Skeleton } from '../lib/ui';
   import { locale, t, tc, tn, ts } from '../lib/i18n.svelte';
   import { get, post, del, type NavItem } from '../lib/api';
   import PageLinks from '../components/PageLinks.svelte';
@@ -54,18 +55,16 @@
   }
 </script>
 
-<header class="head">
-  <div>
-    <h1>{t('Závody')}</h1>
-    <p class="muted">{t('Nadcházející a proběhlé závody. Berou se z kalendáře Garmin Connect, další jde zapsat tady. Jeden den = jeden závod.')}</p>
-  </div>
-  <div class="tools"><PageLinks parent="/app/zavody" /></div>
-</header>
+<PageHeader title={t('Závody')} subtitle={t('Nadcházející a proběhlé závody. Berou se z kalendáře Garmin Connect, další jde zapsat tady. Jeden den = jeden závod.')}>
+  {#snippet actions()}
+    <PageLinks parent="/app/zavody" />
+  {/snippet}
+</PageHeader>
 
 {#if error}
-  <div class="card err">{t('Závody nejdou načíst: {chyba}', { chyba: error })}</div>
+  <Notice tone="bad">{t('Závody nejdou načíst: {chyba}', { chyba: error })}</Notice>
 {:else if !data}
-  <div class="card sk" aria-busy="true"></div>
+  <div aria-busy="true"><Skeleton height="300px" /></div>
 {:else}
   <section>
     <h2>{t('Nadcházející')}</h2>
@@ -97,7 +96,7 @@
         {/each}
       </ul>
     {:else}
-      <div class="card empty muted">{t('Žádný nadcházející závod.')}</div>
+      <div class="card"><Empty compact icon="flag" title={t('Žádný nadcházející závod.')} /></div>
     {/if}
   </section>
 
@@ -112,7 +111,7 @@
         <label class="full">{t('Poznámka')}<input bind:value={f.note} maxlength="2000" /></label>
         <button class="btn btn-primary" disabled={saving}>{t('Zapsat')}</button>
       </form>
-      {#if formError}<p class="err" role="alert">{formError}</p>{/if}
+      {#if formError}<p class="msg-err" role="alert">{formError}</p>{/if}
       <p class="muted small">{t('Závody z Garminu (a z tabulky) se mění jen tam. Na den, kde už závod je, Peaka druhý nepřidá.')}</p>
     </section>
   {/if}
@@ -142,22 +141,8 @@
 {/if}
 
 <style>
-  .head {
-    display: flex;
-    justify-content: space-between;
-    align-items: end;
-    gap: 16px;
-    flex-wrap: wrap;
-    margin-bottom: 20px;
-  }
-  h1 {
-    margin: 0 0 4px;
-  }
-  .head p {
-    margin: 0;
-  }
   h2 {
-    font-size: 0.9375rem;
+    font-size: var(--fs-base);
     margin: 0 0 12px;
   }
   section {
@@ -182,27 +167,27 @@
     align-items: center;
     justify-content: center;
     height: 72px;
-    border-radius: 16px;
+    border-radius: var(--r-lg);
     background: var(--accent-soft);
   }
   .count b {
     font-family: var(--font-num);
-    font-size: 1.75rem;
-    font-weight: 600;
+    font-size: var(--fs-2xl);
+    font-weight: var(--fw-semibold);
     line-height: 1;
     color: var(--accent-strong);
   }
   .count span {
-    font-size: 0.75rem;
+    font-size: var(--fs-xs);
     color: var(--text-2);
   }
   h3 {
     margin: 0;
-    font-size: 1.0625rem;
+    font-size: var(--fs-lg);
   }
   .info p {
     margin: 2px 0 0;
-    font-size: 0.875rem;
+    font-size: var(--fs-md);
   }
   .goal {
     display: flex;
@@ -212,11 +197,11 @@
   }
   .goal b {
     font-family: var(--font-num);
-    font-size: 1.25rem;
-    font-weight: 600;
+    font-size: var(--fs-xl);
+    font-weight: var(--fw-semibold);
   }
   .goal .muted {
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
   }
   .act {
     display: flex;
@@ -225,9 +210,9 @@
     gap: 6px;
   }
   .pill {
-    font-size: 0.75rem;
+    font-size: var(--fs-xs);
     padding: 2px 10px;
-    border-radius: 999px;
+    border-radius: var(--r-full);
     background: var(--line-soft);
     white-space: nowrap;
   }
@@ -237,7 +222,7 @@
     color: var(--bad);
     cursor: pointer;
     font: inherit;
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
     padding: 0;
   }
   .add {
@@ -250,7 +235,7 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
     color: var(--text-2);
   }
   .add .grow {
@@ -262,7 +247,7 @@
   }
   .add input {
     font: inherit;
-    font-size: 0.9375rem;
+    font-size: var(--fs-base);
     padding: 9px 10px;
     border: 1px solid var(--line);
     border-radius: var(--radius-sm);
@@ -278,7 +263,7 @@
   table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.875rem;
+    font-size: var(--fs-md);
   }
   th,
   td {
@@ -287,9 +272,9 @@
     white-space: nowrap;
   }
   thead th {
-    font-weight: 500;
+    font-weight: var(--fw-medium);
     color: var(--muted);
-    font-size: 0.75rem;
+    font-size: var(--fs-xs);
     text-transform: uppercase;
     letter-spacing: 0.04em;
     border-bottom: 1px solid var(--line);
@@ -302,18 +287,8 @@
     font-family: var(--font-num);
   }
   .small {
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
     margin: 10px 0 0;
-  }
-  .empty {
-    padding: 24px;
-    text-align: center;
-  }
-  .err {
-    color: var(--bad);
-  }
-  .sk {
-    height: 300px;
   }
   @media (max-width: 640px) {
     .race {

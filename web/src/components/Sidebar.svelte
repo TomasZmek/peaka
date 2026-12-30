@@ -162,8 +162,8 @@
     gap: 10px;
     text-decoration: none;
     color: var(--text);
-    font-size: 20px;
-    font-weight: 700;
+    font-size: var(--fs-xl);
+    font-weight: var(--fw-bold);
     letter-spacing: -0.02em;
     min-height: 44px;
   }
@@ -172,7 +172,7 @@
     width: 44px;
     height: 44px;
     border: 1px solid var(--line);
-    border-radius: 12px;
+    border-radius: var(--r-md);
     background: var(--surface);
     color: var(--text);
     cursor: pointer;
@@ -202,8 +202,8 @@
     border-radius: var(--radius-sm);
     color: var(--text-2);
     text-decoration: none;
-    font-size: 14px;
-    font-weight: 500;
+    font-size: var(--fs-md);
+    font-weight: var(--fw-medium);
   }
   nav a:hover {
     background: var(--line-soft);
@@ -238,7 +238,7 @@
     gap: 10px;
     padding: 8px 10px;
     border: 1px solid var(--line);
-    border-radius: 12px;
+    border-radius: var(--r-md);
     color: var(--muted);
   }
   .athlete.multi:hover {
@@ -249,7 +249,7 @@
     color: var(--text);
   }
   .athlete small {
-    font-size: 11px;
+    font-size: var(--fs-2xs);
     color: var(--muted);
   }
   /* neviditelný select přes celou kartičku: nativní výběr i na mobilu */
@@ -321,13 +321,13 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-weight: 700;
-    font-size: 14px;
+    font-weight: var(--fw-bold);
+    font-size: var(--fs-md);
   }
   .avatar.sm {
     width: 26px;
     height: 26px;
-    font-size: 13px;
+    font-size: var(--fs-sm);
   }
   .pop {
     position: absolute;
@@ -336,7 +336,7 @@
     right: 0;
     background: var(--surface);
     border: 1px solid var(--line);
-    border-radius: 12px;
+    border-radius: var(--r-md);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
     padding: 8px;
     display: flex;
@@ -346,7 +346,7 @@
   }
   .pop .theme {
     padding: 0 12px;
-    font-size: 14px;
+    font-size: var(--fs-md);
     color: var(--text-2);
   }
   .pop .btn {
@@ -361,23 +361,23 @@
   }
   select {
     font: inherit;
-    font-size: 13px;
+    font-size: var(--fs-sm);
     color: var(--text);
     background: var(--surface);
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: var(--r-sm);
     padding: 6px 8px;
     min-height: 36px;
   }
   .who {
     display: flex;
     flex-direction: column;
-    font-size: 14px;
+    font-size: var(--fs-md);
     line-height: 1.3;
     min-width: 0;
   }
   .who .muted {
-    font-size: 12px;
+    font-size: var(--fs-xs);
   }
 
   @media (max-width: 860px) {

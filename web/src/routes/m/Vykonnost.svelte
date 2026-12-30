@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Notice, PageHeader, Skeleton } from '../../lib/ui';
   import { t, ts } from '../../lib/i18n.svelte';
   import { get } from '../../lib/api';
   import { num, clock, dm, monthShort } from '../../lib/format';
@@ -23,11 +24,10 @@
   const delta = (p: Prediction) => (p.now_s != null && p.then_s != null ? p.now_s - p.then_s : null);
 </script>
 
-<h1>{t('Vývoj výkonnosti')}</h1>
-<p class="muted lead">{t('Jak se zlepšuješ: predikce závodních časů, VO2max, tempo při stejném tepu a objem po měsících.')}</p>
+<PageHeader title={t('Vývoj výkonnosti')} subtitle={t('Jak se zlepšuješ: predikce závodních časů, VO2max, tempo při stejném tepu a objem po měsících.')} />
 
 {#await load}
-  <div class="card sk" aria-busy="true"></div>
+  <div aria-busy="true"><Skeleton height="400px" /></div>
 {:then d}
   <section class="preds">
     {#each d.predictions as p, i (p.label)}
@@ -68,14 +68,14 @@
           </span>
         {/if}
       </div>
-      <TrendChart label={t('VO2max z běhů')} points={d.vo2_history.map(([x, y]) => ({ x, y }))} fmt={(v) => num(v, 1)} xfmt={dm} color="var(--ok)" />
+      <TrendChart label={t('VO2max z běhů')} points={d.vo2_history.map(([x, y]) => ({ x, y }))} fmt={(v) => num(v, 1)} xfmt={dm} color="var(--c-vo2)" />
     </div>
   </section>
 
   <section class="grid2">
     <div class="card">
       <h2>{t('Tempo při stejném tepu')}</h2>
-      <TrendChart label={t('Tempo v aerobním pásmu')} points={d.months.map((m) => ({ x: m.month, y: m.aerobic_pace }))} fmt={clock} xfmt={monthShort} invert color="var(--info)" />
+      <TrendChart label={t('Tempo v aerobním pásmu')} points={d.months.map((m) => ({ x: m.month, y: m.aerobic_pace }))} fmt={clock} xfmt={monthShort} invert color="var(--c-pace)" />
       <p class="muted small">
         {t('Průměrné tempo běhů s průměrným tepem {od}–{do} ({zdroj}).', { od: num(d.aerobic_band.lo), do: num(d.aerobic_band.hi - 1), zdroj: ts(d.aerobic_band.source) })}
         {#if d.band_changed}{t('Každý běh se počítá podle zón platných v jeho den.')}{/if}
@@ -106,18 +106,12 @@
     </table>
   </section>
 {:catch e}
-  <div class="card err">{t('Data nejdou načíst: {chyba}', { chyba: e.message })}</div>
+  <Notice tone="bad">{t('Data nejdou načíst: {chyba}', { chyba: e.message })}</Notice>
 {/await}
 
 <style>
-  h1 {
-    margin: 0 0 4px;
-  }
-  .lead {
-    margin: 0 0 20px;
-  }
   h2 {
-    font-size: 0.9375rem;
+    font-size: var(--fs-base);
     margin: 0 0 10px;
   }
   .preds {
@@ -141,13 +135,13 @@
   }
   .v {
     font-family: var(--font-num);
-    font-size: 1.875rem;
-    font-weight: 600;
+    font-size: var(--fs-2xl);
+    font-weight: var(--fw-semibold);
     font-variant-numeric: tabular-nums;
   }
   .chg {
-    font-size: 0.8125rem;
-    font-weight: 600;
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-semibold);
   }
   .chg.ok {
     color: var(--ok);
@@ -156,7 +150,7 @@
     color: var(--bad);
   }
   .meta {
-    font-size: 0.75rem;
+    font-size: var(--fs-xs);
   }
   .grid2 {
     display: grid;
@@ -171,13 +165,13 @@
     margin-bottom: 8px;
   }
   .small {
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
     margin: 8px 0 0;
   }
   table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.875rem;
+    font-size: var(--fs-md);
   }
   th,
   td {
@@ -185,9 +179,9 @@
     text-align: left;
   }
   thead th {
-    font-weight: 500;
+    font-weight: var(--fw-medium);
     color: var(--muted);
-    font-size: 0.75rem;
+    font-size: var(--fs-xs);
     text-transform: uppercase;
     letter-spacing: 0.04em;
     border-bottom: 1px solid var(--line);
@@ -199,12 +193,6 @@
     text-align: right;
     font-family: var(--font-num);
     font-variant-numeric: tabular-nums;
-  }
-  .err {
-    color: var(--bad);
-  }
-  .sk {
-    height: 400px;
   }
   @media (max-width: 860px) {
     .grid2 {

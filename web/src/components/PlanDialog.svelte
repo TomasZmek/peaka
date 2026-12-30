@@ -155,7 +155,7 @@
   }
   h2 {
     margin: 0 0 16px;
-    font-size: 1.125rem;
+    font-size: var(--fs-lg);
   }
   form {
     display: flex;
@@ -166,7 +166,7 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
     color: var(--text-2);
     flex: 1;
   }
@@ -174,7 +174,7 @@
   select,
   textarea {
     font: inherit;
-    font-size: 0.9375rem;
+    font-size: var(--fs-base);
     padding: 8px 10px;
     border: 1px solid var(--line);
     border-radius: var(--radius-sm);
@@ -192,11 +192,11 @@
     border: 1px solid var(--line);
     border-radius: var(--radius-sm);
     padding: 8px 12px;
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
   }
   .wo h3 {
     margin: 0 0 4px;
-    font-size: 0.875rem;
+    font-size: var(--fs-md);
   }
   .wo ol {
     margin: 0;
@@ -223,10 +223,10 @@
   }
   .text {
     margin: 0;
-    font-weight: 600;
+    font-weight: var(--fw-semibold);
   }
   .small {
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
     margin: 0;
   }
   .err {

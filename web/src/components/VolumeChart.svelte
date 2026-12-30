@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Segmented } from '../lib/ui';
   import type { WeekVolume } from '../lib/types';
   import { num, dayMonth, dm, duration } from '../lib/format';
   import { t, tn } from '../lib/i18n.svelte';
@@ -39,13 +40,9 @@
 
 </script>
 
-<div class="head">
+<div class="card-head">
   <h2>{t('Kilometry po týdnech')}</h2>
-  <div class="seg" role="group" aria-label={t('Období')}>
-    {#each periods as p (p.n)}
-      <button aria-pressed={n === p.n} onclick={() => ((n = p.n), (hover = null))}>{p.label}</button>
-    {/each}
-  </div>
+  <div class="actions"><Segmented label={t('Období')} options={periods.map((p) => ({ value: p.n, label: p.label }))} bind:value={n} onchange={() => (hover = null)} /></div>
 </div>
 
 <div class="plot" bind:clientWidth={width}>
@@ -111,36 +108,6 @@
 </div>
 
 <style>
-  .head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-bottom: 12px;
-  }
-  .seg {
-    display: flex;
-    background: var(--line-soft);
-    border-radius: 10px;
-    padding: 3px;
-  }
-  .seg button {
-    border: 0;
-    background: transparent;
-    color: var(--text-2);
-    font-size: 13px;
-    padding: 6px 12px;
-    min-height: 32px;
-    border-radius: 8px;
-    cursor: pointer;
-  }
-  .seg button[aria-pressed='true'] {
-    background: var(--surface);
-    color: var(--text);
-    font-weight: 600;
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
-  }
   .plot {
     position: relative;
   }
@@ -152,15 +119,15 @@
     outline-offset: 4px;
   }
   .grid {
-    stroke: var(--line-soft);
+    stroke: var(--chart-grid);
   }
   .avg {
     stroke: var(--muted);
     stroke-dasharray: 4 4;
   }
   .axis {
-    font-size: 11px;
-    fill: var(--muted);
+    font-size: var(--fs-2xs);
+    fill: var(--chart-text);
     font-family: var(--font-num);
   }
   .bar {
@@ -180,8 +147,8 @@
     background: var(--text);
     color: var(--surface);
     padding: 8px 12px;
-    border-radius: 10px;
-    font-size: 13px;
+    border-radius: var(--r-sm);
+    font-size: var(--fs-sm);
     display: flex;
     flex-direction: column;
     gap: 2px;
@@ -196,7 +163,7 @@
     display: flex;
     gap: 18px;
     flex-wrap: wrap;
-    font-size: 13px;
+    font-size: var(--fs-sm);
     color: var(--text-2);
     margin-top: 10px;
   }
@@ -208,7 +175,7 @@
   .sw {
     width: 10px;
     height: 10px;
-    border-radius: 3px;
+    border-radius: var(--r-xs);
     background: var(--accent);
   }
   .sw.cur {

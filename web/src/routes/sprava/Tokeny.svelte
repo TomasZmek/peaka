@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Notice, PageHeader, Skeleton } from '../../lib/ui';
   import { locale, t, ts } from '../../lib/i18n.svelte';
   import { get, post, del } from '../../lib/api';
   import SettingsTabs from '../../components/SettingsTabs.svelte';
@@ -80,22 +81,25 @@
 
 <SettingsTabs />
 
-<h1>{t('API tokeny')}</h1>
-<p class="muted lead">{t('Pro stroje (n8n, skripty). Token nesmí víc než role uživatele, který ho vytvořil, a jen v rozsahu svých oprávnění. Posílá se v hlavičce:')} <code>Authorization: Bearer &lt;token&gt;</code></p>
+<PageHeader title={t('API tokeny')}>
+  {#snippet meta()}
+    {t('Pro stroje (n8n, skripty). Token nesmí víc než role uživatele, který ho vytvořil, a jen v rozsahu svých oprávnění. Posílá se v hlavičce:')} <code>Authorization: Bearer &lt;token&gt;</code>
+  {/snippet}
+</PageHeader>
 
 {#if created}
   <div class="card notice created" role="status">
     <p><b>{t('Hodnota nového tokenu.')}</b> {t('Ukazuje se jen teď, ulož ji třeba do credentialu v n8n jako hlavičku:')} <code>Authorization: Bearer …</code></p>
     <p class="small">{t('Oprávnění:')} {#each createdScope as s (s)}<code class="chip">{s}</code> {/each}</p>
-    <p class="val"><code>{created}</code> <button class="btn sm" onclick={copy}>{copied ? t('Zkopírováno') : t('Kopírovat')}</button></p>
+    <p class="val"><code>{created}</code> <button class="btn btn-sm" onclick={copy}>{copied ? t('Zkopírováno') : t('Kopírovat')}</button></p>
   </div>
 {/if}
 {#if msg}<p class={['card', msg.ok ? 'msg-ok' : 'msg-err']} role="status">{msg.text}</p>{/if}
 
 {#if error}
-  <div class="card msg-err">{t('Tokeny nejdou načíst: {chyba}', { chyba: error })}</div>
+  <Notice tone="bad">{t('Tokeny nejdou načíst: {chyba}', { chyba: error })}</Notice>
 {:else if !tokens}
-  <div class="card sk" aria-busy="true"></div>
+  <div aria-busy="true"><Skeleton height="240px" /></div>
 {:else}
   <section class="card">
     {#if !tokens.length}
@@ -113,7 +117,7 @@
                 <td class="nw">{when(tk.created)}</td>
                 <td class={['nw', { 'msg-err': expired(tk) }]}>{tk.expires ? when(tk.expires) : t('bez omezení')}</td>
                 <td class="nw">{when(tk.last_used)}</td>
-                <td><button class="btn sm btn-danger" onclick={() => revoke(tk)}>{t('Zrušit')}</button></td>
+                <td><button class="btn btn-sm btn-danger" onclick={() => revoke(tk)}>{t('Zrušit')}</button></td>
               </tr>
             {/each}
           </tbody>
@@ -160,14 +164,8 @@
     overflow-wrap: anywhere;
     min-width: 0;
   }
-  h1 {
-    margin: 0 0 4px;
-  }
-  .lead {
-    margin: 0 0 20px;
-  }
   h2 {
-    font-size: 0.9375rem;
+    font-size: var(--fs-base);
     margin: 0 0 12px;
   }
   section,
@@ -193,21 +191,21 @@
     gap: 8px;
   }
   legend {
-    font-weight: 600;
-    font-size: 0.875rem;
+    font-weight: var(--fw-semibold);
+    font-size: var(--fs-md);
     margin-bottom: 6px;
   }
   .grp summary {
     cursor: pointer;
-    font-size: 0.875rem;
-    font-weight: 500;
+    font-size: var(--fs-md);
+    font-weight: var(--fw-medium);
     padding: 4px 0;
   }
   .count {
-    font-size: 0.75rem;
+    font-size: var(--fs-xs);
     background: var(--accent);
     color: #fff;
-    border-radius: 999px;
+    border-radius: var(--r-full);
     padding: 0 7px;
     margin-left: 4px;
   }
@@ -221,7 +219,7 @@
     display: flex;
     gap: 8px;
     align-items: baseline;
-    font-size: 0.875rem;
+    font-size: var(--fs-md);
     cursor: pointer;
   }
   .perm.off {
@@ -242,9 +240,9 @@
     gap: 4px;
   }
   .chip {
-    font-size: 0.75rem;
+    font-size: var(--fs-xs);
     padding: 1px 6px;
-    border-radius: 5px;
+    border-radius: var(--r-xs);
     background: var(--line-soft);
   }
   .nw {
@@ -257,14 +255,7 @@
   .days {
     width: 110px;
   }
-  .sm {
-    font-size: 0.8125rem;
-    padding: 5px 10px;
-  }
   .small {
-    font-size: 0.8125rem;
-  }
-  .sk {
-    height: 240px;
+    font-size: var(--fs-sm);
   }
 </style>

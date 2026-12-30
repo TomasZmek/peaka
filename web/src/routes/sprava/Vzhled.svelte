@@ -57,6 +57,7 @@
         ['--c-vo2', t('VO2max')],
         ['--c-hrv', 'HRV'],
         ['--c-sleep', t('spánek')],
+        ['--c-energy', 'Body battery'],
       ],
     },
     {
@@ -307,7 +308,7 @@
   }
   .bar {
     height: 12px;
-    border-radius: 3px;
+    border-radius: var(--r-xs);
     background: var(--accent);
   }
   .space code {
