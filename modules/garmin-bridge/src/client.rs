@@ -579,9 +579,39 @@ pub fn race_events(v: &Value) -> Vec<RaceEvent> {
         .collect()
 }
 
+/// Poslední den běžecké tolerance (#252): `{date, load, tolerance, distance_km}`; bez dat `None`.
+/// Garmin vrací seznam dní s `acuteImpactLoad` a `acuteTolerance` (případně obalený v `{data}`).
+pub fn running_tolerance(v: &Value) -> Option<Value> {
+    let arr = v.as_array().or_else(|| v.get("data")?.as_array())?;
+    let num = |e: &Value, k: &str| e.get(k).and_then(Value::as_f64).filter(|x| x.is_finite() && *x >= 0.0);
+    let e = arr
+        .iter()
+        .filter(|e| num(e, "acuteImpactLoad").is_some() && num(e, "acuteTolerance").is_some_and(|t| t > 0.0))
+        .max_by(|a, b| a.get("calendarDate").and_then(Value::as_str).cmp(&b.get("calendarDate").and_then(Value::as_str)))?;
+    Some(serde_json::json!({
+        "date": e.get("calendarDate").and_then(Value::as_str),
+        "load": num(e, "acuteImpactLoad"),
+        "tolerance": num(e, "acuteTolerance"),
+        "distance_km": num(e, "acuteDistance").map(|d| (d / 100.0).round() / 10.0),
+    }))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn bezecka_tolerance() {
+        let v = serde_json::json!([
+            {"calendarDate": "2026-03-02", "acuteImpactLoad": 500, "acuteTolerance": 800, "acuteDistance": 30500},
+            {"calendarDate": "2026-03-03", "acuteImpactLoad": 650.0, "acuteTolerance": 790, "acuteDistance": 41230},
+            {"calendarDate": "2026-03-04", "acuteImpactLoad": null}
+        ]);
+        let t = running_tolerance(&v).unwrap();
+        assert_eq!((t["date"].as_str(), t["load"].as_f64(), t["tolerance"].as_f64(), t["distance_km"].as_f64()), (Some("2026-03-03"), Some(650.0), Some(790.0), Some(41.2)));
+        assert!(running_tolerance(&serde_json::json!({"data": []})).is_none());
+        assert!(running_tolerance(&serde_json::json!(null)).is_none());
+    }
     use serde_json::json;
 
     // Syntetické vzorky ve tvaru skutečných odpovědí mostu (#28), hodnoty jsou vymyšlené.

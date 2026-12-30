@@ -222,7 +222,7 @@ se stejnými schopnostmi, zbytek aplikace se nemění.
 | `plan-parser` | PlanTransformer | – (deterministický parser zkratek) | převod a náhled v kalendáři (#29), odeslání do hodinek přes most (#106) |
 | `plan-ai` | PlanTransformer | OpenAI (klíč zadaný uživatelem ve webu) | převod běhů, které parser nepřevedl (#30); další poskytovatelé později |
 | `notion-mirror` | Mirror | Notion API | jen pokud bude Notion jako doplněk |
-| `race-prep` | View | – (races, plan, activities, profile) | hotové (#23) |
+| `race-prep` | View | – (races, plan, activities, laps, profile, health) | hotové (#23), detail závodu s předpovědí a připraveností (#252) |
 | `progress` | View | – (activities, profile, predikce) | hotové (#24) |
 | `readiness` | View | – (health_daily, activities, plan) | hotové (#25) |
 | `costs` | View | – (expenses; ruční výdaje se zdrojem `costs`) | hotové (#26) |

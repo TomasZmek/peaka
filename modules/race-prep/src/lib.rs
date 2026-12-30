@@ -22,6 +22,8 @@ use peaka_core::{
 };
 use std::{collections::BTreeMap, sync::Arc};
 
+pub mod analysis;
+
 pub const ID: &str = "race-prep";
 
 static MANIFEST: Manifest = Manifest {
@@ -52,6 +54,7 @@ pub struct Race {
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Run {
+    pub id: String,
     pub date: NaiveDate,
     pub name: String,
     pub distance_m: f64,
@@ -86,12 +89,12 @@ pub fn races(rt: &Runtime) -> Result<Vec<Race>> {
 /// Běžecké aktivity (běh, trail, pás, dráha) s nenulovou vzdáleností.
 pub fn runs(rt: &Runtime) -> Result<Vec<Run>> {
     let Some(df) = rt.store.read(&ACTIVITIES)? else { return Ok(vec![]) };
-    let (d, name, ty) = (col_str(&df, "date"), col_str(&df, "name"), col_str(&df, "type"));
+    let (id, d, name, ty) = (col_str(&df, "id"), col_str(&df, "date"), col_str(&df, "name"), col_str(&df, "type"));
     let (dist, dur) = (col_f64(&df, "distance_m"), col_f64(&df, "duration_s"));
     Ok((0..df.height())
         .filter(|i| RUN_TYPES.contains(&ty[*i].as_str()))
         .filter_map(|i| {
-            Some(Run { date: date(&d[i])?, name: name[i].clone(), distance_m: dist[i].filter(|v| *v > 0.0)?, duration_s: dur[i] })
+            Some(Run { id: id[i].clone(), date: date(&d[i])?, name: name[i].clone(), distance_m: dist[i].filter(|v| *v > 0.0)?, duration_s: dur[i] })
         })
         .collect())
 }
@@ -287,6 +290,21 @@ pub fn data(rt: &Runtime, today: NaiveDate) -> Result<Data> {
     Ok(Data { upcoming, past, goals: prof.get("goals").filter(|g| !g.is_empty()).cloned(), weeks_window: WEEKS })
 }
 
+/// Rozbor jednoho závodu (#252).
+async fn detail_route(State(rt): State<Arc<Runtime>>, axum::extract::Path(id): axum::extract::Path<String>) -> Response {
+    let today = Local::now().date_naive();
+    let res = (|| -> Result<Option<analysis::Detail>> {
+        let Some(r) = races(&rt)?.into_iter().find(|r| r.id == id) else { return Ok(None) };
+        let asof = if r.date < today { r.date - Duration::days(1) } else { today };
+        Ok(Some(analysis::detail(&analysis::Inputs::load(&rt, asof)?, &r, today)))
+    })();
+    match res {
+        Ok(Some(d)) => Json(d).into_response(),
+        Ok(None) => (StatusCode::NOT_FOUND, peaka_core::tr!("Závod nenalezen.")).into_response(),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, format!("{e:#}")).into_response(),
+    }
+}
+
 async fn data_route(State(rt): State<Arc<Runtime>>) -> Response {
     match data(&rt, Local::now().date_naive()) {
         Ok(d) => Json(d).into_response(),
@@ -302,7 +320,7 @@ impl Module for RacePrep {
     }
 
     fn router(&self, rt: Arc<Runtime>) -> Option<Router> {
-        Some(Router::new().route("/data", get(data_route)).with_state(rt))
+        Some(Router::new().route("/data", get(data_route)).route("/zavod/{id}", get(detail_route)).with_state(rt))
     }
 
 }
@@ -316,7 +334,7 @@ mod tests {
         NaiveDate::from_ymd_opt(y, m, day).unwrap()
     }
     fn run(date: NaiveDate, km: f64, min: Option<f64>) -> Run {
-        Run { date, name: format!("{km} km"), distance_m: km * 1000.0, duration_s: min.map(|m| m * 60.0) }
+        Run { id: String::new(), date, name: format!("{km} km"), distance_m: km * 1000.0, duration_s: min.map(|m| m * 60.0) }
     }
     fn race(date: NaiveDate, km: Option<f64>, goal_min: Option<f64>) -> Race {
         Race {

@@ -190,6 +190,9 @@ def handler_for(bridge, key):
                     result = bridge.call(WELLNESS_DAY[path[10:]], single_day(query))
                 elif path == '/wellness/body-battery':
                     result = bridge.call('get_body_battery', *date_range(query, 31, 'body battery'))
+                elif path == '/running-tolerance':
+                    # bezecka tolerance po dnech: narazova zatez proti snesitelne (Peaka, #252)
+                    result = bridge.call('get_running_tolerance', *date_range(query, 31, 'tolerance'), 'daily')
                 elif path == '/race-predictions':
                     if query:
                         raise RequestError(400, 'Bez parametru.')
