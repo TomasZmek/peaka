@@ -3,7 +3,7 @@ use anyhow::{Context, Result};
 use chrono::{Datelike, Duration, NaiveDate};
 use polars::prelude::*;
 use peaka_core::schema::{record_id, DEFAULT_ATHLETE};
-use serde_json::Value;
+use serde_json::{json, Value};
 
 /// Zdroj, pod kterým se data z mostu ukládají (= id modulu).
 pub const SOURCE: &str = "garmin-bridge";
@@ -263,6 +263,42 @@ pub fn stream_df(activity_id: &str, v: &Value) -> Result<DataFrame> {
 /// Klíče predikcí v profilu a odpovídající pole odpovědi Garminu (sekundy).
 pub const PREDICTIONS: &[(&str, &str)] =
     &[("pred_5k", "time5K"), ("pred_10k", "time10K"), ("pred_half", "timeHalfMarathon"), ("pred_marathon", "timeMarathon")];
+
+/// Profil sportovce z `/profile` (`userData` z nastavení účtu Garmin, #244) jako pole profilu jádra.
+/// Garmin dává váhu v gramech a rychlost na prahu v desítkách m/s; chybějící nebo nesmyslné hodnoty vynechá.
+pub fn athlete_profile(v: &Value) -> Vec<(&'static str, Value)> {
+    let u = v.get("userData").unwrap_or(v);
+    let num = |k: &str| u.get(k).and_then(|x| x.as_f64().or_else(|| x.as_str()?.trim().parse().ok())).filter(|x| x.is_finite() && *x > 0.0);
+    let mut out = vec![];
+    match u.get("gender").and_then(Value::as_str).map(str::to_ascii_lowercase).as_deref() {
+        Some("male") => out.push(("gender", json!("male"))),
+        Some("female") => out.push(("gender", json!("female"))),
+        _ => {}
+    }
+    if let Some(b) = u.get("birthDate").and_then(Value::as_str).and_then(|s| s.get(..10)) {
+        if NaiveDate::parse_from_str(b, "%Y-%m-%d").is_ok() {
+            out.push(("birth_date", json!(b)));
+        }
+    }
+    if let Some(h) = num("height") {
+        out.push(("height_cm", json!(h)));
+    }
+    if let Some(w) = num("weight") {
+        out.push(("weight_kg", json!(if w > 1000.0 { w / 1000.0 } else { w })));
+    }
+    if let Some(x) = num("vo2MaxRunning") {
+        out.push(("vo2max", json!(x)));
+    }
+    if let Some(x) = num("lactateThresholdHeartRate") {
+        out.push(("lt_hr", json!(x)));
+    }
+    if let Some(s) = num("lactateThresholdSpeed") {
+        // 0.3846 = 3,846 m/s; hodnoty nad 1,5 už jsou v m/s
+        let ms = if s < 1.5 { s * 10.0 } else { s };
+        out.push(("lt_pace_s", json!((1000.0 / ms).round())));
+    }
+    out
+}
 
 /// Predikce závodních časů z `/race-predictions`: den a hodnoty v sekundách podle klíčů profilu.
 /// Garmin vrací objekt, s rozsahem dat pole; bere se nejnovější den. `None`, když nic nedává smysl.

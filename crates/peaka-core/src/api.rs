@@ -180,7 +180,8 @@ pub fn router(rt: Arc<Runtime>, web_dir: PathBuf) -> Router {
         .merge(crate::calendar_api::router(rt.clone()))
         .merge(crate::watch_api::router(rt.clone()))
         .merge(crate::admin_api::router(rt.clone()))
-        .merge(crate::zones::router(rt));
+        .merge(crate::zones::router(rt.clone()))
+        .merge(crate::athlete::router(rt));
     let app = Router::new()
         .route("/app", get(|| async { (StatusCode::PERMANENT_REDIRECT, [(header::LOCATION, "/app/")]) }))
         .route("/app/", get(index))

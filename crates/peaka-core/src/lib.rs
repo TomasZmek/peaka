@@ -30,6 +30,7 @@ macro_rules! trf {
 
 pub mod activities;
 pub mod activity_api;
+pub mod athlete;
 pub mod api;
 pub mod audit;
 pub mod calendar;

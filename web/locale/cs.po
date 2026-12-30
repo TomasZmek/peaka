@@ -15,6 +15,126 @@ msgstr ""
 msgid "Aplikaci se nepodařilo načíst: {chyba}"
 msgstr ""
 
+#: src/components/AthleteProfile.svelte
+msgid "Pohlaví"
+msgstr ""
+
+#: src/components/AthleteProfile.svelte
+msgid "Datum narození"
+msgstr ""
+
+#: src/components/AthleteProfile.svelte
+#: src/components/StreamCharts.svelte
+#: modules/body/src/lib.rs
+msgid "Výška"
+msgstr ""
+
+#: src/components/AthleteProfile.svelte
+msgid "Váha"
+msgstr ""
+
+#: src/components/AthleteProfile.svelte
+#: src/routes/NovaAktivita.svelte
+msgid "Maximální tep"
+msgstr ""
+
+#: src/components/AthleteProfile.svelte
+#: src/routes/Prehled.svelte
+#: src/routes/m/Regenerace.svelte
+#: modules/readiness/src/lib.rs
+msgid "Klidový tep"
+msgstr ""
+
+#: src/components/AthleteProfile.svelte
+msgid "Tep na laktátovém prahu"
+msgstr ""
+
+#: src/components/AthleteProfile.svelte
+msgid "Tempo na laktátovém prahu"
+msgstr ""
+
+#: src/components/AthleteProfile.svelte
+#: src/routes/sprava/Vzhled.svelte
+msgid "VO2max"
+msgstr ""
+
+#: src/components/AthleteProfile.svelte
+msgid "žena"
+msgstr ""
+
+#: src/components/AthleteProfile.svelte
+msgid "muž"
+msgstr ""
+
+#: src/components/AthleteProfile.svelte
+#: src/routes/Zavody.svelte
+msgid "ručně"
+msgstr ""
+
+#: src/components/AthleteProfile.svelte
+msgid "Garmin"
+msgstr ""
+
+#: src/components/AthleteProfile.svelte
+msgid "ze zón Garminu"
+msgstr ""
+
+#: src/components/AthleteProfile.svelte
+msgid "průměr 14 dní"
+msgstr ""
+
+#: src/components/AthleteProfile.svelte
+msgid "Profil sportovce"
+msgstr ""
+
+#: src/components/AthleteProfile.svelte
+msgid "Údaje z Garminu pro výpočty (zóny, BMI, analýza). Ruční hodnota má přednost před Garminem."
+msgstr ""
+
+#: src/components/AthleteProfile.svelte
+#: src/routes/m/Naklady.svelte
+#: src/routes/sprava/Vzhled.svelte
+msgid "Upravit"
+msgstr ""
+
+#: src/components/AthleteProfile.svelte
+msgid "Profil nejde načíst: {chyba}"
+msgstr ""
+
+#: src/components/AthleteProfile.svelte
+msgid "Garmin: {hodnota}"
+msgstr ""
+
+#: src/components/AthleteProfile.svelte
+msgid "podle Garminu"
+msgstr ""
+
+#: src/components/AthleteProfile.svelte
+#: src/components/PlanDialog.svelte
+#: src/routes/NovaAktivita.svelte
+msgid "Uložit"
+msgstr ""
+
+#: src/components/AthleteProfile.svelte
+#: src/components/PlanDialog.svelte
+#: src/components/Spoluprace.svelte
+#: src/routes/m/Naklady.svelte
+#: src/routes/sprava/Tokeny.svelte
+#: src/routes/sprava/Ucet.svelte
+msgid "Zrušit"
+msgstr ""
+
+#: src/components/AthleteProfile.svelte
+msgid "Prázdné pole = hodnota z Garminu."
+msgstr ""
+
+#: src/components/AthleteProfile.svelte
+msgid "{n} rok"
+msgid_plural "{n} roky"
+msgstr[0] "{n} rok"
+msgstr[1] "{n} roky"
+msgstr[2] "{n} let"
+
 #: src/components/CostChart.svelte
 #: src/routes/m/Naklady.svelte
 msgid "Celkem"
@@ -130,19 +250,6 @@ msgstr ""
 #: src/routes/m/Telo.svelte
 #: src/routes/sprava/Vzhled.svelte
 msgid "Smazat"
-msgstr ""
-
-#: src/components/PlanDialog.svelte
-#: src/components/Spoluprace.svelte
-#: src/routes/m/Naklady.svelte
-#: src/routes/sprava/Tokeny.svelte
-#: src/routes/sprava/Ucet.svelte
-msgid "Zrušit"
-msgstr ""
-
-#: src/components/PlanDialog.svelte
-#: src/routes/NovaAktivita.svelte
-msgid "Uložit"
 msgstr ""
 
 #: src/components/RouteMap.svelte
@@ -344,11 +451,6 @@ msgstr ""
 
 #: src/components/StreamCharts.svelte
 msgid "tep/min"
-msgstr ""
-
-#: src/components/StreamCharts.svelte
-#: modules/body/src/lib.rs
-msgid "Výška"
 msgstr ""
 
 #: src/components/StreamCharts.svelte
@@ -1030,10 +1132,6 @@ msgid "Průměrný tep"
 msgstr ""
 
 #: src/routes/NovaAktivita.svelte
-msgid "Maximální tep"
-msgstr ""
-
-#: src/routes/NovaAktivita.svelte
 msgid "Převýšení (m)"
 msgstr ""
 
@@ -1134,12 +1232,6 @@ msgstr ""
 #: src/routes/Prehled.svelte
 #: src/routes/m/Regenerace.svelte
 #: modules/readiness/src/lib.rs
-msgid "Klidový tep"
-msgstr ""
-
-#: src/routes/Prehled.svelte
-#: src/routes/m/Regenerace.svelte
-#: modules/readiness/src/lib.rs
 msgid "Spánek"
 msgstr ""
 
@@ -1220,10 +1312,6 @@ msgstr ""
 
 #: src/routes/Zavody.svelte
 msgid "z tabulky"
-msgstr ""
-
-#: src/routes/Zavody.svelte
-msgid "ručně"
 msgstr ""
 
 #: src/routes/Zavody.svelte
@@ -1691,11 +1779,6 @@ msgstr ""
 
 #: src/routes/m/Naklady.svelte
 msgid "nezaplaceno"
-msgstr ""
-
-#: src/routes/m/Naklady.svelte
-#: src/routes/sprava/Vzhled.svelte
-msgid "Upravit"
 msgstr ""
 
 #: src/routes/m/Naklady.svelte
@@ -2952,10 +3035,6 @@ msgid "převýšení"
 msgstr ""
 
 #: src/routes/sprava/Vzhled.svelte
-msgid "VO2max"
-msgstr ""
-
-#: src/routes/sprava/Vzhled.svelte
 msgid "spánek"
 msgstr ""
 
@@ -3264,6 +3343,26 @@ msgstr ""
 
 #: crates/peaka-core/src/api.rs
 msgid "webová aplikace není sestavená (adresář PEAKA_WEB)"
+msgstr ""
+
+#: crates/peaka-core/src/athlete.rs
+msgid "neznámé pole profilu"
+msgstr ""
+
+#: crates/peaka-core/src/athlete.rs
+msgid "pohlaví musí být muž nebo žena"
+msgstr ""
+
+#: crates/peaka-core/src/athlete.rs
+msgid "datum narození musí být ve tvaru RRRR-MM-DD"
+msgstr ""
+
+#: crates/peaka-core/src/athlete.rs
+msgid "chybí hodnoty profilu"
+msgstr ""
+
+#: crates/peaka-core/src/athlete.rs
+msgid "hodnota mimo rozsah {lo}–{hi}"
 msgstr ""
 
 #: crates/peaka-core/src/auth/api.rs
@@ -4362,6 +4461,10 @@ msgid "Hodinky pro odeslání (deviceId; prázdné = jediné nebo hlavní zaří
 msgstr ""
 
 #: modules/garmin-bridge/src/lib.rs
+msgid "Garmin profil nevrátil"
+msgstr ""
+
+#: modules/garmin-bridge/src/lib.rs
 msgid "Garmin predikce nevrátil"
 msgstr ""
 
@@ -4426,6 +4529,10 @@ msgid "Predikce závodních časů z Garminu"
 msgstr ""
 
 #: modules/garmin-bridge/src/lib.rs
+msgid "Profil sportovce z Garminu"
+msgstr ""
+
+#: modules/garmin-bridge/src/lib.rs
 msgid "Tepové zóny z nastavení Garminu"
 msgstr ""
 
@@ -4443,6 +4550,10 @@ msgstr ""
 
 #: modules/garmin-bridge/src/lib.rs
 msgid "tréninky v kalendáři Garminu {from} až {to}: {n}"
+msgstr ""
+
+#: modules/garmin-bridge/src/lib.rs
+msgid "profil sportovce: {n} změn z {m} údajů"
 msgstr ""
 
 #: modules/garmin-bridge/src/lib.rs
