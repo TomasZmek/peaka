@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Notice, PageHeader } from '../lib/ui';
   import { get, post } from '../lib/api';
   import { navigate, link } from '../lib/router.svelte';
   import type { ActivityList } from '../lib/types';
@@ -30,12 +31,10 @@
   }
 </script>
 
-<a class="back" href="/app/aktivity" onclick={link}>← {t('Aktivity')}</a>
-<h1>{t('Zapsat aktivitu')}</h1>
-<p class="muted lead">{t('Pro trénink bez hodinek (posilovna, plavání v bazénu…). Aktivity z Garminu se zapisují samy.')}</p>
+<PageHeader title={t('Zapsat aktivitu')} subtitle={t('Pro trénink bez hodinek (posilovna, plavání v bazénu…). Aktivity z Garminu se zapisují samy.')} back={{ href: '/app/aktivity', label: t('Aktivity') }} />
 
 {#if !canWrite}
-  <div class="card msg-err">{t('K zápisu aktivit nemáš oprávnění.')}</div>
+  <Notice tone="bad">{t('K zápisu aktivit nemáš oprávnění.')}</Notice>
 {:else}
   <form class="card grid" onsubmit={save}>
     <label class="f">{t('Datum')}<input class="input" type="date" bind:value={f.date} required /></label>
@@ -59,19 +58,6 @@
 {/if}
 
 <style>
-  .back {
-    display: inline-block;
-    color: var(--muted);
-    text-decoration: none;
-    font-size: 0.875rem;
-    margin-bottom: 8px;
-  }
-  h1 {
-    margin: 0 0 4px;
-  }
-  .lead {
-    margin: 0 0 20px;
-  }
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr));
@@ -89,7 +75,7 @@
     flex-wrap: wrap;
   }
   .small {
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
   }
   p {
     margin: 0;

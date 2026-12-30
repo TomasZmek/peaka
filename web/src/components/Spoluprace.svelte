@@ -81,7 +81,7 @@
             <b>{l.other}</b>
             <span class="acts">
               <button class="btn sm btn-primary" disabled={busy} onclick={() => accept(l)}>{t('Přijmout')}</button>
-              <button class="btn sm" disabled={busy} onclick={() => remove(l, t('Odmítnout žádost'))}>{t('Odmítnout')}</button>
+              <button class="btn btn-sm" disabled={busy} onclick={() => remove(l, t('Odmítnout žádost'))}>{t('Odmítnout')}</button>
             </span>
           </li>
         {/each}
@@ -94,7 +94,7 @@
         {#each active as l (l.id)}
           <li>
             <b>{l.other}</b>{#if data.side === 'coach' && l.athlete === data.current}<span class="muted small"> {t('(právě zobrazený)')}</span>{/if}
-            <span class="acts"><button class="btn sm btn-danger" disabled={busy} onclick={() => remove(l, t('Ukončit spolupráci'))}>{t('Ukončit')}</button></span>
+            <span class="acts"><button class="btn btn-sm btn-danger" disabled={busy} onclick={() => remove(l, t('Ukončit spolupráci'))}>{t('Ukončit')}</button></span>
           </li>
         {/each}
       </ul>
@@ -108,7 +108,7 @@
         {#each outgoing as l (l.id)}
           <li>
             <span><b>{l.other}</b> <span class="muted small">{t('čeká na schválení')}</span></span>
-            <span class="acts"><button class="btn sm" disabled={busy} onclick={() => remove(l, t('Zrušit žádost'))}>{t('Zrušit')}</button></span>
+            <span class="acts"><button class="btn btn-sm" disabled={busy} onclick={() => remove(l, t('Zrušit žádost'))}>{t('Zrušit')}</button></span>
           </li>
         {/each}
       </ul>
@@ -121,7 +121,7 @@
     {#if found.length}
       <ul class="list">
         {#each found as name (name)}
-          <li><b>{name}</b><span class="acts"><button class="btn sm" disabled={busy} onclick={() => request(name)}>{t('Poslat žádost')}</button></span></li>
+          <li><b>{name}</b><span class="acts"><button class="btn btn-sm" disabled={busy} onclick={() => request(name)}>{t('Poslat žádost')}</button></span></li>
         {/each}
       </ul>
     {:else if q.trim().length >= 2}
@@ -136,18 +136,18 @@
     margin-bottom: var(--gap);
   }
   h2 {
-    font-size: 0.9375rem;
+    font-size: var(--fs-base);
     margin: 0 0 4px;
   }
   h3 {
-    font-size: 0.875rem;
+    font-size: var(--fs-md);
     margin: 16px 0 6px;
   }
   .lead {
     margin: 0 0 8px;
   }
   .small {
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
   }
   .list {
     list-style: none;
@@ -167,7 +167,7 @@
     gap: 6px;
   }
   .sm {
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
     padding: 5px 10px;
   }
 </style>

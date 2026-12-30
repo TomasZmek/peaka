@@ -6,6 +6,7 @@ Osobní self-hosted „lehká Strava“ nad daty z Garmin Connect. Jeden uživat
 ## Pravidla
 - UI, komentáře a commity česky.
 - Nové obrazovky patří do webové aplikace `web/` nad JSON API (`/api/v1/…`), ne do HTML skládaného v Rustu (#75).
+- Vzhled webu podle docs/DESIGN.md: komponenty z `web/src/lib/ui/` a tokeny z `web/src/app.css`, ve stránce jen rozvržení (#236).
 - Texty rozhraní ve webu přes `t()` / `tn()` (překlady v `web/locale/*.po`, `npm run i18n`, docs/TECHNICAL.md); nový text doplnit i do `en.po`.
 - Žádná hesla, tokeny ani API klíče v kódu, obrazech ani v gitu. Tajné hodnoty jen přes env / volume.
 - Garmin most (`services/garmin-bridge/server.py`) zůstává tenký: jen volá `garminconnect` a vrací JSON. Logika, úložiště a web patří do Rust jádra.

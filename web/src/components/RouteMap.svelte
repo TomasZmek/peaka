@@ -22,7 +22,9 @@
     lat.forEach((a, i) => ok(a, lon[i]) && pts.push([a, lon[i] as number]));
     if (pts.length < 2) return;
     const css = getComputedStyle(document.documentElement);
-    const accent = css.getPropertyValue('--accent').trim() || '#ea580c';
+    // barvy z tokenů systému vzhledu (#236): trasa = tempo, start = ok, cíl = text
+    const tok = (n: string, d: string) => css.getPropertyValue(n).trim() || d;
+    const accent = tok('--c-pace', '#ea580c');
     map = L.map(el, { scrollWheelZoom: false, attributionControl: true, zoomSnap: 0.25 });
     L.tileLayer(info.tiles, { maxZoom: info.max_zoom, attribution: info.attribution }).addTo(map);
     if (info.logo) {
@@ -43,7 +45,7 @@
     // podklad pod čarou, ať je vidět na každé mapě
     L.polyline(pts, { color: '#fff', weight: 7, opacity: 0.9 }).addTo(map);
     const line = L.polyline(pts, { color: accent, weight: 4 }).addTo(map);
-    L.circleMarker(pts[0], { radius: 7, color: '#fff', weight: 2, fillColor: '#15803d', fillOpacity: 1 }).bindTooltip(t('Start')).addTo(map);
+    L.circleMarker(pts[0], { radius: 7, color: '#fff', weight: 2, fillColor: tok('--ok', '#15803d'), fillOpacity: 1 }).bindTooltip(t('Start')).addTo(map);
     L.circleMarker(pts[pts.length - 1], { radius: 7, color: '#fff', weight: 2, fillColor: '#0f172a', fillOpacity: 1 }).bindTooltip(t('Cíl')).addTo(map);
     map.fitBounds(line.getBounds(), { padding: [24, 24] });
     // kolečko myši zoomuje až po kliknutí do mapy, stránka se jinak neposouvá
@@ -68,7 +70,7 @@
     }
     const p: L.LatLngTuple = [lat[i] as number, lon[i] as number];
     if (marker) marker.setLatLng(p);
-    else marker = L.circleMarker(p, { radius: 8, color: '#fff', weight: 3, fillColor: '#1d4ed8', fillOpacity: 1, interactive: false }).addTo(map);
+    else marker = L.circleMarker(p, { radius: 8, color: '#fff', weight: 3, fillColor: getComputedStyle(document.documentElement).getPropertyValue('--c-cadence').trim() || '#1d4ed8', fillOpacity: 1, interactive: false }).addTo(map);
   });
 </script>
 

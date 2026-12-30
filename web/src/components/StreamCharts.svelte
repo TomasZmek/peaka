@@ -19,10 +19,10 @@
   const series = $derived(
     (
       [
-        { key: 'pace', title: t('Tempo'), values: s.pace, fmt: (v: number) => clock(v), unit: '/km', invert: true, color: 'var(--accent)' },
-        { key: 'hr', title: t('Tep'), values: s.hr, fmt: (v: number) => num(v), unit: t('tep/min'), color: 'var(--bad)' },
-        { key: 'elevation', title: t('Výška'), values: s.elevation, fmt: (v: number) => num(v), unit: t('m n. m.'), color: 'var(--muted)', area: true },
-        { key: 'cadence', title: t('Kadence'), values: s.cadence, fmt: (v: number) => num(v), unit: t('kr/min'), color: 'var(--info)' },
+        { key: 'pace', title: t('Tempo'), values: s.pace, fmt: (v: number) => clock(v), unit: '/km', invert: true, color: 'var(--c-pace)' },
+        { key: 'hr', title: t('Tep'), values: s.hr, fmt: (v: number) => num(v), unit: t('tep/min'), color: 'var(--c-hr)' },
+        { key: 'elevation', title: t('Výška'), values: s.elevation, fmt: (v: number) => num(v), unit: t('m n. m.'), color: 'var(--c-elev)', area: true },
+        { key: 'cadence', title: t('Kadence'), values: s.cadence, fmt: (v: number) => num(v), unit: t('kr/min'), color: 'var(--c-cadence)' },
       ] as Series[]
     ).filter((x) => has(x.values)),
   );
@@ -163,11 +163,11 @@
     justify-content: space-between;
     align-items: baseline;
     gap: 12px;
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
     padding-left: 52px;
   }
   .name {
-    font-weight: 600;
+    font-weight: var(--fw-semibold);
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -193,7 +193,7 @@
     cursor: default;
   }
   .grid {
-    stroke: var(--line-soft);
+    stroke: var(--chart-grid);
   }
   .avg {
     stroke: var(--muted);
@@ -205,13 +205,13 @@
     opacity: 0.35;
   }
   .axis {
-    font-size: 11px;
-    fill: var(--muted);
+    font-size: var(--fs-2xs);
+    fill: var(--chart-text);
     font-family: var(--font-num);
   }
   .axis.here {
     fill: var(--text);
-    font-weight: 600;
+    font-weight: var(--fw-semibold);
     paint-order: stroke;
     stroke: var(--surface);
     stroke-width: 6px;

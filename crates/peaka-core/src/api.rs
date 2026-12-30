@@ -64,6 +64,7 @@ const PORTED: &[(&str, &str)] = &[
     ("/uzivatele", "/app/uzivatele"),
     ("/tokeny", "/app/tokeny"),
     ("/audit", "/app/audit"),
+    ("/vzhled", "/app/vzhled"),
     ("/m/readiness", "/app/m/readiness"),
     ("/m/progress", "/app/m/progress"),
     ("/m/race-prep", "/app/m/race-prep"),
@@ -133,12 +134,14 @@ pub fn nav(rt: &Runtime) -> Vec<NavItem> {
         if u.allows("users:manage") {
             extra(crate::tr!("Audit"), "/audit");
         }
+        // systém vzhledu (#236): pro každého přihlášeného, nemá data
+        extra(crate::tr!("Vzhled"), "/vzhled");
     }
     items.extend(settings);
     // pořadí v rámci skupiny: nejčastěji používané nahoře, neznámé (nové moduly) na konci skupiny
     const ORDER: &[&str] = &[
         "/app/m/progress", "/app/m/readiness", "/app/zony", "/app/m/body", "/app/m/sheet", "/app/m/costs",
-        "/app/moduly", "/app/joby", "/app/uzivatele", "/app/tokeny", "/app/audit",
+        "/app/moduly", "/app/joby", "/app/uzivatele", "/app/tokeny", "/app/audit", "/app/vzhled",
     ];
     let rank = |i: &NavItem| {
         let g = ["hlavni", "analyza", "stranka", "nastaveni"].iter().position(|x| *x == i.group).unwrap_or(9);

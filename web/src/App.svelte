@@ -18,6 +18,7 @@
   import Uzivatele from './routes/sprava/Uzivatele.svelte';
   import Tokeny from './routes/sprava/Tokeny.svelte';
   import Audit from './routes/sprava/Audit.svelte';
+  import Vzhled from './routes/sprava/Vzhled.svelte';
   import Regenerace from './routes/m/Regenerace.svelte';
   import Vykonnost from './routes/m/Vykonnost.svelte';
   import Priprava from './routes/m/Priprava.svelte';
@@ -56,6 +57,7 @@
     ['/uzivatele', Uzivatele],
     ['/tokeny', Tokeny],
     ['/audit', Audit],
+    ['/vzhled', Vzhled],
     ['/m/readiness', Regenerace],
     ['/m/progress', Vykonnost],
     ['/m/race-prep', Priprava],
@@ -110,7 +112,7 @@
     flex: 1;
     min-width: 0;
     padding: 28px clamp(16px, 3vw, 40px) 48px;
-    max-width: 1220px;
+    max-width: var(--content-max);
   }
   .loading {
     padding: 48px;

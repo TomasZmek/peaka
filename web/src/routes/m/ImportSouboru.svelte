@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Notice, PageHeader } from '../../lib/ui';
   import { t, tn } from '../../lib/i18n.svelte';
   import { get, del, upload } from '../../lib/api';
   import { num, duration, dm } from '../../lib/format';
@@ -52,13 +53,10 @@
   const km = (m: number | null) => (m ? `${num(m / 1000, 2)} km` : '');
 </script>
 
-<header class="head">
-  <h1>{t('Import souboru')}</h1>
-  <p class="muted">{t('Aktivita ze souboru .fit (z hodinek) nebo .gpx (trasa), i bez Garmin účtu. Stejný soubor podruhé nic nezdvojí.')}</p>
-</header>
+<PageHeader title={t('Import souboru')} subtitle={t('Aktivita ze souboru .fit (z hodinek) nebo .gpx (trasa), i bez Garmin účtu. Stejný soubor podruhé nic nezdvojí.')} />
 
 {#if error}
-  <div class="card err">{t('Import nejde načíst: {chyba}', { chyba: error })}</div>
+  <Notice tone="bad">{t('Import nejde načíst: {chyba}', { chyba: error })}</Notice>
 {/if}
 
 {#if data?.can_write}
@@ -132,7 +130,7 @@
     padding-left: 18px;
   }
   .results .bad {
-    color: var(--bad, #b91c1c);
+    color: var(--bad);
   }
   section + section {
     margin-top: 16px;

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { PageHeader, Button, Notice, Empty } from '../lib/ui';
   import { locale, t } from '../lib/i18n.svelte';
   import { get, del, ApiError } from '../lib/api';
   import { link, navigate } from '../lib/router.svelte';
@@ -62,7 +63,7 @@
   const hasStreams = $derived(!!d?.streams && d.streams.t.length > 1);
 
   const zoneTotal = $derived(d?.zones ? Math.max(1, d.zones.seconds.reduce((x, y) => x + y, 0)) : 1);
-  const zoneColors = ['#94a3b8', '#38bdf8', '#22c55e', '#f59e0b', '#ef4444'];
+  const zoneColors = ['var(--z1)', 'var(--z2)', 'var(--z3)', 'var(--z4)', 'var(--z5)'];
 
   // kola: tempo jako pruh (rychlejší = delší) vůči nejpomalejšímu kolu
   const lapSpeeds = $derived((d?.laps ?? []).map((l) => l.avg_speed ?? 0));
@@ -101,23 +102,19 @@
   }
 </script>
 
-<a class="back" href="/app/aktivity" onclick={link}>← {t('Aktivity')}</a>
-
 {#if missing}
-  <div class="card empty"><p>{t('Aktivita neexistuje.')}</p><p class="muted">{t('Možná byla sloučena s jiným záznamem téže aktivity.')}</p></div>
+  <PageHeader title={t('Aktivita neexistuje.')} back={{ href: '/app/aktivity', label: t('Aktivity') }} />
+  <div class="card"><Empty icon="search" title={t('Aktivita neexistuje.')}>{t('Možná byla sloučena s jiným záznamem téže aktivity.')}</Empty></div>
 {:else if error}
-  <div class="card err">{t('Aktivitu se nepodařilo načíst: {chyba}', { chyba: error })}</div>
+  <PageHeader title={t('Aktivity')} back={{ href: '/app/aktivity', label: t('Aktivity') }} />
+  <Notice tone="bad">{t('Aktivitu se nepodařilo načíst: {chyba}', { chyba: error })}</Notice>
 {:else if !d || !a}
   <div class="sk title"></div>
   <div class="sk block"></div>
 {:else}
-  <header class="head">
-    <span class={['ico', a.group]}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[a.group]} /></svg></span>
-    <div>
-      <h1>{a.name || label(a.type)}</h1>
-      <p class="muted">{dateLong(a.start)} · {label(a.type)}{a.source ? ` · ${a.source}` : ''}</p>
-    </div>
-  </header>
+  <PageHeader title={a.name || label(a.type)} subtitle={`${dateLong(a.start)} · ${label(a.type)}${a.source ? ` · ${a.source}` : ''}`} back={{ href: '/app/aktivity', label: t('Aktivity') }}>
+    {#snippet icon()}<span class={['ico', a.group]}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[a.group]} /></svg></span>{/snippet}
+  </PageHeader>
 
   {#if d.plan}
     <div class="plan"><span class="label">{t('Podle plánu')}</span>{d.plan}</div>
@@ -179,7 +176,7 @@
       <div class="sheet">
         <span class="label">{t('Zápis do tabulky')}</span>
         <textarea bind:this={ivArea} readonly rows={ivText.split('\n').length} value={ivText} aria-label={t('Zápis intervalů do tabulky')}></textarea>
-        <button class="btn sm" onclick={() => copySheet(ivText)}>{copied ? t('Zkopírováno') : t('Kopírovat')}</button>
+        <button class="btn btn-sm" onclick={() => copySheet(ivText)}>{copied ? t('Zkopírováno') : t('Kopírovat')}</button>
       </div>
     </section>
   {/if}
@@ -189,7 +186,7 @@
       <div class="sheet">
         <span class="label">{t('Zápis do tabulky')}</span>
         <textarea bind:this={ivArea} readonly rows={runText.split('\n').length} value={runText} aria-label={t('Zápis běhu do tabulky')}></textarea>
-        <button class="btn sm" onclick={() => copySheet(runText)}>{copied ? t('Zkopírováno') : t('Kopírovat')}</button>
+        <button class="btn btn-sm" onclick={() => copySheet(runText)}>{copied ? t('Zkopírováno') : t('Kopírovat')}</button>
       </div>
     </section>
   {/if}
@@ -204,15 +201,13 @@
       {/if}
     </section>
   {:else}
-    <div class="card note muted">
-      {d.streams ? t('Zdroj k této aktivitě časovou řadu nedodal.') : t('Mapa a grafy se ještě nestáhly, modul je doplňuje postupně.')}
-    </div>
+    <Notice tone="info">{d.streams ? t('Zdroj k této aktivitě časovou řadu nedodal.') : t('Mapa a grafy se ještě nestáhly, modul je doplňuje postupně.')}</Notice>
   {/if}
 
   <div class="cols">
     {#if d.zones}
       <section class="card">
-        <h2>{t('Tepové zóny')}</h2>
+        <div class="card-head"><h2>{t('Tepové zóny')}</h2></div>
         <div class="zbar" aria-hidden="true">
           {#each d.zones.seconds as sec, i (i)}
             {#if sec > 0}<span style:width="{(sec / zoneTotal) * 100}%" style:background={zoneColors[i]}></span>{/if}
@@ -240,7 +235,7 @@
 
     {#if d.laps.length}
       <section class="card laps">
-        <h2>{t('Kola')}</h2>
+        <div class="card-head"><h2>{t('Kola')}</h2></div>
         <table>
           <thead>
             <tr><th>#</th><th class="num">km</th><th class="num">{t('čas')}</th><th>{run ? t('tempo') : t('rychlost')}</th><th class="num">{t('tep')}</th><th class="num">↑ m</th></tr>
@@ -265,44 +260,18 @@
   {#if a.source === 'manual'}
     <p class="legacy">
       {t('Ručně zapsaná aktivita.')}
-      <button class="btn btn-danger sm" onclick={remove}>{t('Smazat')}</button>
+      <Button size="sm" variant="danger" icon="trash-2" onclick={remove}>{t('Smazat')}</Button>
       {#if delError}<span class="msg-err">{delError}</span>{/if}
     </p>
   {/if}
 {/if}
 
 <style>
-  .back {
-    display: inline-block;
-    color: var(--muted);
-    text-decoration: none;
-    font-size: 0.875rem;
-    margin-bottom: 12px;
-  }
-  .back:hover {
-    color: var(--text);
-  }
-  .head {
-    display: flex;
-    gap: 14px;
-    align-items: center;
-    margin-bottom: 16px;
-  }
-  h1 {
-    margin: 0;
-  }
-  .head p {
-    margin: 2px 0 0;
-  }
-  h2 {
-    font-size: 1rem;
-    margin: 0 0 14px;
-  }
   .ico {
     width: 48px;
     height: 48px;
     flex: none;
-    border-radius: 14px;
+    border-radius: var(--r-md);
     display: grid;
     place-items: center;
     background: var(--line-soft);
@@ -351,14 +320,14 @@
   }
   .stat .v {
     font-family: var(--font-num);
-    font-size: 1.625rem;
-    font-weight: 600;
+    font-size: var(--fs-2xl);
+    font-weight: var(--fw-semibold);
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.01em;
   }
   .stat small {
     font-family: var(--font);
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
     font-weight: 400;
     color: var(--muted);
     margin-left: 4px;
@@ -389,14 +358,14 @@
   .zbar {
     display: flex;
     height: 10px;
-    border-radius: 999px;
+    border-radius: var(--r-full);
     overflow: hidden;
     margin-bottom: 14px;
   }
   table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.875rem;
+    font-size: var(--fs-md);
   }
   th,
   td {
@@ -404,9 +373,9 @@
     text-align: left;
   }
   thead th {
-    font-weight: 500;
+    font-weight: var(--fw-medium);
     color: var(--muted);
-    font-size: 0.75rem;
+    font-size: var(--fs-xs);
     text-transform: uppercase;
     letter-spacing: 0.04em;
     border-bottom: 1px solid var(--line);
@@ -425,7 +394,7 @@
     white-space: nowrap;
   }
   .zones th {
-    font-weight: 600;
+    font-weight: var(--fw-semibold);
   }
   .zones th i {
     display: inline-block;
@@ -441,7 +410,7 @@
   .zones .bar span {
     display: block;
     height: 8px;
-    border-radius: 4px;
+    border-radius: var(--r-xs);
     min-width: 2px;
   }
   .pace {
@@ -455,16 +424,16 @@
     bottom: 7px;
     max-width: calc(100% - 16px);
     background: var(--accent-soft);
-    border-radius: 4px;
+    border-radius: var(--r-xs);
   }
   .pace b {
     position: relative;
     font-family: var(--font-num);
-    font-weight: 600;
+    font-weight: var(--fw-semibold);
     padding-left: 6px;
   }
   .small {
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
     margin: 12px 0 0;
   }
   .intervals {
@@ -481,7 +450,7 @@
     margin: 0;
   }
   .small0 {
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
   }
   .ivtable {
     max-width: 560px;
@@ -489,7 +458,7 @@
   }
   .ivtable b {
     font-family: var(--font-num);
-    font-weight: 600;
+    font-weight: var(--fw-semibold);
   }
   .ivpace b {
     color: var(--accent-strong);
@@ -498,7 +467,7 @@
     border-top: 1px solid var(--line);
   }
   .dist {
-    font-size: 0.75rem;
+    font-size: var(--fs-xs);
   }
   .sheet {
     display: flex;
@@ -509,7 +478,7 @@
   .sheet .label {
     flex-basis: 100%;
     color: var(--muted);
-    font-size: 0.75rem;
+    font-size: var(--fs-xs);
     text-transform: uppercase;
     letter-spacing: 0.04em;
   }
@@ -518,7 +487,7 @@
     min-width: 0;
     resize: vertical;
     font-family: var(--font-num);
-    font-size: 0.875rem;
+    font-size: var(--fs-md);
     padding: 8px 10px;
     border: 1px solid var(--line);
     border-radius: var(--radius-sm);
@@ -529,27 +498,15 @@
     background: var(--accent-soft);
   }
   .note,
-  .empty {
-    padding: 28px;
-    text-align: center;
-    margin-bottom: var(--gap);
-  }
-  .err {
-    color: var(--bad);
-  }
   .legacy {
     margin-top: 24px;
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
   }
   .legacy {
     display: flex;
     gap: 10px;
     align-items: center;
     color: var(--muted);
-  }
-  .sm {
-    font-size: 0.8125rem;
-    padding: 5px 10px;
   }
   .sk {
     border-radius: var(--radius);
