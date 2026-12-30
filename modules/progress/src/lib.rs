@@ -17,7 +17,7 @@ use polars::prelude::*;
 use peaka_core::{
     module::{Capability, Card, Manifest, Module, NavEntry},
     runtime::Runtime,
-    schema::{ACTIVITIES, PROFILE},
+    schema::{ACTIVITIES, HEALTH_DAILY, PROFILE},
     web::{col_f64, col_str, hms},
     zones::{Band, Timeline},
 };
@@ -205,6 +205,49 @@ pub struct Data {
     pub band_changed: bool,
     pub long_km: f64,
     pub months: Vec<Month>,
+    /// Endurance a hill score podle Garminu za poslední rok, jedna hodnota týdně (#247).
+    pub scores: Vec<Score>,
+    /// Laktátový práh v čase: (platnost od, tep, tempo s/km), z profilu sportovce (#247).
+    pub lt_history: Vec<(String, Option<f64>, Option<f64>)>,
+}
+
+#[derive(Serialize, Debug, PartialEq)]
+pub struct Score {
+    pub date: String,
+    pub endurance: Option<f64>,
+    pub hill: Option<f64>,
+}
+
+/// Denní hodnoty sloupce zdraví od `from` (datum → hodnota).
+fn health_series(rt: &Runtime, col: &str, from: NaiveDate) -> BTreeMap<NaiveDate, f64> {
+    let Ok(Some(df)) = rt.store.read(&HEALTH_DAILY) else { return BTreeMap::new() };
+    col_str(&df, "date").into_iter().zip(col_f64(&df, col)).filter_map(|(d, v)| Some((date(&d)?, v?))).filter(|(d, _)| *d >= from).collect()
+}
+
+/// Skóre po týdnech: poslední den každého týdne (ISO), který má aspoň jedno skóre.
+pub fn weekly_scores(endurance: &BTreeMap<NaiveDate, f64>, hill: &BTreeMap<NaiveDate, f64>) -> Vec<Score> {
+    let days: std::collections::BTreeSet<NaiveDate> = endurance.keys().chain(hill.keys()).copied().collect();
+    let mut by_week: BTreeMap<(i32, u32), NaiveDate> = BTreeMap::new();
+    for d in days {
+        by_week.insert((d.iso_week().year(), d.iso_week().week()), d);
+    }
+    by_week.into_values().map(|d| Score { date: d.to_string(), endurance: endurance.get(&d).copied(), hill: hill.get(&d).copied() }).collect()
+}
+
+/// Laktátový práh v čase ze dvou klíčů profilu: každá změna tepu nebo tempa je bod s posledními známými hodnotami.
+pub fn lt_history(h: &BTreeMap<String, Vec<(NaiveDate, String)>>) -> Vec<(String, Option<f64>, Option<f64>)> {
+    let get = |k: &str| h.get(k).cloned().unwrap_or_default();
+    let (hr, pace) = (get("athlete.lt_hr"), get("athlete.lt_pace_s"));
+    let days: std::collections::BTreeSet<NaiveDate> = hr.iter().chain(pace.iter()).map(|(d, _)| *d).collect();
+    let at = |s: &[(NaiveDate, String)], d: NaiveDate| s.iter().rev().find(|(f, _)| *f <= d).and_then(|(_, v)| v.parse::<f64>().ok());
+    let mut out: Vec<(String, Option<f64>, Option<f64>)> = vec![];
+    for d in days {
+        let p = (at(&hr, d), at(&pace, d));
+        if out.last().is_none_or(|l| (l.1, l.2) != p) {
+            out.push((d.to_string(), p.0, p.1));
+        }
+    }
+    out
 }
 
 /// VO2max od `from`, nejvýš jedna hodnota za den (poslední běh dne), vzestupně podle data (#173).
@@ -245,11 +288,19 @@ pub fn data(rt: &Runtime, today: NaiveDate) -> Result<Data> {
     let first = months.first().and_then(|m| NaiveDate::parse_from_str(&format!("{m}-01"), "%Y-%m-%d").ok()).unwrap_or(today);
     let band_changed = band_at(first) != band_at(today);
     let vol = monthly_volume(&runs, &months);
+    // VO2max z běhů; bez nich denní hodnota z Garminu (training status, #247). Zdroje se nemíchají,
+    // odhad z běhu a denní hodnota se můžou lišit a graf by kmital.
+    let mut vo2 = vo2_daily(&runs, year_ago);
+    if vo2.is_empty() {
+        vo2 = health_series(rt, "vo2max", year_ago).into_iter().map(|(d, v)| (d.to_string(), v)).collect();
+    }
     Ok(Data {
+        scores: weekly_scores(&health_series(rt, "endurance_score", year_ago), &health_series(rt, "hill_score", year_ago)),
+        lt_history: lt_history(&h),
         predictions,
         vo2max: vo2_at(&runs, today),
         vo2max_3m: vo2_at(&runs, ago),
-        vo2_history: vo2_daily(&runs, year_ago),
+        vo2_history: vo2,
         aerobic_band: tl.aerobic(&today.to_string()),
         band_changed,
         long_km: LONG_KM,
@@ -352,6 +403,24 @@ mod tests {
         assert_eq!(vo2_at(&runs, d(2026, 3, 31)), Some(52.0));
         assert_eq!(vo2_at(&runs, d(2025, 12, 31)), None);
         assert_eq!(pace_str(349.3), "5:49");
+    }
+
+    #[test]
+    fn skore_po_tydnech_a_prah_v_case() {
+        let e: BTreeMap<NaiveDate, f64> = [(d(2026, 6, 1), 6000.0), (d(2026, 6, 3), 6010.0), (d(2026, 6, 9), 6050.0)].into();
+        let h: BTreeMap<NaiveDate, f64> = [(d(2026, 6, 3), 60.0)].into();
+        let s = weekly_scores(&e, &h);
+        assert_eq!(s.len(), 2);
+        assert_eq!(s[0], Score { date: "2026-06-03".into(), endurance: Some(6010.0), hill: Some(60.0) });
+        assert_eq!(s[1].hill, None);
+        let mut p: BTreeMap<String, Vec<(NaiveDate, String)>> = BTreeMap::new();
+        p.insert("athlete.lt_hr".into(), vec![(d(2026, 1, 1), "170".into()), (d(2026, 3, 1), "172".into())]);
+        p.insert("athlete.lt_pace_s".into(), vec![(d(2026, 1, 1), "260".into()), (d(2026, 2, 1), "260".into())]);
+        assert_eq!(
+            lt_history(&p),
+            [("2026-01-01".to_string(), Some(170.0), Some(260.0)), ("2026-03-01".to_string(), Some(172.0), Some(260.0))],
+            "beze změny se bod neopakuje"
+        );
     }
 
     #[test]

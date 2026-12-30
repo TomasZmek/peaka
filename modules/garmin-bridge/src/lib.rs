@@ -453,9 +453,29 @@ fn latest_profile(rt: &Runtime) -> Result<std::collections::HashMap<String, f64>
 }
 
 /// Zdraví: první běh 30 dní zpět, další jen poslední 3 dny (Garmin data dopočítává se zpožděním).
+/// Klíč profilu se souhrnem training statusu z Garminu (#247).
+pub const TRAINING_STATUS_KEY: &str = "garmin.training_status";
+
+fn save_training_status(rt: &Runtime, day: &str, ts: &serde_json::Value) -> Result<()> {
+    use polars::prelude::*;
+    let latest = rt.store.read(&PROFILE)?.and_then(|df| {
+        let (k, s, vf, v) = (col_str(&df, "key"), col_str(&df, "source"), col_str(&df, "valid_from"), col_str(&df, "value_json"));
+        (0..df.height()).filter(|i| k[*i] == TRAINING_STATUS_KEY && s[*i] == SOURCE).max_by(|a, b| vf[*a].cmp(&vf[*b])).map(|i| v[i].clone())
+    });
+    let new = ts.to_string();
+    if latest.as_deref() == Some(new.as_str()) {
+        return Ok(());
+    }
+    let df = df!("athlete_id" => [DEFAULT_ATHLETE], "source" => [SOURCE], "key" => [TRAINING_STATUS_KEY], "valid_from" => [day], "value_json" => [new])?;
+    rt.store.upsert(&PROFILE, df)?;
+    Ok(())
+}
+
 async fn sync_health(rt: Arc<Runtime>, sc: Garmin, pause: StdDuration) -> Result<JobOutcome> {
     let today = Local::now().date_naive();
-    let days = if rt.store.exists(&HEALTH_DAILY) { 3 } else { 30 };
+    // po přidání metrik (#247) jednou doplnit posledních 30 dní, dokud žádný den nemá nové hodnoty (kroky)
+    let has_new = rt.store.read(&HEALTH_DAILY)?.is_some_and(|df| col_f64(&df, "steps").iter().any(Option::is_some));
+    let days = if has_new { 3 } else { 30 };
     let (mut ok, mut failed) = (0, 0);
     for i in 0..days {
         match client::fetch_wellness_day(&sc, today - Duration::days(i)).await {
@@ -469,6 +489,10 @@ async fn sync_health(rt: Arc<Runtime>, sc: Garmin, pause: StdDuration) -> Result
     }
     if ok == 0 {
         anyhow::bail!(peaka_core::trf!("žádný den zdraví se nepodařilo načíst ({failed} chyb)"));
+    }
+    // training status a cílová pásma zátěže do profilu (jen při změně)
+    if let Some(ts) = sc.get(&format!("/wellness/training-status?day={today}")).await.ok().as_ref().and_then(client::training_status_summary) {
+        save_training_status(&rt, &today.to_string(), &ts)?;
     }
     rt.publish(Event::HealthUpdated { source: SOURCE.into(), count: ok });
     Ok(JobOutcome { records: ok as i64, message: peaka_core::trf!("dny zdraví: {ok}, chyb: {failed}") })
@@ -724,6 +748,7 @@ mod tests {
             )
             .route("/wellness/hrv", get(|| async { Json(json!({"data": {"hrvSummary": {"lastNightAvg": 50.0}}})) }))
             .route("/wellness/rhr", get(|| async { Json(json!({"data": null})) }))
+            .route("/wellness/summary", get(|| async { Json(json!({"data": {"totalSteps": 9000}})) }))
             .route("/wellness/sleep", get(|| async { Json(json!({"data": {"dailySleepDTO": {"sleepTimeSeconds": 27000.0}}})) }))
             .route(
                 "/wellness/readiness",
@@ -1065,6 +1090,27 @@ mod tests {
         assert_eq!(sync_push(rt.clone(), sc(), "vypnuto".into(), None).await.unwrap().records, 0);
         assert!(sync_push(rt.clone(), sc(), "cokoli".into(), None).await.is_err());
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn dalsi_denni_metriky() {
+        let sleep = json!({"dailySleepDTO": {"deepSleepSeconds": 5400, "remSleepSeconds": 6000, "averageRespirationValue": 14.2, "averageSpO2Value": -1}});
+        let sum = json!({"totalSteps": 12000, "averageStressLevel": -1, "vigorousIntensityMinutes": 30});
+        let ts = json!({"mostRecentVO2Max": {"generic": {"vo2MaxPreciseValue": 51.3}},
+            "mostRecentTrainingStatus": {"latestTrainingStatusData": {"1": {"acuteTrainingLoadDTO": {"dailyTrainingLoadAcute": 100}},
+                "2": {"primaryTrainingDevice": true, "trainingStatusFeedbackPhrase": "PRODUCTIVE_1", "acuteTrainingLoadDTO": {"dailyTrainingLoadAcute": 480, "dailyTrainingLoadChronic": 500}}}},
+            "mostRecentTrainingLoadBalance": {"metricsTrainingLoadBalanceDTOMap": {"2": {"monthlyLoadAnaerobic": 120, "monthlyLoadAnaerobicTargetMin": 100}}}});
+        let x: std::collections::HashMap<_, _> = client::day_extras(&sleep, &sum, &ts).into_iter().collect();
+        assert_eq!((x["sleep_deep_s"], x["resp_sleep"], x["spo2_sleep"]), (Some(5400.0), Some(14.2), None), "-1 = chybí");
+        assert_eq!((x["steps"], x["stress_avg"], x["im_vigorous"]), (Some(12000.0), None, Some(30.0)));
+        assert_eq!((x["load_acute"], x["load_chronic"], x["load_anaer"], x["vo2max"]), (Some(480.0), Some(500.0), Some(120.0), Some(51.3)), "primární zařízení");
+        let s = client::training_status_summary(&ts).unwrap();
+        assert_eq!((s["status_phrase"].as_str(), s["targets"]["anaer"][0].as_f64()), (Some("PRODUCTIVE_1"), Some(100.0)));
+        assert!(client::training_status_summary(&json!(null)).is_none());
+        assert_eq!(client::overall_score(&json!({"overallScore": 6400}), "enduranceScoreDTO"), Some(6400.0));
+        assert_eq!(client::overall_score(&json!([{"hillScoreDTO": {"overallScore": 61}}]), "hillScoreDTO"), Some(61.0));
+        assert_eq!(client::overall_score(&json!({"overallScore": 0}), "x"), None);
+        assert!(client::day_extras(&json!(null), &json!(null), &json!(null)).iter().all(|(_, v)| v.is_none()));
     }
 
     #[test]

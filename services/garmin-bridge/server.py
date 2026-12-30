@@ -103,6 +103,11 @@ WELLNESS_DAY = {
     'readiness': 'get_training_readiness',
     'training-status': 'get_training_status',
     'max-metrics': 'get_max_metrics',
+    # denni souhrn: kroky, stres, intenzivni minuty (Peaka, #247)
+    'summary': 'get_user_summary',
+    # endurance score a hill score za den (Peaka, #247)
+    'endurance-score': 'get_endurance_score',
+    'hill-score': 'get_hill_score',
 }
 
 

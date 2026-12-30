@@ -133,6 +133,7 @@ msgid "Tep na laktátovém prahu"
 msgstr "Lactate threshold heart rate"
 
 #: src/components/AthleteProfile.svelte
+#: src/routes/m/Vykonnost.svelte
 msgid "Tempo na laktátovém prahu"
 msgstr "Lactate threshold pace"
 
@@ -327,6 +328,144 @@ msgstr "This year since January"
 #: src/components/CostChart.svelte
 msgid "Loni od ledna"
 msgstr "Last year since January"
+
+#: src/components/GarminLoad.svelte
+msgid "Produktivní"
+msgstr "Productive"
+
+#: src/components/GarminLoad.svelte
+msgid "Udržovací"
+msgstr "Maintaining"
+
+#: src/components/GarminLoad.svelte
+msgid "Zotavení"
+msgstr "Recovery"
+
+#: src/components/GarminLoad.svelte
+msgid "Neproduktivní"
+msgstr "Unproductive"
+
+#: src/components/GarminLoad.svelte
+msgid "Ztráta kondice"
+msgstr "Detraining"
+
+#: src/components/GarminLoad.svelte
+msgid "Přetěžování"
+msgstr "Overreaching"
+
+#: src/components/GarminLoad.svelte
+msgid "Vrchol formy"
+msgstr "Peaking"
+
+#: src/components/GarminLoad.svelte
+msgid "Vyčerpání"
+msgstr "Strained"
+
+#: src/components/GarminLoad.svelte
+msgid "Bez stavu"
+msgstr "No status"
+
+#: src/components/GarminLoad.svelte
+msgid "Vyvážená zátěž"
+msgstr "Balanced load"
+
+#: src/components/GarminLoad.svelte
+msgid "anaerobní"
+msgstr "anaerobic"
+
+#: src/components/GarminLoad.svelte
+msgid "vysoká aerobní"
+msgstr "high aerobic"
+
+#: src/components/GarminLoad.svelte
+msgid "nízká aerobní"
+msgstr "low aerobic"
+
+#: src/components/GarminLoad.svelte
+msgid "Chybí zátěž: {co}"
+msgstr "Load shortage: {co}"
+
+#: src/components/GarminLoad.svelte
+msgid "Zaměření: {co}"
+msgstr "Focus: {co}"
+
+#: src/components/GarminLoad.svelte
+msgid "Nízká aerobní"
+msgstr "Low aerobic"
+
+#: src/components/GarminLoad.svelte
+msgid "Vysoká aerobní"
+msgstr "High aerobic"
+
+#: src/components/GarminLoad.svelte
+msgid "Anaerobní"
+msgstr "Anaerobic"
+
+#: src/components/GarminLoad.svelte
+msgid "pod cílem"
+msgstr "below target"
+
+#: src/components/GarminLoad.svelte
+msgid "nad cílem"
+msgstr "above target"
+
+#: src/components/GarminLoad.svelte
+msgid "v cíli"
+msgstr "on target"
+
+#: src/components/GarminLoad.svelte
+msgid "Hluboký"
+msgstr "Deep"
+
+#: src/components/GarminLoad.svelte
+msgid "REM"
+msgstr "REM"
+
+#: src/components/GarminLoad.svelte
+msgid "Lehký"
+msgstr "Light"
+
+#: src/components/GarminLoad.svelte
+msgid "Bdění"
+msgstr "Awake"
+
+#: src/components/GarminLoad.svelte
+msgid "Zátěž podle Garminu"
+msgstr "Load by Garmin"
+
+#: src/components/GarminLoad.svelte
+msgid "Stav k {den}"
+msgstr "As of {den}"
+
+#: src/components/GarminLoad.svelte
+msgid "Stav tréninku"
+msgstr "Training status"
+
+#: src/components/GarminLoad.svelte
+msgid "Akutní / chronická"
+msgstr "Acute / chronic"
+
+#: src/components/GarminLoad.svelte
+msgid "Zátěž za 4 týdny podle zaměření"
+msgstr "4-week load by focus"
+
+#: src/components/GarminLoad.svelte
+msgid "cíl {od}–{do}"
+msgstr "target {od}–{do}"
+
+#: src/components/GarminLoad.svelte
+msgid "Šedé pásmo je cíl Garminu pro tvou kondici."
+msgstr "The grey band is Garmin's target for your fitness."
+
+#: src/components/GarminLoad.svelte
+msgid "Fáze spánku"
+msgstr "Sleep stages"
+
+#: src/components/GarminLoad.svelte
+msgid "Průměr za {n} noc"
+msgid_plural "Průměr za {n} noci"
+msgstr[0] "Average of {n} night"
+msgstr[1] "Average of {n} nights"
 
 #: src/components/PlanDialog.svelte
 msgid "Smazat tuto položku plánu?"
@@ -2236,6 +2375,39 @@ msgid "RPE zapsané u aktivity nebo u plánu krát délka v minutách; doplňuje
 msgstr "RPE entered for the activity or the plan times duration in minutes; complements TRIMP from heart rate."
 
 #: src/routes/m/Regenerace.svelte
+#: modules/readiness/src/lib.rs
+msgid "Stres přes den"
+msgstr "Daytime stress"
+
+#: src/routes/m/Regenerace.svelte
+msgid "Průměrný stres podle Garminu (0–100)"
+msgstr "Average stress by Garmin (0–100)"
+
+#: src/routes/m/Regenerace.svelte
+msgid "Kroky"
+msgstr "Steps"
+
+#: src/routes/m/Regenerace.svelte
+msgid "Kroky za den"
+msgstr "Steps per day"
+
+#: src/routes/m/Regenerace.svelte
+msgid "Dech v noci"
+msgstr "Breathing at night"
+
+#: src/routes/m/Regenerace.svelte
+msgid "Průměrná dechová frekvence v noci (dechů/min)"
+msgstr "Average breathing rate at night (breaths/min)"
+
+#: src/routes/m/Regenerace.svelte
+msgid "SpO2 v noci"
+msgstr "SpO2 at night"
+
+#: src/routes/m/Regenerace.svelte
+msgid "Průměrné SpO2 v noci (%)"
+msgstr "Average SpO2 at night (%)"
+
+#: src/routes/m/Regenerace.svelte
 msgid "Body battery ráno"
 msgstr "Morning Body Battery"
 
@@ -2415,8 +2587,8 @@ msgid "Vývoj výkonnosti"
 msgstr "Performance trend"
 
 #: src/routes/m/Vykonnost.svelte
-msgid "Jak se zlepšuješ: predikce závodních časů, VO2max, tempo při stejném tepu a objem po měsících."
-msgstr "How you are improving: race time predictions, VO2max, pace at the same heart rate and monthly volume."
+msgid "Jak se zlepšuješ: predikce závodních časů, VO2max, skóre vytrvalosti a kopců, laktátový práh, tempo při stejném tepu a objem po měsících."
+msgstr "How you are improving: race time predictions, VO2max, endurance and hill scores, lactate threshold, pace at the same heart rate and monthly volume."
 
 #: src/routes/m/Vykonnost.svelte
 msgid "{zmena} za 3 měsíce"
@@ -2449,6 +2621,34 @@ msgstr "Prediction history is still being collected (the “predictions” job i
 #: src/routes/m/Vykonnost.svelte
 msgid "VO2max z běhů"
 msgstr "VO2max from runs"
+
+#: src/routes/m/Vykonnost.svelte
+msgid "Endurance score"
+msgstr "Endurance score"
+
+#: src/routes/m/Vykonnost.svelte
+msgid "Vytrvalost podle Garminu, po týdnech"
+msgstr "Endurance by Garmin, weekly"
+
+#: src/routes/m/Vykonnost.svelte
+msgid "Hill score"
+msgstr "Hill score"
+
+#: src/routes/m/Vykonnost.svelte
+msgid "Síla a vytrvalost do kopce podle Garminu, po týdnech"
+msgstr "Uphill strength and endurance by Garmin, weekly"
+
+#: src/routes/m/Vykonnost.svelte
+msgid "Laktátový práh"
+msgstr "Lactate threshold"
+
+#: src/routes/m/Vykonnost.svelte
+msgid "{tep} tepů/min"
+msgstr "{tep} bpm"
+
+#: src/routes/m/Vykonnost.svelte
+msgid "Historie se sbírá z profilu sportovce: každá změna prahu v Garminu přidá bod."
+msgstr "History is collected from the athlete profile: each threshold change in Garmin adds a point."
 
 #: src/routes/m/Vykonnost.svelte
 msgid "Tempo při stejném tepu"

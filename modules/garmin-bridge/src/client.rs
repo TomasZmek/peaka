@@ -120,6 +120,10 @@ pub async fn fetch_wellness_day(sc: &Garmin, day: NaiveDate) -> Result<DataFrame
     let sleep = sc.get(&format!("/wellness/sleep?day={d}")).await.unwrap_or(Value::Null);
     let ready = sc.get(&format!("/wellness/readiness?day={d}")).await.unwrap_or(Value::Null);
     let bb = sc.get(&format!("/wellness/body-battery?start={d}&end={d}")).await.unwrap_or(Value::Null);
+    let sum = sc.get(&format!("/wellness/summary?day={d}")).await.unwrap_or(Value::Null);
+    let ts = sc.get(&format!("/wellness/training-status?day={d}")).await.unwrap_or(Value::Null);
+    let endurance = sc.get(&format!("/wellness/endurance-score?day={d}")).await.unwrap_or(Value::Null);
+    let hill = sc.get(&format!("/wellness/hill-score?day={d}")).await.unwrap_or(Value::Null);
 
     let hrv_avg = hrv.pointer("/hrvSummary/lastNightAvg").and_then(Value::as_f64);
     let rhr_v = rhr
@@ -130,13 +134,87 @@ pub async fn fetch_wellness_day(sc: &Garmin, day: NaiveDate) -> Result<DataFrame
     let ready_score = readiness_score(&ready);
     let (bb_min, bb_max) = body_battery_range(&bb);
 
-    df!(
+    let mut df = df!(
         "athlete_id" => vec![DEFAULT_ATHLETE], "source" => vec![SOURCE],
         "date" => vec![d], "hrv_avg" => vec![hrv_avg], "rhr" => vec![rhr_v],
         "sleep_s" => vec![sleep_s], "sleep_score" => vec![sleep_score],
         "readiness" => vec![ready_score], "bb_max" => vec![bb_max], "bb_min" => vec![bb_min]
     )
-    .context("wellness df")
+    .context("wellness df")?;
+    let scores = [("endurance_score", overall_score(&endurance, "enduranceScoreDTO")), ("hill_score", overall_score(&hill, "hillScoreDTO"))];
+    for (k, v) in day_extras(&sleep, &sum, &ts).into_iter().chain(scores) {
+        df.with_column(Column::new(k.into(), [v]))?;
+    }
+    Ok(df)
+}
+
+/// Číslo na cestě JSON, jen kladné a konečné (Garmin dává za chybějící hodnotu i 0 nebo -1).
+fn pos(v: &Value, ptr: &str) -> Option<f64> {
+    v.pointer(ptr).and_then(Value::as_f64).filter(|x| x.is_finite() && *x >= 0.0)
+}
+
+/// Záznam hodinek z mapy podle id zařízení: primární zařízení, jinak první.
+pub fn device_entry<'a>(v: &'a Value, ptr: &str) -> Option<&'a Value> {
+    let m = v.pointer(ptr)?.as_object()?;
+    m.values().find(|e| e.get("primaryTrainingDevice").and_then(Value::as_bool) == Some(true)).or_else(|| m.values().next())
+}
+
+/// `overallScore` ze skóre Garminu: přímo, ve vnořeném DTO, nebo v prvním prvku seznamu.
+pub fn overall_score(v: &Value, dto: &str) -> Option<f64> {
+    let v = v.as_array().and_then(|a| a.first()).unwrap_or(v);
+    pos(v, "/overallScore").or_else(|| pos(v, &format!("/{dto}/overallScore"))).filter(|x| *x > 0.0)
+}
+
+/// Další denní metriky (#247) ze spánku, denního souhrnu a training statusu: (sloupec, hodnota).
+pub fn day_extras(sleep: &Value, sum: &Value, ts: &Value) -> Vec<(&'static str, Option<f64>)> {
+    let s = |k: &str| pos(sleep, &format!("/dailySleepDTO/{k}"));
+    let u = |k: &str| pos(sum, &format!("/{k}"));
+    let status = device_entry(ts, "/mostRecentTrainingStatus/latestTrainingStatusData");
+    let bal = device_entry(ts, "/mostRecentTrainingLoadBalance/metricsTrainingLoadBalanceDTOMap");
+    let st = |k: &str| status.and_then(|e| pos(e, &format!("/acuteTrainingLoadDTO/{k}")));
+    let b = |k: &str| bal.and_then(|e| pos(e, &format!("/{k}")));
+    vec![
+        ("sleep_deep_s", s("deepSleepSeconds")),
+        ("sleep_rem_s", s("remSleepSeconds")),
+        ("sleep_light_s", s("lightSleepSeconds")),
+        ("sleep_awake_s", s("awakeSleepSeconds")),
+        ("resp_sleep", s("averageRespirationValue").filter(|x| *x > 0.0)),
+        ("spo2_sleep", s("averageSpO2Value").filter(|x| *x > 50.0)),
+        ("stress_avg", u("averageStressLevel")),
+        ("stress_high_s", u("highStressDuration")),
+        ("steps", u("totalSteps")),
+        ("im_moderate", u("moderateIntensityMinutes")),
+        ("im_vigorous", u("vigorousIntensityMinutes")),
+        ("load_acute", st("dailyTrainingLoadAcute")),
+        ("load_chronic", st("dailyTrainingLoadChronic")),
+        ("load_aer_low", b("monthlyLoadAerobicLow")),
+        ("load_aer_high", b("monthlyLoadAerobicHigh")),
+        ("load_anaer", b("monthlyLoadAnaerobic")),
+        ("vo2max", pos(ts, "/mostRecentVO2Max/generic/vo2MaxPreciseValue").or_else(|| pos(ts, "/mostRecentVO2Max/generic/vo2MaxValue")).filter(|x| *x > 10.0)),
+    ]
+}
+
+/// Training status z Garminu pro zobrazení: stav, zpětná vazba a cílová pásma měsíční zátěže podle zaměření.
+pub fn training_status_summary(ts: &Value) -> Option<Value> {
+    let status = device_entry(ts, "/mostRecentTrainingStatus/latestTrainingStatusData");
+    let bal = device_entry(ts, "/mostRecentTrainingLoadBalance/metricsTrainingLoadBalanceDTOMap");
+    if status.is_none() && bal.is_none() {
+        return None;
+    }
+    let text = |e: Option<&Value>, k: &str| e.and_then(|e| e.get(k)).and_then(Value::as_str).map(str::to_string);
+    let n = |e: Option<&Value>, k: &str| e.and_then(|e| pos(e, &format!("/{k}")));
+    Some(serde_json::json!({
+        "date": text(status.or(bal), "calendarDate"),
+        "status": status.and_then(|e| e.get("trainingStatus")).and_then(Value::as_i64),
+        "status_phrase": text(status, "trainingStatusFeedbackPhrase"),
+        "acwr": status.and_then(|e| pos(e, "/acuteTrainingLoadDTO/dailyAcuteChronicWorkloadRatio")),
+        "balance_phrase": text(bal, "trainingBalanceFeedbackPhrase"),
+        "targets": {
+            "aer_low": [n(bal, "monthlyLoadAerobicLowTargetMin"), n(bal, "monthlyLoadAerobicLowTargetMax")],
+            "aer_high": [n(bal, "monthlyLoadAerobicHighTargetMin"), n(bal, "monthlyLoadAerobicHighTargetMax")],
+            "anaer": [n(bal, "monthlyLoadAnaerobicTargetMin"), n(bal, "monthlyLoadAnaerobicTargetMax")],
+        }
+    }))
 }
 
 /// Skóre připravenosti z `/wellness/readiness`. Garmin vrací seznam záznamů za den
