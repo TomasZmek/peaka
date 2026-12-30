@@ -118,6 +118,7 @@
   --c-sleep: #6d28d9; /* spánek */
   --c-load: #ea580c; /* zátěž */
   --c-plan: #2563eb; /* plán (proti skutečnosti) */
+  --c-energy: #ca8a04; /* body battery */
   /* tepové zóny: zavedené barvy (šedá, modrá, zelená, oranžová, červená); vždy s popiskem Z1–Z5 */
   --z1: #94a3b8;
   --z2: #3b82f6;
@@ -189,6 +190,7 @@
   --c-sleep: #a78bfa;
   --c-load: #fb923c;
   --c-plan: #60a5fa;
+  --c-energy: #facc15;
   --z1: #94a3b8;
   --z2: #60a5fa;
   --z3: #4ade80;

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Notice, PageHeader, Skeleton } from '../../lib/ui';
   import { get, post } from '../../lib/api';
   import Spoluprace from '../../components/Spoluprace.svelte';
   import { LANGS, applyUserLang, t, tn, ts } from '../../lib/i18n.svelte';
@@ -75,11 +76,11 @@
   }
 </script>
 
-<h1>{t('Účet')}</h1>
+<PageHeader title={t('Účet')} />
 {#if error}
-  <div class="card msg-err">{t('Účet nejde načíst: {chyba}', { chyba: error })}</div>
+  <Notice tone="bad">{t('Účet nejde načíst: {chyba}', { chyba: error })}</Notice>
 {:else if !a}
-  <div class="card sk" aria-busy="true"></div>
+  <div aria-busy="true"><Skeleton height="300px" /></div>
 {:else}
   <p class="muted lead">{t('Přihlášen jako')} <b>{a.name}</b> · {ts(a.role_label)}</p>
 
@@ -143,14 +144,11 @@
 <Spoluprace />
 
 <style>
-  h1 {
-    margin: 0 0 4px;
-  }
   .lead {
     margin: 0 0 20px;
   }
   h2 {
-    font-size: 0.9375rem;
+    font-size: var(--fs-base);
     margin: 0 0 12px;
   }
   section {
@@ -165,7 +163,7 @@
     max-width: 360px;
   }
   .small {
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
   }
   .qr {
     width: 200px;
@@ -200,8 +198,5 @@
   }
   .notice {
     margin-bottom: 12px;
-  }
-  .sk {
-    height: 300px;
   }
 </style>

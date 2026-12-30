@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Empty, Notice, PageHeader, Skeleton } from '../../lib/ui';
   import { t, tn, ts } from '../../lib/i18n.svelte';
   import { get, post, del, upload } from '../../lib/api';
   import { num, dm } from '../../lib/format';
@@ -104,15 +105,12 @@
   }
 </script>
 
-<header class="head">
-  <h1>{t('Složení těla')}</h1>
-  <p class="muted">{t('Měření z bioimpedanční váhy (např. ioi 353) a jejich vývoj. Zapiš ručně, nebo načti obrázek protokolu.')}</p>
-</header>
+<PageHeader title={t('Složení těla')} subtitle={t('Měření z bioimpedanční váhy (např. ioi 353) a jejich vývoj. Zapiš ručně, nebo načti obrázek protokolu.')} />
 
 {#if error}
-  <div class="card err">{t('Měření nejdou načíst: {chyba}', { chyba: error })}</div>
+  <Notice tone="bad">{t('Měření nejdou načíst: {chyba}', { chyba: error })}</Notice>
 {:else if !data}
-  <div class="card sk" aria-busy="true"></div>
+  <div aria-busy="true"><Skeleton height="240px" /></div>
 {:else}
   {#if latest}
     <section class="kpis">
@@ -143,7 +141,7 @@
       {/if}
     </section>
   {:else}
-    <div class="card muted">{t('Zatím žádné měření.')}</div>
+    <div class="card"><Empty compact icon="scale" title={t('Zatím žádné měření.')} /></div>
   {/if}
 
   {#if data.can_write}
@@ -173,7 +171,7 @@
         </div>
         <div class="row end">
           <label class="f grow">{t('Poznámka')}<input class="input" bind:value={f.note} maxlength="300" /></label>
-          <button class="btn primary">{t('Uložit měření')}</button>
+          <button class="btn btn-primary">{t('Uložit měření')}</button>
         </div>
       </form>
       {#if formError}<p class="notice msg-err" role="alert">{formError}</p>{/if}
@@ -208,17 +206,8 @@
 {/if}
 
 <style>
-  .head {
-    margin-bottom: 20px;
-  }
-  h1 {
-    margin: 0 0 4px;
-  }
-  .head p {
-    margin: 0;
-  }
   h2 {
-    font-size: 0.9375rem;
+    font-size: var(--fs-base);
     margin: 0;
   }
   section.card {
@@ -255,20 +244,20 @@
   }
   .kpi b {
     font-family: var(--font-num);
-    font-size: 1.5rem;
-    font-weight: 600;
+    font-size: var(--fs-2xl);
+    font-weight: var(--fw-semibold);
   }
   .kpi small {
-    font-size: 0.875rem;
+    font-size: var(--fs-md);
     font-weight: 400;
     color: var(--text-2);
   }
   .delta {
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
     color: var(--text-2);
   }
   .delta.good {
-    color: var(--good, #16a34a);
+    color: var(--ok);
   }
   .delta.bad {
     color: var(--warn);

@@ -1,7 +1,7 @@
 <script lang="ts" generics="T extends string | number">
-  // Přepínač jedné volby (#236): filtry (typ aktivity, rok), režim zobrazení. Nahrazuje řadu tlačítek.
+  // Přepínač jedné volby (#236); ikona z Lucide (icon) nebo vlastní cesta SVG 24×24 (path): filtry (typ aktivity, rok), režim zobrazení. Nahrazuje řadu tlačítek.
   import Icon from '../../components/Icon.svelte';
-  let { options, value = $bindable(), label, onchange }: { options: { value: T; label: string; icon?: string }[]; value: T; label: string; onchange?: (v: T) => void } = $props();
+  let { options, value = $bindable(), label, onchange }: { options: { value: T; label: string; icon?: string; path?: string }[]; value: T; label: string; onchange?: (v: T) => void } = $props();
 </script>
 
 <div class="seg" role="radiogroup" aria-label={label}>
@@ -14,7 +14,7 @@
       onclick={() => {
         value = o.value;
         onchange?.(o.value);
-      }}>{#if o.icon}<Icon name={o.icon} size={15} />{/if}{o.label}</button
+      }}>{#if o.icon}<Icon name={o.icon} size={15} />{:else if o.path}<svg class="p" viewBox="0 0 24 24" aria-hidden="true"><path d={o.path} /></svg>{/if}{o.label}</button
     >
   {/each}
 </div>
@@ -48,6 +48,15 @@
   }
   button:hover {
     color: var(--text);
+  }
+  .p {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
   .on {
     background: var(--surface);

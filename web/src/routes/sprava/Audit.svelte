@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Notice, PageHeader, Skeleton } from '../../lib/ui';
   import { locale, t } from '../../lib/i18n.svelte';
   import { get } from '../../lib/api';
   import SettingsTabs from '../../components/SettingsTabs.svelte';
@@ -20,18 +21,16 @@
 
 <SettingsTabs />
 
-<header class="head">
-  <div>
-    <h1>{t('Audit')}</h1>
-    <p class="muted">{t('Posledních 300 událostí: přihlášení, změny účtů, tokenů a modulů, ruční spuštění.')}</p>
-  </div>
-  <input class="input" type="search" placeholder={t('Hledat (uživatel, akce, detail)')} aria-label={t('Hledat v auditu')} bind:value={q} />
-</header>
+<PageHeader title={t('Audit')} subtitle={t('Posledních 300 událostí: přihlášení, změny účtů, tokenů a modulů, ruční spuštění.')}>
+  {#snippet actions()}
+    <input class="input" type="search" placeholder={t('Hledat (uživatel, akce, detail)')} aria-label={t('Hledat v auditu')} bind:value={q} />
+  {/snippet}
+</PageHeader>
 
 {#if error}
-  <div class="card msg-err">{t('Audit nejde načíst: {chyba}', { chyba: error })}</div>
+  <Notice tone="bad">{t('Audit nejde načíst: {chyba}', { chyba: error })}</Notice>
 {:else if !events}
-  <div class="card sk" aria-busy="true"></div>
+  <div aria-busy="true"><Skeleton height="400px" /></div>
 {:else}
   <section class="card">
     {#if !shown.length}
@@ -58,31 +57,14 @@
 {/if}
 
 <style>
-  .head {
-    display: flex;
-    justify-content: space-between;
-    align-items: end;
-    gap: 16px;
-    flex-wrap: wrap;
-    margin-bottom: 20px;
-  }
-  h1 {
-    margin: 0 0 4px;
-  }
-  .head p {
-    margin: 0;
-  }
-  .head .input {
-    width: min(320px, 100%);
-  }
   .nw {
     white-space: nowrap;
   }
   .act {
     font-family: var(--font-mono, monospace);
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
     padding: 1px 6px;
-    border-radius: 5px;
+    border-radius: var(--r-xs);
     background: var(--line-soft);
   }
   .act.bad {
@@ -95,8 +77,5 @@
   .detail {
     color: var(--text-2);
     word-break: break-word;
-  }
-  .sk {
-    height: 400px;
   }
 </style>

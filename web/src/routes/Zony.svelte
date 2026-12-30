@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Notice, PageHeader, Skeleton } from '../lib/ui';
   import { locale, t, tn, ts } from '../lib/i18n.svelte';
   import { get, post, del, upload } from '../lib/api';
   import { num, clock } from '../lib/format';
@@ -25,7 +26,7 @@
     !!data?.garmin && data.current.kind === 'test' && data.garmin.from.some((v, i) => v !== data!.current.bounds[i][0]),
   );
 
-  const colors = ['#94a3b8', '#38bdf8', '#22c55e', '#f59e0b', '#ef4444'];
+  const colors = ['var(--z1)', 'var(--z2)', 'var(--z3)', 'var(--z4)', 'var(--z5)'];
   const pace = (kmh: number | null) => (kmh ? clock(3600 / kmh) + ' /km' : '');
   const longDate = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -119,17 +120,12 @@
   const ranges = (t: ZoneSet) => t.from.map((v, i) => `${v}–${i < 4 ? t.from[i + 1] - 1 : (t.max ?? 'max')}`);
 </script>
 
-<header class="head">
-  <div>
-    <h1>{t('Tepové zóny')}</h1>
-    <p class="muted">{t('Zóny z laktátového testu. Každá aktivita se počítá podle zón platných v její den: čas v zónách v detailu aktivity, tempo v aerobním pásmu (Z2) ve Výkonnosti a max. tep pro zátěž v Regeneraci. Bez testu se použije nastavení zón z Garmin Connect (stahuje ho synchronizace), a když ani to není, po 10 % z maximálního tepu.')}</p>
-  </div>
-</header>
+<PageHeader title={t('Tepové zóny')} subtitle={t('Zóny z laktátového testu. Každá aktivita se počítá podle zón platných v její den: čas v zónách v detailu aktivity, tempo v aerobním pásmu (Z2) ve Výkonnosti a max. tep pro zátěž v Regeneraci. Bez testu se použije nastavení zón z Garmin Connect (stahuje ho synchronizace), a když ani to není, po 10 % z maximálního tepu.')} />
 
 {#if error}
-  <div class="card err">{t('Zóny nejdou načíst: {chyba}', { chyba: error })}</div>
+  <Notice tone="bad">{t('Zóny nejdou načíst: {chyba}', { chyba: error })}</Notice>
 {:else if !data}
-  <div class="card sk" aria-busy="true"></div>
+  <div aria-busy="true"><Skeleton height="240px" /></div>
 {:else}
   <section class="card">
     <h2>{t('Platí dnes')}</h2>
@@ -199,7 +195,7 @@
         </div>
         <div class="form-row">
           <label class="f grow">{t('Poznámka')}<input class="input" bind:value={f.note} maxlength="300" placeholder={t('např. kde test proběhl')} /></label>
-          <button class="btn primary" disabled={saving}>{saving ? t('Ukládám…') : t('Uložit zóny')}</button>
+          <button class="btn btn-primary" disabled={saving}>{saving ? t('Ukládám…') : t('Uložit zóny')}</button>
         </div>
         {#if formError}<p class="msg-err">{formError}</p>{/if}
       </form>
@@ -273,7 +269,7 @@
     border-left: 4px solid var(--c);
   }
   .zl b {
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
   }
   .formhead,
   .th {

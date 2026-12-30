@@ -31,7 +31,7 @@ je v aplikaci: **Nastavení → Vzhled** (`/app/vzhled`), ve světlém i tmavém
 | Text | `--text` · `--text-2` · `--muted` · `--faint` | |
 | Tóny | `--accent` · `--info` · `--ok` · `--warn` · `--bad`, každý s `-soft` (pozadí) a `-line` (okraj) | accent = značka a hlavní akce |
 | Grafy | `--chart-grid` · `--chart-axis` · `--chart-text` · `--chart-band` | mřížka a osy tlumené |
-| Veličiny | `--c-pace` tempo, objem · `--c-hr` tep · `--c-elev` převýšení · `--c-cadence` kadence · `--c-vo2` · `--c-hrv` · `--c-sleep` · `--c-load` · `--c-plan` | stejná veličina = stejná barva na všech stránkách |
+| Veličiny | `--c-pace` tempo, objem · `--c-hr` tep · `--c-elev` převýšení · `--c-cadence` kadence · `--c-vo2` · `--c-hrv` · `--c-sleep` · `--c-energy` body battery · `--c-load` zátěž · `--c-plan` plán | stejná veličina = stejná barva na všech stránkách |
 | Zóny | `--z1` … `--z5` | zavedené barvy (šedá, modrá, zelená, oranžová, červená), vždy s popiskem |
 | Ostatní | `--control-h` 40 / `--control-h-sm` 32 · `--shadow` · `--shadow-2` · `--shadow-3` · `--focus` · `--dur` · `--ease` | |
 
@@ -47,14 +47,14 @@ import { PageHeader, Card, Stat, Button, Badge, Field, Notice, Empty, Segmented,
 |---|---|---|
 | `PageHeader` | nahoře na každé stránce | `title`, `subtitle` nebo snippet `meta`, `eyebrow`, `back`, snippety `icon`, `actions` |
 | `Card` | každý blok obsahu | `title`, `sub`, snippet `actions`, `flush` (tabulka, mapa až k okraji) |
-| `Stat` | jedna hodnota s popiskem | `label`, `value`, `unit`, `note`, `tone`, `size`, `href`, `plain` (uvnitř jiné karty), `highlight` |
+| `Stat` | jedna hodnota s popiskem | `label`, `value`, `unit`, `note`, `tone`, `size`, `href`, `plain` (uvnitř jiné karty), `highlight`; obsah mezi hodnotou a poznámkou (např. pruh plnění) jako children |
 | `Button` | akce | `variant` primary / secondary / ghost / danger, `size` md / sm, `icon`, `href`, `busy`, `label` (jen ikona) |
 | `Badge` | stav, kategorie | `tone`, `icon`, `dot` |
 | `Field` | pole formuláře | `label`, `hint`, `error`, `required`, `wide`; uvnitř `<input class="input">`, `select`, `textarea` |
 | `Notice` | upozornění v obsahu | `tone` info / ok / warn / bad / accent, `title`, snippet `actions` |
 | `Empty` | prázdný seznam, chybějící data | `title`, `icon`, text, snippet `action` |
-| `Segmented` | přepínač jedné volby (filtr, rok, režim) | `options`, `bind:value`, `label` |
-| `Skeleton` | načítání | `lines` nebo `width` × `height` |
+| `Segmented` | přepínač jedné volby (filtr, rok, režim) | `options` (`value`, `label`, ikona `icon` z Lucide nebo vlastní cesta `path`), `bind:value` nebo `onchange`, `label` |
+| `Skeleton` | načítání | `lines` nebo `width` × `height`; místo celé stránky `<Skeleton height="400px" />` |
 
 Pod komponentami jsou globální třídy (`.card`, `.btn`, `.btn-primary`, `.badge-ok`, `.input`, `.f`, `.tbl`,
 `.notice-warn`, `.ui-grid`, `.ui-stack`, `.ui-row`, `.label`, `.muted`, `.tone-ok`…), takže jde použít i prostý

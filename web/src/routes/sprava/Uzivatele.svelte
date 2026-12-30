@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Notice, PageHeader, Skeleton } from '../../lib/ui';
   import { t, tn, ts } from '../../lib/i18n.svelte';
   import { get, post } from '../../lib/api';
   import SettingsTabs from '../../components/SettingsTabs.svelte';
@@ -52,9 +53,12 @@
 
 <SettingsTabs />
 
-<h1>{t('Uživatelé')}</h1>
-<p class="muted lead">{t('Kdo se smí přihlásit a co smí. Role: správce = vše; sportovec = vlastní data a synchronizace; trenér = čtení a zápis do plánu; jen čtení = prohlížení.')}
-  {t('Každý účet vidí data jednoho sportovce: každý sportovec má vlastní aktivity, plán, nastavení modulů a Garmin.')}</p>
+<PageHeader title={t('Uživatelé')}>
+  {#snippet meta()}
+    {t('Kdo se smí přihlásit a co smí. Role: správce = vše; sportovec = vlastní data a synchronizace; trenér = čtení a zápis do plánu; jen čtení = prohlížení.')}
+  {t('Každý účet vidí data jednoho sportovce: každý sportovec má vlastní aktivity, plán, nastavení modulů a Garmin.')}
+  {/snippet}
+</PageHeader>
 
 {#if msg}
   <div class={['card', 'msgbox', msg.ok ? 'msg-ok' : 'msg-err']} role="status">
@@ -66,9 +70,9 @@
 {/if}
 
 {#if error}
-  <div class="card msg-err">{t('Uživatele nejde načíst: {chyba}', { chyba: error })}</div>
+  <Notice tone="bad">{t('Uživatele nejde načíst: {chyba}', { chyba: error })}</Notice>
 {:else if !data}
-  <div class="card sk" aria-busy="true"></div>
+  <div aria-busy="true"><Skeleton height="300px" /></div>
 {:else}
   <section class="card">
     <div class="scroll-x">
@@ -104,13 +108,13 @@
               <td class="acts">
                 {#if !u.me}
                   {#if u.active}
-                    <button class="btn sm btn-danger" disabled={busy} onclick={() => act(u, 'zablokovat', undefined, t('Zablokovat a odhlásit uživatele {jmeno}?', { jmeno: u.name }))}>{t('Zablokovat')}</button>
+                    <button class="btn btn-sm btn-danger" disabled={busy} onclick={() => act(u, 'zablokovat', undefined, t('Zablokovat a odhlásit uživatele {jmeno}?', { jmeno: u.name }))}>{t('Zablokovat')}</button>
                   {:else}
-                    <button class="btn sm" disabled={busy} onclick={() => act(u, 'odblokovat')}>{t('Odblokovat')}</button>
+                    <button class="btn btn-sm" disabled={busy} onclick={() => act(u, 'odblokovat')}>{t('Odblokovat')}</button>
                   {/if}
                 {/if}
-                <button class="btn sm" disabled={busy} onclick={() => act(u, 'heslo', undefined, t('Vygenerovat nové heslo pro {jmeno}? Staré přestane platit.', { jmeno: u.name }))}>{t('Nové heslo')}</button>
-                {#if u.totp}<button class="btn sm" disabled={busy} onclick={() => act(u, '2fa-vypnout', undefined, t('Vypnout druhý faktor uživateli {jmeno}?', { jmeno: u.name }))}>{t('Vypnout 2FA')}</button>{/if}
+                <button class="btn btn-sm" disabled={busy} onclick={() => act(u, 'heslo', undefined, t('Vygenerovat nové heslo pro {jmeno}? Staré přestane platit.', { jmeno: u.name }))}>{t('Nové heslo')}</button>
+                {#if u.totp}<button class="btn btn-sm" disabled={busy} onclick={() => act(u, '2fa-vypnout', undefined, t('Vypnout druhý faktor uživateli {jmeno}?', { jmeno: u.name }))}>{t('Vypnout 2FA')}</button>{/if}
               </td>
             </tr>
           {/each}
@@ -139,14 +143,8 @@
 {/if}
 
 <style>
-  h1 {
-    margin: 0 0 4px;
-  }
-  .lead {
-    margin: 0 0 20px;
-  }
   h2 {
-    font-size: 0.9375rem;
+    font-size: var(--fs-base);
     margin: 0 0 12px;
   }
   section,
@@ -158,10 +156,10 @@
     color: var(--text);
   }
   .small {
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
   }
   .sm {
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
     padding: 5px 10px;
   }
   .acts {
@@ -172,8 +170,5 @@
   }
   .st.bad {
     color: var(--bad);
-  }
-  .sk {
-    height: 300px;
   }
 </style>

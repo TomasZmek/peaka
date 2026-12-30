@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Notice, PageHeader } from '../../lib/ui';
   import { locale, t, ts } from '../../lib/i18n.svelte';
   import { get, put, post, del } from '../../lib/api';
   import { dm } from '../../lib/format';
@@ -67,16 +68,15 @@
   const label = $derived({ ok: t('převedeno'), review: t('ke kontrole'), waiting: t('čeká') });
 </script>
 
-<header class="head">
-  <h1>{t('Převod plánu přes AI')}</h1>
-  <p class="muted">
+<PageHeader title={t('Převod plánu přes AI')}>
+  {#snippet meta()}
     {t('Běhy, které lokální převod nezvládne (stav „ke kontrole“), převede OpenAI. Do modelu jde jen text plánu, nic dalšího.')}
     {t('Bez tvého klíče modul nic nedělá.')}
-  </p>
-</header>
+  {/snippet}
+</PageHeader>
 
 {#if error}
-  <div class="card err">{t('Stránku nejde načíst: {chyba}', { chyba: error })}</div>
+  <Notice tone="bad">{t('Stránku nejde načíst: {chyba}', { chyba: error })}</Notice>
 {/if}
 
 {#if data}
@@ -175,20 +175,20 @@
     display: inline-block;
     font-size: 0.8em;
     padding: 1px 6px;
-    border-radius: 6px;
+    border-radius: var(--r-xs);
     background: var(--line);
     margin-right: 4px;
   }
   .tag.ok {
-    background: color-mix(in srgb, var(--good, #15803d) 20%, transparent);
+    background: color-mix(in srgb, var(--ok) 20%, transparent);
   }
   .tag.review {
-    background: color-mix(in srgb, var(--warn, #b45309) 20%, transparent);
+    background: color-mix(in srgb, var(--warn) 20%, transparent);
   }
   .bad {
-    color: var(--bad, #b91c1c);
+    color: var(--bad);
   }
   .good {
-    color: var(--good, #15803d);
+    color: var(--ok);
   }
 </style>

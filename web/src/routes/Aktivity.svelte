@@ -1,6 +1,7 @@
 <script lang="ts">
   import { locale, t, tn } from '../lib/i18n.svelte';
   import { get } from '../lib/api';
+  import { PageHeader, Button, Notice, Empty, Segmented } from '../lib/ui';
   import PageLinks from '../components/PageLinks.svelte';
   import { route, navigate, link } from '../lib/router.svelte';
   import { km, pace, duration, num } from '../lib/format';
@@ -54,43 +55,34 @@
   }
 </script>
 
-<header class="head">
-  <div>
-    <h1>{t('Aktivity')}</h1>
+<PageHeader title={t('Aktivity')}>
+  {#snippet meta()}
     {#if data}
-      <p class="muted">
-        {tn('{n} aktivita', '{n} aktivity', data.totals.count)} · {km(data.totals.distance_m, 0)} km · {duration(data.totals.duration_s)}
-        {#if data.totals.elevation_m > 0}· ↑ {num(data.totals.elevation_m)} m{/if}
-      </p>
-    {/if}
-  </div>
-  <div class="tools">
-    <input class="search" type="search" placeholder={t('Hledat podle názvu')} aria-label={t('Hledat podle názvu')} bind:value={q} oninput={search} />
+      {tn('{n} aktivita', '{n} aktivity', data.totals.count)} · {km(data.totals.distance_m, 0)} km · {duration(data.totals.duration_s)}
+      {#if data.totals.elevation_m > 0}· ↑ {num(data.totals.elevation_m)} m{/if}
+    {:else}&nbsp;{/if}
+  {/snippet}
+  {#snippet actions()}
+    <input class="input search" type="search" placeholder={t('Hledat podle názvu')} aria-label={t('Hledat podle názvu')} bind:value={q} oninput={search} />
     <PageLinks parent="/app/aktivity" />
-    {#if data?.can_write}<a class="btn" href="/app/aktivity/nova" onclick={link}>+ {t('Zapsat aktivitu')}</a>{/if}
-  </div>
-</header>
-
-<div class="chips" role="group" aria-label={t('Typ aktivity')}>
-  <button class={['chip', { on: !typ }]} onclick={() => set({ typ: '' })}>{t('Vše')}</button>
-  {#each groups().filter((g) => !data || data.groups.includes(g.id)) as g (g.id)}
-    <button class={['chip', { on: typ === g.id }]} aria-pressed={typ === g.id} onclick={() => set({ typ: g.id })}>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icons[g.id]} /></svg>{g.label}
-    </button>
-  {/each}
-</div>
+    {#if data?.can_write}<Button variant="primary" icon="plus" href="/app/aktivity/nova">{t('Zapsat aktivitu')}</Button>{/if}
+  {/snippet}
+  <Segmented
+    label={t('Typ aktivity')}
+    value={typ}
+    onchange={(v) => set({ typ: v })}
+    options={[{ value: '', label: t('Vše') }, ...groups().filter((g) => !data || data.groups.includes(g.id)).map((g) => ({ value: g.id as string, label: g.label, path: icons[g.id] }))]}
+  />
+</PageHeader>
 
 {#if error}
-  <div class="card err">{t('Aktivity se nepodařilo načíst: {chyba}', { chyba: error })}</div>
+  <Notice tone="bad">{t('Aktivity se nepodařilo načíst: {chyba}', { chyba: error })}</Notice>
 {:else if !data}
   <div class="card list" aria-busy="true">
     {#each Array(8) as _, i (i)}<div class="row sk"></div>{/each}
   </div>
 {:else if data.items.length === 0}
-  <div class="card empty">
-    <p>{t('Nic tu není.')}</p>
-    <p class="muted">{typ || params.get('q') ? t('Zkus jiný filtr.') : t('Aktivity se objeví po synchronizaci s Garminem.')}</p>
-  </div>
+  <div class="card"><Empty icon={typ || params.get('q') ? 'search' : 'activity'} title={t('Nic tu není.')}>{typ || params.get('q') ? t('Zkus jiný filtr.') : t('Aktivity se objeví po synchronizaci s Garminem.')}</Empty></div>
 {:else}
   <div class="card list">
     {#each data.items as a (a.id)}
@@ -109,67 +101,17 @@
   </div>
   {#if data.pages > 1}
     <nav class="pager" aria-label={t('Stránky')}>
-      <button class="btn" disabled={strana <= 1} onclick={() => set({ strana: String(strana - 1) })}>← {t('Novější')}</button>
+      <Button icon="arrow-left" disabled={strana <= 1} onclick={() => set({ strana: String(strana - 1) })}>{t('Novější')}</Button>
       <span class="muted">{data.page} / {data.pages}</span>
-      <button class="btn" disabled={data.page >= data.pages} onclick={() => set({ strana: String(data!.page + 1) })}>{t('Starší')} →</button>
+      <Button disabled={data.page >= data.pages} onclick={() => set({ strana: String(data!.page + 1) })}>{t('Starší')} →</Button>
     </nav>
   {/if}
 {/if}
 
 <style>
-  .tools {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .head {
-    display: flex;
-    justify-content: space-between;
-    align-items: end;
-    gap: 16px;
-    flex-wrap: wrap;
-    margin-bottom: 16px;
-  }
-  h1 {
-    margin: 0 0 4px;
-  }
-  .head p {
-    margin: 0;
-  }
   .search {
-    font: inherit;
-    padding: 9px 14px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: var(--surface);
-    color: var(--text);
     min-width: 240px;
   }
-  .chips {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-bottom: 16px;
-  }
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font: inherit;
-    font-size: 0.875rem;
-    padding: 6px 12px;
-    border-radius: 999px;
-    border: 1px solid var(--line);
-    background: var(--surface);
-    color: var(--text-2);
-    cursor: pointer;
-  }
-  .chip.on {
-    background: var(--text);
-    border-color: var(--text);
-    color: var(--surface);
-  }
-  .chip svg,
   .ico svg {
     width: 16px;
     height: 16px;
@@ -215,7 +157,7 @@
   .ico {
     width: 40px;
     height: 40px;
-    border-radius: 12px;
+    border-radius: var(--r-md);
     display: grid;
     place-items: center;
     background: var(--line-soft);
@@ -246,7 +188,7 @@
     white-space: nowrap;
   }
   .main span {
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
   }
   .stat {
     font-family: var(--font-num);
@@ -255,12 +197,12 @@
     color: var(--text-2);
   }
   .stat.big {
-    font-size: 1.125rem;
-    font-weight: 600;
+    font-size: var(--fs-lg);
+    font-weight: var(--fw-semibold);
     color: var(--text);
   }
   .stat small {
-    font-size: 0.75rem;
+    font-size: var(--fs-xs);
     margin-left: 3px;
     color: var(--muted);
     font-family: var(--font);
@@ -271,16 +213,6 @@
     align-items: center;
     gap: 16px;
     margin-top: 16px;
-  }
-  .empty {
-    text-align: center;
-    padding: 40px;
-  }
-  .empty p {
-    margin: 4px 0;
-  }
-  .err {
-    color: var(--bad);
   }
   @media (max-width: 760px) {
     .row {

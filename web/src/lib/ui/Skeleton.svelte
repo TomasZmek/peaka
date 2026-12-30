@@ -8,10 +8,13 @@
     {#each Array(lines) as _, i (i)}<span class="skeleton" style:width={i === lines - 1 ? '60%' : '100%'} style:height="0.9em"></span>{/each}
   </div>
 {:else}
-  <span class="skeleton" style:width style:height aria-hidden="true"></span>
+  <span class={['skeleton', { block: height !== '1em' }]} style:width style:height aria-hidden="true"></span>
 {/if}
 
 <style>
+  .block {
+    border-radius: var(--r-lg);
+  }
   .lines {
     display: flex;
     flex-direction: column;

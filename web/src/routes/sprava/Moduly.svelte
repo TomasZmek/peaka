@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Empty, Notice, PageHeader, Skeleton } from '../../lib/ui';
   import { t, ts } from '../../lib/i18n.svelte';
   import { del, get, post } from '../../lib/api';
   import SettingsTabs from '../../components/SettingsTabs.svelte';
@@ -67,16 +68,15 @@
 
 <SettingsTabs />
 
-<h1>{t('Moduly')}</h1>
-<p class="muted lead">{t('Co Peaka umí navíc. Vypnutý modul nic nedělá a z menu zmizí; data mu zůstanou.')}</p>
+<PageHeader title={t('Moduly')} subtitle={t('Co Peaka umí navíc. Vypnutý modul nic nedělá a z menu zmizí; data mu zůstanou.')} />
 
 {#if error}
-  <div class="card err">{t('Moduly nejdou načíst: {chyba}', { chyba: error })}</div>
+  <Notice tone="bad">{t('Moduly nejdou načíst: {chyba}', { chyba: error })}</Notice>
 {:else if !data}
-  <div class="card sk" aria-busy="true"></div>
+  <div aria-busy="true"><Skeleton height="400px" /></div>
 {:else}
   {#if !data.modules.length}
-    <div class="card empty muted">{t('Žádné moduly nejsou nainstalované. Jádro funguje i bez nich.')}</div>
+    <div class="card"><Empty icon="blocks" title={t('Žádné moduly nejsou nainstalované. Jádro funguje i bez nich.')} /></div>
   {/if}
   <div class="list">
     {#each data.modules as m (m.id)}
@@ -95,7 +95,7 @@
             {/if}
           </div>
         </header>
-        {#if m.error}<p class="err small">{ts(m.error)}</p>{/if}
+        {#if m.error}<p class="msg-err">{ts(m.error)}</p>{/if}
         {#if m.capabilities.length}
           <p class="caps">{#each m.capabilities as c (c)}<span class="chip">{ts(c)}</span>{/each}</p>
         {/if}
@@ -172,19 +172,13 @@
 {/if}
 
 <style>
-  h1 {
-    margin: 0 0 4px;
-  }
-  .lead {
-    margin: 0 0 20px;
-  }
   h2 {
-    font-size: 1.0625rem;
+    font-size: var(--fs-lg);
     margin: 0;
   }
   .ver {
     font-weight: 400;
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
     margin-left: 6px;
   }
   .list {
@@ -200,7 +194,7 @@
   }
   .mod header p {
     margin: 4px 0 0;
-    font-size: 0.875rem;
+    font-size: var(--fs-md);
   }
   .mod.disabled h2 {
     color: var(--text-2);
@@ -212,9 +206,9 @@
     flex-shrink: 0;
   }
   .badge {
-    font-size: 0.75rem;
+    font-size: var(--fs-xs);
     padding: 3px 10px;
-    border-radius: 999px;
+    border-radius: var(--r-full);
     background: var(--line-soft);
     color: var(--text-2);
   }
@@ -233,9 +227,9 @@
     margin: 12px 0 0;
   }
   .chip {
-    font-size: 0.75rem;
+    font-size: var(--fs-xs);
     padding: 2px 8px;
-    border-radius: 6px;
+    border-radius: var(--r-xs);
     border: 1px solid var(--line);
     color: var(--text-2);
   }
@@ -251,7 +245,7 @@
     grid-template-columns: minmax(120px, 200px) minmax(0, 1fr);
     gap: 12px;
     align-items: baseline;
-    font-size: 0.875rem;
+    font-size: var(--fs-md);
   }
   .lbl {
     color: var(--text-2);
@@ -267,7 +261,7 @@
   }
   input {
     font: inherit;
-    font-size: 0.875rem;
+    font-size: var(--fs-md);
     padding: 7px 10px;
     border: 1px solid var(--line);
     border-radius: var(--radius-sm);
@@ -277,10 +271,10 @@
     width: min(320px, 100%);
   }
   code {
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
   }
   .small {
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
   }
   .ok {
     color: var(--ok);
@@ -315,7 +309,7 @@
   .icon {
     width: 30px;
     height: 30px;
-    border-radius: 8px;
+    border-radius: var(--r-sm);
     border: 1px solid var(--line);
     background: var(--surface);
     color: var(--text);
@@ -334,14 +328,6 @@
   }
   .trust-actions input {
     width: 240px;
-  }
-  .empty {
-    padding: 28px;
-    text-align: center;
-    margin-bottom: var(--gap);
-  }
-  .sk {
-    height: 400px;
   }
   @media (max-width: 640px) {
     .mod header {

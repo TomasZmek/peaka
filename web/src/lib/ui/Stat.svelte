@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Ukazatel (#236): popisek, velká hodnota s jednotkou a poznámka pod ní (tón ok/warn/bad/info).
+  // Ukazatel (#236): popisek, velká hodnota s jednotkou, volitelný obsah (např. pruh plnění) a poznámka (tón ok/warn/bad/info).
   // V kartě (card) nebo bez ní uvnitř jiné karty (plain).
   import type { Snippet } from 'svelte';
   import { link } from '../router.svelte';
@@ -31,8 +31,8 @@
 {#snippet body()}
   <span class="lbl">{label}</span>
   <span class="val num">{value}{#if unit}<small>{unit}</small>{/if}</span>
-  {#if note}<span class={['note', tone && `tone-${tone}`]}>{note}</span>{/if}
   {@render children?.()}
+  {#if note}<span class={['note', tone && `tone-${tone}`]}>{note}</span>{/if}
 {/snippet}
 {#if href}
   <a {href} onclick={href.startsWith('/app') ? link : undefined} class={['stat', size, { card: !plain, plain, highlight }]}>{@render body()}</a>
@@ -60,7 +60,7 @@
     font-weight: var(--fw-medium);
   }
   .val {
-    font-size: var(--fs-xl);
+    font-size: var(--fs-2xl);
     font-weight: var(--fw-semibold);
     line-height: var(--lh-tight);
     letter-spacing: -0.01em;
@@ -68,10 +68,10 @@
     overflow-wrap: anywhere;
   }
   .lg .val {
-    font-size: var(--fs-2xl);
+    font-size: var(--fs-3xl);
   }
   .sm .val {
-    font-size: var(--fs-lg);
+    font-size: var(--fs-xl);
   }
   .val small {
     margin-left: 4px;
@@ -90,6 +90,18 @@
   .note.tone-bad,
   .note.tone-info {
     font-weight: var(--fw-semibold);
+  }
+  .note.tone-ok {
+    color: var(--ok);
+  }
+  .note.tone-warn {
+    color: var(--warn);
+  }
+  .note.tone-bad {
+    color: var(--bad);
+  }
+  .note.tone-info {
+    color: var(--info);
   }
   .tone-accent {
     color: var(--accent-strong);

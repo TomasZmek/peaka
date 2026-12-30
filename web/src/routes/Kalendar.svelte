@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Button, Notice, PageHeader, Skeleton } from '../lib/ui';
   import { locale, t, tn } from '../lib/i18n.svelte';
   import { get, post, del } from '../lib/api';
   import PageLinks from '../components/PageLinks.svelte';
@@ -96,29 +97,28 @@
   );
 </script>
 
-<header class="head">
-  <div>
-    <h1>{title || t('Kalendář')}</h1>
+<PageHeader title={title || t('Kalendář')}>
+  {#snippet meta()}
     {#if data}
-      <p class="muted">
-        {t('{km} km běhu', { km: num(data.km, 0) })} · {tn('splněno {hotovo} z {n} tréninku', 'splněno {hotovo} z {n} tréninků', data.planned, { hotovo: data.done })}
-      </p>
+      {t('{km} km běhu', { km: num(data.km, 0) })} · {tn('splněno {hotovo} z {n} tréninku', 'splněno {hotovo} z {n} tréninků', data.planned, { hotovo: data.done })}
+    {:else}&nbsp;{/if}
+  {/snippet}
+  {#snippet actions()}
+    {#if data}
+      <nav class="nav" aria-label={t('Měsíc')}>
+        <PageLinks parent="/app/kalendar" />
+        <Button icon="chevron-left" label={t('Předchozí měsíc')} onclick={() => go(data!.prev)} />
+        <Button onclick={() => navigate('/kalendar', { replace: true, scroll: false })}>{t('Dnes')}</Button>
+        <Button icon="chevron-right" label={t('Další měsíc')} onclick={() => go(data!.next)} />
+      </nav>
     {/if}
-  </div>
-  {#if data}
-    <nav class="nav" aria-label={t('Měsíc')}>
-      <PageLinks parent="/app/kalendar" />
-      <button class="btn" onclick={() => go(data!.prev)} aria-label={t('Předchozí měsíc')}>←</button>
-      <button class="btn" onclick={() => navigate('/kalendar', { replace: true, scroll: false })}>{t('Dnes')}</button>
-      <button class="btn" onclick={() => go(data!.next)} aria-label={t('Další měsíc')}>→</button>
-    </nav>
-  {/if}
-</header>
+  {/snippet}
+</PageHeader>
 
 {#if error}
-  <div class="card err">{t('Kalendář se nepodařilo načíst: {chyba}', { chyba: error })}</div>
+  <Notice tone="bad">{t('Kalendář se nepodařilo načíst: {chyba}', { chyba: error })}</Notice>
 {:else if !data}
-  <div class="card sk" aria-busy="true"></div>
+  <div aria-busy="true"><Skeleton height="640px" /></div>
 {:else}
   {#if missing.length}
     <div class="notice watchwarn" role="status">
@@ -239,7 +239,7 @@
         <label class="grow">{t('Poznámka')}<input bind:value={blk.note} maxlength="500" /></label>
         <button class="btn">{t('Přidat blokaci')}</button>
       </form>
-      {#if blkError}<p class="err" role="alert">{blkError}</p>{/if}
+      {#if blkError}<p class="msg-err" role="alert">{blkError}</p>{/if}
     {/if}
   </section>
 
@@ -247,20 +247,6 @@
 {/if}
 
 <style>
-  .head {
-    display: flex;
-    justify-content: space-between;
-    align-items: end;
-    gap: 16px;
-    flex-wrap: wrap;
-    margin-bottom: 16px;
-  }
-  h1 {
-    margin: 0 0 4px;
-  }
-  .head p {
-    margin: 0;
-  }
   .nav {
     display: flex;
     gap: 8px;
@@ -275,8 +261,8 @@
   }
   .hdr div {
     padding: 10px 10px 8px;
-    font-size: 0.75rem;
-    font-weight: 600;
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
     color: var(--muted);
     text-transform: uppercase;
     letter-spacing: 0.06em;
@@ -317,17 +303,17 @@
   }
   .dn {
     font-family: var(--font-num);
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
     color: var(--muted);
     padding: 0 4px;
   }
   .today .dn {
     background: var(--accent);
     color: #fff;
-    border-radius: 999px;
+    border-radius: var(--r-full);
     min-width: 24px;
     text-align: center;
-    font-weight: 600;
+    font-weight: var(--fw-semibold);
   }
   .mob {
     display: none;
@@ -336,11 +322,11 @@
     border: 0;
     background: none;
     color: var(--muted);
-    font-size: 1.1rem;
+    font-size: var(--fs-lg);
     line-height: 1;
     width: 24px;
     height: 24px;
-    border-radius: 6px;
+    border-radius: var(--r-xs);
     cursor: pointer;
     opacity: 0;
   }
@@ -353,16 +339,16 @@
     color: var(--text);
   }
   .bl {
-    font-size: 0.6875rem;
-    font-weight: 600;
+    font-size: var(--fs-2xs);
+    font-weight: var(--fw-semibold);
     text-transform: uppercase;
     letter-spacing: 0.05em;
     color: var(--warn);
     padding: 0 4px;
   }
   .race {
-    font-size: 0.75rem;
-    font-weight: 600;
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
     color: var(--accent-strong);
     padding: 2px 4px;
   }
@@ -372,11 +358,11 @@
     align-items: flex-start;
     text-align: left;
     font: inherit;
-    font-size: 0.75rem;
+    font-size: var(--fs-xs);
     line-height: 1.3;
     padding: 4px 6px;
     border: 0;
-    border-radius: 6px;
+    border-radius: var(--r-xs);
     background: transparent;
     color: var(--text);
     cursor: pointer;
@@ -385,7 +371,7 @@
   }
   /* karta tréninku: plán + trénink v hodinkách + splněná aktivita (#127) */
   .pc {
-    border-radius: 6px;
+    border-radius: var(--r-xs);
     background: var(--line-soft);
     min-width: 0;
   }
@@ -404,7 +390,7 @@
     align-items: center;
     gap: 3px;
     padding: 1px 2px;
-    font-size: 0.6875rem;
+    font-size: var(--fs-2xs);
     color: var(--info);
   }
   .rv {
@@ -412,7 +398,7 @@
     align-items: center;
     gap: 3px;
     padding: 1px 2px;
-    font-size: 0.6875rem;
+    font-size: var(--fs-2xs);
     color: var(--warn);
   }
   .pw svg {
@@ -486,14 +472,14 @@
   }
   .legend i.nowatch-l {
     background: transparent;
-    border-radius: 3px;
+    border-radius: var(--r-xs);
     box-shadow: inset 0 0 0 1.5px var(--warn);
   }
   .watch {
     display: flex;
     align-items: center;
     gap: 4px;
-    font-size: 0.75rem;
+    font-size: var(--fs-xs);
     color: var(--info);
     padding: 2px 6px;
     min-width: 0;
@@ -524,12 +510,12 @@
     display: flex;
     align-items: center;
     gap: 4px;
-    font-size: 0.75rem;
+    font-size: var(--fs-xs);
     font-family: var(--font-num);
     color: var(--text-2);
     text-decoration: none;
     padding: 2px 6px;
-    border-radius: 6px;
+    border-radius: var(--r-xs);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -552,7 +538,7 @@
     color: var(--accent);
   }
   .act:not(.paired) {
-    font-weight: 600;
+    font-weight: var(--fw-semibold);
   }
   .wk {
     display: flex;
@@ -565,12 +551,12 @@
   }
   .wk b {
     font-family: var(--font-num);
-    font-size: 1rem;
+    font-size: var(--fs-base);
   }
   .wk small {
     font-weight: 400;
     color: var(--muted);
-    font-size: 0.75rem;
+    font-size: var(--fs-xs);
   }
   .wk .plan-km {
     text-align: right;
@@ -583,9 +569,9 @@
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    font-size: 0.6875rem;
+    font-size: var(--fs-2xs);
     font-family: var(--font-num);
-    font-weight: 600;
+    font-weight: var(--fw-semibold);
     background:
       radial-gradient(closest-side, var(--surface-2) 76%, transparent 78%),
       conic-gradient(var(--ok) calc(var(--p) * 100%), var(--line) 0);
@@ -597,7 +583,7 @@
     list-style: none;
     padding: 0;
     margin: 12px 4px 24px;
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
   }
   .legend li {
     display: flex;
@@ -608,11 +594,11 @@
     margin-top: 0;
   }
   .blocks h2 {
-    font-size: 1rem;
+    font-size: var(--fs-base);
     margin: 0 0 4px;
   }
   .small {
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
     margin: 0 0 12px;
   }
   .blocks ul {
@@ -629,10 +615,10 @@
     flex-wrap: wrap;
   }
   .pill {
-    font-size: 0.75rem;
-    font-weight: 600;
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
     padding: 2px 10px;
-    border-radius: 999px;
+    border-radius: var(--r-full);
     background: color-mix(in srgb, var(--warn) 14%, transparent);
     color: var(--warn);
   }
@@ -643,7 +629,7 @@
     color: var(--bad);
     cursor: pointer;
     font: inherit;
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
   }
   .bform {
     display: flex;
@@ -655,7 +641,7 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
     color: var(--text-2);
   }
   .bform .grow {
@@ -665,7 +651,7 @@
   .bform input,
   .bform select {
     font: inherit;
-    font-size: 0.9375rem;
+    font-size: var(--fs-base);
     padding: 9px 10px;
     border: 1px solid var(--line);
     border-radius: var(--radius-sm);
@@ -674,17 +660,6 @@
   }
   .err {
     color: var(--bad);
-  }
-  .sk {
-    height: 640px;
-    background: linear-gradient(90deg, var(--line-soft), var(--surface-2), var(--line-soft));
-    background-size: 200% 100%;
-    animation: sk 1.2s infinite;
-  }
-  @keyframes sk {
-    to {
-      background-position: -200% 0;
-    }
   }
 
   /* mobil: místo mřížky seznam dnů, prázdné dny mimo dnešek se skryjí */
@@ -723,7 +698,7 @@
     .dn {
       font-family: var(--font);
       color: var(--text);
-      font-weight: 600;
+      font-weight: var(--fw-semibold);
     }
     .add {
       opacity: 1;
@@ -737,7 +712,7 @@
       padding: 8px 14px;
     }
     .plan {
-      font-size: 0.875rem;
+      font-size: var(--fs-md);
     }
   }
 </style>

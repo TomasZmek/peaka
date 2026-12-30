@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Empty, Notice, PageHeader, Skeleton } from '../../lib/ui';
   import { locale, t, tc, tn, ts } from '../../lib/i18n.svelte';
   import { get } from '../../lib/api';
   import { link } from '../../lib/router.svelte';
@@ -32,16 +33,16 @@
   const diff = (p: Past) => (p.result_s != null && p.goal_s != null ? Math.round(p.result_s - p.goal_s) : null);
 </script>
 
-<h1>{t('Příprava na závody')}</h1>
-<p class="muted lead">{t('Odpočet, cílové tempo a jak vypadá objem posledních týdnů před závodem.')}</p>
+<PageHeader title={t('Příprava na závody')} subtitle={t('Odpočet, cílové tempo a jak vypadá objem posledních týdnů před závodem.')} />
 
 {#await load}
-  <div class="card sk" aria-busy="true"></div>
+  <div aria-busy="true"><Skeleton height="400px" /></div>
 {:then d}
   {#if !d.upcoming.length}
-    <div class="card empty">
-      <p>{t('Žádný nadcházející závod.')}</p>
-      <p class="muted">{t('Závody přicházejí z tabulky trenérky (list Poznámky) nebo je zapíšeš na stránce')} <a href="/app/zavody" onclick={link}>{t('Závody')}</a>.</p>
+    <div class="card">
+      <Empty icon="flag" title={t('Žádný nadcházející závod.')}>
+        {t('Závody přicházejí z tabulky trenérky (list Poznámky) nebo je zapíšeš na stránce')} <a href="/app/zavody" onclick={link}>{t('Závody')}</a>.
+      </Empty>
     </div>
   {/if}
 
@@ -116,22 +117,16 @@
     </section>
   {/if}
 {:catch e}
-  <div class="card err">{t('Data nejdou načíst: {chyba}', { chyba: e.message })}</div>
+  <Notice tone="bad">{t('Data nejdou načíst: {chyba}', { chyba: e.message })}</Notice>
 {/await}
 
 <style>
-  h1 {
-    margin: 0 0 4px;
-  }
-  .lead {
-    margin: 0 0 20px;
-  }
   h2 {
     margin: 0;
-    font-size: 1.25rem;
+    font-size: var(--fs-xl);
   }
   h3 {
-    font-size: 0.9375rem;
+    font-size: var(--fs-base);
     margin: 20px 0 8px;
   }
   .race {
@@ -149,13 +144,13 @@
     justify-content: center;
     min-width: 96px;
     height: 96px;
-    border-radius: 20px;
+    border-radius: var(--r-xl);
     background: var(--accent-soft);
   }
   .days {
     font-family: var(--font-num);
-    font-size: 2.5rem;
-    font-weight: 600;
+    font-size: var(--fs-3xl);
+    font-weight: var(--fw-semibold);
     line-height: 1;
     color: var(--accent-strong);
   }
@@ -163,7 +158,7 @@
     margin: 4px 0 0;
   }
   .note {
-    font-size: 0.875rem;
+    font-size: var(--fs-md);
   }
   .kpis {
     display: grid;
@@ -180,11 +175,11 @@
   }
   .kpis b {
     font-family: var(--font-num);
-    font-size: 1.375rem;
-    font-weight: 600;
+    font-size: var(--fs-xl);
+    font-weight: var(--fw-semibold);
   }
   .small {
-    font-size: 0.8125rem;
+    font-size: var(--fs-sm);
   }
   .race > .small {
     margin: 8px 0 0;
@@ -201,7 +196,7 @@
   table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.875rem;
+    font-size: var(--fs-md);
     margin-top: 12px;
   }
   th,
@@ -211,9 +206,9 @@
     white-space: nowrap;
   }
   thead th {
-    font-weight: 500;
+    font-weight: var(--fw-medium);
     color: var(--muted);
-    font-size: 0.75rem;
+    font-size: var(--fs-xs);
     text-transform: uppercase;
     letter-spacing: 0.04em;
     border-bottom: 1px solid var(--line);
@@ -228,24 +223,10 @@
   }
   .ok {
     color: var(--ok);
-    font-weight: 600;
+    font-weight: var(--fw-semibold);
   }
   .bad {
     color: var(--bad);
-    font-weight: 600;
-  }
-  .empty {
-    text-align: center;
-    padding: 32px;
-    margin-bottom: var(--gap);
-  }
-  .empty p {
-    margin: 4px 0;
-  }
-  .err {
-    color: var(--bad);
-  }
-  .sk {
-    height: 400px;
+    font-weight: var(--fw-semibold);
   }
 </style>

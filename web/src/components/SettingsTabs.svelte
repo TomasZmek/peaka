@@ -26,8 +26,8 @@
     padding: 8px 12px;
     color: var(--text-2);
     text-decoration: none;
-    font-size: 14px;
-    font-weight: 500;
+    font-size: var(--fs-md);
+    font-weight: var(--fw-medium);
     border-bottom: 2px solid transparent;
     margin-bottom: -1px;
   }
