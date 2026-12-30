@@ -39,6 +39,7 @@ Odpověď je `{"data": …}`, chyba `{"error": "KÓD: popis"}` (`GARMIN_LOGIN_RE
 | `GET /activities/by-date?start&end` (max 366 dní) | Peaka | `get_activities_by_date` |
 | `GET /wellness/{hrv\|rhr\|sleep\|readiness\|training-status\|max-metrics\|summary\|endurance-score\|hill-score}?day` | Peaka | denní zdraví (`summary` = kroky, stres, intenzivní minuty; skóre vytrvalosti a kopců, #247) |
 | `GET /wellness/body-battery?start&end` (max 31 dní), `GET /race-predictions` | Peaka | |
+| `GET /weigh-ins?start&end` (max 366 dní) | Peaka | vážení: váha Index, ruční zápis v Garmin Connect (#245) |
 | `GET /hr-zones` | Peaka | aktuální nastavení tepových zón v Garmin Connect (`get_heart_rate_zones`) |
 | `GET /profile` | Peaka | profil sportovce: pohlaví, datum narození, výška, váha, VO2max, laktátový práh (`get_user_profile`) |
 | `GET /events?start&end` (max 366 dní) | Peaka | závody a cíle z kalendáře Garminu (`get_calendar_events`) |
@@ -51,7 +52,7 @@ Mazání tréninků most záměrně nenabízí. Endpointy, které volá n8n, se 
 (zapíše se `.tmp` a přejmenuje se) a sloučení jde podle klíče, novější řádek vyhrává.
 Schémata jsou v `crates/peaka-core/src/schema.rs` (popis v BLUEPRINT.md kap. 5):
 `activities`, `activity_laps`, `health_daily`, `plan_entries`, `workouts`, `workout_status`, `races`,
-`calendar_blocks`, `profile`, `expenses`, `body_composition`, `wellness`, `activity_feel`, `job_runs`.
+`calendar_blocks`, `profile`, `expenses`, `body_composition`, `wellness`, `activity_feel`, `weight`, `job_runs`.
 
 - Každý záznam má `athlete_id` a `source` (modul nebo `manual`); `id` = `{source}:{external_id}`,
   takže dva zdroje se nepřepisují. Zápis s neznámým sloupcem nebo prázdným klíčem se odmítne.

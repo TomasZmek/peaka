@@ -5,7 +5,7 @@ Napodobuje services/garmin-bridge/server.py: Bearer klíč a odpovědi zabalené
 import math
 import os
 import random
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
@@ -236,6 +236,19 @@ def endurance_score(day: str):
 def hill_score(day: str):
     return {"calendarDate": day, "overallScore": random.randint(58, 62), "strengthScore": random.randint(45, 55),
             "enduranceScore": random.randint(60, 70), "hillScoreClassificationId": 3}
+@app.get("/weigh-ins")
+def weigh_ins(start: str, end: str):
+    # ráno skoro každý den, hmotnost v gramech; pomalu klesá
+    s, e = date.fromisoformat(start), date.fromisoformat(end)
+    out, d = [], s
+    while d <= e:
+        if random.random() < 0.7:
+            ms = int(datetime(d.year, d.month, d.day, 6, random.randint(30, 59)).timestamp() * 1000)
+            g = round((76.5 - (d - date(2026, 1, 1)).days * 0.004 + random.uniform(-0.4, 0.4)) * 1000)
+            m = {"samplePk": ms, "date": ms, "calendarDate": d.isoformat(), "weight": g, "sourceType": "INDEX_SCALE", "timestampGMT": ms - 3600000}
+            out.append({"summaryDate": d.isoformat(), "numOfWeightEntries": 1, "latestWeight": m, "allWeightMetrics": [m]})
+        d += timedelta(days=1)
+    return {"dailyWeightSummaries": out[::-1], "totalAverage": {}}
 @app.get("/wellness/readiness")
 def ready(day: str):
     # Garmin vrací víc záznamů za den; Peaka bere ranní (AFTER_WAKEUP_RESET)

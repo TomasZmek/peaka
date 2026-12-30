@@ -579,6 +579,39 @@ pub fn race_events(v: &Value) -> Vec<RaceEvent> {
         .collect()
 }
 
+/// Vážení z Garminu (`/weigh-ins`): všechna měření ze všech dní; hmotnost v gramech, čas z místního
+/// časového razítka `date` (ms). Chybějící nebo nesmyslná hodnota se přeskočí.
+pub fn weigh_ins(v: &Value) -> Result<DataFrame> {
+    let (mut id, mut date, mut time, mut kg, mut origin) = (vec![], vec![], vec![], vec![], vec![]);
+    let days = v.get("dailyWeightSummaries").and_then(Value::as_array).cloned().unwrap_or_default();
+    for day in &days {
+        let all = day.get("allWeightMetrics").and_then(Value::as_array).filter(|a| !a.is_empty()).cloned();
+        let metrics = all.unwrap_or_else(|| day.get("latestWeight").into_iter().cloned().collect());
+        for m in &metrics {
+            let Some(w) = m.get("weight").and_then(Value::as_f64) else { continue };
+            let w = if w > 1000.0 { w / 1000.0 } else { w };
+            let Some(d) = m.get("calendarDate").or_else(|| day.get("summaryDate")).and_then(Value::as_str) else { continue };
+            if !(25.0..=250.0).contains(&w) || NaiveDate::parse_from_str(d, "%Y-%m-%d").is_err() {
+                continue;
+            }
+            let ts = m.get("date").and_then(Value::as_i64);
+            let t = ts.and_then(chrono::DateTime::from_timestamp_millis).map(|t| t.format("%H:%M").to_string()).unwrap_or_default();
+            let pk = m.get("samplePk").map(|p| p.to_string()).unwrap_or_else(|| format!("{d}T{t}"));
+            id.push(record_id(SOURCE, &format!("weight:{pk}")));
+            date.push(d.to_string());
+            time.push(t);
+            kg.push((w * 10.0).round() / 10.0);
+            origin.push(m.get("sourceType").and_then(Value::as_str).unwrap_or("").to_string());
+        }
+    }
+    let n = id.len();
+    df!(
+        "id" => id, "athlete_id" => vec![DEFAULT_ATHLETE; n], "source" => vec![SOURCE; n], "date" => date,
+        "time" => time, "weight_kg" => kg, "origin" => origin
+    )
+    .context("weigh-ins df")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -632,3 +665,4 @@ mod tests {
         assert_eq!(body_battery_range(&Value::Null), (None, None));
     }
 }
+
