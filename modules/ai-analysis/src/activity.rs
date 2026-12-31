@@ -7,7 +7,7 @@
 use chrono::{Duration, NaiveDate};
 use peaka_core::{
     runtime::Runtime,
-    schema::{ACTIVITIES, ACTIVITY_FEEL, ACTIVITY_LAPS, HEALTH_DAILY, PLAN_ENTRIES, WELLNESS},
+    schema::{ACTIVITIES, ACTIVITY_FEEL, ACTIVITY_LAPS, ACTIVITY_WEATHER, HEALTH_DAILY, PLAN_ENTRIES, WELLNESS},
     web::{col_f64, col_str},
 };
 use serde::Serialize;
@@ -23,6 +23,8 @@ const PLAN_TEXT_MAX: usize = 160;
 const FEELING_MAX: usize = 600;
 /// Kolo o tolik pomalejší než medián (zastávka, chůze) se do rozjezdu tepu nepočítá.
 const SLOW_LAP: f64 = 1.25;
+/// Víc kol se modelu neposílá (dlouhé běhy s autolapem po 200 m by souhrn nafoukly).
+const MAX_LAPS: usize = 30;
 
 /// Souhrn, který jde do modelu (a do náhledu „co se poslalo“).
 #[derive(Debug, Serialize, PartialEq)]
@@ -30,6 +32,16 @@ pub struct ActSummary {
     /// `intervals` (úseky s pauzami z hodinek) nebo `continuous`
     pub kind: &'static str,
     pub activity: Run,
+    /// denní doba a počasí během tréninku (#329)
+    pub conditions: Conditions,
+    /// profil trati z výškového profilu (#329)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub course: Option<Course>,
+    /// průběh po kolech (nejvýš 30), ať model vidí zastávky, kopce a vývoj tempa a tepu
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub laps: Vec<LapOut>,
+    /// zátěž před tréninkem (#329)
+    pub before: Before,
     /// co běžec zapsal u aktivity v aplikaci a do hodinek (#325)
     #[serde(skip_serializing_if = "Option::is_none")]
     pub runner: Option<Runner>,
@@ -60,6 +72,15 @@ pub struct Run {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub pace: Option<String>,
     pub avg_hr: Option<f64>,
+    /// průměrná kadence (kroky za minutu)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cadence: Option<f64>,
+    /// zóna průměrného tepu (Z1–Z5) podle zón platných ten den (#329)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub avg_hr_zone: Option<String>,
+    /// podíl času v zónách Z1–Z5 v % z časové řady tepu (jen u rozebíraného tréninku)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub zone_pct: Option<[f64; 5]>,
     pub max_hr: Option<f64>,
     pub elevation_m: Option<f64>,
     /// metry na jeden úder srdce (rychlost / tep); vyšší = úspornější
@@ -123,6 +144,74 @@ pub struct Runner {
     /// vlastní poznámka, jak se běželo
     #[serde(skip_serializing_if = "Option::is_none")]
     pub note: Option<String>,
+}
+
+#[derive(Debug, Default, Serialize, PartialEq)]
+pub struct Conditions {
+    /// místní čas startu HH:MM
+    pub start_time: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub weather: Option<Weather>,
+}
+
+/// Počasí z Garminu (nejbližší meteostanice), ne teplota z hodinek na zápěstí.
+#[derive(Debug, Default, Serialize, PartialEq)]
+pub struct Weather {
+    pub temp_c: Option<f64>,
+    pub feels_like_c: Option<f64>,
+    pub dew_point_c: Option<f64>,
+    pub humidity_pct: Option<f64>,
+    pub wind_kmh: Option<f64>,
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub conditions: String,
+}
+
+#[derive(Debug, Default, Serialize, PartialEq)]
+pub struct Course {
+    pub gain_m: f64,
+    pub loss_m: f64,
+    /// nastoupané metry na km
+    pub gain_per_km: f64,
+    /// nastoupáno v první a druhé půlce vzdálenosti (vysvětlí rozjezd tepu)
+    pub gain_first_half_m: f64,
+    pub gain_second_half_m: f64,
+}
+
+#[derive(Debug, Serialize, PartialEq)]
+pub struct LapOut {
+    pub lap: usize,
+    pub km: f64,
+    pub pace: Option<String>,
+    pub hr: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub elev_gain_m: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cadence: Option<f64>,
+    /// typ kola z hodinek (warmup, interval, recovery, cooldown, active)
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub kind: String,
+}
+
+/// Zátěž před tréninkem.
+#[derive(Debug, Default, Serialize, PartialEq)]
+pub struct Before {
+    /// tréninky (všechny sporty) za 7 dní před tréninkem
+    pub workouts_7d: usize,
+    pub run_km_7d: f64,
+    pub hours_7d: f64,
+    /// dny od posledního tréninku
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub days_since_last: Option<i64>,
+    /// trénink den předtím, např. „running 12.1 km 1:05:00“
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub day_before: Option<String>,
+    /// akutní a chronická zátěž z Garminu (training load) a jejich poměr
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub acute_load: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub chronic_load: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub acute_chronic_ratio: Option<f64>,
 }
 
 #[derive(Debug, Default, Serialize, PartialEq)]
@@ -231,6 +320,10 @@ pub struct Day {
     pub sleep_h: Option<f64>,
     /// Garmin readiness 0–100
     pub readiness: Option<f64>,
+    /// skóre spánku 0–100, body battery ráno (max. toho dne) a průměrný stres den předtím
+    pub sleep_score: Option<f64>,
+    pub body_battery: Option<f64>,
+    pub stress_day_before: Option<f64>,
     pub sick: bool,
 }
 
@@ -239,6 +332,40 @@ pub struct Athlete {
     pub max_hr: Option<f64>,
     pub lt_hr: Option<f64>,
     pub lt_pace: Option<String>,
+    /// tepové zóny platné ten den, např. „Z2 128-142“ (#329)
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub hr_zones: Vec<String>,
+    /// původ zón: `test` (laktátový test), `garmin` (nastavení Garminu), `percent` (z max. tepu)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub hr_zones_from: Option<&'static str>,
+}
+
+fn zone_name(bounds: &[(f64, Option<f64>)], hr: Option<f64>) -> Option<String> {
+    if bounds.is_empty() {
+        return None;
+    }
+    Some(peaka_core::zones::zone_of(bounds, pos(hr)?).map_or_else(|| "below Z1".into(), |z| format!("Z{}", z + 1)))
+}
+
+fn zone_labels(bounds: &[(f64, Option<f64>)]) -> Vec<String> {
+    bounds
+        .iter()
+        .enumerate()
+        // horní mez = začátek další zóny − 1 (zóna platí od své spodní hranice), u Z5 max. tep
+        .map(|(i, (lo, hi))| match bounds.get(i + 1).map(|b| b.0 - 1.0).or(*hi) {
+            Some(hi) => format!("Z{} {lo:.0}-{hi:.0}", i + 1),
+            None => format!("Z{} {lo:.0}+", i + 1),
+        })
+        .collect()
+}
+
+/// Podíl času v zónách z uložené časové řady aktivity; `None`, když řada nebo tep chybí.
+fn zone_pct(rt: &Runtime, id: &str, bounds: &[(f64, Option<f64>)]) -> Option<[f64; 5]> {
+    let st = rt.store.read_stream(id).ok()??;
+    let st = st.sort(["t"], Default::default()).ok()?;
+    let sec = peaka_core::zones::seconds(&col_f64(&st, "t"), &col_f64(&st, "hr"), bounds);
+    let total: f64 = sec.iter().sum();
+    (total >= 60.0).then(|| sec.map(|v| (v / total * 100.0).round()))
 }
 
 #[derive(Debug, Serialize, PartialEq)]
@@ -260,6 +387,8 @@ struct Lap {
     dur: f64,
     hr: Option<f64>,
     intensity: String,
+    elev: Option<f64>,
+    cad: Option<f64>,
 }
 
 #[derive(Debug, Clone)]
@@ -288,6 +417,7 @@ struct Facts {
     elev: Option<f64>,
     te: Option<f64>,
     rpe: Option<f64>,
+    cad: Option<f64>,
     work: Option<WorkRaw>,
     drift: Option<f64>,
     slow: usize,
@@ -429,6 +559,9 @@ fn run_of(f: &Facts, base: Option<NaiveDate>) -> Run {
         duration: clock(f.dur),
         pace: pace(f).map(clock),
         avg_hr: pos(f.hr).map(f64::round),
+        cadence: f.cad,
+        avg_hr_zone: None,
+        zone_pct: None,
         max_hr: pos(f.max_hr).map(f64::round),
         elevation_m: f.elev.filter(|v| v.is_finite()).map(f64::round),
         efficiency: efficiency(f),
@@ -489,12 +622,13 @@ pub fn build(rt: &Runtime, id: &str) -> anyhow::Result<Option<ActSummary>> {
     if let Some(l) = rt.store.read(&ACTIVITY_LAPS)? {
         let (aid, intensity) = (col_str(&l, "activity_id"), col_str(&l, "intensity"));
         let (ld, lt, lh) = (col_f64(&l, "distance_m"), col_f64(&l, "duration_s"), col_f64(&l, "avg_hr"));
+        let (le, lc) = (col_f64(&l, "elevation_m"), col_f64(&l, "avg_cadence"));
         let no = l.column("lap").ok().and_then(|c| c.i64().ok().map(|c| c.into_iter().collect::<Vec<_>>())).unwrap_or_default();
         for i in 0..l.height() {
             if !wanted.contains(aid[i].as_str()) {
                 continue;
             }
-            let lap = Lap { dist: ld[i].unwrap_or(0.0), dur: lt[i].unwrap_or(0.0), hr: lh[i], intensity: intensity[i].to_uppercase() };
+            let lap = Lap { dist: ld[i].unwrap_or(0.0), dur: lt[i].unwrap_or(0.0), hr: lh[i], intensity: intensity[i].to_uppercase(), elev: le[i], cad: lc[i] };
             laps.entry(aid[i].clone()).or_default().push((no.get(i).copied().flatten().unwrap_or(i as i64), lap));
         }
     }
@@ -559,12 +693,35 @@ pub fn build(rt: &Runtime, id: &str) -> anyhow::Result<Option<ActSummary>> {
             elev: elev[i],
             te: te[i],
             rpe: rpe.get(&ids[i]).copied(),
+            cad: weighted(&ls.iter().collect::<Vec<_>>(), |l| pos(l.cad)).map(f64::round),
             drift: if work.is_none() { drift.0 } else { None },
             slow: if work.is_none() { drift.1 } else { 0 },
             work,
         })
     };
     let Some(t) = facts(ti) else { return Ok(None) };
+    let lap_out = {
+        let mut ls = laps.get(id).cloned().unwrap_or_default();
+        ls.sort_by_key(|l| l.0);
+        if ls.len() > MAX_LAPS {
+            vec![]
+        } else {
+            ls.iter()
+                .enumerate()
+                .filter(|(_, (_, l))| l.dist > 0.0 || l.dur > 0.0)
+                .map(|(n, (_, l))| LapOut {
+                    lap: n + 1,
+                    km: r2(l.dist / 1000.0),
+                    pace: (l.dist > 0.0 && l.dur > 0.0 && is_run(&t.sport)).then(|| clock(l.dur / l.dist * 1000.0)),
+                    hr: pos(l.hr).map(f64::round),
+                    elev_gain_m: l.elev.filter(|v| v.is_finite()).map(f64::round),
+                    cadence: pos(l.cad).map(f64::round),
+                    kind: l.intensity.to_lowercase(),
+                })
+                .collect()
+        }
+    };
+    let start_time = col_str(&df, "start").get(ti).and_then(|s| s.get(11..16)).unwrap_or("").to_string();
     let mut sims: Vec<Facts> = picked.iter().filter(|&&i| i != ti).filter_map(|&i| facts(i)).filter(|c| c.id != t.id && similar(&t, c)).collect();
     sims.sort_by_key(|a| std::cmp::Reverse(a.date));
     sims.truncate(MAX_SIMILAR);
@@ -579,17 +736,37 @@ pub fn build(rt: &Runtime, id: &str) -> anyhow::Result<Option<ActSummary>> {
         rpe_vs_median: delta(t.rpe, sims.iter().filter_map(|s| s.rpe).collect()),
     });
 
+    // tepové zóny platné v den tréninku i u podobných (#329)
+    let timeline = peaka_core::zones::Timeline::load(rt);
+    let zt = timeline.zones(&tdate.to_string());
+    let mut activity = run_of(&t, None);
+    activity.avg_hr_zone = zone_name(&zt.bounds, t.hr);
+    activity.zone_pct = zone_pct(rt, id, &zt.bounds);
+    let similar = sims
+        .iter()
+        .map(|s| {
+            let mut r = run_of(s, Some(tdate));
+            r.avg_hr_zone = zone_name(&timeline.zones(&s.date.to_string()).bounds, s.hr);
+            r
+        })
+        .collect();
+
     Ok(Some(ActSummary {
         kind: if t.work.is_some() { "intervals" } else { "continuous" },
-        activity: run_of(&t, None),
+        activity,
+        conditions: Conditions { start_time, weather: weather(rt, id)? },
+        course: course(rt, id),
+        laps: lap_out,
+        before: before(rt, &df, ti, tdate),
         runner,
         plan,
         day: day(rt, tdate)?,
         days_after: after(rt, tdate)?,
         athlete: peaka_core::athlete::resolve_at(rt, tdate)
-            .map(|p| Athlete { max_hr: p.num("max_hr"), lt_hr: p.num("lt_hr"), lt_pace: p.num("lt_pace_s").map(clock) })
-            .unwrap_or_default(),
-        similar: sims.iter().map(|s| run_of(s, Some(tdate))).collect(),
+            .map(|p| Athlete { max_hr: p.num("max_hr"), lt_hr: p.num("lt_hr"), lt_pace: p.num("lt_pace_s").map(clock), ..Default::default() })
+            .map(|a| Athlete { hr_zones: zone_labels(&zt.bounds), hr_zones_from: (!zt.bounds.is_empty()).then_some(zt.kind), ..a })
+            .unwrap_or_else(|_| Athlete { hr_zones: zone_labels(&zt.bounds), hr_zones_from: (!zt.bounds.is_empty()).then_some(zt.kind), ..Default::default() }),
+        similar,
         comparison,
     }))
 }
@@ -600,6 +777,7 @@ fn day(rt: &Runtime, d: NaiveDate) -> anyhow::Result<Day> {
     if let Some(df) = rt.store.read(&HEALTH_DAILY)? {
         let dd = col_str(&df, "date");
         let [hrv, rhr, sleep, ready] = ["hrv_avg", "rhr", "sleep_s", "readiness"].map(|c| col_f64(&df, c));
+        let [ss, bb, stress] = ["sleep_score", "bb_max", "stress_avg"].map(|c| col_f64(&df, c));
         let (mut hrv_b, mut rhr_b) = (vec![], vec![]);
         for i in 0..df.height() {
             let Some(day) = date(&dd[i]) else { continue };
@@ -608,6 +786,12 @@ fn day(rt: &Runtime, d: NaiveDate) -> anyhow::Result<Day> {
                 out.rhr = pos(rhr[i]).or(out.rhr);
                 out.sleep_h = pos(sleep[i]).map(|s| r1(s / 3600.0)).or(out.sleep_h);
                 out.readiness = pos(ready[i]).or(out.readiness);
+                out.sleep_score = pos(ss[i]).or(out.sleep_score);
+                out.body_battery = pos(bb[i]).or(out.body_battery);
+            } else if day == d - Duration::days(1) {
+                out.stress_day_before = pos(stress[i]).or(out.stress_day_before);
+                hrv_b.extend(pos(hrv[i]));
+                rhr_b.extend(pos(rhr[i]));
             } else if day < d && day >= d - Duration::days(28) {
                 hrv_b.extend(pos(hrv[i]));
                 rhr_b.extend(pos(rhr[i]));
@@ -623,6 +807,113 @@ fn day(rt: &Runtime, d: NaiveDate) -> anyhow::Result<Day> {
         out.sick = at(d).or_else(|| at(d - Duration::days(1))).unwrap_or(false);
     }
     Ok(out)
+}
+
+/// Počasí u aktivity z tabulky `activity_weather` (#329).
+fn weather(rt: &Runtime, id: &str) -> anyhow::Result<Option<Weather>> {
+    let Some(w) = rt.store.read(&ACTIVITY_WEATHER)? else { return Ok(None) };
+    let Some(i) = col_str(&w, "activity_id").iter().position(|x| x == id) else { return Ok(None) };
+    let g = |c: &str| col_f64(&w, c).get(i).copied().flatten().filter(|v| v.is_finite());
+    let out = Weather {
+        temp_c: g("temp_c"),
+        feels_like_c: g("feels_c"),
+        dew_point_c: g("dew_c"),
+        humidity_pct: g("humidity"),
+        wind_kmh: g("wind_kmh"),
+        conditions: clean_text(col_str(&w, "conditions").get(i).map_or("", |s| s.as_str()), 40),
+    };
+    Ok(out.temp_c.is_some().then_some(out))
+}
+
+/// Profil trati z výškového profilu časové řady: stoupání a klesání (vyhlazené, ať šum GPS
+/// a barometru nenafoukne součet) a stoupání v první a druhé půlce vzdálenosti.
+fn course(rt: &Runtime, id: &str) -> Option<Course> {
+    let st = rt.store.read_stream(id).ok()??.sort(["t"], Default::default()).ok()?;
+    let (ele, dist) = (col_f64(&st, "elevation"), col_f64(&st, "distance_m"));
+    let pts: Vec<(f64, f64)> = ele.iter().zip(&dist).filter_map(|(e, d)| Some((d.filter(|v| v.is_finite())?, e.filter(|v| v.is_finite())?))).collect();
+    if pts.len() < 10 {
+        return None;
+    }
+    let total = pts.last()?.0 - pts[0].0;
+    if total < 500.0 {
+        return None;
+    }
+    // klouzavý průměr přes 9 bodů, pak stoupání s prahem 1 m (hystereze)
+    let k = 4;
+    let smooth: Vec<(f64, f64)> = (0..pts.len())
+        .map(|i| {
+            let (a, b) = (i.saturating_sub(k), (i + k + 1).min(pts.len()));
+            (pts[i].0, pts[a..b].iter().map(|p| p.1).sum::<f64>() / (b - a) as f64)
+        })
+        .collect();
+    let half = pts[0].0 + total / 2.0;
+    let (mut gain, mut loss, mut g1, mut g2) = (0.0, 0.0, 0.0, 0.0);
+    let mut base = smooth[0].1;
+    for &(d, e) in &smooth[1..] {
+        let diff = e - base;
+        if diff >= 1.0 {
+            gain += diff;
+            if d <= half {
+                g1 += diff
+            } else {
+                g2 += diff
+            }
+            base = e;
+        } else if diff <= -1.0 {
+            loss -= diff;
+            base = e;
+        }
+    }
+    Some(Course {
+        gain_m: gain.round(),
+        loss_m: loss.round(),
+        gain_per_km: r1(gain / (total / 1000.0)),
+        gain_first_half_m: g1.round(),
+        gain_second_half_m: g2.round(),
+    })
+}
+
+/// Zátěž za 7 dní před tréninkem, předchozí trénink a training load z Garminu.
+fn before(rt: &Runtime, df: &polars::prelude::DataFrame, ti: usize, tdate: NaiveDate) -> Before {
+    let (d, ty, start) = (col_str(df, "date"), col_str(df, "type"), col_str(df, "start"));
+    let (dist, dur) = (col_f64(df, "distance_m"), col_f64(df, "duration_s"));
+    let tstart = start.get(ti).cloned().unwrap_or_default();
+    let mut out = Before::default();
+    let mut last: Option<NaiveDate> = None;
+    let mut prev: Vec<String> = vec![];
+    for i in 0..df.height() {
+        let Some(day) = date(&d[i]) else { continue };
+        // dřív než rozebíraný trénink (stejný den jen s dřívějším startem)
+        if i == ti || day > tdate || day == tdate && start[i] >= tstart {
+            continue;
+        }
+        if day >= tdate - Duration::days(7) {
+            out.workouts_7d += 1;
+            out.hours_7d += dur[i].unwrap_or(0.0) / 3600.0;
+            if is_run(&ty[i]) {
+                out.run_km_7d += dist[i].unwrap_or(0.0) / 1000.0;
+            }
+        }
+        if day == tdate - Duration::days(1) {
+            prev.push(format!("{} {:.1} km {}", ty[i], dist[i].unwrap_or(0.0) / 1000.0, clock(dur[i].unwrap_or(0.0))));
+        }
+        last = last.max(Some(day));
+    }
+    out.run_km_7d = r1(out.run_km_7d);
+    out.hours_7d = r1(out.hours_7d);
+    out.days_since_last = last.map(|l| (tdate - l).num_days());
+    out.day_before = (!prev.is_empty()).then(|| prev.join(", "));
+    if let Ok(Some(h)) = rt.store.read(&HEALTH_DAILY) {
+        let hd = col_str(&h, "date");
+        let (a, c) = (col_f64(&h, "load_acute"), col_f64(&h, "load_chronic"));
+        // poslední známá hodnota do dne tréninku
+        if let Some(i) = (0..h.height()).filter(|&i| date(&hd[i]).is_some_and(|x| x <= tdate && x >= tdate - Duration::days(3)) && pos(a[i]).is_some()).max_by_key(|&i| hd[i].clone()) {
+            out.acute_load = pos(a[i]).map(f64::round);
+            out.chronic_load = pos(c[i]).map(f64::round);
+            out.acute_chronic_ratio = out.acute_load.zip(out.chronic_load).filter(|(_, c)| *c > 0.0).map(|(a, c)| r2(a / c));
+        }
+    }
+    out
 }
 
 /// Zdraví 1–2 dny po tréninku: nemoc, která přišla den potom, často vysvětlí horší trénink (#325).
@@ -660,7 +951,7 @@ mod tests {
     use std::sync::Arc;
 
     fn lap(dist: f64, dur: f64, hr: f64, i: &str) -> Lap {
-        Lap { dist, dur, hr: Some(hr), intensity: i.into() }
+        Lap { dist, dur, hr: Some(hr), intensity: i.into(), elev: None, cad: None }
     }
 
     #[test]
@@ -698,6 +989,14 @@ mod tests {
         assert_eq!(plan_km("Dlouhý běh 90 min"), None);
         assert_eq!(vs_plan(6.3, (12.0, 18.0)), "shorter");
         assert_eq!(vs_plan(11.0, (12.0, 18.0)), "as_planned");
+        // tepové zóny (#329)
+        let b = vec![(110.0, Some(127.0)), (128.0, Some(142.0)), (143.0, Some(155.0)), (156.0, Some(167.0)), (168.0, None)];
+        assert_eq!(zone_labels(&b), ["Z1 110-127", "Z2 128-142", "Z3 143-155", "Z4 156-167", "Z5 168+"]);
+        let touching = vec![(89.0, Some(107.0)), (107.0, Some(125.0)), (125.0, Some(142.0)), (142.0, Some(160.0)), (160.0, Some(178.0))];
+        assert_eq!(zone_labels(&touching), ["Z1 89-106", "Z2 107-124", "Z3 125-141", "Z4 142-159", "Z5 160-178"]);
+        assert_eq!(zone_name(&b, Some(140.0)).as_deref(), Some("Z2"));
+        assert_eq!(zone_name(&b, Some(100.0)).as_deref(), Some("below Z1"));
+        assert_eq!(zone_name(&[], Some(140.0)), None);
     }
 
     fn rt(name: &str) -> (Arc<Runtime>, std::path::PathBuf) {
@@ -738,9 +1037,37 @@ mod tests {
         let well = df!("athlete_id" => [1i64], "source" => ["manual"], "date" => ["2027-03-21"], "sick" => [1i64]).unwrap();
         rt.store.upsert(&WELLNESS, well).unwrap();
 
+        // časová řada: 10 km, první půlka rovina, druhá stoupá 60 m (#329); tep v Z2
+        let n = 1001usize;
+        let t: Vec<f64> = (0..n).map(|i| i as f64 * 3.57).collect();
+        let dist: Vec<f64> = (0..n).map(|i| i as f64 * 10.2).collect();
+        let ele: Vec<f64> = (0..n).map(|i| if i < 500 { 200.0 } else { 200.0 + (i - 500) as f64 * 0.12 }).collect();
+        let st = df!("athlete_id" => vec![1i64; n], "activity_id" => vec!["a:6"; n], "t" => t, "hr" => vec![Some(140.0); n],
+            "speed" => vec![Some(2.85); n], "elevation" => ele, "cadence" => vec![Some(166.0); n], "distance_m" => dist).unwrap();
+        rt.store.write_stream("a:6", st).unwrap();
+        let w = df!("athlete_id" => [1i64], "activity_id" => ["a:6"], "temp_c" => [Some(24.5)], "feels_c" => [Some(26.0)],
+            "dew_c" => [Some(15.0)], "humidity" => [Some(70.0)], "wind_kmh" => [Some(8.0)], "conditions" => ["Fair"]).unwrap();
+        rt.store.upsert(&ACTIVITY_WEATHER, w).unwrap();
+        let h = df!("athlete_id" => [1i64, 1], "source" => ["g", "g"], "date" => ["2027-03-19", "2027-03-20"],
+            "load_acute" => [Some(300.0), Some(420.0)], "load_chronic" => [Some(350.0), Some(350.0)], "sleep_score" => [None, Some(81.0)],
+            "bb_max" => [None, Some(76.0)], "stress_avg" => [Some(35.0), None]).unwrap();
+        rt.store.upsert(&HEALTH_DAILY, h).unwrap();
+
         let s = build(&rt, "a:6").unwrap().unwrap();
+        // podmínky, trať, zátěž před tréninkem, zóny
+        assert_eq!(s.conditions.start_time, "07:00");
+        assert_eq!(s.conditions.weather.as_ref().map(|w| (w.temp_c, w.humidity_pct)), Some((Some(24.5), Some(70.0))));
+        let c = s.course.as_ref().unwrap();
+        assert!(c.gain_first_half_m < 3.0 && (55.0..=62.0).contains(&c.gain_second_half_m), "{c:?}");
+        assert_eq!(s.before.workouts_7d, 2, "kolo 16. 3. a běh 15. 3.: {:?}", s.before);
+        assert_eq!((s.before.days_since_last, s.before.acute_chronic_ratio), (Some(4), Some(1.2)));
+        assert_eq!((s.day.sleep_score, s.day.body_battery, s.day.stress_day_before), (Some(81.0), Some(76.0), Some(35.0)));
+        assert_eq!(s.activity.zone_pct.map(|z| z.iter().sum::<f64>()), Some(100.0));
         let _ = std::fs::remove_dir_all(dir);
         assert_eq!(s.kind, "continuous");
+        // zóny z max. tepu (nejvyšší naměřený), u rozebíraného i podobných
+        assert_eq!(s.athlete.hr_zones.len(), 5, "{:?}", s.athlete);
+        assert!(s.activity.avg_hr_zone.is_some() && s.similar.iter().all(|r| r.avg_hr_zone.is_some()));
         let runner = s.runner.as_ref().unwrap();
         assert_eq!(runner.note.as_deref(), Some("Dvě zastávky, jinak pohoda"), "popis pocitu jde do modelu (#321)");
         assert_eq!(runner.health_issues, ["stomach or digestive problems"]);

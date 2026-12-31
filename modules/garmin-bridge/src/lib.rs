@@ -5,7 +5,7 @@
 mod client;
 pub mod push;
 
-pub use client::{activities_df, laps_df, scheduled, scheduled_df, stream_df, Garmin, SOURCE, WATCH_TARGET};
+pub use client::{activities_df, laps_df, scheduled, scheduled_df, stream_df, weather_df, Garmin, SOURCE, WATCH_TARGET};
 
 use anyhow::Result;
 use chrono::{Duration, Local, NaiveDate};
@@ -13,7 +13,7 @@ use peaka_core::{
     jobs::{self, BoxFuture, Event, JobOutcome, JobSpec},
     module::{Capability, ConfigField, Manifest, Module, ModuleConfig},
     runtime::Runtime,
-    schema::{ACTIVITIES, ACTIVITY_LAPS, DEFAULT_ATHLETE, HEALTH_DAILY, PROFILE, RACES, WEIGHT, WORKOUT_STATUS},
+    schema::{ACTIVITIES, ACTIVITY_LAPS, ACTIVITY_WEATHER, DEFAULT_ATHLETE, HEALTH_DAILY, PROFILE, RACES, WEIGHT, WORKOUT_STATUS},
     web::{col_f64, col_str},
 };
 use std::{
@@ -569,6 +569,9 @@ async fn sync_details(rt: Arc<Runtime>, sc: Garmin, pause: StdDuration, fails: F
             Ok(())
         }
         .await;
+        if res.is_ok() {
+            fetch_weather(&rt, &sc, id, ext).await;
+        }
         match res {
             Ok(()) => ok += 1,
             Err(e) => {
@@ -577,6 +580,22 @@ async fn sync_details(rt: Arc<Runtime>, sc: Garmin, pause: StdDuration, fails: F
                 last_err = format!("{id}: {e:#}");
             }
         }
+        tokio::time::sleep(pause).await;
+    }
+    // počasí doplnit i u starších aktivit z posledních týdnů (#329)
+    let have: std::collections::HashSet<String> =
+        rt.store.read(&ACTIVITY_WEATHER)?.map(|w| col_str(&w, "activity_id").into_iter().collect()).unwrap_or_default();
+    let since = (Local::now().date_naive() - Duration::days(WEATHER_DAYS)).to_string();
+    let backfill: Vec<(String, String)> = col_str(&df, "id")
+        .into_iter()
+        .zip(col_str(&df, "external_id"))
+        .zip(col_str(&df, "date"))
+        .filter(|((id, _), d)| *d >= since && !have.contains(id) && rt.store.has_stream(id))
+        .map(|(pair, _)| pair)
+        .take(WEATHER_PER_RUN)
+        .collect();
+    for (id, ext) in &backfill {
+        fetch_weather(&rt, &sc, id, ext).await;
         tokio::time::sleep(pause).await;
     }
     {
@@ -598,6 +617,18 @@ async fn sync_details(rt: Arc<Runtime>, sc: Garmin, pause: StdDuration, fails: F
         parts.push(peaka_core::trf!("poslední chyba: {last_err}"));
     }
     Ok(JobOutcome { records: ok as i64, message: parts.join("; ") })
+}
+
+/// Jak daleko zpět doplnit počasí k aktivitám, které ho ještě nemají.
+const WEATHER_DAYS: i64 = 30;
+const WEATHER_PER_RUN: usize = 10;
+
+/// Počasí k aktivitě; chyba mostu se jen přeskočí (zkusí se příště), prázdná odpověď uloží prázdný řádek.
+async fn fetch_weather(rt: &Runtime, sc: &Garmin, id: &str, ext: &str) {
+    let Ok(v) = sc.get(&format!("/activities/{ext}/weather")).await else { return };
+    if let Ok(df) = weather_df(id, &v) {
+        let _ = rt.store.upsert(&ACTIVITY_WEATHER, df);
+    }
 }
 
 impl Module for GarminBridge {
@@ -751,6 +782,11 @@ mod tests {
                         {"lapIndex": 2, "distance": 1000.0, "duration": 290.0, "averageHR": 150.0}
                     ]}}))
                 }),
+            )
+            .route(
+                "/activities/{id}/weather",
+                get(|| async { Json(json!({"data": {"temp": 68, "apparentTemp": 70, "dewPoint": 55, "relativeHumidity": 64, "windSpeed": 5,
+                    "latitude": 50.0, "longitude": 14.0, "weatherTypeDTO": {"desc": "Fair"}}})) }),
             )
             .route(
                 "/activities/{id}/details",
@@ -986,6 +1022,12 @@ mod tests {
         let o = sync_details(rt.clone(), sc(), StdDuration::ZERO, fails.clone()).await.unwrap();
         assert!(rt.store.has_stream("g:10"));
         assert!(o.message.contains("opakovaně selhává: 1"), "{}", o.message);
+        // počasí (#329): °F → °C, mph → km/h, poloha se neukládá
+        let w = rt.store.read(&ACTIVITY_WEATHER).unwrap().unwrap();
+        let i = col_str(&w, "activity_id").iter().position(|x| x == "g:10").unwrap();
+        assert_eq!((col_f64(&w, "temp_c")[i], col_f64(&w, "feels_c")[i], col_f64(&w, "wind_kmh")[i]), (Some(20.0), Some(21.1), Some(8.0)));
+        assert_eq!(col_str(&w, "conditions")[i], "Fair");
+        assert!(w.column("latitude").is_err());
         let _ = std::fs::remove_dir_all(&d);
     }
 

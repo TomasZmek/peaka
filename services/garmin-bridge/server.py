@@ -173,11 +173,13 @@ def handler_for(bridge, key):
                                          limit=integer(query, 'limit', 20, 50))
                 elif path == '/activities/by-date':
                     result = bridge.call('get_activities_by_date', *date_range(query, 366, 'aktivit'))
-                elif re.fullmatch(r'/activities/[1-9]\d{0,19}(?:/(?:laps|steps|details|hr-zones|splits))?', path):
+                elif re.fullmatch(r'/activities/[1-9]\d{0,19}(?:/(?:laps|steps|details|hr-zones|splits|weather))?', path):
                     parts = path.strip('/').split('/')
                     methods = {'laps': 'get_activity_laps', 'steps': 'get_activity_step_details',
                                'details': 'get_activity_details', 'hr-zones': 'get_activity_hr_in_timezones',
-                               'splits': 'get_activity_splits'}
+                               'splits': 'get_activity_splits',
+                               # pocasi behem aktivity (Peaka, #329)
+                               'weather': 'get_activity_weather'}
                     result = bridge.call(methods[parts[2]] if len(parts) == 3 else 'get_activity', int(parts[1]))
                 elif re.fullmatch(r'/workouts/[1-9]\d{0,19}', path):
                     result = bridge.call('get_workout_by_id', int(path.rsplit('/', 1)[1]))

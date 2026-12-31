@@ -133,6 +133,11 @@ class BridgeTest(unittest.TestCase):
         self.req('GET', '/activities/7/splits')
         self.assertEqual(self.last()[:2], ('get_activity_splits', (7,)))
 
+    def test_weather(self):
+        self.req('GET', '/activities/7/weather')
+        self.assertEqual(self.last()[:2], ('get_activity_weather', (7,)))
+        self.assertEqual(self.req('GET', '/activities/7/pocasi')[0], 404)
+
     def test_wellness_day(self):
         for name, method in server.WELLNESS_DAY.items():
             status, _ = self.req('GET', '/wellness/%s?day=2026-12-20' % name)
