@@ -86,8 +86,8 @@ msgid "Co se poslalo do modelu"
 msgstr "What was sent to the model"
 
 #: src/components/ActivityAi.svelte
-msgid "Porovná trénink s podobnými za posledních 12 týdnů (tempo, tep, úseky, pocit, spánek a HRV) a napíše, co se povedlo a na co si příště dát pozor. Do modelu jdou jen čísla."
-msgstr "Compares the workout with similar ones from the last 12 weeks (pace, heart rate, reps, feel, sleep and HRV) and writes what went well and what to watch next time. Only numbers are sent to the model."
+msgid "Porovná trénink s podobnými za posledních 12 týdnů (tempo, tep, úseky, pocit, spánek a HRV) a napíše, co se povedlo a na co si příště dát pozor. Do modelu jdou čísla a tvůj popis, jak se běželo; žádný název ani poloha."
+msgstr "Compares the workout with similar ones from the last 12 weeks (pace, heart rate, reps, feel, sleep and HRV) and writes what went well and what to watch next time. The model gets numbers and your own note on how it went; no activity name or location."
 
 #: src/components/ActivityAi.svelte
 msgid "K tréninku zatím rozbor není."
