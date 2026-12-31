@@ -329,6 +329,15 @@ pub static WEIGHT: Table = Table {
     ],
 };
 
+/// Počasí během aktivity z Garminu (#329), jeden řádek na aktivitu. Prázdný řádek = Garmin počasí
+/// nemá (ať se nestahuje znovu). Poloha meteostanice se neukládá.
+pub static ACTIVITY_WEATHER: Table = Table {
+    name: "activity_weather",
+    version: 1,
+    key: &["athlete_id", "activity_id"],
+    columns: &[i("athlete_id"), t("activity_id"), f("temp_c"), f("feels_c"), f("dew_c"), f("humidity"), f("wind_kmh"), t("conditions")],
+};
+
 /// Pocit z aktivity (#248): RPE 1–10 a text, jeden na aktivitu. V2 (#325): zdravotní potíže
 /// (kódy oddělené čárkou, viz `wellness::HEALTH`), kde bolí a proč byl trénink zkrácený nebo upravený.
 pub static ACTIVITY_FEEL: Table = Table {
@@ -438,6 +447,7 @@ pub static TABLES: &[&Table] = &[
     &BODY_COMPOSITION,
     &WELLNESS,
     &ACTIVITY_FEEL,
+    &ACTIVITY_WEATHER,
     &WEIGHT,
     &INSIGHTS,
     &JOB_RUNS,

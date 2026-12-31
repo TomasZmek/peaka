@@ -104,6 +104,20 @@ pub fn activities_df(items: &[Value]) -> Result<DataFrame> {
     )?)
 }
 
+/// Počasí u aktivity (#329). Garmin vrací teploty ve °F a vítr v mph; převádí se na °C a km/h.
+/// Bez teploty (Garmin počasí nemá) vznikne prázdný řádek, ať se znovu nestahuje.
+pub fn weather_df(activity_id: &str, v: &Value) -> Result<DataFrame> {
+    let c = |k: &str| f(v, k).filter(|x| (-60.0..=140.0).contains(x)).map(|x| ((x - 32.0) * 5.0 / 9.0 * 10.0).round() / 10.0);
+    let humidity = f(v, "relativeHumidity").filter(|x| (0.0..=100.0).contains(x));
+    let wind = f(v, "windSpeed").filter(|x| (0.0..=200.0).contains(x)).map(|x| (x * 1.609_344).round());
+    let cond: String = v.pointer("/weatherTypeDTO/desc").and_then(Value::as_str).unwrap_or("").chars().filter(|c| !c.is_control()).take(40).collect();
+    Ok(df!(
+        "athlete_id" => [DEFAULT_ATHLETE], "activity_id" => [activity_id],
+        "temp_c" => [c("temp")], "feels_c" => [c("apparentTemp")], "dew_c" => [c("dewPoint")],
+        "humidity" => [humidity], "wind_kmh" => [wind], "conditions" => [cond]
+    )?)
+}
+
 /// Aktivity po 60denních oknech, ať odpověď Garminu zůstane malá.
 pub async fn fetch_activities(sc: &Garmin, from: NaiveDate, to: NaiveDate) -> Result<DataFrame> {
     let mut all: Vec<Value> = vec![];
