@@ -74,19 +74,18 @@ const PORTED: &[(&str, &str)] = &[
     ("/tokeny", "/app/tokeny"),
     ("/audit", "/app/audit"),
     ("/vzhled", "/app/vzhled"),
-    ("/m/readiness", "/app/m/readiness"),
-    ("/m/progress", "/app/m/progress"),
-    ("/m/race-prep", "/app/m/race-prep"),
-    ("/m/costs", "/app/m/costs"),
-    ("/m/sheet", "/app/m/sheet"),
-    ("/m/body", "/app/m/body"),
-    ("/m/fit-import", "/app/m/fit-import"),
-    ("/m/plan-ai", "/app/m/plan-ai"),
 ];
 
+/// Hlavní stránka modulu `/m/<id>` je vždy ve webové aplikaci (`/app/m/<id>`); vlastní HTML moduly nemají (#75).
+/// Dřív se vyjmenovávaly a nový modul (AI rozbor) v seznamu chyběl, odkaz pak vracel 404 (#300).
+fn module_page(path: &str) -> Option<String> {
+    let id = path.strip_prefix("/m/")?.trim_end_matches('/');
+    (!id.is_empty() && id.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')).then(|| format!("/app/m/{id}"))
+}
+
 fn ported(path: &str) -> (String, bool) {
-    match PORTED.iter().find(|(old, _)| *old == path) {
-        Some((_, new)) => (new.to_string(), false),
+    match PORTED.iter().find(|(old, _)| *old == path).map(|(_, new)| new.to_string()).or_else(|| module_page(path)) {
+        Some(new) => (new, false),
         None => (path.to_string(), true),
     }
 }
@@ -207,6 +206,9 @@ pub fn app_path(path: &str) -> Option<String> {
     if let Some((_, new)) = PORTED.iter().find(|(old, _)| *old == path) {
         return Some(new.to_string());
     }
+    if let Some(new) = module_page(path) {
+        return Some(new);
+    }
     let parts: Vec<&str> = path.trim_end_matches('/').split('/').skip(1).collect();
     match parts.as_slice() {
         ["aktivity", id] => Some(format!("/app/aktivity/{id}")),
@@ -319,7 +321,10 @@ mod tests {
         assert_eq!(app_path("/aktivity/nova").as_deref(), Some("/app/aktivity/nova"));
         assert_eq!(app_path("/plan/x").as_deref(), Some("/app/kalendar"));
         assert_eq!(app_path("/m/sheet").as_deref(), Some("/app/m/sheet"));
-        for keep in ["/m/sheet/data", "/m/sheet/import", "/api/v1/aktivity/x", "/app/aktivity", "/sync", "/login"] {
+        assert_eq!(app_path("/m/ai-analysis").as_deref(), Some("/app/m/ai-analysis"));
+        assert_eq!(app_path("/m/novy-modul/").as_deref(), Some("/app/m/novy-modul"));
+        assert_eq!(super::ported("/m/ai-analysis"), ("/app/m/ai-analysis".to_string(), false));
+        for keep in ["/m/", "/m/sheet/data", "/m/sheet/import", "/api/v1/aktivity/x", "/app/aktivity", "/sync", "/login"] {
             assert_eq!(app_path(keep), None, "{keep}");
         }
     }
