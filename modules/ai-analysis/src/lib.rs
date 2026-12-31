@@ -345,7 +345,7 @@ async fn conf_put(State(st): State<Web>, Json(inp): Json<ConfIn>) -> Response {
     };
     let model = inp.model.trim().to_string();
     if model.is_empty() || model.len() > 100 || !model.chars().all(|c| c.is_ascii_graphic()) {
-        return err(StatusCode::BAD_REQUEST, peaka_core::tr!("zadej název modelu, např. gpt-4o-mini nebo llama3.1:8b"));
+        return err(StatusCode::BAD_REQUEST, peaka_core::tr!("zadej název modelu, např. gpt-4.1-mini nebo llama3.1:8b"));
     }
     let old = conf_of(&st.rt, &u.name).ok().flatten();
     let key = match inp.key.as_deref().map(str::trim) {

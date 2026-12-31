@@ -12,7 +12,7 @@
 
   const OPENAI = 'https://api.openai.com/v1';
   const presets = {
-    openai: { base: OPENAI, model: 'gpt-4o-mini' },
+    openai: { base: OPENAI, model: 'gpt-4.1-mini' },
     ollama: { base: 'http://ollama:11434/v1', model: 'llama3.1:8b' },
   };
 
@@ -204,7 +204,7 @@
             <Field label={t('Adresa API')} hint={kind === 'ollama' ? t('Ollama s OpenAI API, např. http://nas:11434/v1') : ''}>
               <input class="input mono" bind:value={base} autocomplete="off" spellcheck="false" disabled={busy} />
             </Field>
-            <Field label={t('Model')} hint={kind === 'openai' ? t('Levný a stačí gpt-4o-mini; rozbor stojí zlomek centu.') : t('Model musí být v Ollamě stažený (ollama pull).')}>
+            <Field label={t('Model')} hint={kind === 'openai' ? t('Doporučený gpt-4.1-mini, rozbor stojí asi čtvrt centu. Levnější gpt-4o-mini v rozboru tréninku chybuje.') : t('Model musí být v Ollamě stažený (ollama pull).')}>
               <input class="input mono" bind:value={model} autocomplete="off" spellcheck="false" disabled={busy} />
             </Field>
             {#if savedKey}

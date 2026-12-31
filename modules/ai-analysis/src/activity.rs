@@ -18,6 +18,8 @@ pub const WEEKS: i64 = 12;
 const MAX_SIMILAR: usize = 8;
 /// Tolerance délky (běhu nebo úseku) u podobných.
 const TOLERANCE: f64 = 0.25;
+/// O kolik musí být úsek při odhadu podle tempa rychlejší než obě sousední kola (jako web).
+const GUESS_FASTER: f64 = 1.08;
 const PLAN_TEXT_MAX: usize = 160;
 /// Nejdelší popis pocitu, který se pošle.
 const FEELING_MAX: usize = 600;
@@ -113,6 +115,13 @@ pub struct Work {
     pub last_rep_pace: String,
     /// průměrný tep v pauzách
     pub recovery_hr: Option<f64>,
+    /// zóna průměrného tepu v úsecích a v pauzách
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub hr_zone: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub recovery_hr_zone: Option<String>,
+    /// `watch` = úseky a pauzy označily hodinky, `pace` = odhad podle tempa kol
+    pub source: &'static str,
 }
 
 #[derive(Debug, Serialize, PartialEq)]
@@ -120,6 +129,9 @@ pub struct Plan {
     /// text plánu od trenérky
     pub text: String,
     pub status: String,
+    /// typ tréninku vyčtený z textu plánu (#333): fartlek, intervals, tempo, hills, easy, long, race
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub session: Option<&'static str>,
     /// plánovaná vzdálenost vyčtená z textu („12-18“), jen když je v textu jediná
     #[serde(skip_serializing_if = "Option::is_none")]
     pub distance_km: Option<String>,
@@ -300,6 +312,25 @@ fn plan_km(text: &str) -> Option<(f64, f64)> {
     }
 }
 
+/// Typ tréninku z textu plánu podle klíčových slov (česky i anglicky). Kvalitní trénink
+/// (fartlek, intervaly, tempo, kopce, závod) má vyšší tep schválně (#333).
+pub fn session_of(text: &str) -> Option<&'static str> {
+    let t = text.to_lowercase();
+    let has = |ws: &[&str]| ws.iter().any(|w| t.contains(w));
+    [
+        ("race", &["závod", "race", "parkrun"][..]),
+        ("fartlek", &["fartlek"]),
+        ("hills", &["kopc", "kopec", "hill"]),
+        ("intervals", &["interval", "úsek", "useky", "úseky", "opakov", "rovink", "x 1 km", "x1km", "x 400", "x400", "x 200", "x 800"]),
+        ("tempo", &["tempo", "tempový", "tempovy", "threshold", "prah"]),
+        ("long", &["dlouh", "long"]),
+        ("easy", &["volný", "volny", "klus", "lehk", "regener", "easy", "aerob"]),
+    ]
+    .into_iter()
+    .find(|(_, ws)| has(ws))
+    .map(|(k, _)| k)
+}
+
 fn vs_plan(km: f64, (lo, hi): (f64, f64)) -> &'static str {
     if km < lo * 0.9 {
         "shorter"
@@ -403,6 +434,7 @@ struct WorkRaw {
     first: f64,
     last: f64,
     rec_hr: Option<f64>,
+    source: &'static str,
 }
 
 #[derive(Debug, Clone)]
@@ -481,6 +513,10 @@ fn weighted(laps: &[&Lap], f: impl Fn(&Lap) -> Option<f64>) -> Option<f64> {
 /// různé délky (rovinky 100 m a pak 6× 1 km) se bere hlavní série: úseky podobné délky s největším
 /// součtem času.
 fn work_of(laps: &[Lap]) -> Option<WorkRaw> {
+    let labeled = laps.iter().any(|l| matches!(l.intensity.as_str(), "RECOVERY" | "REST"));
+    if !labeled {
+        return guess_work(laps);
+    }
     let all: Vec<&Lap> = laps.iter().filter(|l| matches!(l.intensity.as_str(), "INTERVAL" | "ACTIVE") && l.dist > 0.0 && l.dur > 0.0).collect();
     let work: Vec<&Lap> = all
         .iter()
@@ -488,6 +524,28 @@ fn work_of(laps: &[Lap]) -> Option<WorkRaw> {
         .max_by(|x, y| x.iter().map(|l| l.dur).sum::<f64>().total_cmp(&y.iter().map(|l| l.dur).sum::<f64>()))
         .unwrap_or_default();
     let rec: Vec<&Lap> = laps.iter().filter(|l| matches!(l.intensity.as_str(), "RECOVERY" | "REST")).collect();
+    work_raw(&work, &rec, "watch")
+}
+
+/// Úseky bez označení pauz od hodinek (fartlek, ručně mačkaná kola): úsek je kolo aspoň o 8 %
+/// rychlejší než obě sousední, rozklus a výklus nikdy (stejně jako web, #158); pauzy jsou kola
+/// mezi prvním a posledním úsekem. Aspoň tři úseky podobné délky nebo trvání, ať se kopec
+/// dolů na souvislém běhu nebere jako interval (#333).
+fn guess_work(laps: &[Lap]) -> Option<WorkRaw> {
+    let ok: Vec<&Lap> = laps.iter().filter(|l| l.dist > 0.0 && l.dur > 0.0).collect();
+    let sp: Vec<f64> = ok.iter().map(|l| l.dist / l.dur).collect();
+    let idx: Vec<usize> = (1..ok.len().saturating_sub(1)).filter(|&i| sp[i] >= GUESS_FASTER * sp[i - 1].max(sp[i + 1])).collect();
+    let (Some(&a), Some(&b)) = (idx.first(), idx.last()) else { return None };
+    let work: Vec<&Lap> = idx.iter().map(|&i| ok[i]).collect();
+    let rec: Vec<&Lap> = (a..=b).filter(|i| !idx.contains(i)).map(|i| ok[i]).collect();
+    let alike = |f: fn(&Lap) -> f64| work.iter().all(|l| near(f(l), median(work.iter().map(|w| f(w)).collect()).unwrap_or(0.0)));
+    if work.len() < 3 || !(alike(|l| l.dist) || alike(|l| l.dur)) {
+        return None;
+    }
+    work_raw(&work, &rec, "pace")
+}
+
+fn work_raw(work: &[&Lap], rec: &[&Lap], source: &'static str) -> Option<WorkRaw> {
     if work.len() < 2 || rec.is_empty() {
         return None;
     }
@@ -500,11 +558,12 @@ fn work_of(laps: &[Lap]) -> Option<WorkRaw> {
         rep_m: median(work.iter().map(|l| l.dist).collect())?,
         rep_s: median(work.iter().map(|l| l.dur).collect())?,
         pace: s / (m / 1000.0),
-        hr: weighted(&work, |l| l.hr),
+        hr: weighted(work, |l| l.hr),
         cv: if mean > 0.0 { sd / mean * 100.0 } else { 0.0 },
         first: paces[0],
         last: *paces.last()?,
-        rec_hr: weighted(&rec, |l| l.hr),
+        rec_hr: weighted(rec, |l| l.hr),
+        source,
     })
 }
 
@@ -579,6 +638,9 @@ fn run_of(f: &Facts, base: Option<NaiveDate>) -> Run {
             first_rep_pace: clock(w.first),
             last_rep_pace: clock(w.last),
             recovery_hr: pos(w.rec_hr).map(f64::round),
+            hr_zone: None,
+            recovery_hr_zone: None,
+            source: w.source,
         }),
     }
 }
@@ -670,6 +732,7 @@ pub fn build(rt: &Runtime, id: &str) -> anyhow::Result<Option<ActSummary>> {
             plan = Some(Plan {
                 text: clean_text(&text[i], PLAN_TEXT_MAX),
                 status: st[i].clone(),
+                session: session_of(&text[i]),
                 distance_km: km.map(|(lo, hi)| if lo == hi { format!("{hi}") } else { format!("{lo}-{hi}") }),
                 distance_vs_plan: km.zip(done).map(|(k, d)| vs_plan(d, k)),
             });
@@ -742,6 +805,10 @@ pub fn build(rt: &Runtime, id: &str) -> anyhow::Result<Option<ActSummary>> {
     let mut activity = run_of(&t, None);
     activity.avg_hr_zone = zone_name(&zt.bounds, t.hr);
     activity.zone_pct = zone_pct(rt, id, &zt.bounds);
+    if let Some(w) = activity.work.as_mut() {
+        w.hr_zone = zone_name(&zt.bounds, w.avg_hr);
+        w.recovery_hr_zone = zone_name(&zt.bounds, w.recovery_hr);
+    }
     let similar = sims
         .iter()
         .map(|s| {
@@ -955,6 +1022,16 @@ mod tests {
     }
 
     #[test]
+    fn typ_treninku_z_planu() {
+        assert_eq!(session_of("Fartlek 8× 3 min v tempu / 2 min klus"), Some("fartlek"));
+        assert_eq!(session_of("Rozklus 2 km, 6x 1 km v tempu 4:50, pauza 2 min"), Some("intervals"));
+        assert_eq!(session_of("Tempový běh 6 km"), Some("tempo"));
+        assert_eq!(session_of("Volný běh 10 km"), Some("easy"));
+        assert_eq!(session_of("Dlouhý běh 18 km"), Some("long"));
+        assert_eq!(session_of("Volno"), None);
+    }
+
+    #[test]
     fn useky_a_rozjezd() {
         let ls = vec![
             lap(2000.0, 720.0, 140.0, "WARMUP"),
@@ -977,6 +1054,21 @@ mod tests {
         // souvislý běh: auto kola ACTIVE bez pauz → nejsou intervaly; druhá půlka víc tepu
         let cont: Vec<Lap> = (0..8).map(|k| lap(1000.0, 330.0, if k < 4 { 140.0 } else { 150.0 }, "ACTIVE")).collect();
         assert!(work_of(&cont).is_none());
+        // fartlek bez označených pauz (#333): rozklus, 6× 3 min rychle / 2 min klus, výklus
+        let mut fart = vec![lap(2000.0, 780.0, 138.0, "ACTIVE")];
+        for k in 0..6 {
+            fart.push(lap(545.0, 180.0, 152.0, "ACTIVE"));
+            if k < 5 {
+                fart.push(lap(300.0, 120.0, 140.0, "ACTIVE"));
+            }
+        }
+        fart.push(lap(1500.0, 590.0, 139.0, "ACTIVE"));
+        let w = work_of(&fart).unwrap();
+        assert_eq!((w.reps, w.source, w.rec_hr.map(f64::round)), (6, "pace", Some(140.0)));
+        // souvislý běh s jedním rychlejším kilometrem z kopce není fartlek
+        let mut downhill = cont.clone();
+        downhill[3] = lap(1000.0, 290.0, 140.0, "ACTIVE");
+        assert!(work_of(&downhill).is_none());
         assert_eq!(drift_of(&cont), (Some(7.1), 0));
         // zastávka v kole (pomalé kolo) se z rozjezdu vynechá
         let mut stop = cont.clone();
