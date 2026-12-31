@@ -263,7 +263,7 @@ fn assign_watch(plans: &[&Plan], watch: &[Option<WatchItem>]) -> Vec<Option<usiz
     let sport = |w: &Option<WatchItem>| w.as_ref().and_then(|w| w.sport.as_deref()).map(act_kind);
     // 1) shodný druh
     for (pi, k) in kinds.iter().enumerate() {
-        if *k == "rest" {
+        if crate::calendar::no_training(k) {
             continue;
         }
         if let Some(wi) = (0..watch.len()).find(|&wi| !used[wi] && sport(&watch[wi]) == Some(*k)) {
@@ -273,7 +273,7 @@ fn assign_watch(plans: &[&Plan], watch: &[Option<WatchItem>]) -> Vec<Option<usiz
     }
     // 2) trénink v hodinkách bez známého sportu dostane první položku bez přiřazení
     for (pi, k) in kinds.iter().enumerate() {
-        if *k == "rest" || out[pi].is_some() {
+        if crate::calendar::no_training(k) || out[pi].is_some() {
             continue;
         }
         if let Some(wi) = (0..watch.len()).find(|&wi| !used[wi] && matches!(sport(&watch[wi]), None | Some("other"))) {
@@ -356,13 +356,13 @@ pub fn build(rt: &Runtime, start: NaiveDate, today: NaiveDate) -> Result<Month> 
                 let kind = plan_kind(&p.text);
                 let pa = pairs.get(&p.id);
                 let state = match (p.status.as_str(), pa) {
-                    _ if kind == "rest" => "rest",
+                    _ if crate::calendar::no_training(kind) => "rest",
                     ("skipped", _) => "skipped",
                     ("done", _) | (_, Some(_)) => "done",
                     _ if d < today => "missed",
                     _ => "planned",
                 };
-                if kind != "rest" {
+                if !crate::calendar::no_training(kind) {
                     w.plan_km += workouts.get(&p.id).and_then(|x| x.km).unwrap_or(0.0);
                     w.planned += 1;
                     m_plan += in_month as usize;
