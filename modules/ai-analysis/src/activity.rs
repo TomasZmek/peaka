@@ -1,7 +1,7 @@
 //! Souhrn jednoho tréninku pro AI rozbor (#316): trénink proti podobným za posledních 12 týdnů.
 //!
-//! Stejně jako u týdenního souhrnu ([`crate::summary`]) jdou do modelu jen čísla: žádný název
-//! aktivity, poloha ani poznámky. Porovnání (medián podobných, rozdíly, rozjezd tepu, rozptyl
+//! Do modelu jdou čísla a vlastní popis, jak se běželo (pocit u aktivity, #321), žádný název
+//! aktivity ani poloha. Porovnání (medián podobných, rozdíly, rozjezd tepu, rozptyl
 //! úseků) spočítá Peaka; model z nich jen napíše text.
 use chrono::{Duration, NaiveDate};
 use peaka_core::{
@@ -18,6 +18,10 @@ const MAX_SIMILAR: usize = 8;
 /// Tolerance délky (běhu nebo úseku) u podobných.
 const TOLERANCE: f64 = 0.25;
 const PLAN_TEXT_MAX: usize = 160;
+/// Nejdelší popis pocitu, který se pošle.
+const FEELING_MAX: usize = 600;
+/// Kolo o tolik pomalejší než medián (zastávka, chůze) se do rozjezdu tepu nepočítá.
+const SLOW_LAP: f64 = 1.25;
 
 /// Souhrn, který jde do modelu (a do náhledu „co se poslalo“).
 #[derive(Debug, Serialize, PartialEq)]
@@ -25,6 +29,9 @@ pub struct ActSummary {
     /// `intervals` (úseky s pauzami z hodinek) nebo `continuous`
     pub kind: &'static str,
     pub activity: Run,
+    /// vlastní popis, jak se běželo (pocit u aktivity, jinak poznámka u plánu)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub feeling: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub plan: Option<Plan>,
     pub day: Day,
@@ -59,6 +66,9 @@ pub struct Run {
     /// rozjezd tepu proti tempu: o kolik % klesla efektivita v druhé půlce (souvislý běh)
     #[serde(skip_serializing_if = "Option::is_none")]
     pub hr_drift_pct: Option<f64>,
+    /// kola vynechaná z rozjezdu tepu, protože byla výrazně pomalejší (zastávka, chůze)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub slow_laps: Option<usize>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub work: Option<Work>,
 }
@@ -156,6 +166,7 @@ struct Facts {
     rpe: Option<f64>,
     work: Option<WorkRaw>,
     drift: Option<f64>,
+    slow: usize,
 }
 
 fn date(s: &str) -> Option<NaiveDate> {
@@ -192,11 +203,11 @@ fn is_run(sport: &str) -> bool {
     sport.contains("running")
 }
 
-fn clean_text(s: &str) -> String {
+fn clean_text(s: &str, max: usize) -> String {
     let t: String = s.chars().map(|c| if c.is_control() { ' ' } else { c }).collect();
     let t = t.split_whitespace().collect::<Vec<_>>().join(" ");
-    if t.chars().count() > PLAN_TEXT_MAX {
-        t.chars().take(PLAN_TEXT_MAX - 1).collect::<String>() + "…"
+    if t.chars().count() > max {
+        t.chars().take(max - 1).collect::<String>() + "…"
     } else {
         t
     }
@@ -245,8 +256,18 @@ fn work_of(laps: &[Lap]) -> Option<WorkRaw> {
 
 /// Rozjezd tepu proti tempu u souvislého běhu: efektivita (rychlost / tep) první a druhé půlky
 /// podle času, bez rozklusu a výklusu. Kladné = v druhé půlce víc tepu na stejné tempo.
-fn drift_of(laps: &[Lap]) -> Option<f64> {
+/// Kola výrazně pomalejší než medián (zastávka, chůze) se vynechají a vrátí se jejich počet,
+/// jinak by zastávka vypadala jako únava (#321).
+fn drift_of(laps: &[Lap]) -> (Option<f64>, usize) {
     let main: Vec<&Lap> = laps.iter().filter(|l| !matches!(l.intensity.as_str(), "WARMUP" | "COOLDOWN" | "REST" | "RECOVERY") && l.dist > 0.0 && l.dur > 0.0 && pos(l.hr).is_some()).collect();
+    let Some(mid) = median(main.iter().map(|l| l.dur / l.dist).collect()) else { return (None, 0) };
+    let n = main.len();
+    let main: Vec<&Lap> = main.into_iter().filter(|l| l.dur / l.dist <= mid * SLOW_LAP).collect();
+    let slow = n - main.len();
+    (drift_main(main), slow)
+}
+
+fn drift_main(main: Vec<&Lap>) -> Option<f64> {
     let total: f64 = main.iter().map(|l| l.dur).sum();
     if main.len() < 4 || total < 20.0 * 60.0 {
         return None;
@@ -290,6 +311,7 @@ fn run_of(f: &Facts, base: Option<NaiveDate>) -> Run {
         aerobic_te: pos(f.te).map(r1),
         rpe: pos(f.rpe),
         hr_drift_pct: f.drift,
+        slow_laps: (f.slow > 0).then_some(f.slow),
         work: f.work.as_ref().map(|w| Work {
             reps: w.reps,
             rep_km: r2(w.rep_m / 1000.0),
@@ -353,11 +375,15 @@ pub fn build(rt: &Runtime, id: &str) -> anyhow::Result<Option<ActSummary>> {
         }
     }
     let mut rpe: HashMap<String, f64> = HashMap::new();
+    let mut feeling: Option<String> = None;
     if let Some(f) = rt.store.read(&ACTIVITY_FEEL)? {
-        let (aid, r) = (col_str(&f, "activity_id"), col_f64(&f, "rpe"));
+        let (aid, r, text) = (col_str(&f, "activity_id"), col_f64(&f, "rpe"), col_str(&f, "feeling"));
         for i in 0..f.height() {
             if let Some(v) = pos(r[i]) {
                 rpe.insert(aid[i].clone(), v);
+            }
+            if aid[i] == id && !text[i].trim().is_empty() {
+                feeling = Some(clean_text(&text[i], FEELING_MAX));
             }
         }
     }
@@ -366,14 +392,17 @@ pub fn build(rt: &Runtime, id: &str) -> anyhow::Result<Option<ActSummary>> {
     let mut plan = None;
     if let Some(p) = rt.store.read(&PLAN_ENTRIES)? {
         let (pd, text, st, aid) = (col_str(&p, "date"), col_str(&p, "text"), col_str(&p, "status"), col_str(&p, "activity_id"));
-        let prpe = col_f64(&p, "rpe");
+        let (prpe, pfeel) = (col_f64(&p, "rpe"), col_str(&p, "feeling"));
         let linked = (0..p.height()).find(|&i| aid[i] == id);
         let same_day = || (0..p.height()).find(|&i| date(&pd[i]) == Some(tdate) && aid[i].is_empty() && !text[i].trim().is_empty() && !peaka_core::calendar::no_training(peaka_core::calendar::plan_kind(&text[i])));
         if let Some(i) = linked.or_else(same_day) {
             if let Some(v) = pos(prpe[i]) {
                 rpe.entry(id.to_string()).or_insert(v);
             }
-            plan = Some(Plan { text: clean_text(&text[i]), status: st[i].clone() });
+            if feeling.is_none() && !pfeel[i].trim().is_empty() {
+                feeling = Some(clean_text(&pfeel[i], FEELING_MAX));
+            }
+            plan = Some(Plan { text: clean_text(&text[i], PLAN_TEXT_MAX), status: st[i].clone() });
         }
     }
 
@@ -382,6 +411,7 @@ pub fn build(rt: &Runtime, id: &str) -> anyhow::Result<Option<ActSummary>> {
         ls.sort_by_key(|l| l.0);
         let ls: Vec<Lap> = ls.into_iter().map(|l| l.1).collect();
         let work = work_of(&ls);
+        let drift = drift_of(&ls);
         Some(Facts {
             id: ids[i].clone(),
             date: date(&d[i])?,
@@ -393,7 +423,8 @@ pub fn build(rt: &Runtime, id: &str) -> anyhow::Result<Option<ActSummary>> {
             elev: elev[i],
             te: te[i],
             rpe: rpe.get(&ids[i]).copied(),
-            drift: if work.is_none() { drift_of(&ls) } else { None },
+            drift: if work.is_none() { drift.0 } else { None },
+            slow: if work.is_none() { drift.1 } else { 0 },
             work,
         })
     };
@@ -415,6 +446,7 @@ pub fn build(rt: &Runtime, id: &str) -> anyhow::Result<Option<ActSummary>> {
     Ok(Some(ActSummary {
         kind: if t.work.is_some() { "intervals" } else { "continuous" },
         activity: run_of(&t, None),
+        feeling,
         plan,
         day: day(rt, tdate)?,
         athlete: peaka_core::athlete::resolve_at(rt, tdate)
@@ -490,7 +522,11 @@ mod tests {
         // souvislý běh: auto kola ACTIVE bez pauz → nejsou intervaly; druhá půlka víc tepu
         let cont: Vec<Lap> = (0..8).map(|k| lap(1000.0, 330.0, if k < 4 { 140.0 } else { 150.0 }, "ACTIVE")).collect();
         assert!(work_of(&cont).is_none());
-        assert_eq!(drift_of(&cont), Some(7.1));
+        assert_eq!(drift_of(&cont), (Some(7.1), 0));
+        // zastávka v kole (pomalé kolo) se z rozjezdu vynechá
+        let mut stop = cont.clone();
+        stop[6] = lap(1000.0, 600.0, 150.0, "ACTIVE");
+        assert_eq!(drift_of(&stop), (Some(7.1), 1));
     }
 
     fn rt(name: &str) -> (Arc<Runtime>, std::path::PathBuf) {
@@ -520,12 +556,13 @@ mod tests {
         )
         .unwrap();
         rt.store.upsert(&ACTIVITIES, acts).unwrap();
-        let feel = df!("athlete_id" => [1i64, 1], "activity_id" => ["a:1", "a:6"], "rpe" => [5.0, 4.0], "feeling" => ["", ""]).unwrap();
+        let feel = df!("athlete_id" => [1i64, 1], "activity_id" => ["a:1", "a:6"], "rpe" => [5.0, 4.0], "feeling" => ["", "Dvě zastávky,\njinak pohoda"]).unwrap();
         rt.store.upsert(&ACTIVITY_FEEL, feel).unwrap();
 
         let s = build(&rt, "a:6").unwrap().unwrap();
         let _ = std::fs::remove_dir_all(dir);
         assert_eq!(s.kind, "continuous");
+        assert_eq!(s.feeling.as_deref(), Some("Dvě zastávky, jinak pohoda"), "popis pocitu jde do modelu (#321)");
         // 21 km je jiný trénink, kolo jiný sport, říjen mimo 12 týdnů
         assert_eq!(s.similar.iter().map(|r| r.date.as_str()).collect::<Vec<_>>(), ["2027-03-08", "2027-03-01"]);
         assert_eq!(s.similar[0].days_before, Some(12));

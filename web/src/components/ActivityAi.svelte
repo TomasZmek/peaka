@@ -101,7 +101,7 @@
   {:else if data.configured}
     <p class="muted">
       {data.can_write
-        ? t('Porovná trénink s podobnými za posledních 12 týdnů (tempo, tep, úseky, pocit, spánek a HRV) a napíše, co se povedlo a na co si příště dát pozor. Do modelu jdou jen čísla.')
+        ? t('Porovná trénink s podobnými za posledních 12 týdnů (tempo, tep, úseky, pocit, spánek a HRV) a napíše, co se povedlo a na co si příště dát pozor. Do modelu jdou čísla a tvůj popis, jak se běželo; žádný název ani poloha.')
         : t('K tréninku zatím rozbor není.')}
     </p>
   {:else}
