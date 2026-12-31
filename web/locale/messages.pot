@@ -2525,7 +2525,7 @@ msgid "Spojení funguje a nastavení je uložené. Rozbor teď spustíš tlačí
 msgstr ""
 
 #: src/routes/m/AiRozbor.svelte
-msgid "Vypnout AI rozbor a smazat uložený server a klíč? Uložené rozbory zůstanou."
+msgid "Vypnout AI rozbor a smazat uložený server? Uložené rozbory i tvůj klíč k OpenAI zůstanou."
 msgstr ""
 
 #: src/routes/m/AiRozbor.svelte
@@ -2649,6 +2649,10 @@ msgstr ""
 
 #: src/routes/m/AiRozbor.svelte
 msgid "Model musí být v Ollamě stažený (ollama pull)."
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Použije se tvůj uložený klíč k OpenAI ({tail}), stejný jako u převodu plánu. Nový klíč ho nahradí v obou."
 msgstr ""
 
 #: src/routes/m/AiRozbor.svelte

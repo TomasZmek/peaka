@@ -19,6 +19,10 @@ struct Secret {
 
 type Map = BTreeMap<String, BTreeMap<String, Secret>>;
 
+/// Osobní klíč k OpenAI: jeden na uživatele, sdílí ho všechny moduly, které OpenAI volají
+/// (převod plánu, AI rozbor), aby se nezadával dvakrát (#307).
+pub const OPENAI_KEY: &str = "openai_api_key";
+
 /// Co o uložené hodnotě smí vidět web: konec a kdy byla uložena.
 #[derive(Clone, Debug, Serialize, PartialEq)]
 pub struct SecretInfo {

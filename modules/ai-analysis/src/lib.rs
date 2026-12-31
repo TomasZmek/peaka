@@ -35,6 +35,8 @@ use std::sync::Arc;
 pub const ID: &str = "ai-analysis";
 /// Osobní tajné hodnoty: nastavení (adresa, model, jazyk) a klíč.
 pub const SECRET_CONF: &str = "ai_analysis_conf";
+/// Klíč k jinému serveru než OpenAI (např. Ollama za proxy); pro OpenAI se bere osobní
+/// klíč k OpenAI sdílený s převodem plánu (`secrets::OPENAI_KEY`, #307).
 pub const SECRET_KEY: &str = "ai_analysis_key";
 /// Automatický rozbor nejvýš jednou za tolik dní.
 const EVERY_DAYS: i64 = 7;
@@ -61,6 +63,28 @@ pub struct Conf {
     pub lang: String,
 }
 
+/// Pod jakým názvem je klíč pro danou adresu: OpenAI sdílí osobní klíč k OpenAI.
+fn key_name(base: &str) -> &'static str {
+    if llm::needs_key(base) {
+        peaka_core::secrets::OPENAI_KEY
+    } else {
+        SECRET_KEY
+    }
+}
+
+/// Klíč uživatele pro adresu; u OpenAI záložně i klíč uložený dřív přímo v AI rozboru.
+fn user_key(rt: &Runtime, user: &str, base: &str) -> Option<String> {
+    let k = rt.secrets.get(user, key_name(base)).ok().flatten();
+    if k.is_none() && llm::needs_key(base) {
+        return rt.secrets.get(user, SECRET_KEY).ok().flatten();
+    }
+    k
+}
+
+fn key_tail(rt: &Runtime, user: &str, name: &str) -> String {
+    rt.secrets.info(user, name).ok().flatten().map(|i| i.tail).unwrap_or_default()
+}
+
 fn conf_of(rt: &Runtime, user: &str) -> Result<Option<Conf>> {
     Ok(rt.secrets.get(user, SECRET_CONF)?.and_then(|s| serde_json::from_str(&s).ok()))
 }
@@ -69,7 +93,8 @@ fn conf_of(rt: &Runtime, user: &str) -> Result<Option<Conf>> {
 fn job_conf(rt: &Runtime) -> Result<Option<(Conf, Option<String>)>> {
     for u in rt.secret_owners(SECRET_CONF)? {
         if let Some(c) = conf_of(rt, &u)? {
-            return Ok(Some((c, rt.secrets.get(&u, SECRET_KEY)?)));
+            let key = user_key(rt, &u, &c.base);
+            return Ok(Some((c, key)));
         }
     }
     Ok(None)
@@ -178,6 +203,8 @@ struct Data {
     conf: Option<ConfView>,
     /// server nastavil někdo jiný (rozbor na pozadí tedy běží)
     other_conf: bool,
+    /// konec osobního klíče k OpenAI (sdílený s převodem plánu); prázdné = žádný
+    openai_key_tail: String,
     latest: Option<Insight>,
     history: Vec<HistoryItem>,
     can_write: bool,
@@ -207,7 +234,7 @@ fn external(base: &str) -> bool {
 fn build(rt: &Runtime, name: Option<&str>) -> Result<Data> {
     let conf = match name {
         Some(n) => conf_of(rt, n)?.map(|c| {
-            let key_tail = rt.secrets.info(n, SECRET_KEY).ok().flatten().map(|i| i.tail).unwrap_or_default();
+            let key_tail = user_key(rt, n, &c.base).map(|k| peaka_core::secrets::tail(&k)).unwrap_or_default();
             ConfView { external: external(&c.base), base: c.base, model: c.model, lang: c.lang, key_tail }
         }),
         None => None,
@@ -216,7 +243,8 @@ fn build(rt: &Runtime, name: Option<&str>) -> Result<Data> {
     let mut all = insights(rt, false)?;
     let history = all.iter().take(HISTORY).map(|i| HistoryItem { id: i.id.clone(), date: i.date.clone(), status: i.analysis.status.clone(), headline: i.analysis.headline.clone() }).collect();
     let latest = (!all.is_empty()).then(|| all.remove(0));
-    Ok(Data { conf, other_conf, latest, history, can_write: auth::may("ai-analysis:write") })
+    let openai_key_tail = name.map(|n| key_tail(rt, n, peaka_core::secrets::OPENAI_KEY)).unwrap_or_default();
+    Ok(Data { conf, other_conf, openai_key_tail, latest, history, can_write: auth::may("ai-analysis:write") })
 }
 
 async fn data(State(st): State<Web>) -> Response {
@@ -270,6 +298,8 @@ async fn conf_put(State(st): State<Web>, Json(inp): Json<ConfIn>) -> Response {
     let key = match inp.key.as_deref().map(str::trim) {
         Some(k) => Some(k.to_string()).filter(|k| !k.is_empty()),
         // klíč se nikdy nepošle na jinou adresu, než pro kterou byl zadaný
+        // OpenAI: uložený osobní klíč k OpenAI (i z převodu plánu, #307)
+        None if llm::needs_key(&base) => user_key(&st.rt, &u.name, &base),
         None if old.as_ref().is_some_and(|o| o.base == base) => st.rt.secrets.get(&u.name, SECRET_KEY).ok().flatten(),
         None => None,
     };
@@ -284,7 +314,14 @@ async fn conf_put(State(st): State<Web>, Json(inp): Json<ConfIn>) -> Response {
     }
     let conf = Conf { base, model, lang: u.lang.clone().unwrap_or_else(|| "cs".into()) };
     let saved = st.rt.secrets.set(&u.name, SECRET_CONF, &serde_json::to_string(&conf).unwrap_or_default()).and_then(|_| match &key {
-        Some(k) => st.rt.secrets.set(&u.name, SECRET_KEY, k),
+        Some(k) => st.rt.secrets.set(&u.name, key_name(&conf.base), k).and_then(|_| {
+            // klíč k OpenAI je teď osobní a sdílený; starou kopii v AI rozboru netřeba držet
+            if llm::needs_key(&conf.base) {
+                st.rt.secrets.remove(&u.name, SECRET_KEY).map(|_| ())
+            } else {
+                Ok(())
+            }
+        }),
         None => st.rt.secrets.remove(&u.name, SECRET_KEY).map(|_| ()),
     });
     if let Err(e) = saved {
@@ -314,7 +351,10 @@ async fn conf_delete(State(st): State<Web>) -> Response {
 async fn run_now(State(st): State<Web>) -> Response {
     let name = auth::current().map(|u| u.name);
     let mine = match name.as_deref() {
-        Some(n) => conf_of(&st.rt, n).ok().flatten().map(|c| (c, st.rt.secrets.get(n, SECRET_KEY).ok().flatten())),
+        Some(n) => conf_of(&st.rt, n).ok().flatten().map(|c| {
+            let key = user_key(&st.rt, n, &c.base);
+            (c, key)
+        }),
         None => None,
     };
     let Some((conf, key)) = mine.or_else(|| job_conf(&st.rt).ok().flatten()) else {
@@ -432,6 +472,25 @@ mod tests {
         // druhý rozbor téhož dne přepíše první
         run(&rt, &conf, None, today).await.unwrap();
         assert_eq!(insights(&rt, false).unwrap().len(), 1);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn klic_k_openai_sdileny_s_prevodem_planu() {
+        let dir = std::env::temp_dir().join(format!("peaka-ai-key-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let rt = Runtime::with_env(Store::open(&dir).unwrap(), vec![], Box::new(|_| None)).unwrap();
+        let openai = "https://api.openai.com/v1";
+        let nas = "http://nas:11434/v1";
+        assert_eq!(user_key(&rt, "a", openai), None);
+        // klíč uložený u převodu plánu
+        rt.secrets.set("a", peaka_core::secrets::OPENAI_KEY, "sk-ulozeny-u-prevodu-planu").unwrap();
+        assert_eq!(user_key(&rt, "a", openai).as_deref(), Some("sk-ulozeny-u-prevodu-planu"));
+        assert_eq!(user_key(&rt, "a", nas), None, "klíč k OpenAI nejde na jiný server");
+        assert_eq!(user_key(&rt, "b", openai), None, "klíč je osobní");
+        // starý klíč přímo v AI rozboru funguje dál, dokud sdílený chybí
+        rt.secrets.set("b", SECRET_KEY, "sk-stary-v-ai-rozboru-123").unwrap();
+        assert_eq!(user_key(&rt, "b", openai).as_deref(), Some("sk-stary-v-ai-rozboru-123"));
         let _ = std::fs::remove_dir_all(&dir);
     }
 
