@@ -209,7 +209,7 @@ fn pos(v: Option<f64>) -> Option<f64> {
 /// Průměr vážený časem.
 fn weighted(laps: &[&Lap], f: impl Fn(&Lap) -> Option<f64>) -> Option<f64> {
     let (sum, w) = laps.iter().filter_map(|l| f(l).map(|v| (v * l.dur, l.dur))).fold((0.0, 0.0), |a, b| (a.0 + b.0, a.1 + b.1));
-    (w > 0.0).then(|| sum / w)
+    (w > 0.0).then_some(sum / w)
 }
 
 /// Úseky s pauzami: aspoň dva pracovní úseky (INTERVAL/ACTIVE) a aspoň jedna pauza. Při úsecích
@@ -272,7 +272,7 @@ fn efficiency(f: &Facts) -> Option<f64> {
 }
 
 fn pace(f: &Facts) -> Option<f64> {
-    (is_run(&f.sport) && f.dist > 0.0 && f.dur > 0.0).then(|| f.dur / (f.dist / 1000.0))
+    (is_run(&f.sport) && f.dist > 0.0 && f.dur > 0.0).then_some(f.dur / (f.dist / 1000.0))
 }
 
 fn run_of(f: &Facts, base: Option<NaiveDate>) -> Run {
@@ -399,7 +399,7 @@ pub fn build(rt: &Runtime, id: &str) -> anyhow::Result<Option<ActSummary>> {
     };
     let Some(t) = facts(ti) else { return Ok(None) };
     let mut sims: Vec<Facts> = picked.iter().filter(|&&i| i != ti).filter_map(|&i| facts(i)).filter(|c| c.id != t.id && similar(&t, c)).collect();
-    sims.sort_by(|a, b| b.date.cmp(&a.date));
+    sims.sort_by_key(|a| std::cmp::Reverse(a.date));
     sims.truncate(MAX_SIMILAR);
 
     let comparison = (!sims.is_empty()).then(|| Comparison {
