@@ -113,7 +113,7 @@ pub fn schema() -> Value {
 fn language(lang: &str) -> &'static str {
     match lang {
         "en" => "English",
-        _ => "Czech, addressing the runner informally in the second person singular (tykání, e.g. \"běžel jsi\", \"zkus\"), never formally (no vykání)",
+        _ => "Czech (čeština, never Slovak), addressing the runner informally in the second person singular (tykání, e.g. \"běžel jsi\", \"zkus\"), never formally (no vykání)",
     }
 }
 
@@ -128,7 +128,31 @@ pub fn request_body_activity(model: &str, lang: &str, summary: &Value, strict: b
 }
 
 fn body(prompt: &str, name: &str, schema: Value, model: &str, lang: &str, summary: &Value, strict: bool) -> Value {
+    body_with(prompt, name, schema, model, lang, summary, strict, false)
+}
+
+/// Modely gpt-5 a o-série přijímají jen výchozí `temperature` (jiná hodnota = HTTP 400).
+fn fixed_temperature(model: &str) -> bool {
+    let m = model.rsplit('/').next().unwrap_or(model);
+    m.starts_with("gpt-5") || m.len() > 1 && m.starts_with('o') && m.as_bytes()[1].is_ascii_digit()
+}
+
+/// Odpověď ve špatném jazyce (#333): v češtině slovenská písmena (ä ô ĺ ľ ŕ) bez českých (ě ř ů).
+pub fn wrong_language(lang: &str, text: &str) -> bool {
+    if lang == "en" {
+        return false;
+    }
+    let t = text.to_lowercase();
+    let has = |cs: &str| t.chars().any(|c| cs.contains(c));
+    has("äôĺľŕ") && !has("ěřů")
+}
+
+#[allow(clippy::too_many_arguments)]
+fn body_with(prompt: &str, name: &str, schema: Value, model: &str, lang: &str, summary: &Value, strict: bool, again: bool) -> Value {
     let mut system = prompt.replace("{language}", language(lang));
+    if again {
+        system.push_str(&format!("\n\nYour previous answer was not in the required language. Write every text field in {} only.", language(lang)));
+    }
     let response_format = if strict {
         json!({"type": "json_schema", "json_schema": {"name": name, "strict": true, "schema": schema}})
     } else {
@@ -136,15 +160,18 @@ fn body(prompt: &str, name: &str, schema: Value, model: &str, lang: &str, summar
         system.push_str(&schema.to_string());
         json!({"type": "json_object"})
     };
-    json!({
+    let mut b = json!({
         "model": model,
-        "temperature": 0.3,
         "messages": [
             {"role": "system", "content": system},
             {"role": "user", "content": summary.to_string()},
         ],
         "response_format": response_format,
-    })
+    });
+    if !fixed_temperature(model) {
+        b["temperature"] = json!(0.3);
+    }
+    b
 }
 
 /// Chyba volání: `transient` = zkusit příště znovu (síť, limit), jinak problém nastavení.
@@ -219,13 +246,20 @@ pub async fn verify(http: &reqwest::Client, base: &str, key: Option<&str>, model
 
 /// Zavolá model a vrátí zkontrolovaný rozbor. Chyby nikdy neobsahují klíč ani tělo požadavku.
 pub async fn analyze(http: &reqwest::Client, base: &str, key: Option<&str>, model: &str, lang: &str, summary: &Value, today: NaiveDate) -> Result<Analysis, CallError> {
-    let v = call(http, base, key, model, |strict| request_body(model, lang, summary, strict)).await?;
+    let mut v = call(http, base, key, model, |strict| request_body(model, lang, summary, strict)).await?;
+    if wrong_language(lang, &content_text(&v)) {
+        v = call(http, base, key, model, |strict| body_with(PROMPT, "rozbor", schema(), model, lang, summary, strict, true)).await?;
+    }
     parse_response(&v, today).map_err(|e| CallError { message: e.to_string(), transient: false })
 }
 
 /// Rozbor jednoho tréninku (#316).
 pub async fn analyze_activity(http: &reqwest::Client, base: &str, key: Option<&str>, model: &str, lang: &str, summary: &Value) -> Result<ActAnalysis, CallError> {
-    let v = call(http, base, key, model, |strict| request_body_activity(model, lang, summary, strict)).await?;
+    let mut v = call(http, base, key, model, |strict| request_body_activity(model, lang, summary, strict)).await?;
+    // slabší model občas sklouzne do slovenštiny: jednou zopakovat s důraznějším pokynem (#333)
+    if wrong_language(lang, &content_text(&v)) {
+        v = call(http, base, key, model, |strict| body_with(PROMPT_ACTIVITY, "rozbor_treninku", schema_activity(), model, lang, summary, strict, true)).await?;
+    }
     parse_activity(&v).map_err(|e| CallError { message: e.to_string(), transient: false })
 }
 
@@ -240,6 +274,10 @@ async fn call(http: &reqwest::Client, base: &str, key: Option<&str>, model: &str
         return Err(status_error(r.status().as_u16(), model));
     }
     r.json().await.map_err(|_| CallError { message: peaka_core::tr!("server modelu vrátil neplatnou odpověď").into(), transient: true })
+}
+
+fn content_text(v: &Value) -> String {
+    v.pointer("/choices/0/message/content").and_then(|c| c.as_str()).unwrap_or("").to_string()
 }
 
 /// JSON z obsahu zprávy odpovědi Chat Completions.
@@ -372,6 +410,20 @@ mod tests {
     }
 
     #[test]
+    fn jazyk_a_teplota() {
+        assert!(wrong_language("cs", "Tréning bol vykonaný podľa plánu, dĺžka 10 km."));
+        assert!(!wrong_language("cs", "Trénink proběhl podle plánu, úseky byly vyrovnané."));
+        assert!(!wrong_language("cs", "10 km, Z3"));
+        assert!(!wrong_language("en", "dĺžka"));
+        let s = json!({"a": 1});
+        for (m, t) in [("gpt-4o-mini", true), ("gpt-4.1-mini", true), ("gpt-5-mini", false), ("o4-mini", false), ("ollama", true), ("llama3.1", true)] {
+            assert_eq!(request_body_activity(m, "cs", &s, true).get("temperature").is_some(), t, "{m}");
+        }
+        let again = body_with(PROMPT_ACTIVITY, "x", schema_activity(), "m", "cs", &s, true, true);
+        assert!(again.pointer("/messages/0/content").and_then(|c| c.as_str()).unwrap().contains("not in the required language"));
+    }
+
+    #[test]
     fn pozadavek() {
         let b = request_body("m", "en", &json!({"a": 1}), true);
         assert!(b.pointer("/messages/0/content").unwrap().as_str().unwrap().contains("English"));
@@ -380,6 +432,7 @@ mod tests {
         assert_eq!(b.pointer("/response_format/type").unwrap(), "json_object");
         let sys = b.pointer("/messages/0/content").unwrap().as_str().unwrap();
         assert!(sys.contains("Czech") && sys.contains("tykání"), "česky s tykáním (#317)");
+        assert!(sys.contains("never Slovak"));
         let b = request_body_activity("m", "cs", &json!({}), true);
         assert_eq!(b.pointer("/response_format/json_schema/name").unwrap(), "rozbor_treninku");
         assert!(b.pointer("/messages/0/content").unwrap().as_str().unwrap().contains("similar workouts"));
