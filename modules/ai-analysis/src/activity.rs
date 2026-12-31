@@ -1,8 +1,9 @@
 //! Souhrn jednoho tréninku pro AI rozbor (#316): trénink proti podobným za posledních 12 týdnů.
 //!
-//! Do modelu jdou čísla a vlastní popis, jak se běželo (pocit u aktivity, #321), žádný název
-//! aktivity ani poloha. Porovnání (medián podobných, rozdíly, rozjezd tepu, rozptyl
-//! úseků) spočítá Peaka; model z nich jen napíše text.
+//! Do modelu jdou čísla a to, co běžec zapsal v aplikaci nebo do hodinek (#321, #325): RPE, pocit
+//! z hodinek, zdravotní potíže, důvod úpravy a poznámka. Pocity z tabulky trenéra se neposílají.
+//! Žádný název aktivity ani poloha. Porovnání (medián podobných, rozdíly, rozjezd tepu, rozptyl
+//! úseků, délka proti plánu) spočítá Peaka; model z nich jen napíše text.
 use chrono::{Duration, NaiveDate};
 use peaka_core::{
     runtime::Runtime,
@@ -29,12 +30,15 @@ pub struct ActSummary {
     /// `intervals` (úseky s pauzami z hodinek) nebo `continuous`
     pub kind: &'static str,
     pub activity: Run,
-    /// vlastní popis, jak se běželo (pocit u aktivity, jinak poznámka u plánu)
+    /// co běžec zapsal u aktivity v aplikaci a do hodinek (#325)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub feeling: Option<String>,
+    pub runner: Option<Runner>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub plan: Option<Plan>,
     pub day: Day,
+    /// zdraví 1–2 dny po tréninku (jen když už data jsou)
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub days_after: Vec<After>,
     pub athlete: Athlete,
     /// podobné tréninky, nejnovější první
     pub similar: Vec<Run>,
@@ -95,6 +99,126 @@ pub struct Plan {
     /// text plánu od trenérky
     pub text: String,
     pub status: String,
+    /// plánovaná vzdálenost vyčtená z textu („12-18“), jen když je v textu jediná
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub distance_km: Option<String>,
+    /// `shorter`, `as_planned` nebo `longer` proti plánované vzdálenosti
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub distance_vs_plan: Option<&'static str>,
+}
+
+/// Zápis běžce (#325). Zdravotní potíže a důvod úpravy jsou volby z aplikace, ne domněnky.
+#[derive(Debug, Default, Serialize, PartialEq)]
+pub struct Runner {
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub health_issues: Vec<&'static str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pain_where: Option<String>,
+    /// proč byl trénink zkrácený nebo upravený
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub changed_because_of: Option<&'static str>,
+    /// pocit zadaný v hodinkách po aktivitě
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub watch_feel: Option<&'static str>,
+    /// vlastní poznámka, jak se běželo
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub note: Option<String>,
+}
+
+#[derive(Debug, Default, Serialize, PartialEq)]
+pub struct After {
+    /// kolik dní po tréninku
+    pub day: i64,
+    pub hrv: Option<f64>,
+    pub rhr: Option<f64>,
+    pub sick: bool,
+}
+
+fn health_word(c: &str) -> Option<&'static str> {
+    Some(match c {
+        "stomach" => "stomach or digestive problems",
+        "ill" => "cold or illness",
+        "pain" => "pain",
+        "fatigue" => "fatigue",
+        "other" => "other health issue",
+        _ => return None,
+    })
+}
+
+fn changed_word(c: &str) -> Option<&'static str> {
+    Some(match c {
+        "health" => "health issues",
+        "time" => "lack of time",
+        "weather" => "weather",
+        "motivation" => "low motivation",
+        "other" => "other reason",
+        _ => return None,
+    })
+}
+
+fn watch_feel_word(v: f64) -> Option<&'static str> {
+    if !(0.0..=100.0).contains(&v) {
+        return None;
+    }
+    Some(["very weak", "weak", "normal", "strong", "very strong"][((v / 25.0).round() as usize).min(4)])
+}
+
+/// Plánovaná vzdálenost v km z textu plánu: (od, do). Jen když je v textu jediný údaj v km a nejde
+/// o úseky („6x1km“), jinak by se porovnávalo s délkou úseku nebo rozklusu.
+fn plan_km(text: &str) -> Option<(f64, f64)> {
+    let t = text.to_lowercase().replace(',', ".").replace(['–', '—'], "-");
+    let b = t.as_bytes();
+    let mut found = vec![];
+    let mut i = 0;
+    while let Some(p) = t[i..].find("km") {
+        let end = i + p;
+        i = end + 2;
+        let mut j = end;
+        while j > 0 && b[j - 1] == b' ' {
+            j -= 1;
+        }
+        let num_start = |mut k: usize| {
+            while k > 0 && (b[k - 1].is_ascii_digit() || b[k - 1] == b'.') {
+                k -= 1;
+            }
+            k
+        };
+        let k = num_start(j);
+        let Ok(hi) = t[k..j].parse::<f64>() else { continue };
+        let mut lo = hi;
+        let mut m = k;
+        while m > 0 && b[m - 1] == b' ' {
+            m -= 1;
+        }
+        if m > 0 && b[m - 1] == b'x' {
+            return None; // úseky
+        }
+        if m > 0 && b[m - 1] == b'-' {
+            let mut q = m - 1;
+            while q > 0 && b[q - 1] == b' ' {
+                q -= 1;
+            }
+            let s0 = num_start(q);
+            if let Ok(v) = t[s0..q].parse::<f64>() {
+                lo = v;
+            }
+        }
+        found.push((lo.min(hi), lo.max(hi)));
+    }
+    match found.as_slice() {
+        [one] if one.0 > 0.0 => Some(*one),
+        _ => None,
+    }
+}
+
+fn vs_plan(km: f64, (lo, hi): (f64, f64)) -> &'static str {
+    if km < lo * 0.9 {
+        "shorter"
+    } else if km > hi * 1.1 {
+        "longer"
+    } else {
+        "as_planned"
+    }
 }
 
 #[derive(Debug, Default, Serialize, PartialEq)]
@@ -374,35 +498,47 @@ pub fn build(rt: &Runtime, id: &str) -> anyhow::Result<Option<ActSummary>> {
             laps.entry(aid[i].clone()).or_default().push((no.get(i).copied().flatten().unwrap_or(i as i64), lap));
         }
     }
+    // RPE: zápis v aplikaci, jinak z hodinek; z tabulky trenéra ne (#325)
     let mut rpe: HashMap<String, f64> = HashMap::new();
-    let mut feeling: Option<String> = None;
+    let grpe = col_f64(&df, "garmin_rpe");
+    for &i in &picked {
+        if let Some(v) = pos(grpe.get(i).copied().flatten()) {
+            rpe.insert(ids[i].clone(), v);
+        }
+    }
+    let mut runner = Runner { watch_feel: col_f64(&df, "garmin_feel").get(ti).copied().flatten().and_then(watch_feel_word), ..Default::default() };
     if let Some(f) = rt.store.read(&ACTIVITY_FEEL)? {
         let (aid, r, text) = (col_str(&f, "activity_id"), col_f64(&f, "rpe"), col_str(&f, "feeling"));
+        let (he, pw, ch) = (col_str(&f, "health"), col_str(&f, "pain_where"), col_str(&f, "changed"));
         for i in 0..f.height() {
             if let Some(v) = pos(r[i]) {
                 rpe.insert(aid[i].clone(), v);
             }
-            if aid[i] == id && !text[i].trim().is_empty() {
-                feeling = Some(clean_text(&text[i], FEELING_MAX));
+            if aid[i] == id {
+                runner.note = Some(clean_text(&text[i], FEELING_MAX)).filter(|s| !s.is_empty());
+                runner.health_issues = he[i].split(',').filter_map(|c| health_word(c.trim())).collect();
+                runner.pain_where = Some(clean_text(&pw[i], 100)).filter(|s| !s.is_empty() && runner.health_issues.contains(&"pain"));
+                runner.changed_because_of = changed_word(ch[i].trim());
             }
         }
     }
+    let runner = (runner != Runner::default()).then_some(runner);
 
     // plán: položka propojená s aktivitou, jinak plán téhož dne
     let mut plan = None;
     if let Some(p) = rt.store.read(&PLAN_ENTRIES)? {
         let (pd, text, st, aid) = (col_str(&p, "date"), col_str(&p, "text"), col_str(&p, "status"), col_str(&p, "activity_id"));
-        let (prpe, pfeel) = (col_f64(&p, "rpe"), col_str(&p, "feeling"));
         let linked = (0..p.height()).find(|&i| aid[i] == id);
         let same_day = || (0..p.height()).find(|&i| date(&pd[i]) == Some(tdate) && aid[i].is_empty() && !text[i].trim().is_empty() && !peaka_core::calendar::no_training(peaka_core::calendar::plan_kind(&text[i])));
         if let Some(i) = linked.or_else(same_day) {
-            if let Some(v) = pos(prpe[i]) {
-                rpe.entry(id.to_string()).or_insert(v);
-            }
-            if feeling.is_none() && !pfeel[i].trim().is_empty() {
-                feeling = Some(clean_text(&pfeel[i], FEELING_MAX));
-            }
-            plan = Some(Plan { text: clean_text(&text[i], PLAN_TEXT_MAX), status: st[i].clone() });
+            let km = plan_km(&text[i]);
+            let done = dist[ti].filter(|v| *v > 0.0).map(|m| m / 1000.0);
+            plan = Some(Plan {
+                text: clean_text(&text[i], PLAN_TEXT_MAX),
+                status: st[i].clone(),
+                distance_km: km.map(|(lo, hi)| if lo == hi { format!("{hi}") } else { format!("{lo}-{hi}") }),
+                distance_vs_plan: km.zip(done).map(|(k, d)| vs_plan(d, k)),
+            });
         }
     }
 
@@ -446,9 +582,10 @@ pub fn build(rt: &Runtime, id: &str) -> anyhow::Result<Option<ActSummary>> {
     Ok(Some(ActSummary {
         kind: if t.work.is_some() { "intervals" } else { "continuous" },
         activity: run_of(&t, None),
-        feeling,
+        runner,
         plan,
         day: day(rt, tdate)?,
+        days_after: after(rt, tdate)?,
         athlete: peaka_core::athlete::resolve_at(rt, tdate)
             .map(|p| Athlete { max_hr: p.num("max_hr"), lt_hr: p.num("lt_hr"), lt_pace: p.num("lt_pace_s").map(clock) })
             .unwrap_or_default(),
@@ -486,6 +623,33 @@ fn day(rt: &Runtime, d: NaiveDate) -> anyhow::Result<Day> {
         out.sick = at(d).or_else(|| at(d - Duration::days(1))).unwrap_or(false);
     }
     Ok(out)
+}
+
+/// Zdraví 1–2 dny po tréninku: nemoc, která přišla den potom, často vysvětlí horší trénink (#325).
+fn after(rt: &Runtime, d: NaiveDate) -> anyhow::Result<Vec<After>> {
+    let mut out: Vec<After> = (1..=2).map(|n| After { day: n, ..Default::default() }).collect();
+    if let Some(df) = rt.store.read(&HEALTH_DAILY)? {
+        let dd = col_str(&df, "date");
+        let [hrv, rhr] = ["hrv_avg", "rhr"].map(|c| col_f64(&df, c));
+        for (i, day) in dd.iter().enumerate() {
+            if let Some(a) = date(day).and_then(|x| out.iter_mut().find(|a| d + Duration::days(a.day) == x)) {
+                a.hrv = pos(hrv[i]).or(a.hrv);
+                a.rhr = pos(rhr[i]).or(a.rhr);
+            }
+        }
+    }
+    let mut known = [false; 2];
+    if let Some(df) = rt.store.read(&WELLNESS)? {
+        let dd = col_str(&df, "date");
+        let sick = df.column("sick").ok().and_then(|c| c.i64().ok().map(|c| c.into_iter().collect::<Vec<_>>())).unwrap_or_default();
+        for (i, day) in dd.iter().enumerate() {
+            if let Some(a) = date(day).and_then(|x| out.iter_mut().find(|a| d + Duration::days(a.day) == x)) {
+                known[(a.day - 1) as usize] = true;
+                a.sick |= sick.get(i).copied().flatten().unwrap_or(0) == 1;
+            }
+        }
+    }
+    Ok(out.into_iter().filter(|a| a.hrv.is_some() || a.rhr.is_some() || known[(a.day - 1) as usize]).collect())
 }
 
 #[cfg(test)]
@@ -527,6 +691,13 @@ mod tests {
         let mut stop = cont.clone();
         stop[6] = lap(1000.0, 600.0, 150.0, "ACTIVE");
         assert_eq!(drift_of(&stop), (Some(7.1), 1));
+        // plánovaná vzdálenost z textu
+        assert_eq!(plan_km("Volný běh 12-18km"), Some((12.0, 18.0)));
+        assert_eq!(plan_km("Klus 10 km, pohodově"), Some((10.0, 10.0)));
+        assert_eq!(plan_km("2 km rozklus, 6x1km, 2 km výklus"), None);
+        assert_eq!(plan_km("Dlouhý běh 90 min"), None);
+        assert_eq!(vs_plan(6.3, (12.0, 18.0)), "shorter");
+        assert_eq!(vs_plan(11.0, (12.0, 18.0)), "as_planned");
     }
 
     fn rt(name: &str) -> (Arc<Runtime>, std::path::PathBuf) {
@@ -556,13 +727,32 @@ mod tests {
         )
         .unwrap();
         rt.store.upsert(&ACTIVITIES, acts).unwrap();
-        let feel = df!("athlete_id" => [1i64, 1], "activity_id" => ["a:1", "a:6"], "rpe" => [5.0, 4.0], "feeling" => ["", "Dvě zastávky,\njinak pohoda"]).unwrap();
+        let feel = df!(
+            "athlete_id" => [1i64, 1], "activity_id" => ["a:1", "a:6"], "rpe" => [5.0, 4.0], "feeling" => ["", "Dvě zastávky,\njinak pohoda"],
+            "health" => ["", "stomach"], "pain_where" => ["", "lýtko"], "changed" => ["", "health"]
+        )
+        .unwrap();
         rt.store.upsert(&ACTIVITY_FEEL, feel).unwrap();
+        let plan = df!("id" => ["p:1"], "athlete_id" => [1i64], "date" => ["2027-03-20"], "text" => ["Volný běh 12–18 km"], "status" => ["done"], "feeling" => ["z tabulky"]).unwrap();
+        rt.store.upsert(&PLAN_ENTRIES, plan).unwrap();
+        let well = df!("athlete_id" => [1i64], "source" => ["manual"], "date" => ["2027-03-21"], "sick" => [1i64]).unwrap();
+        rt.store.upsert(&WELLNESS, well).unwrap();
 
         let s = build(&rt, "a:6").unwrap().unwrap();
         let _ = std::fs::remove_dir_all(dir);
         assert_eq!(s.kind, "continuous");
-        assert_eq!(s.feeling.as_deref(), Some("Dvě zastávky, jinak pohoda"), "popis pocitu jde do modelu (#321)");
+        let runner = s.runner.as_ref().unwrap();
+        assert_eq!(runner.note.as_deref(), Some("Dvě zastávky, jinak pohoda"), "popis pocitu jde do modelu (#321)");
+        assert_eq!(runner.health_issues, ["stomach or digestive problems"]);
+        assert_eq!(runner.changed_because_of, Some("health issues"));
+        assert_eq!(runner.pain_where, None, "místo bolesti jen u bolesti");
+        // pocit z tabulky do modelu nejde, plán se porovná s uběhnutou délkou
+        let plan = s.plan.as_ref().unwrap();
+        assert_eq!((plan.distance_km.as_deref(), plan.distance_vs_plan), (Some("12-18"), Some("shorter")));
+        assert!(!serde_json::to_string(&s).unwrap().contains("z tabulky"));
+        // nemoc den po tréninku
+        assert_eq!(s.days_after.len(), 1);
+        assert_eq!((s.days_after[0].day, s.days_after[0].sick), (1, true));
         // 21 km je jiný trénink, kolo jiný sport, říjen mimo 12 týdnů
         assert_eq!(s.similar.iter().map(|r| r.date.as_str()).collect::<Vec<_>>(), ["2027-03-08", "2027-03-01"]);
         assert_eq!(s.similar[0].days_before, Some(12));

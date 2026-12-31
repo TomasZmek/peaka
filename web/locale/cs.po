@@ -86,7 +86,7 @@ msgid "Co se poslalo do modelu"
 msgstr ""
 
 #: src/components/ActivityAi.svelte
-msgid "Porovná trénink s podobnými za posledních 12 týdnů (tempo, tep, úseky, pocit, spánek a HRV) a napíše, co se povedlo a na co si příště dát pozor. Do modelu jdou čísla a tvůj popis, jak se běželo; žádný název ani poloha."
+msgid "Porovná trénink s podobnými za posledních 12 týdnů (tempo, tep, úseky, pocit, spánek a HRV) a napíše, co se povedlo a na co si příště dát pozor. Do modelu jdou čísla a to, co zapíšeš v „Jak to šlo“ a do hodinek (ne pocity z tabulky); žádný název ani poloha."
 msgstr ""
 
 #: src/components/ActivityAi.svelte
@@ -103,30 +103,6 @@ msgstr ""
 
 #: src/components/ActivityAi.svelte
 msgid "Model píše rozbor, chvilku to trvá…"
-msgstr ""
-
-#: src/components/ActivityFeel.svelte
-msgid "velmi lehké"
-msgstr ""
-
-#: src/components/ActivityFeel.svelte
-msgid "lehké"
-msgstr ""
-
-#: src/components/ActivityFeel.svelte
-msgid "středně těžké"
-msgstr ""
-
-#: src/components/ActivityFeel.svelte
-msgid "těžké"
-msgstr ""
-
-#: src/components/ActivityFeel.svelte
-msgid "velmi těžké"
-msgstr ""
-
-#: src/components/ActivityFeel.svelte
-msgid "maximum"
 msgstr ""
 
 #: src/components/ActivityFeel.svelte
@@ -150,11 +126,35 @@ msgid "Námaha (RPE 1–10)"
 msgstr ""
 
 #: src/components/ActivityFeel.svelte
+msgid "Z hodinek {rpe}: {slovo}. Bez volby platí hodnota z hodinek."
+msgstr ""
+
+#: src/components/ActivityFeel.svelte
 msgid "1 = velmi lehké, 10 = maximum"
 msgstr ""
 
 #: src/components/ActivityFeel.svelte
-msgid "Pocit (nepovinné): nohy, dech, co šlo dobře…"
+msgid "Zdraví"
+msgstr ""
+
+#: src/components/ActivityFeel.svelte
+msgid "Kde bolí (lýtko, koleno, achilovka…)"
+msgstr ""
+
+#: src/components/ActivityFeel.svelte
+msgid "Kde bolí"
+msgstr ""
+
+#: src/components/ActivityFeel.svelte
+msgid "Bez volby = bez potíží."
+msgstr ""
+
+#: src/components/ActivityFeel.svelte
+msgid "Trénink jsem zkrátil nebo upravil kvůli"
+msgstr ""
+
+#: src/components/ActivityFeel.svelte
+msgid "Poznámka (nepovinné): jak se běželo, co se stalo, nohy, dech…"
 msgstr ""
 
 #: src/components/ActivityFeel.svelte
@@ -182,7 +182,20 @@ msgid "Zrušit"
 msgstr ""
 
 #: src/components/ActivityFeel.svelte
+msgid "z hodinek"
+msgstr ""
+
+#: src/components/ActivityFeel.svelte
 msgid "z plánu"
+msgstr ""
+
+#: src/components/ActivityFeel.svelte
+msgid "Pocit v hodinkách: {pocit}"
+msgstr ""
+
+#: src/components/ActivityFeel.svelte
+#: src/lib/feel.ts
+msgid "Upraveno kvůli: {duvod}"
 msgstr ""
 
 #: src/components/ActivityFeel.svelte
@@ -1264,6 +1277,100 @@ msgstr ""
 msgid "Turistika"
 msgstr ""
 
+#: src/lib/feel.ts
+msgid "žaludek a zažívání"
+msgstr ""
+
+#: src/lib/feel.ts
+msgid "nachlazení, nemoc"
+msgstr ""
+
+#: src/lib/feel.ts
+msgid "bolest"
+msgstr ""
+
+#: src/lib/feel.ts
+msgid "únava"
+msgstr ""
+
+#: src/lib/feel.ts
+msgid "jiné potíže"
+msgstr ""
+
+#: src/lib/feel.ts
+msgid "zdravotní potíže"
+msgstr ""
+
+#: src/lib/feel.ts
+#: src/routes/Aktivita.svelte
+#: src/routes/Prehled.svelte
+msgid "čas"
+msgstr ""
+
+#: src/lib/feel.ts
+msgid "počasí"
+msgstr ""
+
+#: src/lib/feel.ts
+msgid "motivace"
+msgstr ""
+
+#: src/lib/feel.ts
+msgid "jiný důvod"
+msgstr ""
+
+#: src/lib/feel.ts
+msgid "velmi lehké"
+msgstr ""
+
+#: src/lib/feel.ts
+msgid "lehké"
+msgstr ""
+
+#: src/lib/feel.ts
+msgid "středně těžké"
+msgstr ""
+
+#: src/lib/feel.ts
+msgid "těžké"
+msgstr ""
+
+#: src/lib/feel.ts
+msgid "velmi těžké"
+msgstr ""
+
+#: src/lib/feel.ts
+msgid "maximum"
+msgstr ""
+
+#: src/lib/feel.ts
+msgid "velmi slabě"
+msgstr ""
+
+#: src/lib/feel.ts
+msgid "slabě"
+msgstr ""
+
+#: src/lib/feel.ts
+msgid "normálně"
+msgstr ""
+
+#: src/lib/feel.ts
+msgid "silně"
+msgstr ""
+
+#: src/lib/feel.ts
+msgid "velmi silně"
+msgstr ""
+
+#: src/lib/feel.ts
+msgid "RPE {rpe}/10 ({slovo})"
+msgstr ""
+
+#: src/lib/feel.ts
+msgid "Potíže: {potize}"
+msgstr ""
+
 #: src/lib/format.ts
 msgid "{h} h {m} min"
 msgstr ""
@@ -1352,11 +1459,6 @@ msgid "odhad podle tempa kol"
 msgstr ""
 
 #: src/routes/Aktivita.svelte
-#: src/routes/Prehled.svelte
-msgid "čas"
-msgstr ""
-
-#: src/routes/Aktivita.svelte
 #: modules/plan-parser/src/parse.rs
 msgid "tempo"
 msgstr ""
@@ -1395,6 +1497,14 @@ msgstr ""
 
 #: src/routes/Aktivita.svelte
 msgid "Zápis běhu do tabulky"
+msgstr ""
+
+#: src/routes/Aktivita.svelte
+msgid "Pocit do tabulky"
+msgstr ""
+
+#: src/routes/Aktivita.svelte
+msgid "Zápis pocitu do tabulky"
 msgstr ""
 
 #: src/routes/Aktivita.svelte
@@ -5396,6 +5506,18 @@ msgstr ""
 
 #: crates/peaka-core/src/wellness.rs
 msgid "pocit je delší než 2000 znaků"
+msgstr ""
+
+#: crates/peaka-core/src/wellness.rs
+msgid "neznámá zdravotní potíž"
+msgstr ""
+
+#: crates/peaka-core/src/wellness.rs
+msgid "místo bolesti je delší než 100 znaků"
+msgstr ""
+
+#: crates/peaka-core/src/wellness.rs
+msgid "neznámý důvod úpravy tréninku"
 msgstr ""
 
 #: crates/peaka-core/src/wellness.rs

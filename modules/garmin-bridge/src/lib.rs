@@ -1039,6 +1039,15 @@ mod tests {
         assert!(client::hr_zones(&json!({"error": 1})).is_none());
         let a = activities_df(&[json!({"activityId": 1, "startTimeLocal": "2026-03-01 07:00:00", "vO2MaxValue": 52.0})]).unwrap();
         assert_eq!(peaka_core::web::col_f64(&a, "vo2max"), vec![Some(52.0)]);
+        // sebehodnocení z hodinek (#325): nahoře i v summaryDTO, nesmysly = null
+        let a = activities_df(&[
+            json!({"activityId": 1, "startTimeLocal": "2026-03-01 07:00:00", "directWorkoutRpe": 50, "directWorkoutFeel": 75}),
+            json!({"activityId": 2, "startTimeLocal": "2026-03-02 07:00:00", "summaryDTO": {"directWorkoutRpe": 70.0, "directWorkoutFeel": 25.0}}),
+            json!({"activityId": 3, "startTimeLocal": "2026-03-03 07:00:00", "directWorkoutRpe": 500, "directWorkoutFeel": "?"}),
+        ])
+        .unwrap();
+        assert_eq!(peaka_core::web::col_f64(&a, "garmin_rpe"), vec![Some(5.0), Some(7.0), None]);
+        assert_eq!(peaka_core::web::col_f64(&a, "garmin_feel"), vec![Some(75.0), Some(25.0), None]);
     }
 
     /// Falešný most s kalendářem v paměti: zápisy tréninků, naplánování, push.

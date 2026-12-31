@@ -49,7 +49,8 @@ Garmin Connect is only the data source and the way to your watch.
   key, or a local model (Ollama) so the data never leaves your home network. Only numbers are sent, and you can
   see exactly what.
   On an activity page it can also analyse a single workout against similar ones from the last 12 weeks (pace,
-  heart rate, reps, feel, sleep and HRV): what went well, what to watch and what to do next time.
+  heart rate, reps, feel, sleep and HRV): what went well, what to watch and what to do next time. It also takes in
+  what you enter under “How it went” (health issues, why you cut the workout short, a note) and the RPE from your watch.
 
 **Plan to watch**
 - Imports the coach's Google Sheet directly via the Google Sheets API (a read-only service account), or via n8n:

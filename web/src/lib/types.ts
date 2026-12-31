@@ -97,7 +97,7 @@ export type ActivityDetail = {
   activity: Record<string, string | number | null> & { id: string; name: string; type: string; group: string; start: string };
   plan: string | null;
   /** RPE a pocit (#248): zapsané u aktivity, jinak z položky plánu. */
-  feel: { rpe: number | null; feeling: string; source: 'activity' | 'plan' } | null;
+  feel: import('./feel').Feel | null;
   laps: Lap[];
   zones: (Zones & { seconds: number[] }) | null;
   streams: Streams | null;

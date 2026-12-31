@@ -63,7 +63,7 @@ const fn f(name: &'static str) -> Column {
 /// Aktivita. `id` = `{source}:{external_id}`, takže dva zdroje se nepřepisují.
 pub static ACTIVITIES: Table = Table {
     name: "activities",
-    version: 1,
+    version: 2,
     key: &["athlete_id", "id"],
     columns: &[
         t("id"),
@@ -86,6 +86,9 @@ pub static ACTIVITIES: Table = Table {
         f("aerobic_te"),
         // VO2max odhadnutý hodinkami u aktivity (Garmin `vO2MaxValue`); přidáno pro modul progress (#24)
         f("vo2max"),
+        // sebehodnocení z hodinek po aktivitě (Garmin `directWorkoutRpe` / 10 a `directWorkoutFeel` 0–100), #325
+        f("garmin_rpe"),
+        f("garmin_feel"),
     ],
 };
 
@@ -326,12 +329,13 @@ pub static WEIGHT: Table = Table {
     ],
 };
 
-/// Pocit z aktivity (#248): RPE 1–10 a text, jeden na aktivitu.
+/// Pocit z aktivity (#248): RPE 1–10 a text, jeden na aktivitu. V2 (#325): zdravotní potíže
+/// (kódy oddělené čárkou, viz `wellness::HEALTH`), kde bolí a proč byl trénink zkrácený nebo upravený.
 pub static ACTIVITY_FEEL: Table = Table {
     name: "activity_feel",
-    version: 1,
+    version: 2,
     key: &["athlete_id", "activity_id"],
-    columns: &[i("athlete_id"), t("activity_id"), f("rpe"), t("feeling")],
+    columns: &[i("athlete_id"), t("activity_id"), f("rpe"), t("feeling"), t("health"), t("pain_where"), t("changed")],
 };
 
 /// Měření složení těla (bioimpedance), jedno za den a zdroj. Hmotnosti v kg.
