@@ -2823,7 +2823,7 @@ msgid "Ollama s OpenAI API, např. http://nas:11434/v1"
 msgstr ""
 
 #: src/routes/m/AiRozbor.svelte
-msgid "Levný a stačí gpt-4o-mini; rozbor stojí zlomek centu."
+msgid "Doporučený gpt-4.1-mini, rozbor stojí asi čtvrt centu. Levnější gpt-4o-mini v rozboru tréninku chybuje."
 msgstr ""
 
 #: src/routes/m/AiRozbor.svelte
@@ -5745,7 +5745,7 @@ msgid "adresa API musí být http(s)://…, např. https://api.openai.com/v1 neb
 msgstr ""
 
 #: modules/ai-analysis/src/lib.rs
-msgid "zadej název modelu, např. gpt-4o-mini nebo llama3.1:8b"
+msgid "zadej název modelu, např. gpt-4.1-mini nebo llama3.1:8b"
 msgstr ""
 
 #: modules/ai-analysis/src/lib.rs

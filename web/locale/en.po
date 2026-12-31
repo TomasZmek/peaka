@@ -2808,8 +2808,8 @@ msgid "Ollama s OpenAI API, např. http://nas:11434/v1"
 msgstr "Ollama with the OpenAI API, e.g. http://nas:11434/v1"
 
 #: src/routes/m/AiRozbor.svelte
-msgid "Levný a stačí gpt-4o-mini; rozbor stojí zlomek centu."
-msgstr "The cheap gpt-4o-mini is enough; one analysis costs a fraction of a cent."
+msgid "Doporučený gpt-4.1-mini, rozbor stojí asi čtvrt centu. Levnější gpt-4o-mini v rozboru tréninku chybuje."
+msgstr "gpt-4.1-mini is recommended; one analysis costs about a quarter of a cent. The cheaper gpt-4o-mini makes mistakes in workout analyses."
 
 #: src/routes/m/AiRozbor.svelte
 msgid "Model musí být v Ollamě stažený (ollama pull)."
@@ -5718,8 +5718,8 @@ msgid "adresa API musí být http(s)://…, např. https://api.openai.com/v1 neb
 msgstr "the API address must be http(s)://…, e.g. https://api.openai.com/v1 or http://nas:11434/v1"
 
 #: modules/ai-analysis/src/lib.rs
-msgid "zadej název modelu, např. gpt-4o-mini nebo llama3.1:8b"
-msgstr "enter a model name, e.g. gpt-4o-mini or llama3.1:8b"
+msgid "zadej název modelu, např. gpt-4.1-mini nebo llama3.1:8b"
+msgstr "enter a model name, e.g. gpt-4.1-mini or llama3.1:8b"
 
 #: modules/ai-analysis/src/lib.rs
 msgid "klíč má neplatný tvar"
