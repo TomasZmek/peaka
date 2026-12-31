@@ -23,6 +23,88 @@ msgstr "Offline: changes won't be saved"
 msgid "Aplikaci se nepodařilo načíst: {chyba}"
 msgstr "Could not load the app: {chyba}"
 
+#: src/components/ActivityAi.svelte
+msgid "Povedený"
+msgstr "Went well"
+
+#: src/components/ActivityAi.svelte
+#: src/components/AiInsight.svelte
+#: modules/ai-analysis/src/lib.rs
+msgid "V pořádku"
+msgstr "OK"
+
+#: src/components/ActivityAi.svelte
+#: src/components/AiInsight.svelte
+#: src/routes/sprava/Vzhled.svelte
+#: modules/ai-analysis/src/lib.rs
+msgid "Pozor"
+msgstr "Caution"
+
+#: src/components/ActivityAi.svelte
+msgid "Varování"
+msgstr "Warning"
+
+#: src/components/ActivityAi.svelte
+#: src/routes/m/AiRozbor.svelte
+#: modules/ai-analysis/src/lib.rs
+msgid "AI rozbor tréninku"
+msgstr "AI training analysis"
+
+#: src/components/ActivityAi.svelte
+#: src/routes/m/AiRozbor.svelte
+msgid "{datum} · model {model}"
+msgstr "{datum} · model {model}"
+
+#: src/components/ActivityAi.svelte
+msgid "Znovu"
+msgstr "Again"
+
+#: src/components/ActivityAi.svelte
+msgid "Rozebrat trénink"
+msgstr "Analyse workout"
+
+#: src/components/ActivityAi.svelte
+msgid "Povedlo se"
+msgstr "What went well"
+
+#: src/components/ActivityAi.svelte
+msgid "Na co si dát pozor"
+msgstr "Watch out for"
+
+#: src/components/ActivityAi.svelte
+msgid "Příště"
+msgstr "Next time"
+
+#: src/components/ActivityAi.svelte
+#: src/routes/m/AiRozbor.svelte
+msgid "Skrýt odeslaná data"
+msgstr "Hide sent data"
+
+#: src/components/ActivityAi.svelte
+#: src/routes/m/AiRozbor.svelte
+msgid "Co se poslalo do modelu"
+msgstr "What was sent to the model"
+
+#: src/components/ActivityAi.svelte
+msgid "Porovná trénink s podobnými za posledních 12 týdnů (tempo, tep, úseky, pocit, spánek a HRV) a napíše, co se povedlo a na co si příště dát pozor. Do modelu jdou jen čísla."
+msgstr "Compares the workout with similar ones from the last 12 weeks (pace, heart rate, reps, feel, sleep and HRV) and writes what went well and what to watch next time. Only numbers are sent to the model."
+
+#: src/components/ActivityAi.svelte
+msgid "K tréninku zatím rozbor není."
+msgstr "No analysis of this workout yet."
+
+#: src/components/ActivityAi.svelte
+msgid "Rozbor tréninku od jazykového modelu: nejdřív nastav server modelu v"
+msgstr "Workout analysis by a language model: first set up the model server in"
+
+#: src/components/ActivityAi.svelte
+msgid "AI rozboru"
+msgstr "AI analysis"
+
+#: src/components/ActivityAi.svelte
+msgid "Model píše rozbor, chvilku to trvá…"
+msgstr "The model is writing the analysis, this takes a moment…"
+
 #: src/components/ActivityFeel.svelte
 msgid "velmi lehké"
 msgstr "very easy"
@@ -111,17 +193,6 @@ msgstr "Not rated yet. RPE × duration gives the load by feel."
 #: modules/ai-analysis/src/lib.rs
 msgid "Dobře"
 msgstr "Good"
-
-#: src/components/AiInsight.svelte
-#: modules/ai-analysis/src/lib.rs
-msgid "V pořádku"
-msgstr "OK"
-
-#: src/components/AiInsight.svelte
-#: src/routes/sprava/Vzhled.svelte
-#: modules/ai-analysis/src/lib.rs
-msgid "Pozor"
-msgstr "Caution"
 
 #: src/components/AiInsight.svelte
 #: modules/ai-analysis/src/lib.rs
@@ -2541,11 +2612,6 @@ msgid "Lokální model (Ollama)"
 msgstr "Local model (Ollama)"
 
 #: src/routes/m/AiRozbor.svelte
-#: modules/ai-analysis/src/lib.rs
-msgid "AI rozbor tréninku"
-msgstr "AI training analysis"
-
-#: src/routes/m/AiRozbor.svelte
 msgid "Jednou týdně pošle jazykovému modelu souhrn posledních 6 týdnů (objem, zátěž, regenerace, pocit, plnění plánu, nejbližší závod) a ukáže rozbor, rizika a doporučení k plánu."
 msgstr "Once a week, sends a language model a summary of the last 6 weeks (volume, load, recovery, how you feel, plan completion, next race) and shows an analysis, risks and recommendations for the plan."
 
@@ -2559,20 +2625,8 @@ msgid "Rozbor"
 msgstr "Analysis"
 
 #: src/routes/m/AiRozbor.svelte
-msgid "{datum} · model {model}"
-msgstr "{datum} · model {model}"
-
-#: src/routes/m/AiRozbor.svelte
 msgid "Analyzovat teď"
 msgstr "Analyze now"
-
-#: src/routes/m/AiRozbor.svelte
-msgid "Skrýt odeslaná data"
-msgstr "Hide sent data"
-
-#: src/routes/m/AiRozbor.svelte
-msgid "Co se poslalo do modelu"
-msgstr "What was sent to the model"
 
 #: src/routes/m/AiRozbor.svelte
 msgid "Zatím žádný rozbor"
@@ -5520,6 +5574,10 @@ msgstr "unknown map provider {p} (osm, seznam, google)"
 #: modules/ai-analysis/src/lib.rs
 msgid "Jednou týdně (nebo na tlačítko) pošle jazykovému modelu souhrn posledních týdnů a ukáže rozbor, rizika a doporučení k plánu. Funguje až po zadání vlastního serveru modelu (OpenAI, nebo lokální Ollama); do modelu jdou jen čísla, žádné jméno ani poloha."
 msgstr "Once a week (or on demand) sends a language model a summary of the last weeks and shows an analysis, risks and recommendations for the plan. Works only after you set up your own model server (OpenAI or a local Ollama); only numbers are sent, no name or location."
+
+#: modules/ai-analysis/src/lib.rs
+msgid "aktivita nenalezena"
+msgstr "activity not found"
 
 #: modules/ai-analysis/src/lib.rs
 msgid "server modelu není nastavený, AI rozbor nic nedělá"
