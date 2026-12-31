@@ -311,6 +311,17 @@ def lap(rnd, i, dist, sp, intensity):
             "elevationGain": rnd.randint(0, 15), "intensityType": intensity}
 
 
+@app.get("/activities/{aid}/weather")
+def weather(aid: int):
+    # počasí u aktivity (#329): Garmin vrací °F a mph; poloha stanice se do Peaky neukládá
+    rnd = random.Random(aid)
+    temp = rnd.randint(30, 82)
+    return {"temp": temp, "apparentTemp": temp - rnd.randint(0, 6), "dewPoint": temp - rnd.randint(4, 20),
+            "relativeHumidity": rnd.randint(40, 95), "windDirection": rnd.randint(0, 359), "windSpeed": rnd.randint(0, 18),
+            "weatherStationDTO": {"id": "X", "name": "Vymyšlená stanice"}, "latitude": 50.0, "longitude": 14.4,
+            "weatherTypeDTO": {"desc": rnd.choice(["Cloudy", "Fair", "Light Rain", "Mostly Cloudy"])}}
+
+
 @app.get("/activities/{aid}/details")
 def details(aid: int):
     rnd = random.Random(aid)
