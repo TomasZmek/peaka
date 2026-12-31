@@ -147,12 +147,20 @@ pub fn session_rpe(rt: &Runtime) -> Result<BTreeMap<NaiveDate, f64>> {
     Ok(out)
 }
 
-/// Skóre ranního check-inu po dnech (0–100) a dny s příznaky nemoci.
-fn wellness(rt: &Runtime) -> Result<(BTreeMap<NaiveDate, f64>, Vec<NaiveDate>)> {
+/// Skóre ranního check-inu po dnech (0–100) a příznaky nemoci po dnech (jen dny s check-inem).
+fn wellness(rt: &Runtime) -> Result<(BTreeMap<NaiveDate, f64>, BTreeMap<NaiveDate, bool>)> {
     let all = peaka_core::wellness::load(rt)?;
     let score = all.iter().filter_map(|c| Some((date(&c.date)?, c.score?))).collect();
-    let sick = all.iter().filter(|c| c.sick).filter_map(|c| date(&c.date)).collect();
+    let sick = all.iter().filter_map(|c| Some((date(&c.date)?, c.sick))).collect();
     Ok((score, sick))
+}
+
+/// Hlásí nemoc: rozhoduje dnešní check-in; včerejší příznaky platí, jen dokud dnešní chybí (#303).
+fn is_sick(sick: &BTreeMap<NaiveDate, bool>, today: NaiveDate) -> bool {
+    match sick.get(&today) {
+        Some(s) => *s,
+        None => sick.get(&(today - Duration::days(1))).copied().unwrap_or(false),
+    }
 }
 
 fn activities(rt: &Runtime) -> Result<Vec<Act>> {
@@ -178,7 +186,7 @@ pub struct Status {
     /// Subjektivní stav: průměr skóre check-inu 7 a 28 dní (#248).
     pub wellness: (Option<f64>, Option<f64>),
     pub wellness_days: BTreeMap<NaiveDate, f64>,
-    /// Dnes (nebo včera) hlášené příznaky nemoci.
+    /// Příznaky nemoci z dnešního check-inu, bez něj ze včerejšího.
     pub sick: bool,
     pub srpe: BTreeMap<NaiveDate, f64>,
     pub load: BTreeMap<NaiveDate, f64>,
@@ -209,7 +217,7 @@ pub fn status(rt: &Runtime, today: NaiveDate) -> Result<Status> {
         rhr: pair("rhr", 1.0),
         sleep_h: pair("sleep_s", 1.0 / 3600.0),
         wellness: (avg(&wellness_days, today, 7).map(f64::round), avg(&wellness_days, today, 28).map(f64::round)),
-        sick: sick_days.iter().any(|d| *d == today || *d == today - Duration::days(1)),
+        sick: is_sick(&sick_days, today),
         wellness_days,
         srpe: session_rpe(rt)?,
         load,
@@ -608,5 +616,17 @@ mod tests {
         assert_eq!(s.max, (195.0, format!("laktátový test od {}", d(5))));
         assert!(s.load[&d(6)] < s.load[&d(4)], "po testu vyšší max. tep → stejný tep je menší zátěž");
         assert_eq!(s.load[&d(4)], s.load[&d(0)], "před testem naměřené maximum");
+    }
+
+    #[test]
+    fn nemoc_rozhoduje_dnesni_check_in() {
+        let d = |s: &str| NaiveDate::parse_from_str(s, "%Y-%m-%d").unwrap();
+        let today = d("2030-01-10");
+        let m = |v: &[(&str, bool)]| v.iter().map(|(k, s)| (d(k), *s)).collect::<BTreeMap<_, _>>();
+        assert!(is_sick(&m(&[("2030-01-09", true)]), today), "včera nemoc, dnes check-in chybí");
+        assert!(!is_sick(&m(&[("2030-01-09", true), ("2030-01-10", false)]), today), "dnes už zdravý");
+        assert!(is_sick(&m(&[("2030-01-10", true)]), today));
+        assert!(!is_sick(&m(&[("2030-01-08", true)]), today), "předevčírem se nepočítá");
+        assert!(!is_sick(&m(&[]), today));
     }
 }
