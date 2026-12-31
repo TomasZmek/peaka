@@ -2667,7 +2667,19 @@ msgid "Model musí být v Ollamě stažený (ollama pull)."
 msgstr ""
 
 #: src/routes/m/AiRozbor.svelte
-msgid "Použije se tvůj uložený klíč k OpenAI ({tail}), stejný jako u převodu plánu. Nový klíč ho nahradí v obou."
+msgid "Klíč k OpenAI máš uložený ({tail})"
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Použije se stejný klíč jako u převodu plánu, nic dalšího nezadáváš."
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Použít jiný klíč"
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Nový klíč nahradí uložený klíč k OpenAI i u převodu plánu."
 msgstr ""
 
 #: src/routes/m/AiRozbor.svelte
@@ -2680,6 +2692,10 @@ msgstr ""
 
 #: src/routes/m/AiRozbor.svelte
 msgid "Lokální server klíč obvykle nechce."
+msgstr ""
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Zapnout AI rozbor"
 msgstr ""
 
 #: src/routes/m/AiRozbor.svelte

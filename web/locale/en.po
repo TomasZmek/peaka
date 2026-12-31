@@ -2652,8 +2652,20 @@ msgid "Model musí být v Ollamě stažený (ollama pull)."
 msgstr "The model must be downloaded in Ollama (ollama pull)."
 
 #: src/routes/m/AiRozbor.svelte
-msgid "Použije se tvůj uložený klíč k OpenAI ({tail}), stejný jako u převodu plánu. Nový klíč ho nahradí v obou."
-msgstr "Your saved OpenAI key ({tail}) will be used, the same one as for plan conversion. A new key replaces it in both."
+msgid "Klíč k OpenAI máš uložený ({tail})"
+msgstr "Your OpenAI key is saved ({tail})"
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Použije se stejný klíč jako u převodu plánu, nic dalšího nezadáváš."
+msgstr "The same key as for plan conversion is used; you don't need to enter anything."
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Použít jiný klíč"
+msgstr "Use a different key"
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Nový klíč nahradí uložený klíč k OpenAI i u převodu plánu."
+msgstr "A new key replaces your saved OpenAI key for plan conversion too."
 
 #: src/routes/m/AiRozbor.svelte
 msgid "Prázdné = ponechat uložený klíč."
@@ -2666,6 +2678,10 @@ msgstr "Key from platform.openai.com/api-keys; only its end is shown back."
 #: src/routes/m/AiRozbor.svelte
 msgid "Lokální server klíč obvykle nechce."
 msgstr "A local server usually needs no key."
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Zapnout AI rozbor"
+msgstr "Turn on AI analysis"
 
 #: src/routes/m/AiRozbor.svelte
 #: src/routes/m/PlanAi.svelte

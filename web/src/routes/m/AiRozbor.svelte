@@ -34,6 +34,9 @@
   let base = $state(presets.openai.base);
   let model = $state(presets.openai.model);
   let key = $state('');
+  // s uloženým klíčem k OpenAI (#307) se pole klíče ukáže až na „Použít jiný klíč“ (#313)
+  let otherKey = $state(false);
+  const savedKey = $derived(kind === 'openai' && !!data?.openai_key_tail && !otherKey);
   let busy = $state(false);
   let msg = $state('');
   let msgBad = $state(false);
@@ -69,6 +72,7 @@
       if (key.trim() || (!savedOpenAi && (!data?.conf?.key_tail || data.conf.base !== base.trim().replace(/\/+$/, '')))) body.key = key;
       data = await put<Data>('/m/ai-analysis/nastaveni', body);
       key = '';
+      otherKey = false;
       editing = false;
       say(t('Spojení funguje a nastavení je uložené. Rozbor teď spustíš tlačítkem Analyzovat teď, jinak proběhne jednou týdně sám.'));
     } catch (err) {
@@ -203,11 +207,19 @@
             <Field label={t('Model')} hint={kind === 'openai' ? t('Levný a stačí gpt-4o-mini; rozbor stojí zlomek centu.') : t('Model musí být v Ollamě stažený (ollama pull).')}>
               <input class="input mono" bind:value={model} autocomplete="off" spellcheck="false" disabled={busy} />
             </Field>
-            <Field label={t('Klíč')} hint={kind === 'openai' && data.openai_key_tail ? t('Použije se tvůj uložený klíč k OpenAI ({tail}), stejný jako u převodu plánu. Nový klíč ho nahradí v obou.', { tail: data.openai_key_tail }) : data.conf?.key_tail && base.trim().replace(/\/+$/, '') === data.conf.base ? t('Prázdné = ponechat uložený klíč.') : kind === 'openai' ? t('Klíč z platform.openai.com/api-keys; zpátky se ukazuje jen jeho konec.') : t('Lokální server klíč obvykle nechce.')}>
-              <input class="input mono" type="password" bind:value={key} autocomplete="off" spellcheck="false" placeholder={kind === 'openai' ? (data.openai_key_tail ? data.openai_key_tail : 'sk-…') : ''} disabled={busy} />
+            {#if savedKey}
+              <div class="saved">
+                <Badge tone="ok" icon="circle-check">{t('Klíč k OpenAI máš uložený ({tail})', { tail: data.openai_key_tail })}</Badge>
+                <p class="muted">{t('Použije se stejný klíč jako u převodu plánu, nic dalšího nezadáváš.')}</p>
+                <Button size="sm" variant="ghost" onclick={() => (otherKey = true)}>{t('Použít jiný klíč')}</Button>
+              </div>
+            {:else}
+            <Field label={t('Klíč')} hint={kind === 'openai' && data.openai_key_tail ? t('Nový klíč nahradí uložený klíč k OpenAI i u převodu plánu.') : data.conf?.key_tail && base.trim().replace(/\/+$/, '') === data.conf.base ? t('Prázdné = ponechat uložený klíč.') : kind === 'openai' ? t('Klíč z platform.openai.com/api-keys; zpátky se ukazuje jen jeho konec.') : t('Lokální server klíč obvykle nechce.')}>
+              <input class="input mono" type="password" bind:value={key} autocomplete="off" spellcheck="false" placeholder={kind === 'openai' ? 'sk-…' : ''} disabled={busy} />
             </Field>
+            {/if}
             <div class="row">
-              <Button type="submit" variant="primary" {busy} disabled={!base.trim() || !model.trim()}>{t('Ověřit a uložit')}</Button>
+              <Button type="submit" variant="primary" {busy} disabled={!base.trim() || !model.trim()}>{savedKey && !data.conf ? t('Zapnout AI rozbor') : t('Ověřit a uložit')}</Button>
               {#if editing}<Button variant="ghost" onclick={() => (editing = false)}>{t('Zrušit')}</Button>{/if}
             </div>
           </form>
@@ -298,6 +310,11 @@
   }
   .kv dd {
     margin: 0;
+  }
+  .saved {
+    display: grid;
+    gap: var(--sp-2);
+    justify-items: start;
   }
   .row {
     display: flex;
