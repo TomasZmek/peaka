@@ -35,8 +35,8 @@ use serde::{Deserialize, Serialize};
 use std::{collections::HashMap, sync::Arc};
 
 pub const ID: &str = "plan-ai";
-/// Název osobní tajné hodnoty s klíčem k OpenAI.
-pub const SECRET: &str = "openai_api_key";
+/// Název osobní tajné hodnoty s klíčem k OpenAI (sdílený s AI rozborem, #307).
+pub const SECRET: &str = peaka_core::secrets::OPENAI_KEY;
 /// Verze promptu a kontroly: při změně se tréninky převedou znovu.
 pub const VERSION: &str = "1";
 /// Parser i AI převádějí týden zpátky a dál.

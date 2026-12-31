@@ -8,7 +8,7 @@
 
   type Conf = { base: string; model: string; lang: string; key_tail: string; external: boolean };
   type HistoryItem = { id: string; date: string; status: string; headline: string };
-  type Data = { conf: Conf | null; other_conf: boolean; latest: Insight | null; history: HistoryItem[]; can_write: boolean };
+  type Data = { conf: Conf | null; other_conf: boolean; openai_key_tail: string; latest: Insight | null; history: HistoryItem[]; can_write: boolean };
 
   const OPENAI = 'https://api.openai.com/v1';
   const presets = {
@@ -65,7 +65,8 @@
     say(t('Ověřuji spojení se serverem modelu…'));
     try {
       const body: { base: string; model: string; key?: string } = { base, model };
-      if (key.trim() || !data?.conf?.key_tail || data.conf.base !== base.trim().replace(/\/+$/, '')) body.key = key;
+      const savedOpenAi = kind === 'openai' && !!data?.openai_key_tail;
+      if (key.trim() || (!savedOpenAi && (!data?.conf?.key_tail || data.conf.base !== base.trim().replace(/\/+$/, '')))) body.key = key;
       data = await put<Data>('/m/ai-analysis/nastaveni', body);
       key = '';
       editing = false;
@@ -77,7 +78,7 @@
   }
 
   async function remove() {
-    if (!confirm(t('Vypnout AI rozbor a smazat uložený server a klíč? Uložené rozbory zůstanou.'))) return;
+    if (!confirm(t('Vypnout AI rozbor a smazat uložený server? Uložené rozbory i tvůj klíč k OpenAI zůstanou.'))) return;
     try {
       data = await del<Data>('/m/ai-analysis/nastaveni');
       say(t('AI rozbor je vypnutý, do modelu se nic dalšího neposílá.'));
@@ -202,8 +203,8 @@
             <Field label={t('Model')} hint={kind === 'openai' ? t('Levný a stačí gpt-4o-mini; rozbor stojí zlomek centu.') : t('Model musí být v Ollamě stažený (ollama pull).')}>
               <input class="input mono" bind:value={model} autocomplete="off" spellcheck="false" disabled={busy} />
             </Field>
-            <Field label={t('Klíč')} hint={data.conf?.key_tail && base.trim().replace(/\/+$/, '') === data.conf.base ? t('Prázdné = ponechat uložený klíč.') : kind === 'openai' ? t('Klíč z platform.openai.com/api-keys; zpátky se ukazuje jen jeho konec.') : t('Lokální server klíč obvykle nechce.')}>
-              <input class="input mono" type="password" bind:value={key} autocomplete="off" spellcheck="false" placeholder={kind === 'openai' ? 'sk-…' : ''} disabled={busy} />
+            <Field label={t('Klíč')} hint={kind === 'openai' && data.openai_key_tail ? t('Použije se tvůj uložený klíč k OpenAI ({tail}), stejný jako u převodu plánu. Nový klíč ho nahradí v obou.', { tail: data.openai_key_tail }) : data.conf?.key_tail && base.trim().replace(/\/+$/, '') === data.conf.base ? t('Prázdné = ponechat uložený klíč.') : kind === 'openai' ? t('Klíč z platform.openai.com/api-keys; zpátky se ukazuje jen jeho konec.') : t('Lokální server klíč obvykle nechce.')}>
+              <input class="input mono" type="password" bind:value={key} autocomplete="off" spellcheck="false" placeholder={kind === 'openai' ? (data.openai_key_tail ? data.openai_key_tail : 'sk-…') : ''} disabled={busy} />
             </Field>
             <div class="row">
               <Button type="submit" variant="primary" {busy} disabled={!base.trim() || !model.trim()}>{t('Ověřit a uložit')}</Button>

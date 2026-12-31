@@ -239,7 +239,7 @@ Celá aplikace je za přihlášením (BLUEPRINT.md kap. 6), veřejné jsou jen `
   Řádky se ověří proti schématu (neznámý sloupec, špatný typ, chybějící klíč nebo duplicita = 400 a nezapíše se nic),
   `athlete_id` a `id` (`source:external_id`) doplní jádro, opakované poslání stejné řádky přepíše. `source` nesmí být
   `manual` ani id modulu; `job_runs` přes ingest nejde; max. 5000 řádků. Odpověď `{"table", "source", "rows"}`, každý zápis v auditu.
-- **Osobní klíče** (např. klíč k OpenAI pro modul `plan-ai`): zadává je každý uživatel sám ve webu, uloží se k jeho
+- **Osobní klíče** (např. klíč k OpenAI, jeden na uživatele a sdílený moduly `plan-ai` a `ai-analysis`, #307): zadává je každý uživatel sám ve webu, uloží se k jeho
   účtu do `data/auth/secrets.json` (práva 0600, jen v datovém volume) a použijí se jen pro data jeho sportovce. Do webu se vracejí jen jejich konce, přes API
   token je spravovat nejde. Zálohu dat proto chraň stejně jako `data/auth/`.
 - **Audit** (stránka Audit, správce): přihlášení i neúspěšná, změny účtů, rolí, tokenů a modulů, ruční

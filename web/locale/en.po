@@ -2525,8 +2525,8 @@ msgid "Spojení funguje a nastavení je uložené. Rozbor teď spustíš tlačí
 msgstr "The connection works and the settings are saved. Start an analysis now with Analyze now, otherwise it runs once a week on its own."
 
 #: src/routes/m/AiRozbor.svelte
-msgid "Vypnout AI rozbor a smazat uložený server a klíč? Uložené rozbory zůstanou."
-msgstr "Turn off AI analysis and delete the saved server and key? Saved analyses stay."
+msgid "Vypnout AI rozbor a smazat uložený server? Uložené rozbory i tvůj klíč k OpenAI zůstanou."
+msgstr "Turn off AI analysis and delete the saved server? Saved analyses and your OpenAI key stay."
 
 #: src/routes/m/AiRozbor.svelte
 msgid "AI rozbor je vypnutý, do modelu se nic dalšího neposílá."
@@ -2650,6 +2650,10 @@ msgstr "The cheap gpt-4o-mini is enough; one analysis costs a fraction of a cent
 #: src/routes/m/AiRozbor.svelte
 msgid "Model musí být v Ollamě stažený (ollama pull)."
 msgstr "The model must be downloaded in Ollama (ollama pull)."
+
+#: src/routes/m/AiRozbor.svelte
+msgid "Použije se tvůj uložený klíč k OpenAI ({tail}), stejný jako u převodu plánu. Nový klíč ho nahradí v obou."
+msgstr "Your saved OpenAI key ({tail}) will be used, the same one as for plan conversion. A new key replaces it in both."
 
 #: src/routes/m/AiRozbor.svelte
 msgid "Prázdné = ponechat uložený klíč."
