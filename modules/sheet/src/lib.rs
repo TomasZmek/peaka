@@ -216,7 +216,10 @@ pub fn plan_df(days: &[parse::PlanDay], old: &Existing) -> Result<DataFrame> {
             .filter(|s| !s.is_empty())
             .collect::<Vec<_>>()
             .join("\n");
-        let st = if !d.actual.is_empty() && !parse::is_move(&d.actual) {
+        let st = if parse::not_done(&d.actual) {
+            // nemoc, fyzioterapie… ve skutečnosti: trénink neproběhl (#301)
+            "skipped".to_string()
+        } else if !d.actual.is_empty() && !parse::is_move(&d.actual) {
             "done".to_string()
         } else {
             prev.map(|p| p.status.clone()).filter(|s| !s.is_empty()).unwrap_or_else(|| "planned".into())
@@ -656,6 +659,25 @@ mod tests {
         assert_eq!(col_str(&p, "external_id"), vec!["2026-12-29"], "identita podle dne v tabulce");
         assert_eq!(col_str(&p, "date"), vec!["2026-12-31"], "běží se v cílový den");
         assert_eq!(col_str(&p, "status"), vec!["planned"], "přesun není hotovo");
+    }
+
+    #[test]
+    fn nemoc_a_fyzio_ve_skutecnosti_nejsou_hotovo() {
+        let (rt, dir) = rt("nemoc");
+        let v = json!({"valueRanges": [{"range": "'Tréninkový plán 2027'!A1:I20", "values": [
+            ["Datum", "Týden", "Den", "Trénink - plán", "Trénink - skutečnost"],
+            ["28/12 - 3/1", "1", "Pondělí", "Volný běh 10km", "Nemoc"],
+            ["", "", "Úterý", "Intervaly 6x1km", "Fyzioterapie"],
+            ["", "", "Středa", "Volný běh 8km", "8 km, 5:40"],
+            ["", "", "Čtvrtek", "Fyzioterapie"],
+            ["", "", "Neděle", "Dlouhý běh 18km", "přesun na pondělí"]
+        ]}]});
+        import(&rt, body(v), d(2026, 12, 22)).unwrap();
+        let plan = rt.store.read(&PLAN_ENTRIES).unwrap().unwrap().sort(["external_id"], Default::default()).unwrap();
+        let _ = std::fs::remove_dir_all(dir);
+        assert_eq!(col_str(&plan, "status"), vec!["skipped", "skipped", "done", "planned", "planned"]);
+        assert_eq!(peaka_core::calendar::plan_kind(&col_str(&plan, "text")[3]), "blocked", "fyzio v plánu je blokace");
+        assert_eq!(col_str(&plan, "date")[4], "2027-01-04", "neděle → nejbližší pondělí, ne o šest dní zpátky");
     }
 
     #[test]

@@ -56,7 +56,7 @@
   function dayState(d: Day): DayState {
     if (!data) return 'free';
     if (d.date === data.today) return 'today';
-    const real = d.plans.filter((p) => p.kind !== 'rest');
+    const real = d.plans.filter((p) => p.kind !== 'rest' && p.kind !== 'blocked');
     if (!d.plans.length) return d.extra.length ? 'done' : 'free';
     if (!real.length) return 'rest';
     if (real.every((p) => p.activity || p.status === 'done')) return 'done';

@@ -139,7 +139,8 @@ pub fn plan_sheet(name: &str, g: &Grid) -> (Vec<PlanDay>, usize) {
         let original = m + Duration::days(idx);
         let actual = cell(g, r, 4);
         out.push(PlanDay {
-            date: moved_to(actual).map_or(original, |t| m + Duration::days(t)),
+            // přesun ve skutečnosti, nebo přímo v plánu (#301)
+            date: moved_to(actual).or_else(|| moved_to(cell(g, r, 3))).map_or(original, |t| move_target(original, idx, t)),
             original,
             text,
             actual: cell(g, r, 4).to_string(),
@@ -168,6 +169,24 @@ pub fn moved_to(actual: &str) -> Option<i64> {
         "nedeli" | "nedele" => 6,
         _ => return None,
     })
+}
+
+/// Cílový den přesunu: nejbližší zmíněný den v týdnu (#301). Zůstává v témže tréninkovém týdnu,
+/// pokud ten den není dál než stejný den následujícího týdne; neděle „přesun na pondělí“ tak
+/// jde na zítřek, ne o šest dní zpátky, a pondělí „přesun na neděli“ zůstává na konci týdne.
+pub fn move_target(original: NaiveDate, from: i64, to: i64) -> NaiveDate {
+    let same = to - from;
+    let next = same + 7;
+    original + Duration::days(if next.abs() < same.abs() { next } else { same })
+}
+
+/// Zápis ve skutečnosti, kvůli kterému trénink neproběhl (nemoc, zranění, fyzioterapie, lékař):
+/// den je vynechaný, ne „hotovo“ (#301).
+pub fn not_done(actual: &str) -> bool {
+    peaka_core::calendar::blocking_text(actual) || {
+        let n = norm(actual);
+        n.starts_with("nebehal") || n.starts_with("vynech") || n.starts_with("zruseno") || n.starts_with("neodbehnut")
+    }
 }
 
 /// Je ve skutečnosti přesun (i nejasný)? Takový den není „hotovo“.
@@ -445,6 +464,16 @@ mod tests {
         assert_eq!(moved_to("přesun na příští týden"), None, "nejasný cíl");
         assert_eq!(moved_to("10 km, 5:40"), None);
         assert!(is_move("přesun na příští týden") && !is_move("10 km"));
+        // nejbližší den (#301): pondělí 2030-01-07 … neděle 2030-01-13
+        let dd = |s: &str| NaiveDate::parse_from_str(s, "%Y-%m-%d").unwrap();
+        assert_eq!(move_target(dd("2030-01-11"), 4, 5), dd("2030-01-12"), "pátek → sobota");
+        assert_eq!(move_target(dd("2030-01-13"), 6, 5), dd("2030-01-12"), "neděle → sobota den předtím");
+        assert_eq!(move_target(dd("2030-01-13"), 6, 0), dd("2030-01-14"), "neděle → pondělí zítra");
+        assert_eq!(move_target(dd("2030-01-07"), 0, 6), dd("2030-01-13"), "pondělí → neděle téhož týdne");
+        assert_eq!(move_target(dd("2030-01-09"), 2, 1), dd("2030-01-08"), "středa → úterý");
+        assert_eq!(move_target(dd("2030-01-11"), 4, 0), dd("2030-01-14"), "pátek → pondělí příští");
+        assert!(not_done("Nemoc") && not_done("nemocný, teplota") && not_done("Fyzioterapie") && not_done("zranění kotníku"));
+        assert!(!not_done("10 km, 5:40") && !not_done("Závod 1:45:30"));
         let grid = g(&[
             &["", "", "Den", "Trénink - plán", "Trénink - skutečnost"],
             &["28/12 - 3/1", "1", "Pondělí", "Volný běh 10km", ""],

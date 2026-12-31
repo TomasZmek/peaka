@@ -58,7 +58,8 @@ pub fn convert(rt: &Runtime, from: NaiveDate) -> Result<(usize, usize)> {
         (vec![], vec![], vec![], vec![], vec![], vec![], vec![], vec![]);
     let (mut ok, mut review) = (0, 0);
     for i in 0..df.height() {
-        if dates[i] < from_s || texts[i].trim().is_empty() || kind(&texts[i]) != "Běh" {
+        // fyzioterapie, nemoc… nejsou trénink: nepřevádí se ani nejdou k AI převodu (#301)
+        if dates[i] < from_s || texts[i].trim().is_empty() || kind(&texts[i]) != "Běh" || peaka_core::calendar::blocking_text(&texts[i]) {
             continue;
         }
         let (name, steps, status, reason) = match parse::parse(&texts[i]) {
@@ -127,17 +128,17 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         let rt = Runtime::with_env(Store::open(&dir).unwrap(), vec![Arc::new(PlanParser)], Box::new(|_| None)).unwrap();
         let plan = df!(
-            "id" => ["sheet:2030-01-01", "sheet:2030-01-02", "sheet:2030-01-03", "sheet:2029-12-01"],
-            "athlete_id" => [1i64; 4], "source" => ["sheet"; 4],
-            "external_id" => ["2030-01-01", "2030-01-02", "2030-01-03", "2029-12-01"],
-            "date" => ["2030-01-01", "2030-01-02", "2030-01-03", "2029-12-01"],
-            "text" => ["R2km, intervaly: 6x1km (@5:45) s p-2min, V2km", "Osobní trénink (video)", "Veslo 30 min + posilování", "Volný běh 10km"],
-            "status" => ["planned"; 4]
+            "id" => ["sheet:2030-01-01", "sheet:2030-01-02", "sheet:2030-01-03", "sheet:2029-12-01", "sheet:2030-01-04"],
+            "athlete_id" => [1i64; 5], "source" => ["sheet"; 5],
+            "external_id" => ["2030-01-01", "2030-01-02", "2030-01-03", "2029-12-01", "2030-01-04"],
+            "date" => ["2030-01-01", "2030-01-02", "2030-01-03", "2029-12-01", "2030-01-04"],
+            "text" => ["R2km, intervaly: 6x1km (@5:45) s p-2min, V2km", "Osobní trénink (video)", "Veslo 30 min + posilování", "Volný běh 10km", "Fyzioterapie"],
+            "status" => ["planned"; 5]
         )
         .unwrap();
         rt.store.upsert(&PLAN_ENTRIES, plan).unwrap();
         let from = NaiveDate::from_ymd_opt(2029, 12, 31).unwrap();
-        assert_eq!(convert(&rt, from).unwrap(), (1, 1), "veslo se nepřevádí, prosinec je mimo okno");
+        assert_eq!(convert(&rt, from).unwrap(), (1, 1), "veslo ani fyzio se nepřevádí, prosinec je mimo okno");
         let w = rt.store.read(&WORKOUTS).unwrap().unwrap();
         assert_eq!(col_str(&w, "plan_entry_id"), ["sheet:2030-01-01", "sheet:2030-01-02"]);
         assert_eq!(col_str(&w, "status"), ["ok", "review"]);
