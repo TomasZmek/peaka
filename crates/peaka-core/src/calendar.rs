@@ -38,11 +38,28 @@ pub struct Plan {
     pub activity_id: String,
 }
 
+/// Zápisy, které nejsou tréninkem, ale den blokují (#301): fyzioterapie, masáž, lékař, nemoc, zranění.
+const BLOCKED_WORDS: &[&str] = &["fyzio", "masáž", "masaz", "lékař", "lekar", "doktor", "rehabilit", "nemoc", "zraněn", "zranen", "marod"];
+
+/// Text zmiňuje fyzioterapii, lékaře, nemoc… (zápis, který není tréninkem).
+pub fn blocking_text(text: &str) -> bool {
+    let t = text.to_lowercase();
+    BLOCKED_WORDS.iter().any(|w| t.contains(w))
+}
+
+/// Druh bez tréninku: volno, nebo den blokovaný fyzioterapií, nemocí… Nepočítá se do plánu ani splnění
+/// a nepáruje se s aktivitou.
+pub fn no_training(kind: &str) -> bool {
+    kind == "rest" || kind == "blocked"
+}
+
 /// Skupina typů aktivity, kterou položka plánu podle textu nejspíš myslí (výchozí je běh).
 pub fn plan_kind(text: &str) -> &'static str {
     let t = text.to_lowercase();
     let has = |words: &[&str]| words.iter().any(|w| t.contains(w));
-    if has(&["kolo", "cykl", "bike", "spinning"]) {
+    if blocking_text(text) {
+        "blocked"
+    } else if has(&["kolo", "cykl", "bike", "spinning"]) {
         "cycling"
     } else if has(&["plav", "bazén", "swim"]) {
         "swimming"
@@ -79,7 +96,7 @@ pub fn pair(plans: &[Plan], acts: &[Act]) -> HashMap<String, (String, bool)> {
     }
     for p in plans.iter().filter(|p| p.activity_id.is_empty() && p.status != "skipped") {
         let kind = plan_kind(&p.text);
-        if kind == "rest" {
+        if no_training(kind) {
             continue;
         }
         if let Some(a) = acts.iter().find(|a| a.date == p.date && !used.contains(&a.id) && act_kind(&a.typ) == kind) {
@@ -217,6 +234,11 @@ mod tests {
         assert_eq!(plan_kind("Kolo 1:30 Z2"), "cycling");
         assert_eq!(plan_kind("Posilování core"), "strength");
         assert_eq!(plan_kind("Volno"), "rest");
+        assert_eq!(plan_kind("Fyzioterapie"), "blocked");
+        assert_eq!(plan_kind("Nemoc"), "blocked");
+        assert_eq!(plan_kind("Masáž 60 min"), "blocked");
+        assert_eq!(plan_kind("Závod 10 km"), "running");
+        assert!(no_training("blocked") && no_training("rest") && !no_training("running"));
         assert_eq!(plan_kind("Plavání 2 km"), "swimming");
     }
 

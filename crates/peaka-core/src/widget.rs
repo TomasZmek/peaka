@@ -264,7 +264,7 @@ fn assemble(
                     .collect()
             })
             .unwrap_or_default();
-        let rest = items.iter().all(|i| i.kind == "rest");
+        let rest = items.iter().all(|i| crate::calendar::no_training(i.kind));
         Day { date: date.to_string(), label: label.to_string(), items, rest }
     };
     let today_day = ov.week.days.iter().find(|d| d.date == today_s);

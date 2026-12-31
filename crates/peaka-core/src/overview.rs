@@ -241,7 +241,7 @@ pub fn build(rt: &Runtime, today: NaiveDate) -> Result<Overview> {
     let plans = calendar::load_plans(rt, &f, &t)?;
     let week_acts = calendar::load_acts(rt, &f, &t)?;
     let days = build_week(&plans, &week_acts, from);
-    let real: Vec<&PlanItem> = days.iter().flat_map(|d| &d.plans).filter(|p| p.kind != "rest").collect();
+    let real: Vec<&PlanItem> = days.iter().flat_map(|d| &d.plans).filter(|p| !crate::calendar::no_training(p.kind)).collect();
     let week = Week {
         from: f.clone(),
         to: t.clone(),
