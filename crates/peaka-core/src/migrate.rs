@@ -116,7 +116,7 @@ mod tests {
         assert!(dir.0.join("activities.v0.parquet").exists());
         assert!(dir.0.join("wellness.v0.parquet").exists());
         assert!(!dir.0.join("wellness.parquet").exists());
-        assert_eq!(s.versions().unwrap().get("activities"), Some(&1));
+        assert_eq!(s.versions().unwrap().get("activities"), Some(&ACTIVITIES.version));
 
         // druhé otevření už nic nemění
         drop(s);

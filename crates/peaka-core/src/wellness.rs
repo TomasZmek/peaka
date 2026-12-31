@@ -97,22 +97,57 @@ pub fn checkin_row(date: &str, v: &Value) -> Result<DataFrame> {
 }
 
 /// Pocit z aktivity.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+/// Zdravotní potíže u aktivity (#325): kódy ukládané do `activity_feel.health`.
+pub const HEALTH: &[&str] = &["stomach", "ill", "pain", "fatigue", "other"];
+/// Proč byl trénink zkrácený nebo upravený (#325).
+pub const CHANGED: &[&str] = &["health", "time", "weather", "motivation", "other"];
+
+#[derive(Debug, Clone, PartialEq, Serialize, Default)]
 pub struct Feel {
     pub rpe: Option<f64>,
     pub feeling: String,
-    /// `activity` = zapsáno u aktivity, `plan` = převzato z položky plánu.
+    /// `activity` = zapsáno u aktivity, `garmin` = jen sebehodnocení z hodinek, `plan` = z položky plánu.
     pub source: String,
+    /// odkud je RPE: `activity`, `garmin` nebo `plan`
+    pub rpe_source: String,
+    /// pocit z hodinek 0–100 (0 = velmi slabě, 100 = velmi silně)
+    pub garmin_feel: Option<f64>,
+    pub health: Vec<String>,
+    pub pain_where: String,
+    pub changed: String,
 }
 
-/// Pocity zapsané u aktivit: id aktivity → (RPE, pocit).
-pub fn feels(rt: &Runtime) -> Result<BTreeMap<String, (Option<f64>, String)>> {
+/// Zápis u aktivity v `activity_feel`.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct FeelRow {
+    pub rpe: Option<f64>,
+    pub feeling: String,
+    pub health: Vec<String>,
+    pub pain_where: String,
+    pub changed: String,
+}
+
+/// Pocity zapsané u aktivit: id aktivity → zápis.
+pub fn feels(rt: &Runtime) -> Result<BTreeMap<String, FeelRow>> {
     let Some(df) = rt.store.read(&ACTIVITY_FEEL)? else { return Ok(BTreeMap::new()) };
     let (id, rpe, fe) = (col_str(&df, "activity_id"), col_f64(&df, "rpe"), col_str(&df, "feeling"));
-    Ok((0..df.height()).map(|i| (id[i].clone(), (rpe[i], fe[i].clone()))).collect())
+    let (he, pw, ch) = (col_str(&df, "health"), col_str(&df, "pain_where"), col_str(&df, "changed"));
+    Ok((0..df.height())
+        .map(|i| {
+            let health = he[i].split(',').map(str::trim).filter(|c| HEALTH.contains(c)).map(String::from).collect();
+            (id[i].clone(), FeelRow { rpe: rpe[i], feeling: fe[i].clone(), health, pain_where: pw[i].clone(), changed: ch[i].clone() })
+        })
+        .collect())
 }
 
-/// Řádek pocitu z aktivity `{rpe, feeling}`; obojí prázdné = smazat (`None`).
+/// Sebehodnocení z hodinek u aktivity: (RPE 1–10, pocit 0–100).
+pub fn garmin_eval(rt: &Runtime, activity_id: &str) -> Result<(Option<f64>, Option<f64>)> {
+    let Some(df) = rt.store.read(&crate::schema::ACTIVITIES)? else { return Ok((None, None)) };
+    let (id, r, f) = (col_str(&df, "id"), col_f64(&df, "garmin_rpe"), col_f64(&df, "garmin_feel"));
+    Ok((0..df.height()).find(|&i| id[i] == activity_id).map_or((None, None), |i| (r[i], f[i])))
+}
+
+/// Řádek pocitu z aktivity `{rpe, feeling, health, pain_where, changed}`; vše prázdné = smazat (`None`).
 pub fn feel_row(activity_id: &str, v: &Value) -> Result<Option<DataFrame>> {
     let rpe = match v.get("rpe") {
         None | Some(Value::Null) => None,
@@ -126,25 +161,65 @@ pub fn feel_row(activity_id: &str, v: &Value) -> Result<Option<DataFrame>> {
     if feeling.chars().count() > 2000 {
         bail!(crate::tr!("pocit je delší než 2000 znaků"));
     }
-    if rpe.is_none() && feeling.is_empty() {
+    let mut health: Vec<&str> = vec![];
+    for c in v.get("health").and_then(Value::as_array).into_iter().flatten() {
+        match c.as_str() {
+            Some(c) if HEALTH.contains(&c) => {
+                if !health.contains(&c) {
+                    health.push(c)
+                }
+            }
+            _ => bail!(crate::tr!("neznámá zdravotní potíž")),
+        }
+    }
+    let pain_where = v.get("pain_where").and_then(Value::as_str).unwrap_or("").trim();
+    let pain_where = if health.contains(&"pain") { pain_where } else { "" };
+    if pain_where.chars().count() > 100 {
+        bail!(crate::tr!("místo bolesti je delší než 100 znaků"));
+    }
+    let changed = v.get("changed").and_then(Value::as_str).unwrap_or("").trim();
+    if !changed.is_empty() && !CHANGED.contains(&changed) {
+        bail!(crate::tr!("neznámý důvod úpravy tréninku"));
+    }
+    if rpe.is_none() && feeling.is_empty() && health.is_empty() && changed.is_empty() {
         return Ok(None);
     }
     Ok(Some(df!(
-        "athlete_id" => [DEFAULT_ATHLETE], "activity_id" => [activity_id], "rpe" => [rpe], "feeling" => [feeling]
+        "athlete_id" => [DEFAULT_ATHLETE], "activity_id" => [activity_id], "rpe" => [rpe], "feeling" => [feeling],
+        "health" => [health.join(",")], "pain_where" => [pain_where], "changed" => [changed]
     )?))
 }
 
-/// Pocit z aktivity: zapsaný u aktivity, jinak z položky plánu, ke které aktivita patří (sjednocení s RPE u plánu).
+/// Pocit z aktivity: zapsaný u aktivity (RPE doplněné z hodinek), jinak sebehodnocení z hodinek (#325),
+/// jinak z položky plánu, ke které aktivita patří (sjednocení s RPE u plánu).
 pub fn feel_of(rt: &Runtime, activity_id: &str, plan_id: Option<&str>) -> Result<Option<Feel>> {
-    if let Some((rpe, feeling)) = feels(rt)?.remove(activity_id) {
-        return Ok(Some(Feel { rpe, feeling, source: "activity".into() }));
+    let (grpe, gfeel) = garmin_eval(rt, activity_id)?;
+    if let Some(r) = feels(rt)?.remove(activity_id) {
+        let (rpe, rpe_source) = match (r.rpe, grpe) {
+            (Some(v), _) => (Some(v), "activity"),
+            (None, Some(v)) => (Some(v), "garmin"),
+            _ => (None, ""),
+        };
+        return Ok(Some(Feel {
+            rpe,
+            feeling: r.feeling,
+            source: "activity".into(),
+            rpe_source: rpe_source.into(),
+            garmin_feel: gfeel,
+            health: r.health,
+            pain_where: r.pain_where,
+            changed: r.changed,
+        }));
+    }
+    if grpe.is_some() || gfeel.is_some() {
+        return Ok(Some(Feel { rpe: grpe, source: "garmin".into(), rpe_source: if grpe.is_some() { "garmin".into() } else { String::new() }, garmin_feel: gfeel, ..Default::default() }));
     }
     let Some(pid) = plan_id else { return Ok(None) };
     let Some(df) = rt.store.read(&crate::schema::PLAN_ENTRIES)? else { return Ok(None) };
     let (id, rpe, fe) = (col_str(&df, "id"), col_f64(&df, "rpe"), col_str(&df, "feeling"));
     Ok((0..df.height())
         .find(|i| id[*i] == pid && (rpe[*i].is_some() || !fe[*i].is_empty()))
-        .map(|i| Feel { rpe: rpe[i], feeling: fe[i].clone(), source: "plan".into() }))
+        .map(|i| Feel { rpe: rpe[i], feeling: fe[i].clone(), source: "plan".into(), rpe_source: "plan".into(), ..Default::default() }))
 }
 
 // ---------- API ----------
@@ -278,6 +353,26 @@ mod tests {
         let f = feel_of(&rt, "a:1", None).unwrap().unwrap();
         assert_eq!((f.rpe, f.feeling.as_str(), f.source.as_str()), (Some(7.0), "těžké nohy", "activity"));
         assert!(feel_of(&rt, "a:2", None).unwrap().is_none());
+
+        // zdraví a důvod úpravy (#325)
+        assert!(feel_row("a:1", &json!({"health": ["kocovina"]})).is_err());
+        assert!(feel_row("a:1", &json!({"changed": "lenost"})).is_err());
+        let row = feel_row("a:1", &json!({"health": ["stomach", "pain", "stomach"], "pain_where": " lýtko ", "changed": "health"})).unwrap().unwrap();
+        rt.store.upsert(&ACTIVITY_FEEL, row).unwrap();
+        let f = feel_of(&rt, "a:1", None).unwrap().unwrap();
+        assert_eq!((f.health.clone(), f.pain_where.as_str(), f.changed.as_str(), f.rpe), (vec!["stomach".to_string(), "pain".to_string()], "lýtko", "health", None));
+        // bez bolesti se místo nezapíše; jen potíž bez RPE a textu je platný zápis
+        let row = feel_row("a:1", &json!({"health": ["ill"], "pain_where": "koleno"})).unwrap().unwrap();
+        assert_eq!(col_str(&row, "pain_where")[0], "");
+        // RPE z hodinek (#325): bez zápisu u aktivity se použije, zápis ho přebije
+        rt.store
+            .upsert(&crate::schema::ACTIVITIES, df!("id" => ["a:3"], "athlete_id" => [1i64], "date" => ["2026-03-01"], "garmin_rpe" => [6.0], "garmin_feel" => [75.0]).unwrap())
+            .unwrap();
+        let f = feel_of(&rt, "a:3", None).unwrap().unwrap();
+        assert_eq!((f.rpe, f.source.as_str(), f.rpe_source.as_str(), f.garmin_feel), (Some(6.0), "garmin", "garmin", Some(75.0)));
+        rt.store.upsert(&ACTIVITY_FEEL, feel_row("a:3", &json!({"feeling": "dobré"})).unwrap().unwrap()).unwrap();
+        let f = feel_of(&rt, "a:3", None).unwrap().unwrap();
+        assert_eq!((f.rpe, f.source.as_str(), f.rpe_source.as_str()), (Some(6.0), "activity", "garmin"));
         let _ = std::fs::remove_dir_all(dir);
     }
 }

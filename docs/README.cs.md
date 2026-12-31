@@ -47,7 +47,8 @@ Garmin Connect slouží jen jako zdroj dat a cesta k hodinkám.
   jak na tom jsi, jaká jsou rizika a jak upravit další dny vůči plánu od trenérky. S vlastním klíčem k OpenAI, nebo
   s lokálním modelem (Ollama), kdy data neopustí domácí síť. Posílají se jen čísla a jde přesně vidět, jaká.
   V detailu aktivity umí rozebrat i jeden trénink proti podobným z posledních 12 týdnů (tempo, tep, úseky,
-  pocit, spánek a HRV): co se povedlo, na co si dát pozor a co příště.
+  pocit, spánek a HRV): co se povedlo, na co si dát pozor a co příště. Bere v potaz i to, co zapíšeš
+  v „Jak to šlo“ (zdravotní potíže, proč jsi trénink zkrátil, poznámka) a RPE zadané v hodinkách.
 
 **Plán do hodinek**
 - Import Google tabulky od trenérky přímo přes Google Sheets API (servisní účet jen pro čtení), nebo přes n8n:
