@@ -22,7 +22,7 @@ services:
   # Garmin most: jediné přihlášení ke Garminu pro Peaku i n8n.
   # Jméno garmin-connect a port 8000 musí zůstat, n8n volá http://garmin-connect:8000.
   garmin-connect:
-    image: ghcr.io/tomaszmek/peaka-garmin:${PEAKA_VERSION:-${RUNLAB_VERSION:-v0.26.0}}
+    image: ghcr.io/tomaszmek/peaka-garmin:${PEAKA_VERSION:-${RUNLAB_VERSION:-v0.26.1}}
     container_name: garmin-connect
     restart: unless-stopped
     environment:
@@ -44,7 +44,7 @@ services:
 
   # Peaka: web, úložiště (Parquet) a moduly.
   peaka:
-    image: ghcr.io/tomaszmek/peaka-core:${PEAKA_VERSION:-${RUNLAB_VERSION:-v0.26.0}}
+    image: ghcr.io/tomaszmek/peaka-core:${PEAKA_VERSION:-${RUNLAB_VERSION:-v0.26.1}}
     container_name: peaka
     restart: unless-stopped
     depends_on:
