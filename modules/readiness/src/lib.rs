@@ -131,6 +131,12 @@ pub fn session_rpe(rt: &Runtime) -> Result<BTreeMap<NaiveDate, f64>> {
             }
         }
     }
+    // RPE z hodinek (#325) přebije plán, zápis u aktivity přebije obojí
+    for (a, r) in col_str(&acts, "id").into_iter().zip(col_f64(&acts, "garmin_rpe")) {
+        if let Some(r) = r {
+            rpe.insert(a, r);
+        }
+    }
     if let Some(df) = rt.store.read(&ACTIVITY_FEEL)? {
         for (a, r) in col_str(&df, "activity_id").into_iter().zip(col_f64(&df, "rpe")) {
             if let Some(r) = r {

@@ -74,6 +74,9 @@ def demo_acts(s: date, e: date):
                             "aerobicTrainingEffect": round(rnd.uniform(2.6, 3.8), 1)})
                 if run:
                     act["vO2MaxValue"] = round(49 + n / 150, 1)
+                    # sebehodnocení z hodinek (#325): RPE ×10, pocit 0–100; jen u části běhů
+                    if n % 2 == 0:
+                        act.update({"directWorkoutRpe": rnd.choice([30, 40, 50, 60, 70]), "directWorkoutFeel": rnd.choice([25, 50, 75])})
             out.append(act)
         d += timedelta(days=1)
     return out

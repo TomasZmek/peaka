@@ -7,6 +7,7 @@
   import { icons, label } from '../lib/activity';
   import type { ActivityDetail } from '../lib/types';
   import { findIntervals, sheetText, runSheet } from '../lib/intervals';
+  import { feelSheet } from '../lib/feel';
   import RouteMap from '../components/RouteMap.svelte';
   import StreamCharts from '../components/StreamCharts.svelte';
   import ActivityFeel from '../components/ActivityFeel.svelte';
@@ -84,20 +85,23 @@
   const runText = $derived(
     a?.group === 'beh' && d && !iv ? runSheet(d.laps, { distance_m: n('distance_m'), duration_s: n('duration_s'), avg_hr: n('avg_hr') }) : '',
   );
-  let copied = $state(false);
+  // pocit pro tabulku trenéra (#325): RPE, potíže, důvod úpravy a poznámka
+  const feelText = $derived(d ? feelSheet(d.feel) : '');
+  let copied = $state('');
   let ivArea = $state<HTMLTextAreaElement | null>(null);
-  async function copySheet(text: string) {
+  let feelArea = $state<HTMLTextAreaElement | null>(null);
+  async function copySheet(text: string, area: HTMLTextAreaElement | null = ivArea, which = 'run') {
     try {
       // schránka jde jen přes https nebo localhost; na NASu po http zbývá označit text a execCommand
       if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(text);
       else {
-        ivArea?.select();
+        area?.select();
         if (!document.execCommand('copy')) throw new Error(t('kopírování nejde'));
       }
-      copied = true;
-      setTimeout(() => (copied = false), 2000);
+      copied = which;
+      setTimeout(() => (copied = ''), 2000);
     } catch {
-      ivArea?.select();
+      area?.select();
     }
   }
 
@@ -187,7 +191,7 @@
       <div class="sheet">
         <span class="label">{t('Zápis do tabulky')}</span>
         <textarea bind:this={ivArea} readonly rows={ivText.split('\n').length} value={ivText} aria-label={t('Zápis intervalů do tabulky')}></textarea>
-        <button class="btn btn-sm" onclick={() => copySheet(ivText)}>{copied ? t('Zkopírováno') : t('Kopírovat')}</button>
+        <button class="btn btn-sm" onclick={() => copySheet(ivText)}>{copied === 'run' ? t('Zkopírováno') : t('Kopírovat')}</button>
       </div>
     </section>
   {/if}
@@ -197,7 +201,17 @@
       <div class="sheet">
         <span class="label">{t('Zápis do tabulky')}</span>
         <textarea bind:this={ivArea} readonly rows={runText.split('\n').length} value={runText} aria-label={t('Zápis běhu do tabulky')}></textarea>
-        <button class="btn btn-sm" onclick={() => copySheet(runText)}>{copied ? t('Zkopírováno') : t('Kopírovat')}</button>
+        <button class="btn btn-sm" onclick={() => copySheet(runText)}>{copied === 'run' ? t('Zkopírováno') : t('Kopírovat')}</button>
+      </div>
+    </section>
+  {/if}
+
+  {#if feelText}
+    <section class="card intervals">
+      <div class="sheet">
+        <span class="label">{t('Pocit do tabulky')}</span>
+        <textarea bind:this={feelArea} readonly rows={feelText.split('\n').length} value={feelText} aria-label={t('Zápis pocitu do tabulky')}></textarea>
+        <button class="btn btn-sm" onclick={() => copySheet(feelText, feelArea, 'feel')}>{copied === 'feel' ? t('Zkopírováno') : t('Kopírovat')}</button>
       </div>
     </section>
   {/if}

@@ -62,6 +62,7 @@ pub fn activities_df(items: &[Value]) -> Result<DataFrame> {
     let (mut dist, mut dur, mut hr, mut maxhr, mut elev, mut kcal, mut speed, mut te) =
         (vec![], vec![], vec![], vec![], vec![], vec![], vec![], vec![]);
     let mut vo2 = vec![];
+    let (mut grpe, mut gfeel) = (vec![], vec![]);
 
     for a in items {
         let Some(aid) = a.get("activityId").and_then(Value::as_i64) else { continue };
@@ -86,6 +87,10 @@ pub fn activities_df(items: &[Value]) -> Result<DataFrame> {
         speed.push(f(a, "averageSpeed"));
         te.push(f(a, "aerobicTrainingEffect"));
         vo2.push(f(a, "vO2MaxValue"));
+        // sebehodnocení z hodinek (#325): v seznamu aktivit nebo v summaryDTO, tvar není garantovaný
+        let self_eval = |k: &str| f(a, k).or_else(|| a.get("summaryDTO").and_then(|s| f(s, k)));
+        grpe.push(self_eval("directWorkoutRpe").map(|v| v / 10.0).filter(|v| (1.0..=10.0).contains(v)));
+        gfeel.push(self_eval("directWorkoutFeel").filter(|v| (0.0..=100.0).contains(v)));
     }
 
     let n = id.len();
@@ -94,7 +99,8 @@ pub fn activities_df(items: &[Value]) -> Result<DataFrame> {
         "external_id" => ext, "start" => start, "date" => date, "week" => week, "month" => month,
         "name" => name, "type" => typ, "distance_m" => dist, "duration_s" => dur,
         "avg_hr" => hr, "max_hr" => maxhr, "elevation_m" => elev, "kcal" => kcal,
-        "avg_speed" => speed, "aerobic_te" => te, "vo2max" => vo2
+        "avg_speed" => speed, "aerobic_te" => te, "vo2max" => vo2,
+        "garmin_rpe" => grpe, "garmin_feel" => gfeel
     )?)
 }
 
