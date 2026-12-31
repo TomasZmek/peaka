@@ -23,6 +23,88 @@ msgstr ""
 msgid "Aplikaci se nepodařilo načíst: {chyba}"
 msgstr ""
 
+#: src/components/ActivityAi.svelte
+msgid "Povedený"
+msgstr ""
+
+#: src/components/ActivityAi.svelte
+#: src/components/AiInsight.svelte
+#: modules/ai-analysis/src/lib.rs
+msgid "V pořádku"
+msgstr ""
+
+#: src/components/ActivityAi.svelte
+#: src/components/AiInsight.svelte
+#: src/routes/sprava/Vzhled.svelte
+#: modules/ai-analysis/src/lib.rs
+msgid "Pozor"
+msgstr ""
+
+#: src/components/ActivityAi.svelte
+msgid "Varování"
+msgstr ""
+
+#: src/components/ActivityAi.svelte
+#: src/routes/m/AiRozbor.svelte
+#: modules/ai-analysis/src/lib.rs
+msgid "AI rozbor tréninku"
+msgstr ""
+
+#: src/components/ActivityAi.svelte
+#: src/routes/m/AiRozbor.svelte
+msgid "{datum} · model {model}"
+msgstr ""
+
+#: src/components/ActivityAi.svelte
+msgid "Znovu"
+msgstr ""
+
+#: src/components/ActivityAi.svelte
+msgid "Rozebrat trénink"
+msgstr ""
+
+#: src/components/ActivityAi.svelte
+msgid "Povedlo se"
+msgstr ""
+
+#: src/components/ActivityAi.svelte
+msgid "Na co si dát pozor"
+msgstr ""
+
+#: src/components/ActivityAi.svelte
+msgid "Příště"
+msgstr ""
+
+#: src/components/ActivityAi.svelte
+#: src/routes/m/AiRozbor.svelte
+msgid "Skrýt odeslaná data"
+msgstr ""
+
+#: src/components/ActivityAi.svelte
+#: src/routes/m/AiRozbor.svelte
+msgid "Co se poslalo do modelu"
+msgstr ""
+
+#: src/components/ActivityAi.svelte
+msgid "Porovná trénink s podobnými za posledních 12 týdnů (tempo, tep, úseky, pocit, spánek a HRV) a napíše, co se povedlo a na co si příště dát pozor. Do modelu jdou jen čísla."
+msgstr ""
+
+#: src/components/ActivityAi.svelte
+msgid "K tréninku zatím rozbor není."
+msgstr ""
+
+#: src/components/ActivityAi.svelte
+msgid "Rozbor tréninku od jazykového modelu: nejdřív nastav server modelu v"
+msgstr ""
+
+#: src/components/ActivityAi.svelte
+msgid "AI rozboru"
+msgstr ""
+
+#: src/components/ActivityAi.svelte
+msgid "Model píše rozbor, chvilku to trvá…"
+msgstr ""
+
 #: src/components/ActivityFeel.svelte
 msgid "velmi lehké"
 msgstr ""
@@ -110,17 +192,6 @@ msgstr ""
 #: src/components/AiInsight.svelte
 #: modules/ai-analysis/src/lib.rs
 msgid "Dobře"
-msgstr ""
-
-#: src/components/AiInsight.svelte
-#: modules/ai-analysis/src/lib.rs
-msgid "V pořádku"
-msgstr ""
-
-#: src/components/AiInsight.svelte
-#: src/routes/sprava/Vzhled.svelte
-#: modules/ai-analysis/src/lib.rs
-msgid "Pozor"
 msgstr ""
 
 #: src/components/AiInsight.svelte
@@ -2541,11 +2612,6 @@ msgid "Lokální model (Ollama)"
 msgstr ""
 
 #: src/routes/m/AiRozbor.svelte
-#: modules/ai-analysis/src/lib.rs
-msgid "AI rozbor tréninku"
-msgstr ""
-
-#: src/routes/m/AiRozbor.svelte
 msgid "Jednou týdně pošle jazykovému modelu souhrn posledních 6 týdnů (objem, zátěž, regenerace, pocit, plnění plánu, nejbližší závod) a ukáže rozbor, rizika a doporučení k plánu."
 msgstr ""
 
@@ -2559,19 +2625,7 @@ msgid "Rozbor"
 msgstr ""
 
 #: src/routes/m/AiRozbor.svelte
-msgid "{datum} · model {model}"
-msgstr ""
-
-#: src/routes/m/AiRozbor.svelte
 msgid "Analyzovat teď"
-msgstr ""
-
-#: src/routes/m/AiRozbor.svelte
-msgid "Skrýt odeslaná data"
-msgstr ""
-
-#: src/routes/m/AiRozbor.svelte
-msgid "Co se poslalo do modelu"
 msgstr ""
 
 #: src/routes/m/AiRozbor.svelte
@@ -5519,6 +5573,10 @@ msgstr ""
 
 #: modules/ai-analysis/src/lib.rs
 msgid "Jednou týdně (nebo na tlačítko) pošle jazykovému modelu souhrn posledních týdnů a ukáže rozbor, rizika a doporučení k plánu. Funguje až po zadání vlastního serveru modelu (OpenAI, nebo lokální Ollama); do modelu jdou jen čísla, žádné jméno ani poloha."
+msgstr ""
+
+#: modules/ai-analysis/src/lib.rs
+msgid "aktivita nenalezena"
 msgstr ""
 
 #: modules/ai-analysis/src/lib.rs

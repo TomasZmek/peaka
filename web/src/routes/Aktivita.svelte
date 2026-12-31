@@ -10,6 +10,7 @@
   import RouteMap from '../components/RouteMap.svelte';
   import StreamCharts from '../components/StreamCharts.svelte';
   import ActivityFeel from '../components/ActivityFeel.svelte';
+  import ActivityAi, { type ActView } from '../components/ActivityAi.svelte';
   import type { Me } from '../lib/api';
 
   let { params, me }: { params: { id: string }; me: Me } = $props();
@@ -61,6 +62,8 @@
   );
 
   const map = $derived(d?.modules['activity-map']);
+  // AI rozbor tréninku (#316); bez zapnutého modulu chybí
+  const ai = $derived(d?.modules['ai-analysis'] as ActView | undefined);
   const hasRoute = $derived(!!(map && d?.streams && d.streams.lat.some((v) => v != null)));
   const hasStreams = $derived(!!d?.streams && d.streams.t.length > 1);
 
@@ -132,6 +135,10 @@
   </section>
 
   <div class="feel"><ActivityFeel id={a.id} bind:feel={d.feel} canEdit={me.can.activities} /></div>
+
+  {#if ai}
+    {#key a.id}<div class="ai"><ActivityAi id={String(a.id)} view={ai} /></div>{/key}
+  {/if}
 
   {#if iv}
     <section class="card intervals">
@@ -299,7 +306,8 @@
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-  .feel {
+  .feel,
+  .ai {
     margin-bottom: var(--gap);
   }
   .plan {
