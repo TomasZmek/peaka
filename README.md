@@ -48,6 +48,8 @@ Garmin Connect is only the data source and the way to your watch.
   writes how you are doing, the risks and how to adjust the next days to the coach's plan. Use your own OpenAI
   key, or a local model (Ollama) so the data never leaves your home network. Only numbers are sent, and you can
   see exactly what.
+  On an activity page it can also analyse a single workout against similar ones from the last 12 weeks (pace,
+  heart rate, reps, feel, sleep and HRV): what went well, what to watch and what to do next time.
 
 **Plan to watch**
 - Imports the coach's Google Sheet directly via the Google Sheets API (a read-only service account), or via n8n:

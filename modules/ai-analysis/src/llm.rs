@@ -10,6 +10,8 @@ use std::time::Duration;
 
 pub const OPENAI: &str = "https://api.openai.com/v1";
 pub const PROMPT: &str = include_str!("prompt.txt");
+/// Prompt rozboru jednoho tréninku (#316).
+pub const PROMPT_ACTIVITY: &str = include_str!("prompt_activity.txt");
 
 const MAX_SUMMARY: usize = 900;
 const MAX_ITEM: usize = 300;
@@ -42,6 +44,36 @@ pub struct Rec {
     /// Den `YYYY-MM-DD` v příštím týdnu, nebo prázdné = obecně.
     pub date: String,
     pub text: String,
+}
+
+/// Zkontrolovaný rozbor jednoho tréninku (#316).
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct ActAnalysis {
+    /// `good`, `ok`, `caution`, `warning`
+    pub status: String,
+    pub headline: String,
+    pub summary: String,
+    pub positives: Vec<String>,
+    pub concerns: Vec<String>,
+    pub tips: Vec<String>,
+}
+
+const MAX_POINTS: usize = 3;
+
+/// JSON schéma odpovědi k rozboru tréninku.
+pub fn schema_activity() -> Value {
+    let list = json!({"type": "array", "items": {"type": "string"}});
+    json!({
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["status", "headline", "summary", "positives", "concerns", "tips"],
+        "properties": {
+            "status": {"type": "string", "enum": STATUS},
+            "headline": {"type": "string"},
+            "summary": {"type": "string"},
+            "positives": list, "concerns": list, "tips": list,
+        }
+    })
 }
 
 const STATUS: &[&str] = &["good", "ok", "caution", "warning"];
@@ -77,21 +109,31 @@ pub fn schema() -> Value {
     })
 }
 
+/// Jazyk výstupu; česky s tykáním jako zbytek Peaky (#317).
 fn language(lang: &str) -> &'static str {
     match lang {
         "en" => "English",
-        _ => "Czech",
+        _ => "Czech, addressing the runner informally in the second person singular (tykání, e.g. \"běžel jsi\", \"zkus\"), never formally (no vykání)",
     }
 }
 
-/// Tělo požadavku. `strict = false` = jen `json_object` a schéma v promptu (starší lokální servery).
+/// Tělo požadavku týdenního rozboru. `strict = false` = jen `json_object` a schéma v promptu (starší lokální servery).
 pub fn request_body(model: &str, lang: &str, summary: &Value, strict: bool) -> Value {
-    let mut system = PROMPT.replace("{language}", language(lang));
+    body(PROMPT, "rozbor", schema(), model, lang, summary, strict)
+}
+
+/// Tělo požadavku rozboru jednoho tréninku.
+pub fn request_body_activity(model: &str, lang: &str, summary: &Value, strict: bool) -> Value {
+    body(PROMPT_ACTIVITY, "rozbor_treninku", schema_activity(), model, lang, summary, strict)
+}
+
+fn body(prompt: &str, name: &str, schema: Value, model: &str, lang: &str, summary: &Value, strict: bool) -> Value {
+    let mut system = prompt.replace("{language}", language(lang));
     let response_format = if strict {
-        json!({"type": "json_schema", "json_schema": {"name": "rozbor", "strict": true, "schema": schema()}})
+        json!({"type": "json_schema", "json_schema": {"name": name, "strict": true, "schema": schema}})
     } else {
         system.push_str("\n\nJSON schema of the answer:\n");
-        system.push_str(&schema().to_string());
+        system.push_str(&schema.to_string());
         json!({"type": "json_object"})
     };
     json!({
@@ -177,29 +219,67 @@ pub async fn verify(http: &reqwest::Client, base: &str, key: Option<&str>, model
 
 /// Zavolá model a vrátí zkontrolovaný rozbor. Chyby nikdy neobsahují klíč ani tělo požadavku.
 pub async fn analyze(http: &reqwest::Client, base: &str, key: Option<&str>, model: &str, lang: &str, summary: &Value, today: NaiveDate) -> Result<Analysis, CallError> {
+    let v = call(http, base, key, model, |strict| request_body(model, lang, summary, strict)).await?;
+    parse_response(&v, today).map_err(|e| CallError { message: e.to_string(), transient: false })
+}
+
+/// Rozbor jednoho tréninku (#316).
+pub async fn analyze_activity(http: &reqwest::Client, base: &str, key: Option<&str>, model: &str, lang: &str, summary: &Value) -> Result<ActAnalysis, CallError> {
+    let v = call(http, base, key, model, |strict| request_body_activity(model, lang, summary, strict)).await?;
+    parse_activity(&v).map_err(|e| CallError { message: e.to_string(), transient: false })
+}
+
+async fn call(http: &reqwest::Client, base: &str, key: Option<&str>, model: &str, body: impl Fn(bool) -> Value) -> Result<Value, CallError> {
     let url = format!("{base}/chat/completions");
-    let mut r = auth(http.post(&url), key).json(&request_body(model, lang, summary, true)).send().await.map_err(|_| net_error())?;
+    let mut r = auth(http.post(&url), key).json(&body(true)).send().await.map_err(|_| net_error())?;
     if r.status().as_u16() == 400 {
         // server nezná `json_schema` (starší Ollama apod.): jednou zkusit jen JSON
-        r = auth(http.post(&url), key).json(&request_body(model, lang, summary, false)).send().await.map_err(|_| net_error())?;
+        r = auth(http.post(&url), key).json(&body(false)).send().await.map_err(|_| net_error())?;
     }
     if !r.status().is_success() {
         return Err(status_error(r.status().as_u16(), model));
     }
-    let v: Value = r.json().await.map_err(|_| CallError { message: peaka_core::tr!("server modelu vrátil neplatnou odpověď").into(), transient: true })?;
-    parse_response(&v, today).map_err(|e| CallError { message: e.to_string(), transient: false })
+    r.json().await.map_err(|_| CallError { message: peaka_core::tr!("server modelu vrátil neplatnou odpověď").into(), transient: true })
 }
 
-/// Obsah zprávy z odpovědi Chat Completions, převedený a zkontrolovaný.
-pub fn parse_response(v: &Value, today: NaiveDate) -> Result<Analysis> {
+/// JSON z obsahu zprávy odpovědi Chat Completions.
+fn content_json(v: &Value) -> Result<Value> {
     if v.pointer("/choices/0/message/refusal").and_then(|r| r.as_str()).is_some_and(|r| !r.is_empty()) {
         bail!(peaka_core::tr!("model rozbor odmítl"));
     }
     let content = v.pointer("/choices/0/message/content").and_then(|c| c.as_str()).context(peaka_core::tr!("odpověď modelu nemá obsah"))?;
     // některé lokální modely obalí JSON do ```json … ```
     let content = content.trim().trim_start_matches("```json").trim_start_matches("```").trim_end_matches("```").trim();
-    let raw: Value = serde_json::from_str(content).context(peaka_core::tr!("model nevrátil platný JSON"))?;
-    check(&raw, today)
+    serde_json::from_str(content).context(peaka_core::tr!("model nevrátil platný JSON"))
+}
+
+/// Odpověď k rozboru tréninku, převedená a zkontrolovaná.
+pub fn parse_activity(v: &Value) -> Result<ActAnalysis> {
+    check_activity(&content_json(v)?)
+}
+
+/// Ořízne výstup rozboru tréninku na meze.
+pub fn check_activity(raw: &Value) -> Result<ActAnalysis> {
+    let summary = text(raw.get("summary"), MAX_SUMMARY);
+    if summary.is_empty() {
+        bail!(peaka_core::tr!("model vrátil prázdný rozbor"));
+    }
+    let list = |k: &str| -> Vec<String> {
+        raw.get(k).and_then(|a| a.as_array()).map(|a| a.iter().map(|x| text(Some(x), MAX_ITEM)).filter(|t| !t.is_empty()).take(MAX_POINTS).collect()).unwrap_or_default()
+    };
+    Ok(ActAnalysis {
+        status: pick(raw.get("status"), STATUS, "ok"),
+        headline: text(raw.get("headline"), MAX_HEADLINE),
+        summary,
+        positives: list("positives"),
+        concerns: list("concerns"),
+        tips: list("tips"),
+    })
+}
+
+/// Obsah zprávy z odpovědi Chat Completions, převedený a zkontrolovaný.
+pub fn parse_response(v: &Value, today: NaiveDate) -> Result<Analysis> {
+    check(&content_json(v)?, today)
 }
 
 /// Text bez řídicích znaků (kromě konců řádků), oříznutý na `max` znaků.
@@ -298,6 +378,21 @@ mod tests {
         assert_eq!(b.pointer("/response_format/type").unwrap(), "json_schema");
         let b = request_body("m", "cs", &json!({}), false);
         assert_eq!(b.pointer("/response_format/type").unwrap(), "json_object");
-        assert!(b.pointer("/messages/0/content").unwrap().as_str().unwrap().contains("Czech"));
+        let sys = b.pointer("/messages/0/content").unwrap().as_str().unwrap();
+        assert!(sys.contains("Czech") && sys.contains("tykání"), "česky s tykáním (#317)");
+        let b = request_body_activity("m", "cs", &json!({}), true);
+        assert_eq!(b.pointer("/response_format/json_schema/name").unwrap(), "rozbor_treninku");
+        assert!(b.pointer("/messages/0/content").unwrap().as_str().unwrap().contains("similar workouts"));
+    }
+
+    #[test]
+    fn kontrola_rozboru_treninku() {
+        let raw = json!({"status": "x", "headline": "Dobré intervaly", "summary": "Rychlejší o 5 s/km.", "positives": ["a", "", "b", "c", "d"], "concerns": "není pole", "tips": ["Zkus"]});
+        let a = check_activity(&raw).unwrap();
+        assert_eq!(a.status, "ok");
+        assert_eq!(a.positives, ["a", "b", "c"]);
+        assert!(a.concerns.is_empty());
+        assert_eq!(a.tips, ["Zkus"]);
+        assert!(check_activity(&json!({"summary": ""})).is_err());
     }
 }

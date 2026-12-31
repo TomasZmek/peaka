@@ -7,6 +7,7 @@
 //! Do modelu jde jen souhrn ze [`summary`] (čísla, bez jména, polohy, názvů a poznámek); přesně
 //! tentýž JSON jde zobrazit v náhledu. Výstup je nedůvěryhodný text ([`llm::check`]): uloží se do
 //! tabulky `insights` a jen se zobrazí, nic se podle něj samo nemění.
+pub mod activity;
 pub mod llm;
 pub mod summary;
 
@@ -38,6 +39,8 @@ pub const SECRET_CONF: &str = "ai_analysis_conf";
 /// Klíč k jinému serveru než OpenAI (např. Ollama za proxy); pro OpenAI se bere osobní
 /// klíč k OpenAI sdílený s převodem plánu (`secrets::OPENAI_KEY`, #307).
 pub const SECRET_KEY: &str = "ai_analysis_key";
+/// Zdroj v `insights` pro rozbory jednotlivých tréninků (#316); `id` = id aktivity.
+pub const SOURCE_ACTIVITY: &str = "ai-analysis-aktivita";
 /// Automatický rozbor nejvýš jednou za tolik dní.
 const EVERY_DAYS: i64 = 7;
 /// Kolik rozborů ukazovat v historii.
@@ -146,6 +149,56 @@ pub async fn run(rt: &Runtime, conf: &Conf, key: Option<&str>, today: NaiveDate)
         "athlete_id" => [rt.athlete()],
         "source" => [ID],
         "date" => [ins.date.as_str()],
+        "created_at" => [ins.created_at.as_str()],
+        "model" => [ins.model.as_str()],
+        "input_json" => [ins.input.as_ref().map(|v| v.to_string()).unwrap_or_default()],
+        "output_json" => [serde_json::to_string(&ins.analysis).unwrap_or_default()]
+    )
+    .map_err(|e| fail(e.into()))?;
+    rt.store.upsert(&INSIGHTS, df).map_err(fail)?;
+    Ok(ins)
+}
+
+/// Uložený rozbor jednoho tréninku (#316).
+#[derive(Serialize, Debug)]
+pub struct ActInsight {
+    pub activity_id: String,
+    pub created_at: String,
+    pub model: String,
+    pub analysis: llm::ActAnalysis,
+    /// co přesně odešlo do modelu (jen na vyžádání)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub input: Option<serde_json::Value>,
+}
+
+fn act_insight(rt: &Runtime, activity_id: &str, with_input: bool) -> Result<Option<ActInsight>> {
+    let Some(df) = rt.store.read(&INSIGHTS)? else { return Ok(None) };
+    let (src, id, created, model, input, output) = (col_str(&df, "source"), col_str(&df, "id"), col_str(&df, "created_at"), col_str(&df, "model"), col_str(&df, "input_json"), col_str(&df, "output_json"));
+    Ok((0..df.height()).find(|&i| src[i] == SOURCE_ACTIVITY && id[i] == activity_id).and_then(|i| {
+        Some(ActInsight {
+            activity_id: id[i].clone(),
+            created_at: created[i].clone(),
+            model: model[i].clone(),
+            analysis: serde_json::from_str(&output[i]).ok()?,
+            input: if with_input { serde_json::from_str(&input[i]).ok() } else { None },
+        })
+    }))
+}
+
+/// Rozbor jednoho tréninku: souhrn proti podobným, model, uložení (nový přepíše starší).
+pub async fn run_activity(rt: &Runtime, conf: &Conf, key: Option<&str>, activity_id: &str) -> Result<ActInsight, llm::CallError> {
+    let fail = |e: anyhow::Error| llm::CallError { message: format!("{e:#}"), transient: false };
+    let Some(s) = activity::build(rt, activity_id).map_err(fail)? else {
+        return Err(llm::CallError { message: peaka_core::tr!("aktivita nenalezena").into(), transient: false });
+    };
+    let input = serde_json::to_value(&s).map_err(|e| fail(e.into()))?;
+    let a = llm::analyze_activity(&llm::client(), &conf.base, key, &conf.model, &conf.lang, &input).await?;
+    let ins = ActInsight { activity_id: activity_id.to_string(), created_at: Utc::now().to_rfc3339(), model: conf.model.clone(), analysis: a, input: Some(input) };
+    let df = df!(
+        "id" => [activity_id],
+        "athlete_id" => [rt.athlete()],
+        "source" => [SOURCE_ACTIVITY],
+        "date" => [s.activity.date.as_str()],
         "created_at" => [ins.created_at.as_str()],
         "model" => [ins.model.as_str()],
         "input_json" => [ins.input.as_ref().map(|v| v.to_string()).unwrap_or_default()],
@@ -348,16 +401,18 @@ async fn conf_delete(State(st): State<Web>) -> Response {
 
 /// Tlačítko „Analyzovat teď“: rozbor hned, s nastavením přihlášeného uživatele (nebo toho, kdo
 /// server nastavil). Mimo plánovač, aby se při startu sám nespustil.
-async fn run_now(State(st): State<Web>) -> Response {
+/// Nastavení pro ruční rozbor: přihlášeného uživatele, jinak toho, kdo server nastavil.
+fn request_conf(rt: &Runtime) -> Option<(Conf, Option<String>)> {
     let name = auth::current().map(|u| u.name);
-    let mine = match name.as_deref() {
-        Some(n) => conf_of(&st.rt, n).ok().flatten().map(|c| {
-            let key = user_key(&st.rt, n, &c.base);
-            (c, key)
-        }),
-        None => None,
-    };
-    let Some((conf, key)) = mine.or_else(|| job_conf(&st.rt).ok().flatten()) else {
+    let mine = name.as_deref().and_then(|n| conf_of(rt, n).ok().flatten().map(|c| {
+        let key = user_key(rt, n, &c.base);
+        (c, key)
+    }));
+    mine.or_else(|| job_conf(rt).ok().flatten())
+}
+
+async fn run_now(State(st): State<Web>) -> Response {
+    let Some((conf, key)) = request_conf(&st.rt) else {
         return err(StatusCode::CONFLICT, peaka_core::tr!("server modelu není nastavený, AI rozbor nic nedělá"));
     };
     let Ok(_guard) = st.busy.try_lock() else {
@@ -368,6 +423,45 @@ async fn run_now(State(st): State<Web>) -> Response {
             audit("ai-rozbor-spusten", ID);
             data(State(st.clone())).await
         }
+        Err(e) => err(StatusCode::BAD_GATEWAY, e.message),
+    }
+}
+
+/// Data sekce „AI rozbor tréninku“ v detailu aktivity (i `modules.ai-analysis` v detailu aktivity).
+#[derive(Serialize)]
+struct ActView {
+    /// server modelu je nastavený (rozbor jde vytvořit)
+    configured: bool,
+    can_write: bool,
+    analysis: Option<ActInsight>,
+}
+
+fn act_view(rt: &Runtime, activity_id: &str, with_input: bool) -> Result<ActView> {
+    Ok(ActView { configured: request_conf(rt).is_some(), can_write: auth::may("ai-analysis:write"), analysis: act_insight(rt, activity_id, with_input)? })
+}
+
+/// Uložený rozbor tréninku včetně toho, co odešlo do modelu.
+async fn activity_get(State(st): State<Web>, Path(id): Path<String>) -> Response {
+    match act_view(&st.rt, &id, true) {
+        Ok(v) => Json(v).into_response(),
+        Err(e) => err(StatusCode::INTERNAL_SERVER_ERROR, format!("{e:#}")),
+    }
+}
+
+/// Tlačítko „AI rozbor tréninku“ (a „Znovu“).
+async fn activity_run(State(st): State<Web>, Path(id): Path<String>) -> Response {
+    let Some((conf, key)) = request_conf(&st.rt) else {
+        return err(StatusCode::CONFLICT, peaka_core::tr!("server modelu není nastavený, AI rozbor nic nedělá"));
+    };
+    let Ok(_guard) = st.busy.try_lock() else {
+        return err(StatusCode::CONFLICT, peaka_core::tr!("rozbor už běží"));
+    };
+    match run_activity(&st.rt, &conf, key.as_deref(), &id).await {
+        Ok(_) => {
+            audit("ai-rozbor-treninku", ID);
+            activity_get(State(st.clone()), Path(id)).await
+        }
+        Err(e) if e.message == peaka_core::tr!("aktivita nenalezena") => err(StatusCode::NOT_FOUND, e.message),
         Err(e) => err(StatusCode::BAD_GATEWAY, e.message),
     }
 }
@@ -394,8 +488,14 @@ impl Module for AiAnalysis {
                 .route("/nahled", get(preview))
                 .route("/nastaveni", axum::routing::put(conf_put).delete(conf_delete))
                 .route("/analyzovat", post(run_now))
+                .route("/aktivita/{id}", get(activity_get).post(activity_run))
                 .with_state(Web { rt, busy: Default::default() }),
         )
+    }
+
+    /// Sekce „AI rozbor tréninku“ v detailu aktivity: uložený rozbor a jestli jde vytvořit.
+    fn activity_data(&self, rt: &Runtime, activity_id: &str) -> Option<serde_json::Value> {
+        act_view(rt, activity_id, false).ok().and_then(|v| serde_json::to_value(v).ok())
     }
 
     fn jobs(&self) -> Vec<JobSpec> {
