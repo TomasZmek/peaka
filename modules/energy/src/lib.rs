@@ -18,11 +18,11 @@ use axum::{
     routing::get,
     Router,
 };
-use chrono::{Duration, Local, NaiveDate};
+use chrono::{Datelike, Duration, Local, NaiveDate};
 use peaka_core::{
     athlete,
     health::by_trust,
-    module::{Capability, ConfigField, Manifest, Module},
+    module::{Capability, ConfigField, Manifest, Module, NavEntry, NavPlace},
     runtime::Runtime,
     schema::{ACTIVITIES, BODY_COMPOSITION, HEALTH_DAILY},
     web::{col_f64, col_str},
@@ -50,8 +50,7 @@ static MANIFEST: Manifest = Manifest {
         default: Some("15"),
     }],
     permissions: &["energy:read"],
-    // obrazovka Energie přijde s předpovědí (#343)
-    nav: &[],
+    nav: &[NavEntry { label: peaka_core::tr!("Energie"), path: "", place: NavPlace::Analysis, icon: "flame" }],
     default_enabled: true,
 };
 
@@ -64,6 +63,12 @@ pub const CLIMB_KCAL_KG_M: f64 = 9.81 / (0.25 * 4184.0);
 /// Termický efekt jídla (podíl výdeje).
 pub const TEF: f64 = 0.10;
 pub const DEFAULT_DAYS: i64 = 28;
+/// Z kolika posledních dní se počítá základ předpovědi.
+pub const BASELINE_DAYS: i64 = 28;
+/// Na kolik dní dopředu předpověď.
+pub const FORECAST_DAYS: i64 = 7;
+
+pub mod forecast;
 
 fn date(s: &str) -> Option<NaiveDate> {
     NaiveDate::parse_from_str(s.get(..10)?, "%Y-%m-%d").ok()
@@ -138,6 +143,8 @@ pub struct Body {
     pub gender: Option<String>,
     /// váha z profilu, když žádné vážení není
     pub profile_kg: Option<f64>,
+    /// obvyklé bazální kcal podle Garminu (pro dny a předpověď bez údaje z Garminu)
+    pub garmin_bmr: Option<f64>,
 }
 
 fn at(v: &[(NaiveDate, f64)], d: NaiveDate) -> Option<f64> {
@@ -157,7 +164,7 @@ impl Body {
             let age = (d - b).num_days() as f64 / 365.25;
             return Some(Bmr { kcal: mifflin(kg, cm, age, self.gender.as_deref()), method: "mifflin" });
         }
-        garmin.map(|kcal| Bmr { kcal, method: "garmin" })
+        garmin.or(self.garmin_bmr).map(|kcal| Bmr { kcal, method: "garmin" })
     }
 }
 
@@ -180,6 +187,8 @@ pub struct Day {
     pub total: Option<f64>,
     /// z toho běh spočítaný podle váhy a km
     pub run: f64,
+    /// pohyb mimo trénink odhadnutý z běžného dne (Garmin za den nic nedal)
+    pub neat_estimated: bool,
     pub workouts: usize,
 }
 
@@ -220,6 +229,7 @@ pub fn day(d: NaiveDate, g: GarminDay, acts: &[&Act], body: &Body, correction: f
         total: base.map(|b| r0(b * (1.0 + TEF))),
         run: r0(run),
         workouts: acts.len(),
+        neat_estimated: false,
     }
 }
 
@@ -258,6 +268,11 @@ pub fn averages(days: &[Day]) -> Averages {
 pub struct Data {
     pub days: Vec<Day>,
     pub averages: Averages,
+    /// předpověď na příštích 7 dní podle plánu (#343)
+    pub forecast: Vec<forecast::Forecast>,
+    pub baseline: forecast::Baseline,
+    /// průměr předpovědi na den
+    pub forecast_avg: Option<f64>,
     /// srážka aktivních kalorií v %
     pub correction_pct: f64,
     pub weight_kg: Option<f64>,
@@ -321,20 +336,72 @@ pub fn body(rt: &Runtime) -> Result<Body> {
 
 /// Výdej za `days` dní končících dnem `to`.
 pub fn data(rt: &Runtime, to: NaiveDate, days: i64) -> Result<Data> {
-    let from = to - Duration::days(days - 1);
+    // základ předpovědi vždy aspoň z 28 dní, kcal/min sportů z 90 dní
+    let hist = days.max(BASELINE_DAYS);
+    let from = to - Duration::days(hist - 1);
     let g = garmin_days(rt)?;
-    let acts = activities(rt, from, to)?;
-    let body = body(rt)?;
+    let acts = activities(rt, to - Duration::days(89).max(Duration::days(hist - 1)), to)?;
+    let mut body = body(rt)?;
+    let mut bmrs: Vec<f64> = g.iter().filter(|(d, _)| **d <= to && **d > to - Duration::days(90)).filter_map(|(_, x)| x.bmr).collect();
+    bmrs.sort_by(f64::total_cmp);
+    body.garmin_bmr = bmrs.get(bmrs.len() / 2).copied();
     let corr = correction_pct(rt);
     let mut by_day: BTreeMap<NaiveDate, Vec<&Act>> = BTreeMap::new();
     for a in &acts {
         by_day.entry(a.date).or_default().push(a);
     }
-    let out: Vec<Day> = (0..days)
+    let mut out: Vec<Day> = (0..hist)
         .map(|i| from + Duration::days(i))
         .map(|d| day(d, g.get(&d).copied().unwrap_or_default(), by_day.get(&d).map_or(&[][..], |v| v), &body, corr / 100.0))
         .collect();
-    Ok(Data { averages: averages(&out), days: out, correction_pct: corr, weight_kg: body.kg(to) })
+    let recent: Vec<Act> = acts.iter().filter(|a| a.date > to - Duration::days(BASELINE_DAYS)).cloned().collect();
+    let base = forecast::baseline(&out[out.len() - BASELINE_DAYS as usize..], &recent);
+    // minulé dny bez denního souhrnu Garminu (hodinky nenabité, výpadek synchronizace): běžný pohyb ze základu
+    for x in out.iter_mut().filter(|x| x.neat.is_none() && x.bmr.is_some()) {
+        let Some(d) = date(&x.date).filter(|d| *d < to) else { continue };
+        if let Some(n) = if forecast::weekend(d) { base.neat_weekend } else { base.neat_weekday } {
+            let b = x.bmr.unwrap_or(0.0) + n + x.exercise;
+            (x.neat, x.tef, x.total, x.neat_estimated) = (Some(n), Some(r0(b * TEF)), Some(r0(b * (1.0 + TEF))), true);
+        }
+    }
+    let keep = 1.0 - corr / 100.0;
+    let plans = planned(rt, to)?;
+    let fc: Vec<forecast::Forecast> = (1..=FORECAST_DAYS)
+        .map(|i| to + Duration::days(i))
+        .map(|d| forecast::forecast_day(d, plans.get(&d).map_or(&[][..], |v| v), &body, &base, &acts, keep))
+        .collect();
+    let totals: Vec<f64> = fc.iter().filter_map(|f| f.total).collect();
+    let forecast_avg = (totals.len() == fc.len() && !totals.is_empty()).then(|| (totals.iter().sum::<f64>() / totals.len() as f64).round());
+    out.drain(..(hist - days) as usize);
+    Ok(Data { averages: averages(&out), days: out, forecast: fc, baseline: base, forecast_avg, correction_pct: corr, weight_kg: body.kg(to) })
+}
+
+/// Plánované tréninky na příštích 7 dní z kalendáře jádra (km a minuty z převedeného tréninku).
+pub fn planned(rt: &Runtime, today: NaiveDate) -> Result<BTreeMap<NaiveDate, Vec<forecast::Planned>>> {
+    let mut out: BTreeMap<NaiveDate, Vec<forecast::Planned>> = BTreeMap::new();
+    let last = today + Duration::days(FORECAST_DAYS);
+    let mut month = today.with_day(1).unwrap_or(today);
+    while month <= last {
+        let m = peaka_core::calendar_api::build(rt, month, today)?;
+        for day in m.weeks.iter().flat_map(|w| &w.days) {
+            let Some(d) = date(&day.date).filter(|d| *d > today && *d <= last) else { continue };
+            if out.contains_key(&d) && !day.in_month {
+                continue;
+            }
+            let v: Vec<forecast::Planned> = day
+                .plans
+                .iter()
+                .filter(|p| p.state == "planned" && !peaka_core::calendar::no_training(p.kind))
+                .map(|p| {
+                    let w = p.workout.as_ref().filter(|w| w.status == "ok");
+                    forecast::Planned { text: p.text.clone(), kind: p.kind, km: w.and_then(|w| w.km), min: w.and_then(|w| w.min) }
+                })
+                .collect();
+            out.insert(d, v);
+        }
+        month = (month + Duration::days(32)).with_day(1).unwrap_or(last);
+    }
+    Ok(out)
 }
 
 #[derive(Deserialize)]
@@ -449,6 +516,9 @@ mod tests {
         assert!(first.full_day && !x.days[2].full_day);
         assert_eq!(x.averages.full_days, 1);
         assert_eq!(x.weight_kg, Some(74.0));
+        // minulý den bez souhrnu Garminu: pohyb z běžného dne (jediný celý den, všední 1100 − 700 z běhu… se srážkou)
+        let gap = &x.days[0];
+        assert!(gap.neat_estimated && gap.total.is_some() && gap.garmin_total.is_none(), "{gap:?}");
         let _ = std::fs::remove_dir_all(dir);
     }
 }
