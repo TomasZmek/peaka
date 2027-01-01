@@ -3406,7 +3406,11 @@ msgid "Nahrát soubor"
 msgstr ""
 
 #: src/routes/m/ImportSouboru.svelte
-msgid "Vyber jeden nebo víc souborů .fit / .gpx"
+msgid "Přetáhni sem jeden nebo víc souborů .fit / .gpx"
+msgstr ""
+
+#: src/routes/m/ImportSouboru.svelte
+msgid "nebo klikni a vyber je"
 msgstr ""
 
 #: src/routes/m/ImportSouboru.svelte
@@ -3723,7 +3727,11 @@ msgid "Nahraj soubor sem. Novější verzi můžeš nahrát kdykoli: potraviny s
 msgstr ""
 
 #: src/routes/m/NutriDatabaze.svelte
-msgid "Vyber soubor .csv z NutriDatabáze"
+msgid "Přetáhni sem soubor .csv z NutriDatabáze"
+msgstr ""
+
+#: src/routes/m/NutriDatabaze.svelte
+msgid "nebo klikni a vyber ho"
 msgstr ""
 
 #: src/routes/m/NutriDatabaze.svelte
