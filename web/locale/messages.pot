@@ -450,6 +450,7 @@ msgstr ""
 
 #: src/components/CheckIn.svelte
 #: src/routes/Aktivita.svelte
+#: modules/energy/src/lib.rs
 msgid "Energie"
 msgstr ""
 
@@ -6080,6 +6081,14 @@ msgstr ""
 
 #: modules/costs/src/lib.rs
 msgid "Smazat jde jen ručně zapsaný výdaj."
+msgstr ""
+
+#: modules/energy/src/lib.rs
+msgid "Denní energetický výdej: čísla z Garminu a vlastní odhad Peaky (běh podle váhy a km, BMR z tělesného složení, srážka aktivních kalorií)."
+msgstr ""
+
+#: modules/energy/src/lib.rs
+msgid "Srážka aktivních kalorií Garminu v % (hodinky je spíš nadhodnocují)"
 msgstr ""
 
 #: modules/fit-import/src/fit.rs

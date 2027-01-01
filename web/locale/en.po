@@ -450,6 +450,7 @@ msgstr "Log out"
 
 #: src/components/CheckIn.svelte
 #: src/routes/Aktivita.svelte
+#: modules/energy/src/lib.rs
 msgid "Energie"
 msgstr "Energy"
 
@@ -6081,6 +6082,14 @@ msgstr "Expense not found."
 #: modules/costs/src/lib.rs
 msgid "Smazat jde jen ručně zapsaný výdaj."
 msgstr "Only a manually entered expense can be deleted."
+
+#: modules/energy/src/lib.rs
+msgid "Denní energetický výdej: čísla z Garminu a vlastní odhad Peaky (běh podle váhy a km, BMR z tělesného složení, srážka aktivních kalorií)."
+msgstr "Daily energy expenditure: Garmin numbers and Peaka's own estimate (running from weight and distance, BMR from body composition, reduced active calories)."
+
+#: modules/energy/src/lib.rs
+msgid "Srážka aktivních kalorií Garminu v % (hodinky je spíš nadhodnocují)"
+msgstr "Reduce Garmin active calories by % (watches tend to overestimate them)"
 
 #: modules/fit-import/src/fit.rs
 msgid "FIT nemá čas začátku (session ani záznamy)"
