@@ -805,6 +805,38 @@ msgstr "You can have today's workout, your week and recovery in a widget (Script
 msgid "Vytvořit token"
 msgstr "Create a token"
 
+#: src/components/LabelReader.svelte
+msgid "Nutriční tabulka"
+msgstr "Nutrition table"
+
+#: src/components/LabelReader.svelte
+msgid "povinná, ostře a celá"
+msgstr "required, sharp and whole"
+
+#: src/components/LabelReader.svelte
+msgid "Přední strana"
+msgstr "Front side"
+
+#: src/components/LabelReader.svelte
+msgid "volitelně, kvůli názvu a hmotnosti"
+msgstr "optional, for the name and weight"
+
+#: src/components/LabelReader.svelte
+msgid "Fotku nejde načíst, zkus jinou."
+msgstr "The photo cannot be loaded, try another one."
+
+#: src/components/LabelReader.svelte
+msgid "Fotky jdou jen na server modelu nastavený v AI rozboru a neukládají se. Hodnoty před uložením zkontroluj."
+msgstr "Photos go only to the model server set in AI analysis and are not stored. Check the values before saving."
+
+#: src/components/LabelReader.svelte
+msgid "Čtu štítek…"
+msgstr "Reading the label…"
+
+#: src/components/LabelReader.svelte
+msgid "Přečíst štítek"
+msgstr "Read label"
+
 #: src/components/PlanDialog.svelte
 msgid "Smazat tuto položku plánu?"
 msgstr "Delete this plan item?"
@@ -1838,6 +1870,10 @@ msgid "Nová potravina"
 msgstr "New food"
 
 #: src/routes/Jidlo.svelte
+msgid "Vyfotit štítek"
+msgstr "Photograph label"
+
+#: src/routes/Jidlo.svelte
 msgid "Jednotka"
 msgstr "Unit"
 
@@ -1876,8 +1912,24 @@ msgid "Hledám výrobek…"
 msgstr "Looking up the product…"
 
 #: src/routes/Jidlo.svelte
+msgid "Štítek přes AI"
+msgstr "Label via AI"
+
+#: src/routes/Jidlo.svelte
+msgid "Přečteno ze štítku. Zkontroluj zvýrazněné hodnoty:"
+msgstr "Read from the label. Check the highlighted values:"
+
+#: src/routes/Jidlo.svelte
+msgid "Přečteno ze štítku, hodnoty si spolu sedí. Před uložením je ještě projdi."
+msgstr "Read from the label, the values are consistent. Still go through them before saving."
+
+#: src/routes/Jidlo.svelte
 msgid "Opiš hodnoty ze štítku, na 100 g."
 msgstr "Copy the values from the label, per 100 g."
+
+#: src/routes/Jidlo.svelte
+msgid "Vyplnit z fotky štítku"
+msgstr "Fill in from a label photo"
 
 #: src/routes/Jidlo.svelte
 #: src/routes/Zavody.svelte
@@ -5709,6 +5761,14 @@ msgid "součet složek je přes 100 g"
 msgstr "the components add up to more than 100 g"
 
 #: crates/peaka-core/src/food.rs
+msgid "kJ a kcal na štítku si neodpovídají"
+msgstr "kJ and kcal on the label do not match"
+
+#: crates/peaka-core/src/food.rs
+msgid "některá hodnota se ze štítku nepřečetla"
+msgstr "some value could not be read from the label"
+
+#: crates/peaka-core/src/food.rs
 msgid "receptura potřebuje aspoň jednu surovinu s gramy"
 msgstr "a recipe needs at least one ingredient with grams"
 
@@ -5759,12 +5819,24 @@ msgid "chybí čárový kód"
 msgstr "barcode missing"
 
 #: crates/peaka-core/src/food.rs
+msgid "pošli jednu nebo dvě fotky štítku"
+msgstr "send one or two label photos"
+
+#: crates/peaka-core/src/food.rs
+msgid "fotka musí být JPEG, PNG nebo WebP do 3 MB"
+msgstr "the photo must be JPEG, PNG or WebP up to 3 MB"
+
+#: crates/peaka-core/src/food.rs
 msgid "výrobek s tímto kódem se nenašel"
 msgstr "no product found for this barcode"
 
 #: crates/peaka-core/src/food.rs
 msgid "zápis neexistuje"
 msgstr "entry does not exist"
+
+#: crates/peaka-core/src/food.rs
+msgid "čtení štítku není k dispozici: zapni modul AI rozbor a nastav v něm server modelu"
+msgstr "label reading is not available: enable the AI analysis module and set a model server in it"
 
 #: crates/peaka-core/src/food.rs
 msgid "hodnota {co} na 100 g mimo rozsah 0–{max}"
@@ -5949,6 +6021,14 @@ msgstr "view"
 #: crates/peaka-core/src/module.rs
 msgid "databáze potravin"
 msgstr "food database"
+
+#: crates/peaka-core/src/module.rs
+msgid "čtení štítku"
+msgstr "label reading"
+
+#: crates/peaka-core/src/module.rs
+msgid "čtení štítku není k dispozici"
+msgstr "label reading is not available"
 
 #: crates/peaka-core/src/module.rs
 #: modules/garmin-bridge/src/lib.rs
@@ -6240,6 +6320,19 @@ msgstr "unknown Mapy.com map set {set} ({sady})"
 msgid "neznámý poskytovatel map {p} (osm, seznam, google)"
 msgstr "unknown map provider {p} (osm, seznam, google)"
 
+#: modules/ai-analysis/src/label.rs
+msgid "na štítku jsou hodnoty jen na porci bez její hmotnosti"
+msgstr "the label has values only per serving without its weight"
+
+#: modules/ai-analysis/src/label.rs
+msgid "na fotce se štítek nepodařilo přečíst"
+msgstr "the label could not be read from the photo"
+
+#: modules/ai-analysis/src/label.rs
+#: modules/openfoodfacts/src/lib.rs
+msgid "porce"
+msgstr "serving"
+
 #: modules/ai-analysis/src/lib.rs
 msgid "Jednou týdně (nebo na tlačítko) pošle jazykovému modelu souhrn posledních týdnů a ukáže rozbor, rizika a doporučení k plánu. Funguje až po zadání vlastního serveru modelu (OpenAI, nebo lokální Ollama); do modelu jdou jen čísla, žádné jméno ani poloha."
 msgstr "Once a week (or on demand) sends a language model a summary of the last weeks and shows an analysis, risks and recommendations for the plan. Works only after you set up your own model server (OpenAI or a local Ollama); only numbers are sent, no name or location."
@@ -6279,6 +6372,10 @@ msgstr "OpenAI needs a key (starts with “sk-”)"
 #: modules/ai-analysis/src/lib.rs
 msgid "rozbor už běží"
 msgstr "an analysis is already running"
+
+#: modules/ai-analysis/src/lib.rs
+msgid "nastav server modelu v AI rozboru"
+msgstr "set a model server in AI analysis"
 
 #: modules/ai-analysis/src/lib.rs
 msgid "Týdenní AI rozbor"
@@ -6940,10 +7037,6 @@ msgstr "Open Food Facts address (e.g. https://cz.openfoodfacts.org for Czech pro
 #: modules/openfoodfacts/src/lib.rs
 msgid "Jazyk názvů výrobků (cs, en…)"
 msgstr "Language of product names (cs, en…)"
-
-#: modules/openfoodfacts/src/lib.rs
-msgid "porce"
-msgstr "serving"
 
 #: modules/openfoodfacts/src/lib.rs
 msgid "balení"

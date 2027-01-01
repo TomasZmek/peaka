@@ -45,7 +45,8 @@ Garmin Connect is only the data source and the way to your watch.
   BMR from body composition, Garmin's active calories trimmed), and a 7-day forecast from your training plan.
 - **Food log:** a few taps on the phone: your own food database with recent foods first, portions, saved meals,
   "same as yesterday"; each day shows calories and macros per meal against the day's expenditure. Products from
-  [Open Food Facts](https://openfoodfacts.org) by name or by scanning the barcode with the phone camera.
+  [Open Food Facts](https://openfoodfacts.org) by name or by scanning the barcode with the phone camera; a product
+  that is not there can be read from a photo of its nutrition label by your AI model, with the values cross-checked.
 - **Heart-rate zones** from a lactate test, with history: each activity uses the zones valid on its day.
   The lab's PDF report can be imported.
 - **Body composition** and **training costs**.

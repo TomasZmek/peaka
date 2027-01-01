@@ -214,6 +214,48 @@ pub fn check(n: &Nutrients) -> Vec<&'static str> {
     out
 }
 
+/// Rozpor k ruční kontrole i s poli, kterých se týká (zvýrazní je web).
+#[derive(Serialize, Debug, Clone, PartialEq)]
+pub struct Warning {
+    pub message: &'static str,
+    pub fields: Vec<&'static str>,
+}
+
+/// Kontroly hodnot ze štítku (#347): jako [`check`], navíc kJ proti kcal (1 kcal = 4,184 kJ).
+pub fn label_warnings(n: &Nutrients, energy_kj: Option<f64>) -> Vec<Warning> {
+    let fields = |m: &str| -> Vec<&'static str> {
+        match m {
+            "energie nesedí na makroživiny" => vec!["kcal", "protein", "carbs", "fat"],
+            "cukry jsou vyšší než sacharidy" => vec!["sugar", "carbs"],
+            "nasycené tuky jsou vyšší než tuky" => vec!["sat_fat", "fat"],
+            _ => vec!["protein", "carbs", "fat", "fiber", "salt"],
+        }
+    };
+    let mut out: Vec<Warning> = check(n).into_iter().map(|m| Warning { message: m, fields: fields(m) }).collect();
+    if let (Some(kj), Some(kcal)) = (energy_kj, n.kcal) {
+        if kcal > 0.0 && ((kj / kcal) - 4.184).abs() > 0.15 {
+            out.push(Warning { message: crate::tr!("kJ a kcal na štítku si neodpovídají"), fields: vec!["kcal"] });
+        }
+    }
+    for (k, v) in NUTRIENTS.iter().zip(n.get()) {
+        if v.is_none() && ["kcal", "protein", "carbs", "fat"].contains(k) {
+            out.push(Warning { message: crate::tr!("některá hodnota se ze štítku nepřečetla"), fields: vec![k] });
+        }
+    }
+    out.dedup_by(|a, b| a.message == b.message && {
+        b.fields.extend(a.fields.iter().copied());
+        true
+    });
+    out
+}
+
+/// Výsledek čtení štítku z modulu: návrh potraviny (neuložený) a energie v kJ, pokud na štítku byla.
+#[derive(Serialize, Debug, Clone, Default)]
+pub struct LabelRead {
+    pub food: Food,
+    pub energy_kj: Option<f64>,
+}
+
 /// Hodnoty receptury na 100 g ze složení; hmotnost hotového jídla (`cooked_g`) zohlední odpar vody.
 pub fn recipe_per100(ingredients: &[(f64, Nutrients)], cooked_g: Option<f64>) -> Result<Nutrients> {
     let raw: f64 = ingredients.iter().map(|(g, _)| g).sum();
@@ -633,6 +675,31 @@ pub async fn by_barcode(rt: &Arc<Runtime>, code: &str) -> Result<Option<Food>> {
     Ok(None)
 }
 
+/// Modul, který teď umí přečíst štítek (první zapnutý se schopností `LabelReader`).
+fn label_reader(rt: &Runtime) -> Option<Arc<dyn crate::module::Module>> {
+    rt.modules()
+        .iter()
+        .find(|m| m.manifest().capabilities.contains(&Capability::LabelReader) && rt.is_enabled(m.manifest().id) && m.label_ready(rt))
+        .cloned()
+}
+
+/// Nejvýš dvě fotky (tabulka a přední strana), každá do 4 MB base64.
+pub const LABEL_MAX_IMAGES: usize = 2;
+pub const LABEL_MAX_IMAGE: usize = 4 << 20;
+
+pub fn check_images(images: &[String]) -> Result<()> {
+    if images.is_empty() || images.len() > LABEL_MAX_IMAGES {
+        bail!(crate::tr!("pošli jednu nebo dvě fotky štítku"));
+    }
+    for i in images {
+        let ok = ["data:image/jpeg;base64,", "data:image/png;base64,", "data:image/webp;base64,"].iter().any(|p| i.starts_with(p));
+        if !ok || i.len() > LABEL_MAX_IMAGE {
+            bail!(crate::tr!("fotka musí být JPEG, PNG nebo WebP do 3 MB"));
+        }
+    }
+    Ok(())
+}
+
 // ---------- API ----------
 
 fn bad(e: anyhow::Error) -> Response {
@@ -781,6 +848,50 @@ async fn delete_entry(State(rt): State<Arc<Runtime>>, UrlPath(id): UrlPath<Strin
     }
 }
 
+async fn label_state(State(rt): State<Arc<Runtime>>) -> Response {
+    Json(json!({ "available": label_reader(&rt).is_some() })).into_response()
+}
+
+#[derive(Deserialize)]
+struct LabelIn {
+    images: Vec<String>,
+    #[serde(default)]
+    barcode: String,
+}
+
+#[derive(Serialize)]
+struct LabelOut {
+    food: Food,
+    energy_kj: Option<f64>,
+    warnings: Vec<Warning>,
+}
+
+async fn label_route(State(rt): State<Arc<Runtime>>, Json(inp): Json<LabelIn>) -> Response {
+    if let Err(e) = check_images(&inp.images) {
+        return bad(e);
+    }
+    let Some(m) = label_reader(&rt) else {
+        return bad(anyhow!(crate::tr!("čtení štítku není k dispozici: zapni modul AI rozbor a nastav v něm server modelu")));
+    };
+    audit("food-label", &format!("{} fotek", inp.images.len()));
+    match m.food_label(rt.clone(), inp.images).await {
+        Ok(r) => {
+            let mut food = r.food;
+            food.id.clear();
+            food.source = SOURCE_LABEL.into();
+            food.external_id.clear();
+            if let Ok(code) = clean_barcode(&inp.barcode) {
+                if !code.is_empty() {
+                    food.barcode = code;
+                }
+            }
+            let warnings = label_warnings(&food.per100, r.energy_kj);
+            Json(LabelOut { food, energy_kj: r.energy_kj, warnings }).into_response()
+        }
+        Err(e) => (StatusCode::BAD_GATEWAY, Json(json!({ "error": e.to_string() }))).into_response(),
+    }
+}
+
 pub fn router(rt: Arc<Runtime>) -> Router {
     Router::new()
         .route("/api/v1/jidlo/hledat", routing::get(search_route))
@@ -789,6 +900,7 @@ pub fn router(rt: Arc<Runtime>) -> Router {
         .route("/api/v1/jidlo/potraviny/{id}", routing::get(get_food).put(update_food).delete(delete_food))
         .route("/api/v1/jidlo/den/{date}", routing::get(day_route))
         .route("/api/v1/jidlo/den/{date}/kopirovat", post(copy_route))
+        .route("/api/v1/jidlo/stitek", routing::get(label_state).post(label_route).layer(axum::extract::DefaultBodyLimit::max(LABEL_MAX_IMAGES * LABEL_MAX_IMAGE + 4096)))
         .route("/api/v1/jidlo/zapisy", post(create_entry))
         .route("/api/v1/jidlo/zapisy/{id}", put(update_entry).delete(delete_entry))
         .with_state(rt)
@@ -823,6 +935,21 @@ mod tests {
         assert_eq!(check(&n(400.0, 2.7, 28.0, 0.3)), vec!["energie nesedí na makroživiny"]);
         let bad = Nutrients { sugar: Some(30.0), sat_fat: Some(5.0), ..n(130.0, 2.7, 28.0, 0.3) };
         assert_eq!(check(&bad), vec!["cukry jsou vyšší než sacharidy", "nasycené tuky jsou vyšší než tuky"]);
+    }
+
+    #[test]
+    fn kontrola_stitku_s_poli() {
+        let ok = Nutrients { fiber: Some(0.0), ..n(130.0, 2.7, 28.0, 0.3) };
+        assert!(label_warnings(&ok, Some(544.0)).is_empty());
+        let w = label_warnings(&ok, Some(300.0));
+        assert_eq!((w.len(), w[0].fields.clone()), (1, vec!["kcal"]), "kJ nesedí");
+        let bad = Nutrients { sugar: Some(30.0), protein: None, ..n(130.0, 2.7, 28.0, 0.3) };
+        let w = label_warnings(&bad, None);
+        assert_eq!(w.iter().map(|x| x.message).collect::<Vec<_>>(), ["cukry jsou vyšší než sacharidy", "některá hodnota se ze štítku nepřečetla"]);
+        assert_eq!(w[1].fields, ["protein"]);
+        assert!(check_images(&["data:image/jpeg;base64,AAAA".into()]).is_ok());
+        assert!(check_images(&[]).is_err() && check_images(&["data:text/html;base64,AAAA".into()]).is_err());
+        assert!(check_images(&vec!["data:image/png;base64,AA".to_string(); 3]).is_err());
     }
 
     #[test]

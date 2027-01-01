@@ -9,6 +9,7 @@
   import { num } from '../lib/format';
   import Icon from '../components/Icon.svelte';
   import BarcodeScanner from '../components/BarcodeScanner.svelte';
+  import LabelReader, { type LabelResult } from '../components/LabelReader.svelte';
 
   let { me }: { me: Me } = $props();
 
@@ -90,7 +91,7 @@
   };
 
   // ---------- přidání ----------
-  let sheet = $state<'' | 'add' | 'amount' | 'new' | 'edit' | 'scan'>('');
+  let sheet = $state<'' | 'add' | 'amount' | 'new' | 'edit' | 'scan' | 'label'>('');
   let meal = $state('breakfast');
   let q = $state('');
   let hits = $state<Hits | null>(null);
@@ -265,16 +266,48 @@
   const blank = () => ({ name: '', brand: '', barcode: '', package_g: '', portion_name: '', portion_g: '', ...Object.fromEntries(NKEYS.map((k) => [k, ''])) }) as Record<string, string>;
   let nf = $state(blank());
   let nfError = $state('');
+  // štítek přes AI (#347): rozpory k ruční kontrole a pole, kterých se týkají
+  let nfWarn = $state<{ message: string; fields: string[] }[]>([]);
+  let fromLabel = $state(false);
+  const warnField = (k: string) => nfWarn.some((w) => w.fields.includes(k));
+  let labelAvailable = $state(false);
+  get<{ available: boolean }>('/api/v1/jidlo/stitek').then(
+    (r) => (labelAvailable = r.available),
+    () => {},
+  );
   function openNew() {
     nf = { ...blank(), name: q.trim() && !/^\d+$/.test(q.trim()) ? q.trim() : '', barcode: /^\d{8,14}$/.test(q.trim()) ? q.trim() : '' };
     nfError = '';
+    nfWarn = [];
+    fromLabel = false;
+    sheet = 'new';
+  }
+  function openLabel() {
+    if (sheet !== 'new') openNew();
+    sheet = 'label';
+  }
+  function labelRead(r: LabelResult) {
+    const f = r.food;
+    const s = (v: unknown) => (v == null ? '' : String(v).replace('.', ','));
+    nf = {
+      ...nf,
+      name: f.name || nf.name,
+      brand: f.brand || nf.brand,
+      barcode: nf.barcode || f.barcode,
+      package_g: s(f.package_g),
+      portion_name: f.portions[0]?.name ?? nf.portion_name,
+      portion_g: s(f.portions[0]?.g ?? nf.portion_g),
+      ...Object.fromEntries(NKEYS.map((k) => [k, s(f[k])])),
+    };
+    nfWarn = r.warnings;
+    fromLabel = true;
     sheet = 'new';
   }
   const numOrNull = (s: string) => (String(s).trim() === '' ? null : Number(String(s).replace(',', '.')));
   async function createFood(ev: SubmitEvent) {
     ev.preventDefault();
     nfError = '';
-    const body: Record<string, unknown> = { name: nf.name, brand: nf.brand, barcode: nf.barcode, package_g: numOrNull(nf.package_g), portions: nf.portion_name && nf.portion_g ? [{ name: nf.portion_name, g: numOrNull(nf.portion_g) }] : [] };
+    const body: Record<string, unknown> = { source: fromLabel ? 'label' : '', name: nf.name, brand: nf.brand, barcode: nf.barcode, package_g: numOrNull(nf.package_g), portions: nf.portion_name && nf.portion_g ? [{ name: nf.portion_name, g: numOrNull(nf.portion_g) }] : [] };
     for (const k of NKEYS) body[k] = numOrNull(nf[k]);
     try {
       const r = await post<{ food: Food; warnings: string[] }>('/api/v1/jidlo/potraviny', body);
@@ -422,7 +455,10 @@
       <p class="muted">{t('Začni psát název. Co jednou zapíšeš, najdeš příště hned tady.')}</p>
     {/if}
   {/if}
-  <div class="new"><Button icon="plus" onclick={openNew}>{t('Nová potravina')}</Button></div>
+  <div class="new">
+    <Button icon="plus" onclick={openNew}>{t('Nová potravina')}</Button>
+    {#if labelAvailable}<Button icon="camera" onclick={openLabel}>{t('Vyfotit štítek')}</Button>{/if}
+  </div>
 </Sheet>
 
 <Sheet open={sheet === 'amount'} title={food ? label(food) : ''} onclose={() => sheet === 'amount' && (sheet = '')}>
@@ -477,14 +513,28 @@
   {#if looking}<p class="muted" aria-live="polite">{t('Hledám výrobek…')}</p>{/if}
 </Sheet>
 
+<Sheet open={sheet === 'label'} title={t('Štítek přes AI')} onclose={() => sheet === 'label' && (sheet = 'new')}>
+  {#if sheet === 'label'}<LabelReader barcode={nf.barcode} onresult={labelRead} />{/if}
+</Sheet>
+
 <Sheet open={sheet === 'new'} title={t('Nová potravina')} onclose={() => sheet === 'new' && (sheet = '')}>
   <form onsubmit={createFood} class="nf">
-    <p class="muted">{t('Opiš hodnoty ze štítku, na 100 g.')}</p>
+    {#if fromLabel}
+      <div class="wide">
+        <Notice tone={nfWarn.length ? 'warn' : 'ok'}>
+          {nfWarn.length ? t('Přečteno ze štítku. Zkontroluj zvýrazněné hodnoty:') : t('Přečteno ze štítku, hodnoty si spolu sedí. Před uložením je ještě projdi.')}
+          {#if nfWarn.length}<ul class="warns">{#each nfWarn as w (w.message)}<li>{ts(w.message)}</li>{/each}</ul>{/if}
+        </Notice>
+      </div>
+    {:else}
+      <p class="muted">{t('Opiš hodnoty ze štítku, na 100 g.')}</p>
+      {#if labelAvailable}<div class="wide"><Button size="sm" icon="camera" onclick={openLabel}>{t('Vyplnit z fotky štítku')}</Button></div>{/if}
+    {/if}
     <Field label={t('Název')} required wide><input class="input" bind:value={nf.name} required maxlength="200" /></Field>
     <Field label={t('Značka')}><input class="input" bind:value={nf.brand} /></Field>
     <Field label={t('Čárový kód')}><input class="input" inputmode="numeric" bind:value={nf.barcode} /></Field>
     {#each FIELDS as [k, l, u] (k)}
-      <Field label={`${l} (${u})`} required={k === 'kcal'}><input class="input" inputmode="decimal" bind:value={nf[k]} required={k === 'kcal'} /></Field>
+      <Field label={`${l} (${u})`} required={k === 'kcal'}><input class={['input', { warn: warnField(k) }]} inputmode="decimal" bind:value={nf[k]} required={k === 'kcal'} aria-invalid={warnField(k) || undefined} /></Field>
     {/each}
     <Field label={t('Balení (g)')}><input class="input" inputmode="decimal" bind:value={nf.package_g} /></Field>
     <Field label={t('Porce')} hint={t('např. kelímek, plátek')}><input class="input" bind:value={nf.portion_name} /></Field>
@@ -735,7 +785,18 @@
     font-size: var(--fs-sm);
   }
   .new {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
     margin-top: var(--sp-4);
+  }
+  .nf :global(.input.warn) {
+    border-color: var(--warn);
+    background: var(--warn-soft);
+  }
+  .warns {
+    margin: var(--sp-1) 0 0;
+    padding-left: 1.2em;
   }
   .chips {
     display: flex;

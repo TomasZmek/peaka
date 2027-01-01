@@ -807,6 +807,38 @@ msgstr ""
 msgid "Vytvořit token"
 msgstr ""
 
+#: src/components/LabelReader.svelte
+msgid "Nutriční tabulka"
+msgstr ""
+
+#: src/components/LabelReader.svelte
+msgid "povinná, ostře a celá"
+msgstr ""
+
+#: src/components/LabelReader.svelte
+msgid "Přední strana"
+msgstr ""
+
+#: src/components/LabelReader.svelte
+msgid "volitelně, kvůli názvu a hmotnosti"
+msgstr ""
+
+#: src/components/LabelReader.svelte
+msgid "Fotku nejde načíst, zkus jinou."
+msgstr ""
+
+#: src/components/LabelReader.svelte
+msgid "Fotky jdou jen na server modelu nastavený v AI rozboru a neukládají se. Hodnoty před uložením zkontroluj."
+msgstr ""
+
+#: src/components/LabelReader.svelte
+msgid "Čtu štítek…"
+msgstr ""
+
+#: src/components/LabelReader.svelte
+msgid "Přečíst štítek"
+msgstr ""
+
 #: src/components/PlanDialog.svelte
 msgid "Smazat tuto položku plánu?"
 msgstr ""
@@ -1845,6 +1877,10 @@ msgid "Nová potravina"
 msgstr ""
 
 #: src/routes/Jidlo.svelte
+msgid "Vyfotit štítek"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
 msgid "Jednotka"
 msgstr ""
 
@@ -1883,7 +1919,23 @@ msgid "Hledám výrobek…"
 msgstr ""
 
 #: src/routes/Jidlo.svelte
+msgid "Štítek přes AI"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Přečteno ze štítku. Zkontroluj zvýrazněné hodnoty:"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Přečteno ze štítku, hodnoty si spolu sedí. Před uložením je ještě projdi."
+msgstr ""
+
+#: src/routes/Jidlo.svelte
 msgid "Opiš hodnoty ze štítku, na 100 g."
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Vyplnit z fotky štítku"
 msgstr ""
 
 #: src/routes/Jidlo.svelte
@@ -5737,6 +5789,14 @@ msgid "součet složek je přes 100 g"
 msgstr ""
 
 #: crates/peaka-core/src/food.rs
+msgid "kJ a kcal na štítku si neodpovídají"
+msgstr ""
+
+#: crates/peaka-core/src/food.rs
+msgid "některá hodnota se ze štítku nepřečetla"
+msgstr ""
+
+#: crates/peaka-core/src/food.rs
 msgid "receptura potřebuje aspoň jednu surovinu s gramy"
 msgstr ""
 
@@ -5787,11 +5847,23 @@ msgid "chybí čárový kód"
 msgstr ""
 
 #: crates/peaka-core/src/food.rs
+msgid "pošli jednu nebo dvě fotky štítku"
+msgstr ""
+
+#: crates/peaka-core/src/food.rs
+msgid "fotka musí být JPEG, PNG nebo WebP do 3 MB"
+msgstr ""
+
+#: crates/peaka-core/src/food.rs
 msgid "výrobek s tímto kódem se nenašel"
 msgstr ""
 
 #: crates/peaka-core/src/food.rs
 msgid "zápis neexistuje"
+msgstr ""
+
+#: crates/peaka-core/src/food.rs
+msgid "čtení štítku není k dispozici: zapni modul AI rozbor a nastav v něm server modelu"
 msgstr ""
 
 #: crates/peaka-core/src/food.rs
@@ -5976,6 +6048,14 @@ msgstr ""
 
 #: crates/peaka-core/src/module.rs
 msgid "databáze potravin"
+msgstr ""
+
+#: crates/peaka-core/src/module.rs
+msgid "čtení štítku"
+msgstr ""
+
+#: crates/peaka-core/src/module.rs
+msgid "čtení štítku není k dispozici"
 msgstr ""
 
 #: crates/peaka-core/src/module.rs
@@ -6268,6 +6348,19 @@ msgstr ""
 msgid "neznámý poskytovatel map {p} (osm, seznam, google)"
 msgstr ""
 
+#: modules/ai-analysis/src/label.rs
+msgid "na štítku jsou hodnoty jen na porci bez její hmotnosti"
+msgstr ""
+
+#: modules/ai-analysis/src/label.rs
+msgid "na fotce se štítek nepodařilo přečíst"
+msgstr ""
+
+#: modules/ai-analysis/src/label.rs
+#: modules/openfoodfacts/src/lib.rs
+msgid "porce"
+msgstr ""
+
 #: modules/ai-analysis/src/lib.rs
 msgid "Jednou týdně (nebo na tlačítko) pošle jazykovému modelu souhrn posledních týdnů a ukáže rozbor, rizika a doporučení k plánu. Funguje až po zadání vlastního serveru modelu (OpenAI, nebo lokální Ollama); do modelu jdou jen čísla, žádné jméno ani poloha."
 msgstr ""
@@ -6306,6 +6399,10 @@ msgstr ""
 
 #: modules/ai-analysis/src/lib.rs
 msgid "rozbor už běží"
+msgstr ""
+
+#: modules/ai-analysis/src/lib.rs
+msgid "nastav server modelu v AI rozboru"
 msgstr ""
 
 #: modules/ai-analysis/src/lib.rs
@@ -6967,10 +7064,6 @@ msgstr ""
 
 #: modules/openfoodfacts/src/lib.rs
 msgid "Jazyk názvů výrobků (cs, en…)"
-msgstr ""
-
-#: modules/openfoodfacts/src/lib.rs
-msgid "porce"
 msgstr ""
 
 #: modules/openfoodfacts/src/lib.rs
