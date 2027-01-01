@@ -369,7 +369,16 @@ def llm_models():
 async def llm_chat(request: Request):
     import json
     body = await request.json()
-    s = json.loads(body["messages"][1]["content"])
+    content = body["messages"][1]["content"]
+    if isinstance(content, list):
+        # štítek přes AI (#347): fotky přijdou jako image_url; vrátí smyšlený štítek se záměrným rozporem
+        # (cukry nad sacharidy), ať je vidět zvýraznění k ruční kontrole
+        images = [c for c in content if c.get("type") == "image_url"]
+        out = {"name": "Proteinová tyčinka kakao", "brand": "Ukázka", "barcode": None, "package_g": 45, "per": "100g",
+               "serving_g": 45, "energy_kj": 1590, "energy_kcal": 380, "protein": 30, "carbs": 35, "sugar": 38 if images else 0,
+               "fat": 12, "sat_fat": 6, "fiber": 6, "salt": 0.4, "sodium_g": None}
+        return {"choices": [{"message": {"role": "assistant", "content": json.dumps(out, ensure_ascii=False)}}]}
+    s = json.loads(content)
     weeks = s.get("weekly") or [{}]
     km = weeks[-2].get("run_km", 0) if len(weeks) > 1 else 0
     rec = s.get("recovery") or {}

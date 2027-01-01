@@ -8,6 +8,7 @@
 //! tentýž JSON jde zobrazit v náhledu. Výstup je nedůvěryhodný text ([`llm::check`]): uloží se do
 //! tabulky `insights` a jen se zobrazí, nic se podle něj samo nemění.
 pub mod activity;
+pub mod label;
 pub mod llm;
 pub mod summary;
 
@@ -51,7 +52,7 @@ static MANIFEST: Manifest = Manifest {
     name: peaka_core::tr!("AI rozbor tréninku"),
     description: peaka_core::tr!("Jednou týdně (nebo na tlačítko) pošle jazykovému modelu souhrn posledních týdnů a ukáže rozbor, rizika a doporučení k plánu. Funguje až po zadání vlastního serveru modelu (OpenAI, nebo lokální Ollama); do modelu jdou jen čísla, žádné jméno ani poloha."),
     version: 1,
-    capabilities: &[Capability::View],
+    capabilities: &[Capability::View, Capability::LabelReader],
     config: &[],
     permissions: &["ai-analysis:read", "ai-analysis:write"],
     nav: &[NavEntry { label: peaka_core::tr!("AI rozbor"), path: "", place: NavPlace::Analysis, icon: "sparkles" }],
@@ -491,6 +492,19 @@ impl Module for AiAnalysis {
                 .route("/aktivita/{id}", get(activity_get).post(activity_run))
                 .with_state(Web { rt, busy: Default::default() }),
         )
+    }
+
+    /// Štítek přes AI (#347): jen pro přihlášeného s nastaveným serverem modelu.
+    fn label_ready(&self, rt: &Runtime) -> bool {
+        auth::current().is_some_and(|u| conf_of(rt, &u.name).ok().flatten().is_some())
+    }
+
+    fn food_label(&self, rt: Arc<Runtime>, images: Vec<String>) -> peaka_core::jobs::BoxFuture<Result<peaka_core::food::LabelRead>> {
+        let conf = auth::current().and_then(|u| conf_of(&rt, &u.name).ok().flatten().map(|c| (user_key(&rt, &u.name, &c.base), c)));
+        Box::pin(async move {
+            let Some((key, c)) = conf else { anyhow::bail!(peaka_core::tr!("nastav server modelu v AI rozboru")) };
+            label::read(&llm::client(), &c.base, key.as_deref(), &c.model, &images).await.map_err(|e| anyhow::anyhow!(e.message))
+        })
     }
 
     /// Sekce „AI rozbor tréninku“ v detailu aktivity: uložený rozbor a jestli jde vytvořit.

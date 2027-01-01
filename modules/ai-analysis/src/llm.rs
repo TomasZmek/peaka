@@ -134,7 +134,7 @@ fn body(prompt: &str, name: &str, schema: Value, model: &str, lang: &str, summar
 }
 
 /// Modely gpt-5 a o-série přijímají jen výchozí `temperature` (jiná hodnota = HTTP 400).
-fn fixed_temperature(model: &str) -> bool {
+pub(crate) fn fixed_temperature(model: &str) -> bool {
     let m = model.rsplit('/').next().unwrap_or(model);
     m.starts_with("gpt-5") || m.len() > 1 && m.starts_with('o') && m.as_bytes()[1].is_ascii_digit()
 }
@@ -265,7 +265,7 @@ pub async fn analyze_activity(http: &reqwest::Client, base: &str, key: Option<&s
     parse_activity(&v).map_err(|e| CallError { message: e.to_string(), transient: false })
 }
 
-async fn call(http: &reqwest::Client, base: &str, key: Option<&str>, model: &str, body: impl Fn(bool) -> Value) -> Result<Value, CallError> {
+pub(crate) async fn call(http: &reqwest::Client, base: &str, key: Option<&str>, model: &str, body: impl Fn(bool) -> Value) -> Result<Value, CallError> {
     let url = format!("{base}/chat/completions");
     let mut r = auth(http.post(&url), key).json(&body(true)).send().await.map_err(|_| net_error())?;
     if r.status().as_u16() == 400 {
@@ -283,7 +283,7 @@ fn content_text(v: &Value) -> String {
 }
 
 /// JSON z obsahu zprávy odpovědi Chat Completions.
-fn content_json(v: &Value) -> Result<Value> {
+pub(crate) fn content_json(v: &Value) -> Result<Value> {
     if v.pointer("/choices/0/message/refusal").and_then(|r| r.as_str()).is_some_and(|r| !r.is_empty()) {
         bail!(peaka_core::tr!("model rozbor odmítl"));
     }
