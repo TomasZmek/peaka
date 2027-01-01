@@ -77,11 +77,13 @@ pub struct GarminBridge {
     /// Pauza mezi dny zdraví, ať most (a Garmin) nezahltíme.
     pause: StdDuration,
     fails: Fails,
+    /// Zdraví za 30 dní už jednou doplněné (#341); jen v paměti, do restartu.
+    backfilled: Arc<std::sync::atomic::AtomicBool>,
 }
 
 impl GarminBridge {
     pub fn new() -> Result<Self> {
-        Ok(GarminBridge { http: reqwest::Client::builder().timeout(StdDuration::from_secs(120)).build()?, pause: StdDuration::from_millis(300), fails: Fails::default() })
+        Ok(GarminBridge { http: reqwest::Client::builder().timeout(StdDuration::from_secs(120)).build()?, pause: StdDuration::from_millis(300), fails: Fails::default(), backfilled: Default::default() })
     }
 
 }
@@ -490,11 +492,14 @@ fn save_profile_json(rt: &Runtime, key: &str, day: &str, ts: &serde_json::Value)
     Ok(())
 }
 
-async fn sync_health(rt: Arc<Runtime>, sc: Garmin, pause: StdDuration) -> Result<JobOutcome> {
+async fn sync_health(rt: Arc<Runtime>, sc: Garmin, pause: StdDuration, backfilled: Arc<std::sync::atomic::AtomicBool>) -> Result<JobOutcome> {
     let today = Local::now().date_naive();
-    // po přidání metrik (#247) jednou doplnit posledních 30 dní, dokud žádný den nemá nové hodnoty (kroky)
-    let has_new = rt.store.read(&HEALTH_DAILY)?.is_some_and(|df| col_f64(&df, "steps").iter().any(Option::is_some));
-    let days = if has_new { 3 } else { 30 };
+    // po přidání metrik (#247 kroky, #341 kalorie) doplnit posledních 30 dní, dokud žádný den nové
+    // hodnoty nemá; nejvýš jednou za běh aplikace, kdyby je Garmin vůbec nevracel
+    let has = |df: &polars::prelude::DataFrame, c: &str| col_f64(df, c).iter().any(Option::is_some);
+    let has_new = rt.store.read(&HEALTH_DAILY)?.is_some_and(|df| has(&df, "steps") && (has(&df, "kcal_total") || has(&df, "worn_s")));
+    let backfill = !has_new && !backfilled.swap(true, std::sync::atomic::Ordering::Relaxed);
+    let days = if backfill { 30 } else { 3 };
     let (mut ok, mut failed) = (0, 0);
     for i in 0..days {
         match client::fetch_wellness_day(&sc, today - Duration::days(i)).await {
@@ -676,7 +681,7 @@ impl Module for GarminBridge {
         let (http, http2, http3, http4, http5, http6, http7, pause) =
             (self.http.clone(), self.http.clone(), self.http.clone(), self.http.clone(), self.http.clone(), self.http.clone(), self.http.clone(), self.pause);
         let (http8, http9, http10) = (self.http.clone(), self.http.clone(), self.http.clone());
-        let fails = self.fails.clone();
+        let (fails, backfilled) = (self.fails.clone(), self.backfilled.clone());
         vec![
             JobSpec::new("aktivity", peaka_core::tr!("Aktivity z Garminu"), INTERVAL, move |rt| {
                 let sc = client(&http, &rt.config(SOURCE));
@@ -684,7 +689,7 @@ impl Module for GarminBridge {
             }),
             JobSpec::new("zdravi", peaka_core::tr!("Denní zdraví z Garminu"), INTERVAL, move |rt| {
                 let sc = client(&http2, &rt.config(SOURCE));
-                sync_health(rt, sc, pause)
+                sync_health(rt, sc, pause, backfilled.clone())
             }),
             JobSpec::new("detaily", peaka_core::tr!("Kola a časové řady aktivit"), INTERVAL, move |rt| {
                 let sc = client(&http3, &rt.config(SOURCE));
@@ -850,7 +855,7 @@ mod tests {
     }
 
     fn runtime(dir: &std::path::Path, url: String, key: &'static str) -> Arc<Runtime> {
-        let m = GarminBridge { http: reqwest::Client::new(), pause: StdDuration::ZERO, fails: Fails::default() };
+        let m = GarminBridge { http: reqwest::Client::new(), pause: StdDuration::ZERO, fails: Fails::default(), backfilled: Default::default() };
         let env = move |k: &str| match k {
             "GARMIN_URL" => Some(url.clone()),
             "GARMIN_API_KEY" => Some(key.to_string()),
@@ -1209,7 +1214,9 @@ mod tests {
     #[test]
     fn dalsi_denni_metriky() {
         let sleep = json!({"dailySleepDTO": {"deepSleepSeconds": 5400, "remSleepSeconds": 6000, "averageRespirationValue": 14.2, "averageSpO2Value": -1}});
-        let sum = json!({"totalSteps": 12000, "averageStressLevel": -1, "vigorousIntensityMinutes": 30});
+        let sum = json!({"totalSteps": 12000, "averageStressLevel": -1, "vigorousIntensityMinutes": 30,
+            "totalKilocalories": 2850.0, "activeKilocalories": 980.0, "bmrKilocalories": 1870.0,
+            "restStressDuration": 30000, "lowStressDuration": 20000, "activityStressDuration": 9000, "uncategorizedStressDuration": 21000, "highStressDuration": -1});
         let ts = json!({"mostRecentVO2Max": {"generic": {"vo2MaxPreciseValue": 51.3}},
             "mostRecentTrainingStatus": {"latestTrainingStatusData": {"1": {"acuteTrainingLoadDTO": {"dailyTrainingLoadAcute": 100}},
                 "2": {"primaryTrainingDevice": true, "trainingStatusFeedbackPhrase": "PRODUCTIVE_1", "acuteTrainingLoadDTO": {"dailyTrainingLoadAcute": 480, "dailyTrainingLoadChronic": 500}}}},
@@ -1217,6 +1224,7 @@ mod tests {
         let x: std::collections::HashMap<_, _> = client::day_extras(&sleep, &sum, &ts).into_iter().collect();
         assert_eq!((x["sleep_deep_s"], x["resp_sleep"], x["spo2_sleep"]), (Some(5400.0), Some(14.2), None), "-1 = chybí");
         assert_eq!((x["steps"], x["stress_avg"], x["im_vigorous"]), (Some(12000.0), None, Some(30.0)));
+        assert_eq!((x["kcal_total"], x["kcal_active"], x["kcal_bmr"], x["worn_s"]), (Some(2850.0), Some(980.0), Some(1870.0), Some(80000.0)), "kalorie a nošení (#341)");
         assert_eq!((x["load_acute"], x["load_chronic"], x["load_anaer"], x["vo2max"]), (Some(480.0), Some(500.0), Some(120.0), Some(51.3)), "primární zařízení");
         let s = client::training_status_summary(&ts).unwrap();
         assert_eq!((s["status_phrase"].as_str(), s["targets"]["anaer"][0].as_f64()), (Some("PRODUCTIVE_1"), Some(100.0)));

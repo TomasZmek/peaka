@@ -210,8 +210,20 @@ pub fn day_extras(sleep: &Value, sum: &Value, ts: &Value) -> Vec<(&'static str, 
         ("load_aer_low", b("monthlyLoadAerobicLow")),
         ("load_aer_high", b("monthlyLoadAerobicHigh")),
         ("load_anaer", b("monthlyLoadAnaerobic")),
+        ("kcal_total", u("totalKilocalories").filter(|x| *x > 0.0)),
+        ("kcal_active", u("activeKilocalories")),
+        ("kcal_bmr", u("bmrKilocalories").filter(|x| *x > 0.0)),
+        ("worn_s", worn_s(sum)),
         ("vo2max", pos(ts, "/mostRecentVO2Max/generic/vo2MaxPreciseValue").or_else(|| pos(ts, "/mostRecentVO2Max/generic/vo2MaxValue")).filter(|x| *x > 10.0)),
     ]
+}
+
+/// Jak dlouho byly hodinky ten den nasazené: Garmin měří stres jen na ruce, součet všech jeho
+/// pásem (i „nezařazeno“ při pohybu) je doba nošení (#341). Nic z toho v odpovědi = neznámé.
+fn worn_s(sum: &Value) -> Option<f64> {
+    let keys = ["restStressDuration", "lowStressDuration", "mediumStressDuration", "highStressDuration", "activityStressDuration", "uncategorizedStressDuration"];
+    let v: Vec<f64> = keys.iter().filter_map(|k| pos(sum, &format!("/{k}"))).collect();
+    (!v.is_empty()).then(|| v.iter().sum::<f64>().min(86_400.0))
 }
 
 /// Training status z Garminu pro zobrazení: stav, zpětná vazba a cílová pásma měsíční zátěže podle zaměření.
