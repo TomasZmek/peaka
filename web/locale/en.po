@@ -165,6 +165,7 @@ msgstr "Feeling"
 #: src/components/AthleteProfile.svelte
 #: src/components/CheckIn.svelte
 #: src/components/PlanDialog.svelte
+#: src/routes/Jidlo.svelte
 #: src/routes/NovaAktivita.svelte
 msgid "Uložit"
 msgstr "Save"
@@ -391,6 +392,43 @@ msgstr "Remove"
 msgid "JPEG, PNG nebo WebP do 5 MB. Ořízne se na čtverec a odstraní se z ní údaje o poloze a fotoaparátu. Vidí ji jen přihlášení."
 msgstr "JPEG, PNG or WebP up to 5 MB. It is cropped to a square and location and camera data are removed. Only signed-in users can see it."
 
+#: src/components/BarcodeScanner.svelte
+msgid "Fotoaparát jde použít jen přes HTTPS. Kód můžeš opsat."
+msgstr "The camera works only over HTTPS. You can type the code."
+
+#: src/components/BarcodeScanner.svelte
+msgid "Přístup k fotoaparátu je zakázaný. Povol ho v prohlížeči, nebo kód opiš."
+msgstr "Camera access is blocked. Allow it in the browser, or type the code."
+
+#: src/components/BarcodeScanner.svelte
+msgid "Fotoaparát se nenašel. Kód můžeš opsat."
+msgstr "No camera found. You can type the code."
+
+#: src/components/BarcodeScanner.svelte
+msgid "Fotoaparát nejde spustit: {chyba}"
+msgstr "The camera cannot start: {chyba}"
+
+#: src/components/BarcodeScanner.svelte
+msgid "Čárový kód má 8, 12, 13 nebo 14 číslic."
+msgstr "A barcode has 8, 12, 13 or 14 digits."
+
+#: src/components/BarcodeScanner.svelte
+msgid "Namiř fotoaparát na čárový kód."
+msgstr "Point the camera at the barcode."
+
+#: src/components/BarcodeScanner.svelte
+msgid "nebo opiš číslo pod kódem"
+msgstr "or type the number under the code"
+
+#: src/components/BarcodeScanner.svelte
+#: src/routes/Jidlo.svelte
+msgid "Čárový kód"
+msgstr "Barcode"
+
+#: src/components/BarcodeScanner.svelte
+msgid "Hledat"
+msgstr "Search"
+
 #: src/components/BottomNav.svelte
 msgid "Systém"
 msgstr "System"
@@ -451,6 +489,7 @@ msgstr "Log out"
 
 #: src/components/CheckIn.svelte
 #: src/routes/Aktivita.svelte
+#: src/routes/Jidlo.svelte
 #: src/routes/m/Energie.svelte
 #: modules/energy/src/lib.rs
 msgid "Energie"
@@ -766,6 +805,38 @@ msgstr "You can have today's workout, your week and recovery in a widget (Script
 msgid "Vytvořit token"
 msgstr "Create a token"
 
+#: src/components/LabelReader.svelte
+msgid "Nutriční tabulka"
+msgstr "Nutrition table"
+
+#: src/components/LabelReader.svelte
+msgid "povinná, ostře a celá"
+msgstr "required, sharp and whole"
+
+#: src/components/LabelReader.svelte
+msgid "Přední strana"
+msgstr "Front side"
+
+#: src/components/LabelReader.svelte
+msgid "volitelně, kvůli názvu a hmotnosti"
+msgstr "optional, for the name and weight"
+
+#: src/components/LabelReader.svelte
+msgid "Fotku nejde načíst, zkus jinou."
+msgstr "The photo cannot be loaded, try another one."
+
+#: src/components/LabelReader.svelte
+msgid "Fotky jdou jen na server modelu nastavený v AI rozboru a neukládají se. Hodnoty před uložením zkontroluj."
+msgstr "Photos go only to the model server set in AI analysis and are not stored. Check the values before saving."
+
+#: src/components/LabelReader.svelte
+msgid "Čtu štítek…"
+msgstr "Reading the label…"
+
+#: src/components/LabelReader.svelte
+msgid "Přečíst štítek"
+msgstr "Read label"
+
 #: src/components/PlanDialog.svelte
 msgid "Smazat tuto položku plánu?"
 msgstr "Delete this plan item?"
@@ -782,6 +853,7 @@ msgid "Nový trénink"
 msgstr "New workout"
 
 #: src/components/PlanDialog.svelte
+#: src/routes/Jidlo.svelte
 #: src/routes/m/Energie.svelte
 #: src/routes/m/ImportSouboru.svelte
 #: src/routes/m/PlanAi.svelte
@@ -880,6 +952,7 @@ msgstr "Activity linked manually."
 #: src/components/PlanDialog.svelte
 #: src/components/WeightCard.svelte
 #: src/routes/Aktivita.svelte
+#: src/routes/Jidlo.svelte
 #: src/routes/Kalendar.svelte
 #: src/routes/Zavody.svelte
 #: src/routes/Zony.svelte
@@ -1612,6 +1685,283 @@ msgstr "Newer"
 msgid "Starší"
 msgstr "Older"
 
+#: src/routes/Jidlo.svelte
+#: src/routes/Kalendar.svelte
+#: src/routes/Prehled.svelte
+#: crates/peaka-core/src/widget.rs
+msgid "Dnes"
+msgstr "Today"
+
+#: src/routes/Jidlo.svelte
+msgid "Včera"
+msgstr "Yesterday"
+
+#: src/routes/Jidlo.svelte
+#: crates/peaka-core/src/widget.rs
+msgid "Zítra"
+msgstr "Tomorrow"
+
+#: src/routes/Jidlo.svelte
+msgid "Výrobek s kódem {kod} se nenašel, zapiš ho podle štítku"
+msgstr "No product with code {kod}, add it from the label"
+
+#: src/routes/Jidlo.svelte
+msgid "Smazáno: {nazev}"
+msgstr "Deleted: {nazev}"
+
+#: src/routes/Jidlo.svelte
+msgid "Zkopírováno ze včerejška"
+msgstr "Copied from yesterday"
+
+#: src/routes/Jidlo.svelte
+msgid "Včera tu nic zapsané není"
+msgstr "Nothing was logged here yesterday"
+
+#: src/routes/Jidlo.svelte
+msgid "Název jídla"
+msgstr "Meal name"
+
+#: src/routes/Jidlo.svelte
+msgid "celé jídlo"
+msgstr "whole meal"
+
+#: src/routes/Jidlo.svelte
+msgid "Jídlo uloženo, najdeš ho v hledání"
+msgstr "Meal saved, you will find it in search"
+
+#: src/routes/Jidlo.svelte
+msgid "Bílkoviny"
+msgstr "Protein"
+
+#: src/routes/Jidlo.svelte
+msgid "Sacharidy"
+msgstr "Carbs"
+
+#: src/routes/Jidlo.svelte
+msgid "z toho cukry"
+msgstr "of which sugars"
+
+#: src/routes/Jidlo.svelte
+msgid "Tuky"
+msgstr "Fat"
+
+#: src/routes/Jidlo.svelte
+msgid "z toho nasycené"
+msgstr "of which saturates"
+
+#: src/routes/Jidlo.svelte
+msgid "Vláknina"
+msgstr "Fibre"
+
+#: src/routes/Jidlo.svelte
+msgid "Sůl"
+msgstr "Salt"
+
+#: src/routes/Jidlo.svelte
+msgid "Zkontroluj hodnoty: {co}"
+msgstr "Check the values: {co}"
+
+#: src/routes/Jidlo.svelte
+msgid "{kcal} kcal / {porce}"
+msgstr "{kcal} kcal / {porce}"
+
+#: src/routes/Jidlo.svelte
+msgid "{kcal} kcal / 100 g"
+msgstr "{kcal} kcal / 100 g"
+
+#: src/routes/Jidlo.svelte
+#: crates/peaka-core/src/runtime.rs
+msgid "Jídelníček"
+msgstr "Food log"
+
+#: src/routes/Jidlo.svelte
+msgid "Co jíš, proti tomu, kolik vydáš. Hodnoty z vlastní databáze potravin a štítků."
+msgstr "What you eat against what you burn. Values from your own food database and labels."
+
+#: src/routes/Jidlo.svelte
+msgid "Předchozí den"
+msgstr "Previous day"
+
+#: src/routes/Jidlo.svelte
+msgid "Další den"
+msgstr "Next day"
+
+#: src/routes/Jidlo.svelte
+msgid "Jídelníček nejde načíst: {chyba}"
+msgstr "The food log cannot be loaded: {chyba}"
+
+#: src/routes/Jidlo.svelte
+msgid "Snědeno"
+msgstr "Eaten"
+
+#: src/routes/Jidlo.svelte
+msgid "Výdej"
+msgstr "Burned"
+
+#: src/routes/Jidlo.svelte
+msgid "odhad celého dne podle plánu a běžného dne"
+msgstr "whole-day estimate from the plan and a typical day"
+
+#: src/routes/Jidlo.svelte
+msgid "Zbývá"
+msgstr "Left"
+
+#: src/routes/Jidlo.svelte
+msgid "Nad výdej"
+msgstr "Over"
+
+#: src/routes/Jidlo.svelte
+msgid "Snědeno {a} z {b} kcal"
+msgstr "Eaten {a} of {b} kcal"
+
+#: src/routes/Jidlo.svelte
+#: src/routes/sprava/Moduly.svelte
+#: src/routes/sprava/Vzhled.svelte
+msgid "Přidat"
+msgstr "Add"
+
+#: src/routes/Jidlo.svelte
+msgid "Uložit jako jídlo"
+msgstr "Save as meal"
+
+#: src/routes/Jidlo.svelte
+msgid "Jako včera"
+msgstr "Same as yesterday"
+
+#: src/routes/Jidlo.svelte
+msgid "Zapsat jídlo"
+msgstr "Log food"
+
+#: src/routes/Jidlo.svelte
+msgid "Přidat – {jidlo}"
+msgstr "Add – {jidlo}"
+
+#: src/routes/Jidlo.svelte
+msgid "Název, značka nebo čárový kód"
+msgstr "Name, brand or barcode"
+
+#: src/routes/Jidlo.svelte
+msgid "Načíst čárový kód"
+msgstr "Scan barcode"
+
+#: src/routes/Jidlo.svelte
+#: src/routes/sprava/Tokeny.svelte
+msgid "Naposledy"
+msgstr "Last used"
+
+#: src/routes/Jidlo.svelte
+msgid "jídlo"
+msgstr "meal"
+
+#: src/routes/Jidlo.svelte
+msgid "Nic nenalezeno"
+msgstr "Nothing found"
+
+#: src/routes/Jidlo.svelte
+msgid "Zapiš potravinu podle štítku, příště už ji najdeš."
+msgstr "Add the food from its label, next time you will find it."
+
+#: src/routes/Jidlo.svelte
+msgid "Začni psát název. Co jednou zapíšeš, najdeš příště hned tady."
+msgstr "Start typing a name. Whatever you log once shows up right here next time."
+
+#: src/routes/Jidlo.svelte
+msgid "Nová potravina"
+msgstr "New food"
+
+#: src/routes/Jidlo.svelte
+msgid "Vyfotit štítek"
+msgstr "Photograph label"
+
+#: src/routes/Jidlo.svelte
+msgid "Jednotka"
+msgstr "Unit"
+
+#: src/routes/Jidlo.svelte
+msgid "gramy"
+msgstr "grams"
+
+#: src/routes/Jidlo.svelte
+msgid "Počet"
+msgstr "Count"
+
+#: src/routes/Jidlo.svelte
+msgid "Gramy"
+msgstr "Grams"
+
+#: src/routes/Jidlo.svelte
+msgid "Jídlo dne"
+msgstr "Meal"
+
+#: src/routes/Jidlo.svelte
+msgid "{kcal} kcal na 100 g"
+msgstr "{kcal} kcal per 100 g"
+
+#: src/routes/Jidlo.svelte
+#: src/routes/Zavody.svelte
+#: src/routes/m/Naklady.svelte
+msgid "Zapsat"
+msgstr "Add"
+
+#: src/routes/Jidlo.svelte
+msgid "Potravina už v databázi není, zápis jde jen smazat."
+msgstr "The food is no longer in the database, the entry can only be deleted."
+
+#: src/routes/Jidlo.svelte
+msgid "Hledám výrobek…"
+msgstr "Looking up the product…"
+
+#: src/routes/Jidlo.svelte
+msgid "Štítek přes AI"
+msgstr "Label via AI"
+
+#: src/routes/Jidlo.svelte
+msgid "Přečteno ze štítku. Zkontroluj zvýrazněné hodnoty:"
+msgstr "Read from the label. Check the highlighted values:"
+
+#: src/routes/Jidlo.svelte
+msgid "Přečteno ze štítku, hodnoty si spolu sedí. Před uložením je ještě projdi."
+msgstr "Read from the label, the values are consistent. Still go through them before saving."
+
+#: src/routes/Jidlo.svelte
+msgid "Opiš hodnoty ze štítku, na 100 g."
+msgstr "Copy the values from the label, per 100 g."
+
+#: src/routes/Jidlo.svelte
+msgid "Vyplnit z fotky štítku"
+msgstr "Fill in from a label photo"
+
+#: src/routes/Jidlo.svelte
+#: src/routes/Zavody.svelte
+#: src/routes/sprava/Tokeny.svelte
+#: src/routes/sprava/Vzhled.svelte
+msgid "Název"
+msgstr "Name"
+
+#: src/routes/Jidlo.svelte
+msgid "Značka"
+msgstr "Brand"
+
+#: src/routes/Jidlo.svelte
+msgid "Balení (g)"
+msgstr "Package (g)"
+
+#: src/routes/Jidlo.svelte
+msgid "Porce"
+msgstr "Portion"
+
+#: src/routes/Jidlo.svelte
+msgid "např. kelímek, plátek"
+msgstr "e.g. cup, slice"
+
+#: src/routes/Jidlo.svelte
+msgid "Porce (g)"
+msgstr "Portion (g)"
+
+#: src/routes/Jidlo.svelte
+msgid "Uložit a zapsat"
+msgstr "Save and log"
+
 #: src/routes/Kalendar.svelte
 msgid "Smazat blokaci?"
 msgstr "Delete this block?"
@@ -1707,12 +2057,6 @@ msgstr "Month"
 #: src/routes/Kalendar.svelte
 msgid "Předchozí měsíc"
 msgstr "Previous month"
-
-#: src/routes/Kalendar.svelte
-#: src/routes/Prehled.svelte
-#: crates/peaka-core/src/widget.rs
-msgid "Dnes"
-msgstr "Today"
 
 #: src/routes/Kalendar.svelte
 msgid "Další měsíc"
@@ -2537,12 +2881,6 @@ msgid "Zapsat závod"
 msgstr "Add race"
 
 #: src/routes/Zavody.svelte
-#: src/routes/sprava/Tokeny.svelte
-#: src/routes/sprava/Vzhled.svelte
-msgid "Název"
-msgstr "Name"
-
-#: src/routes/Zavody.svelte
 msgid "např. Jarní desítka"
 msgstr "e.g. Spring 10K"
 
@@ -2554,11 +2892,6 @@ msgstr "Goal time"
 #: src/routes/Zavody.svelte
 msgid "h:mm:ss"
 msgstr "h:mm:ss"
-
-#: src/routes/Zavody.svelte
-#: src/routes/m/Naklady.svelte
-msgid "Zapsat"
-msgstr "Add"
 
 #: src/routes/Zavody.svelte
 msgid "Závody z Garminu (a z tabulky) se mění jen tam. Na den, kde už závod je, Peaka druhý nepřidá."
@@ -4193,11 +4526,6 @@ msgid "Nový zdroj"
 msgstr "New source"
 
 #: src/routes/sprava/Moduly.svelte
-#: src/routes/sprava/Vzhled.svelte
-msgid "Přidat"
-msgstr "Add"
-
-#: src/routes/sprava/Moduly.svelte
 msgid "Pořadí uloženo."
 msgstr "Order saved."
 
@@ -4276,10 +4604,6 @@ msgstr "Created"
 #: src/routes/sprava/Tokeny.svelte
 msgid "Platí do"
 msgstr "Valid until"
-
-#: src/routes/sprava/Tokeny.svelte
-msgid "Naposledy"
-msgstr "Last used"
 
 #: src/routes/sprava/Tokeny.svelte
 msgid "bez omezení"
@@ -4905,6 +5229,14 @@ msgid "zapisovat ranní check-in"
 msgstr "write the morning check-in"
 
 #: crates/peaka-core/src/admin_api.rs
+msgid "číst jídelníček a vlastní databázi potravin"
+msgstr "read the food log and own food database"
+
+#: crates/peaka-core/src/admin_api.rs
+msgid "zapisovat jídla a potraviny"
+msgstr "log meals and foods"
+
+#: crates/peaka-core/src/admin_api.rs
 msgid "číst profil sportovce"
 msgstr "read the athlete profile"
 
@@ -5380,6 +5712,148 @@ msgstr "median of {n} easy runs (HR up to {m}) over 8 weeks"
 msgid "pomalejší polovina {n} běhů za 8 týdnů"
 msgstr "slower half of {n} runs over 8 weeks"
 
+#: crates/peaka-core/src/food.rs
+msgid "Snídaně"
+msgstr "Breakfast"
+
+#: crates/peaka-core/src/food.rs
+msgid "Oběd"
+msgstr "Lunch"
+
+#: crates/peaka-core/src/food.rs
+msgid "Večeře"
+msgstr "Dinner"
+
+#: crates/peaka-core/src/food.rs
+msgid "Svačiny"
+msgstr "Snacks"
+
+#: crates/peaka-core/src/food.rs
+msgid "čárový kód má mít 8, 12, 13 nebo 14 číslic"
+msgstr "the barcode must have 8, 12, 13 or 14 digits"
+
+#: crates/peaka-core/src/food.rs
+msgid "název potraviny: 1–200 znaků"
+msgstr "food name: 1–200 characters"
+
+#: crates/peaka-core/src/food.rs
+msgid "potravina potřebuje aspoň kcal na 100 g"
+msgstr "a food needs at least kcal per 100 g"
+
+#: crates/peaka-core/src/food.rs
+msgid "hmotnost balení mimo rozsah"
+msgstr "package weight out of range"
+
+#: crates/peaka-core/src/food.rs
+msgid "energie nesedí na makroživiny"
+msgstr "energy does not match the macronutrients"
+
+#: crates/peaka-core/src/food.rs
+msgid "cukry jsou vyšší než sacharidy"
+msgstr "sugars are higher than carbohydrates"
+
+#: crates/peaka-core/src/food.rs
+msgid "nasycené tuky jsou vyšší než tuky"
+msgstr "saturated fat is higher than fat"
+
+#: crates/peaka-core/src/food.rs
+msgid "součet složek je přes 100 g"
+msgstr "the components add up to more than 100 g"
+
+#: crates/peaka-core/src/food.rs
+msgid "kJ a kcal na štítku si neodpovídají"
+msgstr "kJ and kcal on the label do not match"
+
+#: crates/peaka-core/src/food.rs
+msgid "některá hodnota se ze štítku nepřečetla"
+msgstr "some value could not be read from the label"
+
+#: crates/peaka-core/src/food.rs
+msgid "receptura potřebuje aspoň jednu surovinu s gramy"
+msgstr "a recipe needs at least one ingredient with grams"
+
+#: crates/peaka-core/src/food.rs
+msgid "receptura nemůže obsahovat sama sebe"
+msgstr "a recipe cannot contain itself"
+
+#: crates/peaka-core/src/food.rs
+msgid "gramy suroviny mimo rozsah"
+msgstr "ingredient grams out of range"
+
+#: crates/peaka-core/src/food.rs
+msgid "potravina neexistuje"
+msgstr "food does not exist"
+
+#: crates/peaka-core/src/food.rs
+#: crates/peaka-core/src/wellness.rs
+msgid "datum ve tvaru RRRR-MM-DD"
+msgstr "date as YYYY-MM-DD"
+
+#: crates/peaka-core/src/food.rs
+#: crates/peaka-core/src/manual.rs
+msgid "čas ve tvaru HH:MM"
+msgstr "time as HH:MM"
+
+#: crates/peaka-core/src/food.rs
+msgid "neznámé jídlo dne"
+msgstr "unknown meal"
+
+#: crates/peaka-core/src/food.rs
+msgid "zadej gramy nebo porci"
+msgstr "enter grams or a portion"
+
+#: crates/peaka-core/src/food.rs
+msgid "gramy mimo rozsah"
+msgstr "grams out of range"
+
+#: crates/peaka-core/src/food.rs
+msgid "vyber jiný den"
+msgstr "pick another day"
+
+#: crates/peaka-core/src/food.rs
+msgid "databáze neodpověděla včas"
+msgstr "the database did not respond in time"
+
+#: crates/peaka-core/src/food.rs
+msgid "chybí čárový kód"
+msgstr "barcode missing"
+
+#: crates/peaka-core/src/food.rs
+msgid "pošli jednu nebo dvě fotky štítku"
+msgstr "send one or two label photos"
+
+#: crates/peaka-core/src/food.rs
+msgid "fotka musí být JPEG, PNG nebo WebP do 3 MB"
+msgstr "the photo must be JPEG, PNG or WebP up to 3 MB"
+
+#: crates/peaka-core/src/food.rs
+msgid "výrobek s tímto kódem se nenašel"
+msgstr "no product found for this barcode"
+
+#: crates/peaka-core/src/food.rs
+msgid "zápis neexistuje"
+msgstr "entry does not exist"
+
+#: crates/peaka-core/src/food.rs
+msgid "čtení štítku není k dispozici: zapni modul AI rozbor a nastav v něm server modelu"
+msgstr "label reading is not available: enable the AI analysis module and set a model server in it"
+
+#: crates/peaka-core/src/food.rs
+msgid "hodnota {co} na 100 g mimo rozsah 0–{max}"
+msgstr "value {co} per 100 g out of range 0–{max}"
+
+#: crates/peaka-core/src/food.rs
+msgid "porce „{porce}“: gramy mimo rozsah"
+msgstr "portion “{porce}”: grams out of range"
+
+#: crates/peaka-core/src/food.rs
+msgid "surovina {id} není v databázi"
+msgstr "ingredient {id} is not in the database"
+
+#: crates/peaka-core/src/food.rs
+msgid "porce „{porce}“ u potraviny není"
+msgstr "the food has no portion “{porce}”"
+
 #: crates/peaka-core/src/ingest.rs
 msgid "source: 1–40 znaků a-z, 0-9, -"
 msgstr "source: 1–40 characters a-z, 0-9, -"
@@ -5473,10 +5947,6 @@ msgid "smazat jde jen ručně zapsaný záznam"
 msgstr "only a manually entered record can be deleted"
 
 #: crates/peaka-core/src/manual.rs
-msgid "čas ve tvaru HH:MM"
-msgstr "time as HH:MM"
-
-#: crates/peaka-core/src/manual.rs
 msgid "neznámý typ aktivity"
 msgstr "unknown activity type"
 
@@ -5549,6 +6019,18 @@ msgid "pohled"
 msgstr "view"
 
 #: crates/peaka-core/src/module.rs
+msgid "databáze potravin"
+msgstr "food database"
+
+#: crates/peaka-core/src/module.rs
+msgid "čtení štítku"
+msgstr "label reading"
+
+#: crates/peaka-core/src/module.rs
+msgid "čtení štítku není k dispozici"
+msgstr "label reading is not available"
+
+#: crates/peaka-core/src/module.rs
 #: modules/garmin-bridge/src/lib.rs
 msgid "chybí nastavení: {pole}"
 msgstr "missing settings: {pole}"
@@ -5607,10 +6089,6 @@ msgid "Váha musí být mezi 25 a 250 kg."
 msgstr "Weight must be between 25 and 250 kg."
 
 #: crates/peaka-core/src/wellness.rs
-msgid "datum ve tvaru RRRR-MM-DD"
-msgstr "date as YYYY-MM-DD"
-
-#: crates/peaka-core/src/wellness.rs
 msgid "check-in nejde zapsat do budoucna"
 msgstr "a check-in cannot be in the future"
 
@@ -5653,10 +6131,6 @@ msgstr "activity does not exist"
 #: crates/peaka-core/src/widget.rs
 msgid "připraveno nasucho"
 msgstr "ready (dry run)"
-
-#: crates/peaka-core/src/widget.rs
-msgid "Zítra"
-msgstr "Tomorrow"
 
 #: crates/peaka-core/src/widget.rs
 msgid "splněno {done} z {planned}"
@@ -5846,6 +6320,19 @@ msgstr "unknown Mapy.com map set {set} ({sady})"
 msgid "neznámý poskytovatel map {p} (osm, seznam, google)"
 msgstr "unknown map provider {p} (osm, seznam, google)"
 
+#: modules/ai-analysis/src/label.rs
+msgid "na štítku jsou hodnoty jen na porci bez její hmotnosti"
+msgstr "the label has values only per serving without its weight"
+
+#: modules/ai-analysis/src/label.rs
+msgid "na fotce se štítek nepodařilo přečíst"
+msgstr "the label could not be read from the photo"
+
+#: modules/ai-analysis/src/label.rs
+#: modules/openfoodfacts/src/lib.rs
+msgid "porce"
+msgstr "serving"
+
 #: modules/ai-analysis/src/lib.rs
 msgid "Jednou týdně (nebo na tlačítko) pošle jazykovému modelu souhrn posledních týdnů a ukáže rozbor, rizika a doporučení k plánu. Funguje až po zadání vlastního serveru modelu (OpenAI, nebo lokální Ollama); do modelu jdou jen čísla, žádné jméno ani poloha."
 msgstr "Once a week (or on demand) sends a language model a summary of the last weeks and shows an analysis, risks and recommendations for the plan. Works only after you set up your own model server (OpenAI or a local Ollama); only numbers are sent, no name or location."
@@ -5885,6 +6372,10 @@ msgstr "OpenAI needs a key (starts with “sk-”)"
 #: modules/ai-analysis/src/lib.rs
 msgid "rozbor už běží"
 msgstr "an analysis is already running"
+
+#: modules/ai-analysis/src/lib.rs
+msgid "nastav server modelu v AI rozboru"
+msgstr "set a model server in AI analysis"
 
 #: modules/ai-analysis/src/lib.rs
 msgid "Týdenní AI rozbor"
@@ -6530,6 +7021,42 @@ msgstr "Garmin has several workouts for {datum}, check the calendar"
 #: modules/garmin-bridge/src/push.rs
 msgid "v Garminu je víc tréninků {datum} a nejde poznat, který je z plánu"
 msgstr "Garmin has several workouts on {datum} and it's unclear which one is from the plan"
+
+#: modules/openfoodfacts/src/lib.rs
+msgid "Open Food Facts"
+msgstr "Open Food Facts"
+
+#: modules/openfoodfacts/src/lib.rs
+msgid "Otevřená databáze potravin pro Jídelníček: hledání podle názvu a čárového kódu, bez klíče. Použité výrobky se uloží do vlastní databáze."
+msgstr "Open food database for the Food log: search by name and barcode, no key. Products you use are saved to your own database."
+
+#: modules/openfoodfacts/src/lib.rs
+msgid "Adresa Open Food Facts (např. https://cz.openfoodfacts.org pro české výrobky napřed)"
+msgstr "Open Food Facts address (e.g. https://cz.openfoodfacts.org for Czech products first)"
+
+#: modules/openfoodfacts/src/lib.rs
+msgid "Jazyk názvů výrobků (cs, en…)"
+msgstr "Language of product names (cs, en…)"
+
+#: modules/openfoodfacts/src/lib.rs
+msgid "balení"
+msgstr "package"
+
+#: modules/openfoodfacts/src/lib.rs
+msgid "Open Food Facts teď omezuje počet dotazů, zkus to za chvíli"
+msgstr "Open Food Facts is rate limiting requests, try again in a moment"
+
+#: modules/openfoodfacts/src/lib.rs
+msgid "adresa Open Food Facts musí začínat https:// nebo http://"
+msgstr "the Open Food Facts address must start with https:// or http://"
+
+#: modules/openfoodfacts/src/lib.rs
+msgid "jazyk jako dvě malá písmena (cs, en…)"
+msgstr "language as two lowercase letters (cs, en…)"
+
+#: modules/openfoodfacts/src/lib.rs
+msgid "Open Food Facts odpověděl {s}"
+msgstr "Open Food Facts answered {s}"
 
 #: modules/plan-ai/src/lib.rs
 msgid "Běhy, které lokální převod nezvládne, převede přes OpenAI. Funguje až po zadání vlastního klíče k OpenAI ve webu; do modelu jde jen text plánu."

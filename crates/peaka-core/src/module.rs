@@ -16,6 +16,10 @@ pub enum Capability {
     PlanTransformer,
     Mirror,
     View,
+    /// Databáze potravin (#344): modul umí hledat potraviny podle názvu a čárového kódu.
+    FoodSource,
+    /// čte nutriční hodnoty z fotky štítku (#347)
+    LabelReader,
 }
 
 impl fmt::Display for Capability {
@@ -28,6 +32,8 @@ impl fmt::Display for Capability {
             Capability::PlanTransformer => crate::tr!("převod plánu"),
             Capability::Mirror => crate::tr!("zrcadlo"),
             Capability::View => crate::tr!("pohled"),
+            Capability::FoodSource => crate::tr!("databáze potravin"),
+            Capability::LabelReader => crate::tr!("čtení štítku"),
         };
         f.write_str(s)
     }
@@ -185,6 +191,29 @@ pub trait Module: Send + Sync + 'static {
     /// Periodické úlohy (sync apod.); plánovač je spouští jen u zapnutého modulu.
     fn jobs(&self) -> Vec<JobSpec> {
         vec![]
+    }
+
+    /// Hledání potravin podle názvu v databázi modulu (#344, jen u `Capability::FoodSource`, zapnutého modulu).
+    /// Výsledky se do vlastní databáze uloží, až když je uživatel použije.
+    fn food_search(&self, _rt: Arc<Runtime>, _query: String) -> BoxFuture<anyhow::Result<Vec<crate::food::Food>>> {
+        Box::pin(async { Ok(vec![]) })
+    }
+
+    /// Potravina podle čárového kódu v databázi modulu (#344); `None` = modul ji nezná.
+    fn food_barcode(&self, _rt: Arc<Runtime>, _code: String) -> BoxFuture<anyhow::Result<Option<crate::food::Food>>> {
+        Box::pin(async { Ok(None) })
+    }
+
+    /// Jestli modul teď umí přečíst štítek pro přihlášeného uživatele (#347, `Capability::LabelReader`),
+    /// např. má nastavený server modelu.
+    fn label_ready(&self, _rt: &Runtime) -> bool {
+        false
+    }
+
+    /// Nutriční hodnoty z fotek štítku (`data:image/…;base64,…`, tabulka a případně přední strana). Fotky se
+    /// nikam neukládají; výsledek je jen návrh, který uživatel zkontroluje.
+    fn food_label(&self, _rt: Arc<Runtime>, _images: Vec<String>) -> BoxFuture<anyhow::Result<crate::food::LabelRead>> {
+        Box::pin(async { Err(anyhow::anyhow!(crate::tr!("čtení štítku není k dispozici"))) })
     }
 
     /// Reakce na interní událost (volá se jen u zapnutého modulu).

@@ -58,6 +58,8 @@ struct Can {
     wellness: bool,
     /// měnit profil sportovce (#266)
     profile: bool,
+    /// zapisovat jídla a potraviny (#344)
+    food: bool,
 }
 
 /// Cesty menu (jádro a moduly) → stránky webové aplikace; stejné staré adresy přesměrují.
@@ -66,6 +68,7 @@ const PORTED: &[(&str, &str)] = &[
     ("/activities", "/app/aktivity"),
     ("/kalendar", "/app/kalendar"),
     ("/zavody", "/app/zavody"),
+    ("/jidlo", "/app/jidlo"),
     ("/zony", "/app/zony"),
     ("/moduly", "/app/moduly"),
     ("/joby", "/app/joby"),
@@ -117,6 +120,7 @@ pub fn nav(rt: &Runtime) -> Vec<NavItem> {
             "/activities" => "activity",
             "/kalendar" => "calendar-days",
             "/zavody" => "flag",
+            "/jidlo" => "utensils",
             "/zony" => "gauge",
             _ if module_icon.is_empty() => "circle-dot",
             _ => module_icon,
@@ -164,7 +168,7 @@ async fn me() -> Response {
         return (StatusCode::UNAUTHORIZED, crate::tr!("nepřihlášeno")).into_response();
     };
     let can = Can { sync: u.allows("jobs:run"), users: u.allows("users:manage"), tokens: u.allows("tokens:manage"),
-        activities: u.allows("activities:write"), wellness: u.allows("wellness:write"), profile: u.allows("profile:write") };
+        activities: u.allows("activities:write"), wellness: u.allows("wellness:write"), profile: u.allows("profile:write"), food: u.allows("food:write") };
     Json(Me { name: u.name.clone(), role: u.role.label().to_string(), csrf: u.csrf.clone(), can, athlete: u.athlete, lang: u.lang.clone(), avatar: u.avatar.clone(), version: env!("CARGO_PKG_VERSION") }).into_response()
 }
 
@@ -192,6 +196,7 @@ pub fn router(rt: Arc<Runtime>, web_dir: PathBuf) -> Router {
         .merge(crate::zones::router(rt.clone()))
         .merge(crate::athlete::router(rt.clone()))
         .merge(crate::widget::router(rt.clone()))
+        .merge(crate::food::router(rt.clone()))
         .merge(crate::wellness::router(rt));
     let app = Router::new()
         .route("/app", get(|| async { (StatusCode::PERMANENT_REDIRECT, [(header::LOCATION, "/app/")]) }))
@@ -266,6 +271,8 @@ fn mime(path: &str) -> &'static str {
         "png" => "image/png",
         "ico" => "image/x-icon",
         "woff2" => "font/woff2",
+        // čtečka čárových kódů (#346): bez správného typu prohlížeč wasm nespustí
+        "wasm" => "application/wasm",
         "webmanifest" => "application/manifest+json",
         _ => "application/octet-stream",
     }
@@ -347,6 +354,7 @@ mod tests {
         assert_eq!(mime("assets/a.js"), "text/javascript; charset=utf-8");
         assert_eq!(mime("index.html"), "text/html; charset=utf-8");
         assert_eq!(mime("x.bin"), "application/octet-stream");
+        assert_eq!(mime("assets/zxing_reader-a.wasm"), "application/wasm");
     }
 
     #[tokio::test]

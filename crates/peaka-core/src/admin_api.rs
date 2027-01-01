@@ -296,6 +296,8 @@ const CORE_PERMISSIONS: &[(&str, &str, &str)] = &[
     (crate::tr!("Data"), "health:read", crate::tr!("číst denní zdraví (spánek, HRV, klidový tep)")),
     (crate::tr!("Data"), "wellness:read", crate::tr!("číst ranní check-in (subjektivní stav)")),
     (crate::tr!("Data"), "wellness:write", crate::tr!("zapisovat ranní check-in")),
+    (crate::tr!("Data"), "food:read", crate::tr!("číst jídelníček a vlastní databázi potravin")),
+    (crate::tr!("Data"), "food:write", crate::tr!("zapisovat jídla a potraviny")),
     (crate::tr!("Data"), "profile:read", crate::tr!("číst profil sportovce")),
     (crate::tr!("Data"), "profile:write", crate::tr!("měnit profil sportovce")),
     (crate::tr!("Data"), "plan:read", crate::tr!("číst plán, kalendář, závody a zóny")),

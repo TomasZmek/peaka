@@ -3,7 +3,7 @@
 import { ts } from './i18n.svelte';
 import { clearOfflineData, noteResponse } from './offline.svelte';
 
-export type Me = { name: string; role: string; csrf: string; can: { sync: boolean; users: boolean; tokens: boolean; activities: boolean; wellness: boolean; profile: boolean }; athlete: number; lang: string | null; avatar: string | null; version: string };
+export type Me = { name: string; role: string; csrf: string; can: { sync: boolean; users: boolean; tokens: boolean; activities: boolean; wellness: boolean; profile: boolean; food: boolean }; athlete: number; lang: string | null; avatar: string | null; version: string };
 /** Položka menu (#194): `stranka` = odkaz na stránce `parent` (Import souboru u Aktivit…), ne v menu. */
 export type NavItem = { label: string; href: string; group: 'hlavni' | 'analyza' | 'nastaveni' | 'stranka'; legacy: boolean; parent?: string; icon: string };
 

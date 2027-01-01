@@ -17,7 +17,7 @@ use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 
 /// Malá písmena bez diakritiky.
-fn fold(s: &str) -> String {
+pub(crate) fn fold(s: &str) -> String {
     const FROM: &str = "áčďéěíňóřšťúůýž";
     const TO: &str = "acdeeinorstuuyz";
     s.to_lowercase().chars().map(|c| FROM.chars().position(|x| x == c).and_then(|i| TO.chars().nth(i)).unwrap_or(c)).collect()

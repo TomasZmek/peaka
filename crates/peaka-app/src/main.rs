@@ -54,6 +54,8 @@ fn modules() -> Result<Vec<Arc<dyn Module>>> {
     m.push(Arc::new(peaka_mod_ai_analysis::AiAnalysis));
     #[cfg(feature = "mod-energy")]
     m.push(Arc::new(peaka_mod_energy::Energy));
+    #[cfg(feature = "mod-openfoodfacts")]
+    m.push(Arc::new(peaka_mod_openfoodfacts::OpenFoodFacts::new()?));
     Ok(m)
 }
 

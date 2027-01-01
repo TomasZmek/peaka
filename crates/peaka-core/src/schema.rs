@@ -439,6 +439,69 @@ pub static JOB_RUNS: Table = Table {
     ],
 };
 
+/// Vlastní databáze potravin a jídel (#344). Hodnoty na 100 g jako na evropském štítku: kcal, bílkoviny,
+/// sacharidy, z toho cukry, tuky, z toho nasycené, vláknina, sůl (g). `kind`: `food` (potravina) nebo `recipe`
+/// (uložené jídlo nebo receptura, složení v `ingredients_json` = `[{food_id, g}]`, hodnoty spočítané ze složení).
+/// `source`: `own` (zapsané ručně), `label` (ze štítku), nebo id modulu databáze (`off`, `usda`…), odkud se
+/// potravina převzala; `external_id` = id v té databázi. `portions_json` = obvyklé porce `[{name, g}]`.
+pub static FOODS: Table = Table {
+    name: "foods",
+    version: 1,
+    key: &["athlete_id", "id"],
+    columns: &[
+        t("id"),
+        i("athlete_id"),
+        t("source"),
+        t("external_id"),
+        t("kind"),
+        t("name"),
+        t("brand"),
+        t("barcode"),
+        f("kcal"),
+        f("protein"),
+        f("carbs"),
+        f("sugar"),
+        f("fat"),
+        f("sat_fat"),
+        f("fiber"),
+        f("salt"),
+        f("package_g"),
+        t("portions_json"),
+        t("ingredients_json"),
+        t("updated"),
+    ],
+};
+
+/// Zápisy jídel (#344): den, čas, jídlo dne (`breakfast`, `lunch`, `dinner`, `snack`), potravina a gramy.
+/// Název a hodnoty se ukládají i do zápisu (spočítané pro dané gramy), aby pozdější úprava potraviny
+/// nepřepsala historii.
+pub static FOOD_LOG: Table = Table {
+    name: "food_log",
+    version: 1,
+    key: &["athlete_id", "id"],
+    columns: &[
+        t("id"),
+        i("athlete_id"),
+        t("date"),
+        t("time"),
+        t("meal"),
+        t("food_id"),
+        t("name"),
+        f("grams"),
+        t("portion"),
+        f("kcal"),
+        f("protein"),
+        f("carbs"),
+        f("sugar"),
+        f("fat"),
+        f("sat_fat"),
+        f("fiber"),
+        f("salt"),
+        t("note"),
+        t("created"),
+    ],
+};
+
 pub static TABLES: &[&Table] = &[
     &ACTIVITIES,
     &ACTIVITY_LAPS,
@@ -456,6 +519,8 @@ pub static TABLES: &[&Table] = &[
     &ACTIVITY_WEATHER,
     &WEIGHT,
     &INSIGHTS,
+    &FOODS,
+    &FOOD_LOG,
     &JOB_RUNS,
 ];
 
