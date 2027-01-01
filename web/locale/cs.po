@@ -7067,7 +7067,15 @@ msgid "Jazyk názvů výrobků (cs, en…)"
 msgstr ""
 
 #: modules/openfoodfacts/src/lib.rs
+msgid "Adresa hledání podle názvu (Search-a-licious); prázdné = služba Open Food Facts"
+msgstr ""
+
+#: modules/openfoodfacts/src/lib.rs
 msgid "balení"
+msgstr ""
+
+#: modules/openfoodfacts/src/lib.rs
+msgid "Open Food Facts neodpověděl včas"
 msgstr ""
 
 #: modules/openfoodfacts/src/lib.rs
@@ -7080,6 +7088,10 @@ msgstr ""
 
 #: modules/openfoodfacts/src/lib.rs
 msgid "jazyk jako dvě malá písmena (cs, en…)"
+msgstr ""
+
+#: modules/openfoodfacts/src/lib.rs
+msgid "adresa hledání musí začínat https:// nebo http://"
 msgstr ""
 
 #: modules/openfoodfacts/src/lib.rs
