@@ -1714,6 +1714,7 @@ dependencies = [
  "peaka-mod-ai-analysis",
  "peaka-mod-body",
  "peaka-mod-costs",
+ "peaka-mod-energy",
  "peaka-mod-fit-import",
  "peaka-mod-garmin-bridge",
  "peaka-mod-plan-ai",
@@ -1812,6 +1813,19 @@ dependencies = [
  "serde",
  "serde_json",
  "tracing",
+]
+
+[[package]]
+name = "peaka-mod-energy"
+version = "0.28.2"
+dependencies = [
+ "anyhow",
+ "axum",
+ "chrono",
+ "peaka-core",
+ "polars",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
