@@ -1,7 +1,7 @@
 <script lang="ts">
   // Ruční import databáze základních potravin z NutriDatabáze (#369): export CSV dostane jen registrovaný
   // uživatel nutridatabaze.cz, proto ho Peaka nestahuje sama. Opakovaný import potraviny aktualizuje.
-  import { Card, Notice, PageHeader } from '../../lib/ui';
+  import { Card, FileDrop, Notice, PageHeader } from '../../lib/ui';
   import { t, tn } from '../../lib/i18n.svelte';
   import { get, upload } from '../../lib/api';
   import { link } from '../../lib/router.svelte';
@@ -23,10 +23,8 @@
   let busy = $state(false);
   let result = $state<Imported | null>(null);
   let failed = $state('');
-  let input = $state<HTMLInputElement>();
-
-  async function send(files: FileList | null) {
-    const f = files?.[0];
+  async function send(files: File[]) {
+    const f = files[0];
     if (!f) return;
     busy = true;
     result = null;
@@ -37,7 +35,6 @@
       failed = (e as Error).message;
     }
     busy = false;
-    if (input) input.value = '';
     reload++;
   }
 
@@ -71,10 +68,9 @@
         <li>{t('Stáhni export dat ve formátu CSV.')}</li>
         <li>{t('Nahraj soubor sem. Novější verzi můžeš nahrát kdykoli: potraviny se aktualizují, nic se nezdvojí a zápisy v deníku zůstanou, jak byly.')}</li>
       </ol>
-      <label class={['drop', { busy }]}>
-        <input bind:this={input} type="file" accept=".csv,text/csv" disabled={busy} onchange={(e) => send((e.currentTarget as HTMLInputElement).files)} />
-        <span>{busy ? t('Načítám…') : t('Vyber soubor .csv z NutriDatabáze')}</span>
-      </label>
+      <div class="zone">
+        <FileDrop accept=".csv,text/csv" disabled={busy} label={busy ? t('Načítám…') : t('Přetáhni sem soubor .csv z NutriDatabáze')} hint={t('nebo klikni a vyber ho')} onfiles={send} />
+      </div>
       {#if failed}<Notice tone="bad">{failed}</Notice>{/if}
       {#if result}
         <Notice tone={result.skipped_count ? 'warn' : 'ok'}>
@@ -121,30 +117,8 @@
     display: grid;
     gap: var(--sp-1);
   }
-  .drop {
-    display: flex;
-    justify-content: center;
-    padding: var(--sp-5) var(--sp-4);
+  .zone {
     margin-bottom: var(--sp-3);
-    border: 2px dashed var(--line);
-    border-radius: var(--r-lg);
-    cursor: pointer;
-    text-align: center;
-  }
-  .drop:hover {
-    border-color: var(--accent);
-  }
-  .drop.busy {
-    opacity: 0.6;
-  }
-  .drop input {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    opacity: 0;
-  }
-  .drop span {
-    color: var(--muted);
   }
   .skipped {
     margin: var(--sp-2) 0;

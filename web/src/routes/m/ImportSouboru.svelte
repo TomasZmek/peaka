@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Notice, PageHeader } from '../../lib/ui';
+  import { FileDrop, Notice, PageHeader } from '../../lib/ui';
   import { t, tn } from '../../lib/i18n.svelte';
   import { get, del, upload } from '../../lib/api';
   import { num, duration, dm } from '../../lib/format';
@@ -21,13 +21,11 @@
 
   let busy = $state(false);
   let results = $state<{ file: string; ok?: Imported; err?: string }[]>([]);
-  let input = $state<HTMLInputElement>();
-
-  async function send(files: FileList | null) {
-    if (!files?.length) return;
+  async function send(files: File[]) {
+    if (!files.length) return;
     busy = true;
     results = [];
-    for (const f of Array.from(files)) {
+    for (const f of files) {
       try {
         const ok = await upload<Imported>('/m/fit-import/import', f);
         results = [...results, { file: f.name, ok }];
@@ -36,7 +34,6 @@
       }
     }
     busy = false;
-    if (input) input.value = '';
     reload++;
   }
 
@@ -62,10 +59,7 @@
 {#if data?.can_write}
   <section class="card">
     <h2>{t('Nahrát soubor')}</h2>
-    <label class="drop">
-      <input bind:this={input} type="file" accept=".fit,.gpx,application/gpx+xml,application/octet-stream" multiple disabled={busy} onchange={(e) => send((e.currentTarget as HTMLInputElement).files)} />
-      <span>{busy ? t('Načítám…') : t('Vyber jeden nebo víc souborů .fit / .gpx')}</span>
-    </label>
+    <FileDrop accept=".fit,.gpx,application/gpx+xml,application/octet-stream" multiple disabled={busy} label={busy ? t('Načítám…') : t('Přetáhni sem jeden nebo víc souborů .fit / .gpx')} hint={t('nebo klikni a vyber je')} onfiles={send} />
     {#if results.length}
       <ul class="results" aria-live="polite">
         {#each results as r (r.file)}
@@ -113,18 +107,6 @@
 {/if}
 
 <style>
-  .drop {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 20px;
-    border: 2px dashed var(--line);
-    border-radius: var(--radius-sm);
-    cursor: pointer;
-  }
-  .drop span {
-    color: var(--muted);
-  }
   .results {
     margin: 12px 0 0;
     padding-left: 18px;

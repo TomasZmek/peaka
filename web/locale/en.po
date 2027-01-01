@@ -3390,8 +3390,12 @@ msgid "Nahrát soubor"
 msgstr "Upload file"
 
 #: src/routes/m/ImportSouboru.svelte
-msgid "Vyber jeden nebo víc souborů .fit / .gpx"
-msgstr "Choose one or more .fit / .gpx files"
+msgid "Přetáhni sem jeden nebo víc souborů .fit / .gpx"
+msgstr "Drop one or more .fit / .gpx files here"
+
+#: src/routes/m/ImportSouboru.svelte
+msgid "nebo klikni a vyber je"
+msgstr "or click to choose them"
 
 #: src/routes/m/ImportSouboru.svelte
 msgid "už byla nahraná, aktualizováno"
@@ -3701,8 +3705,12 @@ msgid "Nahraj soubor sem. Novější verzi můžeš nahrát kdykoli: potraviny s
 msgstr "Upload the file here. You can upload a newer version at any time: foods are updated, nothing is duplicated and diary entries stay as they were."
 
 #: src/routes/m/NutriDatabaze.svelte
-msgid "Vyber soubor .csv z NutriDatabáze"
-msgstr "Choose the .csv file from NutriDatabáze"
+msgid "Přetáhni sem soubor .csv z NutriDatabáze"
+msgstr "Drop the .csv file from NutriDatabáze here"
+
+#: src/routes/m/NutriDatabaze.svelte
+msgid "nebo klikni a vyber ho"
+msgstr "or click to choose it"
 
 #: src/routes/m/NutriDatabaze.svelte
 msgid "Hotovo: {nove} nových, {akt} aktualizováno z {radky} řádků."
