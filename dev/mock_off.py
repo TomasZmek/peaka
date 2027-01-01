@@ -36,3 +36,14 @@ def search(search_terms: str = Query(""), page_size: int = 20):
     words = fold(search_terms).split()
     hits = [p for p in PRODUCTS if all(w in fold(" ".join(str(p.get(k, "")) for k in ("product_name", "product_name_cs", "brands"))) for w in words)]
     return {"count": len(hits), "page": 1, "page_size": page_size, "products": hits[:page_size]}
+
+
+# Search-a-licious (#367): nové hledání podle názvu. Vrací jen kód, název a značku (jako skutečný index bez
+# hodnot), takže Peaka hodnoty doplní z /api/v2/product. Použití: OFF_SEARCH_URL=http://127.0.0.1:8001
+@app.get("/search")
+def search_a_licious(q: str = Query(""), page_size: int = 20):
+    words = fold(q).split()
+    hits = [p for p in PRODUCTS if all(w in fold(" ".join(str(p.get(k, "")) for k in ("product_name", "product_name_cs", "brands"))) for w in words)]
+    out = [{"code": p["code"], "product_name": {"main": p.get("product_name") or p.get("product_name_cs"), "cs": p.get("product_name_cs")},
+            "brands": [b.strip() for b in p.get("brands", "").split(",") if b.strip()]} for p in hits[:page_size]]
+    return {"hits": out, "count": len(hits), "page": 1, "page_size": page_size}

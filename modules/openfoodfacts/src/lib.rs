@@ -1,7 +1,8 @@
 //! Modul `openfoodfacts`: databáze potravin Open Food Facts (#346).
 //!
 //! Otevřená databáze výrobků (licence ODbL) bez klíče. Peaka se ptá jen na to, co uživatel hledá: výrobek podle
-//! čárového kódu (API v2 `/api/v2/product/{kód}`) a hledání podle názvu (`/cgi/search.pl`). Co se z výsledků
+//! čárového kódu (API v2 `/api/v2/product/{kód}`) a hledání podle názvu (služba Search-a-licious, #367; staré
+//! `/cgi/search.pl` OFF vypnuli a odpovídá 503, zůstává jen jako záloha pro vlastní instance). Co se z výsledků
 //! použije, uloží jádro do vlastní databáze (#344), takže příště se to najde bez sítě. Pravidla OFF: vlastní
 //! User-Agent s názvem aplikace, hledání nejvýš 10 dotazů za minutu (odpovědi se proto drží hodinu v paměti),
 //! výrobky 100 za minutu. Odpovědi nejsou garantované: hodnoty se čtou defenzivně (číslo i text, kJ místo kcal,
@@ -28,6 +29,13 @@ const FIELDS: &str = "code,product_name,product_name_cs,product_name_en,generic_
 const CACHE_TTL: Duration = Duration::from_secs(3600);
 const CACHE_MAX: usize = 300;
 const PAGE_SIZE: usize = 20;
+/// Hledání podle názvu u veřejných OFF (#367): produkční Search-a-licious, pak testovací (má novější index,
+/// bez záruky dostupnosti). Vlastní adresa: `OFF_SEARCH_URL`.
+const SEARCH_SERVICES: &[&str] = &["https://search.openfoodfacts.org", "https://search.openfoodfacts.net"];
+/// Jeden dotaz hledání nesmí spotřebovat celý limit jádra (8 s) pro poskytovatele.
+const SEARCH_TIMEOUT: Duration = Duration::from_secs(3);
+/// Kolik výsledků bez hodnot se doplní z detailu výrobku.
+const FILL_MAX: usize = 10;
 
 static MANIFEST: Manifest = Manifest {
     id: ID,
@@ -51,6 +59,14 @@ static MANIFEST: Manifest = Manifest {
             secret: false,
             required: true,
             default: Some("cs"),
+        },
+        ConfigField {
+            key: "search_url",
+            label: peaka_core::tr!("Adresa hledání podle názvu (Search-a-licious); prázdné = služba Open Food Facts"),
+            env: "OFF_SEARCH_URL",
+            secret: false,
+            required: false,
+            default: None,
         },
     ],
     permissions: &[],
@@ -93,8 +109,31 @@ fn number(v: Option<&Value>) -> Option<f64> {
     x.is_finite().then_some(x)
 }
 
+/// Text pole: řetězec, první položka seznamu, nebo podle jazyka (Search-a-licious: `{"main": …, "cs": …}`).
+fn text_in(v: &Value, key: &str, lang: &str) -> String {
+    fn pick<'a>(v: &'a Value, lang: &str) -> Option<&'a str> {
+        match v {
+            Value::String(s) => Some(s),
+            Value::Array(a) => a.iter().find_map(|x| pick(x, lang)),
+            Value::Object(o) => [lang, "main", "en"].iter().find_map(|k| o.get(*k).and_then(|x| pick(x, lang))).or_else(|| o.values().find_map(|x| pick(x, lang))),
+            _ => None,
+        }
+    }
+    v.get(key).and_then(|x| pick(x, lang)).map(|s| s.split_whitespace().collect::<Vec<_>>().join(" ")).unwrap_or_default()
+}
+
 fn text(v: &Value, key: &str) -> String {
-    v.get(key).and_then(Value::as_str).map(|s| s.split_whitespace().collect::<Vec<_>>().join(" ")).unwrap_or_default()
+    text_in(v, key, "")
+}
+
+/// Značka bez další a bez jazykové předpony („xx:Mlékárna“ → „Mlékárna“).
+fn brand(p: &Value, lang: &str) -> String {
+    let b = text_in(p, "brands", lang);
+    let b = b.split(',').next().unwrap_or("").trim();
+    match b.split_once(':') {
+        Some((pre, rest)) if pre.len() == 2 && pre.chars().all(|c| c.is_ascii_lowercase()) => rest.trim().to_string(),
+        _ => b.to_string(),
+    }
 }
 
 /// Hodnoty na 100 g z `nutriments`; mimo rozsah = neznámé.
@@ -141,11 +180,11 @@ pub fn product(p: &Value, lang: &str) -> Option<Food> {
     };
     let name = [format!("product_name_{lang}"), "product_name".into(), "product_name_en".into(), "generic_name".into()]
         .iter()
-        .map(|k| text(p, k))
+        .map(|k| text_in(p, k, lang))
         .find(|s| !s.is_empty())?;
     let per100 = nutrients(p.get("nutriments").unwrap_or(&Value::Null));
     per100.kcal?;
-    let brand = text(p, "brands").split(',').next().unwrap_or("").trim().to_string();
+    let brand = brand(p, lang);
     let package_g = grams(p.get("product_quantity"), p.get("product_quantity_unit").and_then(Value::as_str), &text(p, "quantity"));
     let serving = grams(p.get("serving_quantity"), None, &text(p, "serving_size"));
     let portions = serving
@@ -168,15 +207,78 @@ pub fn search_results(v: &Value, lang: &str) -> Vec<Food> {
         .unwrap_or_default()
 }
 
+/// Výsledek Search-a-licious: hotová potravina, nebo jen kód výrobku, u kterého chybí hodnoty.
+#[derive(Debug, PartialEq)]
+pub enum Hit {
+    Food(Box<Food>),
+    Code(String),
+}
+
+/// Odpověď Search-a-licious (`{"hits": […]}`) → výsledky v pořadí relevance, bez zdvojení.
+pub fn search_hits(v: &Value, lang: &str) -> Vec<Hit> {
+    let mut seen = std::collections::HashSet::new();
+    let Some(a) = v.get("hits").or_else(|| v.get("products")).and_then(Value::as_array) else { return vec![] };
+    a.iter()
+        .filter_map(|p| {
+            let code = match p.get("code") {
+                Some(Value::String(s)) => s.trim().to_string(),
+                Some(Value::Number(n)) => n.to_string(),
+                _ => String::new(),
+            };
+            if !code.is_empty() && !seen.insert(code.clone()) {
+                return None;
+            }
+            match product(p, lang) {
+                Some(f) => Some(Hit::Food(Box::new(f))),
+                None => food::clean_barcode(&code).ok().filter(|c| !c.is_empty()).map(Hit::Code),
+            }
+        })
+        .collect()
+}
+
+/// Je adresa veřejná instance OFF (world., cz., …)? Jen tam má smysl jejich Search-a-licious.
+fn public_off(url: &str) -> bool {
+    let host = url.split("://").nth(1).unwrap_or(url).split(['/', ':']).next().unwrap_or("");
+    host == "openfoodfacts.org" || host.ends_with(".openfoodfacts.org")
+}
+
 // ---------- dotazy ----------
 
-fn base(rt: &Runtime) -> (String, String) {
+/// Kde a jak hledat: adresa OFF, jazyk, služby Search-a-licious.
+#[derive(Clone, Debug)]
+pub struct Target {
+    pub url: String,
+    pub lang: String,
+    pub search: Vec<String>,
+}
+
+impl Target {
+    pub fn new(url: &str, lang: &str, search_url: Option<&str>) -> Self {
+        let url = url.trim_end_matches('/').to_string();
+        let search = match search_url.map(str::trim).filter(|s| !s.is_empty()) {
+            Some(s) => vec![s.trim_end_matches('/').to_string()],
+            None if public_off(&url) => SEARCH_SERVICES.iter().map(|s| s.to_string()).collect(),
+            None => vec![],
+        };
+        Target { url, lang: lang.to_string(), search }
+    }
+}
+
+fn base(rt: &Runtime) -> Target {
     let cfg = rt.config(ID);
-    (cfg.get("url").unwrap_or(DEFAULT_URL).trim_end_matches('/').to_string(), cfg.get("lang").unwrap_or("cs").to_string())
+    Target::new(cfg.get("url").unwrap_or(DEFAULT_URL), cfg.get("lang").unwrap_or("cs"), cfg.get("search_url"))
 }
 
 async fn fetch(http: &reqwest::Client, url: &str, query: &[(&str, &str)]) -> Result<Option<Value>> {
-    let r = http.get(url).query(query).send().await?;
+    fetch_within(http, url, query, None).await
+}
+
+async fn fetch_within(http: &reqwest::Client, url: &str, query: &[(&str, &str)], timeout: Option<Duration>) -> Result<Option<Value>> {
+    let mut req = http.get(url).query(query);
+    if let Some(t) = timeout {
+        req = req.timeout(t);
+    }
+    let r = req.send().await.map_err(|e| if e.is_timeout() { anyhow::anyhow!(peaka_core::tr!("Open Food Facts neodpověděl včas")) } else { e.into() })?;
     match r.status().as_u16() {
         200 => Ok(Some(r.json().await?)),
         404 => Ok(None),
@@ -185,21 +287,32 @@ async fn fetch(http: &reqwest::Client, url: &str, query: &[(&str, &str)]) -> Res
     }
 }
 
+async fn product_by_code(http: &reqwest::Client, url: &str, lang: &str, code: &str) -> Result<Option<Food>> {
+    let Some(v) = fetch_within(http, &format!("{url}/api/v2/product/{code}"), &[("fields", FIELDS), ("lc", lang)], Some(SEARCH_TIMEOUT)).await? else { return Ok(None) };
+    if v.get("status").and_then(Value::as_i64) == Some(0) {
+        return Ok(None);
+    }
+    Ok(v.get("product").and_then(|p| product(p, lang)).map(|mut f| {
+        if f.barcode.is_empty() {
+            f.barcode = code.to_string();
+        }
+        f
+    }))
+}
+
 impl Client {
-    pub async fn search(&self, url: &str, lang: &str, q: &str) -> Result<Vec<Food>> {
+    pub async fn search(&self, t: &Target, q: &str) -> Result<Vec<Food>> {
         let q = q.trim();
         if q.chars().count() < 3 {
             return Ok(vec![]);
         }
-        let key = format!("{url}|{lang}|{}", q.to_lowercase());
+        let key = format!("{}|{}|{}|{}", t.url, t.search.join(","), t.lang, q.to_lowercase());
         if let Some((at, hits)) = self.cache.lock().expect("cache").get(&key) {
             if at.elapsed() < CACHE_TTL {
                 return Ok(hits.clone());
             }
         }
-        let size = PAGE_SIZE.to_string();
-        let v = fetch(&self.http, &format!("{url}/cgi/search.pl"), &[("search_terms", q), ("search_simple", "1"), ("action", "process"), ("json", "1"), ("page_size", &size), ("lc", lang), ("fields", FIELDS)]).await?;
-        let hits = v.map(|v| search_results(&v, lang)).unwrap_or_default();
+        let hits = self.search_online(t, q).await?;
         let mut c = self.cache.lock().expect("cache");
         if c.len() >= CACHE_MAX {
             c.retain(|_, (at, _)| at.elapsed() < CACHE_TTL);
@@ -211,16 +324,62 @@ impl Client {
         Ok(hits)
     }
 
-    pub async fn barcode(&self, url: &str, lang: &str, code: &str) -> Result<Option<Food>> {
+    /// Search-a-licious (první služba, která odpoví), jinak staré `/cgi/search.pl`; při selhání všech první chyba.
+    async fn search_online(&self, t: &Target, q: &str) -> Result<Vec<Food>> {
+        let size = PAGE_SIZE.to_string();
+        let langs = if t.lang == "en" { "en".to_string() } else { format!("{},en", t.lang) };
+        let mut first_err = None;
+        for s in &t.search {
+            match fetch_within(&self.http, &format!("{s}/search"), &[("q", q), ("langs", &langs), ("page_size", &size), ("fields", FIELDS)], Some(SEARCH_TIMEOUT)).await {
+                Ok(v) => return Ok(self.fill(t, v.map(|v| search_hits(&v, &t.lang)).unwrap_or_default()).await),
+                Err(e) => {
+                    first_err.get_or_insert(e);
+                }
+            }
+        }
+        let legacy = fetch_within(&self.http, &format!("{}/cgi/search.pl", t.url), &[("search_terms", q), ("search_simple", "1"), ("action", "process"), ("json", "1"), ("page_size", &size), ("lc", &t.lang), ("fields", FIELDS)], Some(SEARCH_TIMEOUT)).await;
+        match (legacy, first_err) {
+            (Ok(v), _) => Ok(v.map(|v| search_results(&v, &t.lang)).unwrap_or_default()),
+            (Err(_), Some(e)) | (Err(e), None) => Err(e),
+        }
+    }
+
+    /// Výsledky bez hodnot se doplní z detailu výrobku (souběžně, nejvýš FILL_MAX); co se nenačte, vypadne.
+    async fn fill(&self, t: &Target, hits: Vec<Hit>) -> Vec<Food> {
+        let mut set = tokio::task::JoinSet::new();
+        let mut out: Vec<Option<Food>> = Vec::with_capacity(hits.len());
+        let mut asked = 0;
+        for (i, h) in hits.into_iter().enumerate() {
+            match h {
+                Hit::Food(f) => out.push(Some(*f)),
+                Hit::Code(code) => {
+                    out.push(None);
+                    if asked < FILL_MAX {
+                        asked += 1;
+                        let (http, url, lang) = (self.http.clone(), t.url.clone(), t.lang.clone());
+                        set.spawn(async move { (i, product_by_code(&http, &url, &lang, &code).await.ok().flatten()) });
+                    }
+                }
+            }
+        }
+        while let Some(r) = set.join_next().await {
+            if let Ok((i, f)) = r {
+                out[i] = f;
+            }
+        }
+        out.into_iter().flatten().collect()
+    }
+
+    pub async fn barcode(&self, t: &Target, code: &str) -> Result<Option<Food>> {
         let code = food::clean_barcode(code)?;
         if code.is_empty() {
             return Ok(None);
         }
-        let Some(v) = fetch(&self.http, &format!("{url}/api/v2/product/{code}"), &[("fields", FIELDS), ("lc", lang)]).await? else { return Ok(None) };
+        let Some(v) = fetch(&self.http, &format!("{}/api/v2/product/{code}", t.url), &[("fields", FIELDS), ("lc", &t.lang)]).await? else { return Ok(None) };
         if v.get("status").and_then(Value::as_i64) == Some(0) {
             return Ok(None);
         }
-        Ok(v.get("product").and_then(|p| product(p, lang)).map(|mut f| {
+        Ok(v.get("product").and_then(|p| product(p, &t.lang)).map(|mut f| {
             if f.barcode.is_empty() {
                 f.barcode = code.clone();
             }
@@ -243,17 +402,22 @@ impl Module for OpenFoodFacts {
         if lang.len() != 2 || !lang.chars().all(|c| c.is_ascii_lowercase()) {
             bail!(peaka_core::tr!("jazyk jako dvě malá písmena (cs, en…)"));
         }
+        if let Some(s) = cfg.get("search_url").map(str::trim).filter(|s| !s.is_empty()) {
+            if !(s.starts_with("https://") || s.starts_with("http://")) {
+                bail!(peaka_core::tr!("adresa hledání musí začínat https:// nebo http://"));
+            }
+        }
         Ok(())
     }
 
     fn food_search(&self, rt: Arc<Runtime>, query: String) -> BoxFuture<Result<Vec<Food>>> {
-        let ((url, lang), c) = (base(&rt), self.0.clone());
-        Box::pin(async move { c.search(&url, &lang, &query).await })
+        let (t, c) = (base(&rt), self.0.clone());
+        Box::pin(async move { c.search(&t, &query).await })
     }
 
     fn food_barcode(&self, rt: Arc<Runtime>, code: String) -> BoxFuture<Result<Option<Food>>> {
-        let ((url, lang), c) = (base(&rt), self.0.clone());
-        Box::pin(async move { c.barcode(&url, &lang, &code).await })
+        let (t, c) = (base(&rt), self.0.clone());
+        Box::pin(async move { c.barcode(&t, &code).await })
     }
 }
 
@@ -316,6 +480,57 @@ mod tests {
         assert_eq!(grams(Some(&json!("abc")), None, "2 ks"), None);
     }
 
+    #[test]
+    fn vysledky_search_a_licious() {
+        // tvar Search-a-licious: název podle jazyků, značky jako seznam s předponou, u části chybí hodnoty
+        let v = json!({ "hits": [
+            { "code": "4000000000020", "product_name": { "main": "Oat flakes", "cs": "Ovesné vločky" }, "brands": ["xx:Ukázka", "Jiná"],
+              "nutriments": { "energy-kcal_100g": 372, "proteins_100g": 13 } },
+            { "code": "4000000000020", "product_name": "Zdvojený" },
+            { "code": "4000000000037", "product_name": "Tvaroh" },
+            { "code": "bez-kodu", "product_name": "Nic" },
+        ], "count": 3, "page": 1, "page_size": 20 });
+        let h = search_hits(&v, "cs");
+        assert_eq!(h.len(), 2);
+        let Hit::Food(f) = &h[0] else { panic!("{h:?}") };
+        assert_eq!((f.name.as_str(), f.brand.as_str()), ("Ovesné vločky", "Ukázka"));
+        assert_eq!(h[1], Hit::Code("4000000000037".into()));
+        // „Marke: X“ není jazyková předpona
+        assert_eq!(brand(&json!({ "brands": "Pekárna: Speciál, Druhá" }), "cs"), "Pekárna: Speciál");
+        // kde hledat
+        assert_eq!(Target::new("https://cz.openfoodfacts.org/", "cs", None).search.len(), 2);
+        assert!(Target::new("http://127.0.0.1:8001", "cs", None).search.is_empty());
+        assert_eq!(Target::new("http://127.0.0.1:8001", "cs", Some("http://127.0.0.1:9/")).search, ["http://127.0.0.1:9"]);
+        assert!(!public_off("https://openfoodfacts.org.example.com"));
+    }
+
+    #[tokio::test]
+    async fn search_a_licious_se_zalohou() {
+        use axum::{extract::{Path, Query}, routing::get, Json, Router};
+        use std::collections::HashMap as M;
+        // služba 1 nedostupná (503), služba 2 vrací hity (jeden bez hodnot, doplní se z detailu výrobku)
+        let app = Router::new()
+            .route("/down/search", get(|| async { axum::http::StatusCode::SERVICE_UNAVAILABLE }))
+            .route("/up/search", get(|Query(q): Query<M<String, String>>| async move {
+                assert_eq!((q["q"].as_str(), q["langs"].as_str()), ("jogurt", "cs,en"));
+                Json(json!({ "hits": [{ "code": "4000000000013", "product_name": "Jogurt" }, { "code": "4000000000099", "product_name": "Neznámý" }] }))
+            }))
+            .route("/api/v2/product/{code}", get(|Path(code): Path<String>| async move {
+                if code == "4000000000013" { Ok(Json(json!({ "status": 1, "product": yogurt() }))) } else { Err(axum::http::StatusCode::NOT_FOUND) }
+            }))
+            .route("/cgi/search.pl", get(|| async { axum::http::StatusCode::SERVICE_UNAVAILABLE }));
+        let l = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("http://{}", l.local_addr().unwrap());
+        tokio::spawn(async move { axum::serve(l, app).await.unwrap() });
+        let off = Client::new().unwrap();
+        let t = Target { url: url.clone(), lang: "cs".into(), search: vec![format!("{url}/down"), format!("{url}/up")] };
+        let r = off.search(&t, "jogurt").await.unwrap();
+        assert_eq!(r.iter().map(|f| f.name.as_str()).collect::<Vec<_>>(), ["Jogurt bílý"]);
+        // všechno dole: srozumitelná chyba z první služby
+        let t = Target { url: url.clone(), lang: "cs".into(), search: vec![format!("{url}/down")] };
+        assert!(off.search(&t, "tvaroh").await.unwrap_err().to_string().contains("503"));
+    }
+
     #[tokio::test]
     async fn dotazy_na_server() {
         use axum::{extract::Path, routing::get, Json, Router};
@@ -328,11 +543,13 @@ mod tests {
         let url = format!("http://{}", l.local_addr().unwrap());
         tokio::spawn(async move { axum::serve(l, app).await.unwrap() });
         let off = Client::new().unwrap();
-        assert_eq!(off.barcode(&url, "cs", "4000000000013").await.unwrap().unwrap().name, "Jogurt bílý");
-        assert!(off.barcode(&url, "cs", "4000000000020").await.unwrap().is_none());
-        assert!(off.barcode(&url, "cs", "12").await.is_err());
-        assert_eq!(off.search(&url, "cs", "jogurt").await.unwrap().len(), 1);
-        assert!(off.search(&url, "cs", "jo").await.unwrap().is_empty(), "krátký dotaz");
+        // vlastní instance (ne *.openfoodfacts.org): hledá se starým /cgi/search.pl
+        let t = Target::new(&url, "cs", None);
+        assert_eq!(off.barcode(&t, "4000000000013").await.unwrap().unwrap().name, "Jogurt bílý");
+        assert!(off.barcode(&t, "4000000000020").await.unwrap().is_none());
+        assert!(off.barcode(&t, "12").await.is_err());
+        assert_eq!(off.search(&t, "jogurt").await.unwrap().len(), 1);
+        assert!(off.search(&t, "jo").await.unwrap().is_empty(), "krátký dotaz");
         assert_eq!(off.cache.lock().unwrap().len(), 1);
     }
 }
