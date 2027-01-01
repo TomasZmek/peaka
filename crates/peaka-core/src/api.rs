@@ -58,6 +58,8 @@ struct Can {
     wellness: bool,
     /// měnit profil sportovce (#266)
     profile: bool,
+    /// zapisovat jídla a potraviny (#344)
+    food: bool,
 }
 
 /// Cesty menu (jádro a moduly) → stránky webové aplikace; stejné staré adresy přesměrují.
@@ -164,7 +166,7 @@ async fn me() -> Response {
         return (StatusCode::UNAUTHORIZED, crate::tr!("nepřihlášeno")).into_response();
     };
     let can = Can { sync: u.allows("jobs:run"), users: u.allows("users:manage"), tokens: u.allows("tokens:manage"),
-        activities: u.allows("activities:write"), wellness: u.allows("wellness:write"), profile: u.allows("profile:write") };
+        activities: u.allows("activities:write"), wellness: u.allows("wellness:write"), profile: u.allows("profile:write"), food: u.allows("food:write") };
     Json(Me { name: u.name.clone(), role: u.role.label().to_string(), csrf: u.csrf.clone(), can, athlete: u.athlete, lang: u.lang.clone(), avatar: u.avatar.clone(), version: env!("CARGO_PKG_VERSION") }).into_response()
 }
 
@@ -192,6 +194,7 @@ pub fn router(rt: Arc<Runtime>, web_dir: PathBuf) -> Router {
         .merge(crate::zones::router(rt.clone()))
         .merge(crate::athlete::router(rt.clone()))
         .merge(crate::widget::router(rt.clone()))
+        .merge(crate::food::router(rt.clone()))
         .merge(crate::wellness::router(rt));
     let app = Router::new()
         .route("/app", get(|| async { (StatusCode::PERMANENT_REDIRECT, [(header::LOCATION, "/app/")]) }))

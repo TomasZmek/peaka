@@ -4933,6 +4933,14 @@ msgid "zapisovat ranní check-in"
 msgstr ""
 
 #: crates/peaka-core/src/admin_api.rs
+msgid "číst jídelníček a vlastní databázi potravin"
+msgstr ""
+
+#: crates/peaka-core/src/admin_api.rs
+msgid "zapisovat jídla a potraviny"
+msgstr ""
+
+#: crates/peaka-core/src/admin_api.rs
 msgid "číst profil sportovce"
 msgstr ""
 
@@ -5408,6 +5416,124 @@ msgstr ""
 msgid "pomalejší polovina {n} běhů za 8 týdnů"
 msgstr ""
 
+#: crates/peaka-core/src/food.rs
+msgid "Snídaně"
+msgstr ""
+
+#: crates/peaka-core/src/food.rs
+msgid "Oběd"
+msgstr ""
+
+#: crates/peaka-core/src/food.rs
+msgid "Večeře"
+msgstr ""
+
+#: crates/peaka-core/src/food.rs
+msgid "Svačiny"
+msgstr ""
+
+#: crates/peaka-core/src/food.rs
+msgid "čárový kód má mít 8, 12, 13 nebo 14 číslic"
+msgstr ""
+
+#: crates/peaka-core/src/food.rs
+msgid "název potraviny: 1–200 znaků"
+msgstr ""
+
+#: crates/peaka-core/src/food.rs
+msgid "potravina potřebuje aspoň kcal na 100 g"
+msgstr ""
+
+#: crates/peaka-core/src/food.rs
+msgid "hmotnost balení mimo rozsah"
+msgstr ""
+
+#: crates/peaka-core/src/food.rs
+msgid "energie nesedí na makroživiny"
+msgstr ""
+
+#: crates/peaka-core/src/food.rs
+msgid "cukry jsou vyšší než sacharidy"
+msgstr ""
+
+#: crates/peaka-core/src/food.rs
+msgid "nasycené tuky jsou vyšší než tuky"
+msgstr ""
+
+#: crates/peaka-core/src/food.rs
+msgid "součet složek je přes 100 g"
+msgstr ""
+
+#: crates/peaka-core/src/food.rs
+msgid "receptura potřebuje aspoň jednu surovinu s gramy"
+msgstr ""
+
+#: crates/peaka-core/src/food.rs
+msgid "receptura nemůže obsahovat sama sebe"
+msgstr ""
+
+#: crates/peaka-core/src/food.rs
+msgid "gramy suroviny mimo rozsah"
+msgstr ""
+
+#: crates/peaka-core/src/food.rs
+msgid "potravina neexistuje"
+msgstr ""
+
+#: crates/peaka-core/src/food.rs
+#: crates/peaka-core/src/wellness.rs
+msgid "datum ve tvaru RRRR-MM-DD"
+msgstr ""
+
+#: crates/peaka-core/src/food.rs
+#: crates/peaka-core/src/manual.rs
+msgid "čas ve tvaru HH:MM"
+msgstr ""
+
+#: crates/peaka-core/src/food.rs
+msgid "neznámé jídlo dne"
+msgstr ""
+
+#: crates/peaka-core/src/food.rs
+msgid "zadej gramy nebo porci"
+msgstr ""
+
+#: crates/peaka-core/src/food.rs
+msgid "gramy mimo rozsah"
+msgstr ""
+
+#: crates/peaka-core/src/food.rs
+msgid "databáze neodpověděla včas"
+msgstr ""
+
+#: crates/peaka-core/src/food.rs
+msgid "chybí čárový kód"
+msgstr ""
+
+#: crates/peaka-core/src/food.rs
+msgid "výrobek s tímto kódem se nenašel"
+msgstr ""
+
+#: crates/peaka-core/src/food.rs
+msgid "zápis neexistuje"
+msgstr ""
+
+#: crates/peaka-core/src/food.rs
+msgid "hodnota {co} na 100 g mimo rozsah 0–{max}"
+msgstr ""
+
+#: crates/peaka-core/src/food.rs
+msgid "porce „{porce}“: gramy mimo rozsah"
+msgstr ""
+
+#: crates/peaka-core/src/food.rs
+msgid "surovina {id} není v databázi"
+msgstr ""
+
+#: crates/peaka-core/src/food.rs
+msgid "porce „{porce}“ u potraviny není"
+msgstr ""
+
 #: crates/peaka-core/src/ingest.rs
 msgid "source: 1–40 znaků a-z, 0-9, -"
 msgstr ""
@@ -5501,10 +5627,6 @@ msgid "smazat jde jen ručně zapsaný záznam"
 msgstr ""
 
 #: crates/peaka-core/src/manual.rs
-msgid "čas ve tvaru HH:MM"
-msgstr ""
-
-#: crates/peaka-core/src/manual.rs
 msgid "neznámý typ aktivity"
 msgstr ""
 
@@ -5577,6 +5699,10 @@ msgid "pohled"
 msgstr ""
 
 #: crates/peaka-core/src/module.rs
+msgid "databáze potravin"
+msgstr ""
+
+#: crates/peaka-core/src/module.rs
 #: modules/garmin-bridge/src/lib.rs
 msgid "chybí nastavení: {pole}"
 msgstr ""
@@ -5632,10 +5758,6 @@ msgstr ""
 #: crates/peaka-core/src/weight.rs
 #: modules/body/src/lib.rs
 msgid "Váha musí být mezi 25 a 250 kg."
-msgstr ""
-
-#: crates/peaka-core/src/wellness.rs
-msgid "datum ve tvaru RRRR-MM-DD"
 msgstr ""
 
 #: crates/peaka-core/src/wellness.rs

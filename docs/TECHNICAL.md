@@ -54,7 +54,9 @@ Mazání tréninků most záměrně nenabízí. Endpointy, které volá n8n, se 
 (zapíše se `.tmp` a přejmenuje se) a sloučení jde podle klíče, novější řádek vyhrává.
 Schémata jsou v `crates/peaka-core/src/schema.rs` (popis v BLUEPRINT.md kap. 5):
 `activities`, `activity_laps`, `health_daily`, `plan_entries`, `workouts`, `workout_status`, `races`,
-`calendar_blocks`, `profile`, `expenses`, `body_composition`, `wellness`, `activity_feel`, `weight`, `insights`, `job_runs`.
+`calendar_blocks`, `profile`, `expenses`, `body_composition`, `wellness`, `activity_feel`, `activity_weather`, `weight`, `insights`, `foods`, `food_log`, `job_runs`.
+
+**Strava (#344):** `foods` je vlastní databáze potravin a jídel s hodnotami na 100 g jako na evropském štítku (kcal, bílkoviny, sacharidy, z toho cukry, tuky, z toho nasycené, vláknina, sůl), čárovým kódem, hmotností balení, obvyklými porcemi (`portions_json`) a u receptur složením (`ingredients_json`; hodnoty se spočítají ze surovin, hmotnost hotového jídla zohlední odpar). `source` = `own`, `label` nebo id modulu databáze, odkud se potravina převzala (převzatá se podle zdroje a id nebo čárového kódu nezdvojí). `food_log` = zápisy jídel (den, čas, jídlo dne `breakfast` / `lunch` / `dinner` / `snack`, gramy nebo porce); název a hodnoty pro zapsané gramy se ukládají i do zápisu, takže úprava potraviny historii nepřepíše.
 
 - Každý záznam má `athlete_id` a `source` (modul nebo `manual`); `id` = `{source}:{external_id}`,
   takže dva zdroje se nepřepisují. Zápis s neznámým sloupcem nebo prázdným klíčem se odmítne.
@@ -139,6 +141,11 @@ Moduly se do binárky kompilují jako cargo features aplikace (`mod-garmin-bridg
 | `GET/POST /api/v1/tokeny`, `DELETE /api/v1/tokeny/{id}` | API tokeny; hodnota nového tokenu jen v odpovědi na vytvoření (`tokens:manage`) |
 | `GET /api/v1/tokeny-opravneni` | známá oprávnění pro tokeny (jádro, moduly, `ingest:<tabulka>`) s popisem a příznakem, jestli je smí role přihlášeného dát (`tokens:manage`) |
 | `GET /api/v1/audit` | posledních 300 událostí auditu (`users:manage`) |
+| `GET /api/v1/jidlo/hledat?q=&limit=&external=` | hledání potravin (#344, `food:read`): `own` = vlastní databáze (slova bez diakritiky v názvu nebo značce, čárový kód přesně, nejčastěji zapisované napřed; prázdný dotaz = oblíbené), `external` = výsledky zapnutých modulů se schopností `FoodSource` (od 3 znaků, nejvýš 8 s na modul), bez těch, co už jsou ve vlastní databázi |
+| `GET /api/v1/jidlo/kod/{kód}` | potravina podle čárového kódu: vlastní databáze, jinak moduly (nalezená se uloží), jinak 404 |
+| `POST /api/v1/jidlo/potraviny`, `GET` / `PUT` / `DELETE /api/v1/jidlo/potraviny/{id}` | potravina nebo receptura (`kind = recipe`, `ingredients: [{food_id, g}]`); odpověď `{food, warnings}` s rozpory hodnot (energie proti makroživinám, cukry nad sacharidy, nasycené nad tuky) (`food:read` / `food:write`) |
+| `GET /api/v1/jidlo/den/{datum}` | zápisy dne po jídlech se součty |
+| `POST /api/v1/jidlo/zapisy`, `PUT` / `DELETE /api/v1/jidlo/zapisy/{id}` | zápis jídla `{date, time, meal, food_id, grams}` nebo s porcí `{portion, count}` (`food:write`) |
 | `GET /m/<modul>/data` | data stránky modulu pro webovou aplikaci (`readiness`, `progress`, `race-prep`, `costs`, `sheet`; oprávnění `<modul>:read`) |
 | `POST /m/costs/data`, `DELETE /m/costs/data/{id}` | zápis a smazání ručního výdaje (`costs:write`, JSON) |
 | `GET /api/v1/nav` | JSON: menu podle zapnutých modulů a oprávnění, skupiny `hlavni` / `analyza` / `stranka` (tlačítko na stránce `parent`) / `nastaveni` (#194), ikona `icon` (#199); `legacy` = položka modulu bez stránky ve webové aplikaci |

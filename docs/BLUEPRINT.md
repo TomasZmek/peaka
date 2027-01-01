@@ -69,6 +69,7 @@ Modul implementuje jednu nebo víc schopností. Jádro pracuje se schopnostmi, n
 | `PlanTransformer` | text plánu → strukturovaný trénink | plan-parser, plan-ai |
 | `Mirror` | jednosměrná kopie dat jinam | notion-mirror |
 | `View` | data stránek pro webovou aplikaci, karty na přehled, položky menu | race-prep, progress, costs |
+| `FoodSource` | hledání potravin podle názvu a čárového kódu v externí databázi (`food_search`, `food_barcode`); co se použije, uloží jádro do vlastní databáze (#344) | openfoodfacts (#346) |
 
 Když schopnost chybí, jádro se zachová rozumně: bez `WorkoutTarget` není tlačítko „Poslat do hodinek“,
 bez `PlanTransformer` zůstane plán jako text, bez `HealthSource` se nezobrazí karta zdraví.
