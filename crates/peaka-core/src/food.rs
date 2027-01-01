@@ -394,6 +394,55 @@ pub fn save(rt: &Runtime, f: Food) -> Result<Food> {
     Ok(get(rt, &f.id)?.unwrap_or(f))
 }
 
+/// Výsledek hromadného uložení.
+#[derive(Debug, Default, PartialEq, Serialize)]
+pub struct Bulk {
+    pub added: usize,
+    pub updated: usize,
+}
+
+/// Hromadné uložení převzatých potravin (import databáze, #369): jedno čtení a jeden zápis tabulky. Každá
+/// potravina musí mít zdroj a id v něm; stejná (zdroj + id) se aktualizuje, nic se nezdvojí. Jen potraviny,
+/// ne receptury; neplatné se odmítnou celé (kontrolu dělá volající předem přes `validate`).
+pub fn save_many(rt: &Runtime, foods: Vec<Food>) -> Result<Bulk> {
+    let all = load(rt)?;
+    let known: HashMap<(&str, &str), &str> = all.iter().filter(|x| !x.external_id.is_empty()).map(|x| ((x.source.as_str(), x.external_id.as_str()), x.id.as_str())).collect();
+    let now = Local::now().format("%Y-%m-%dT%H:%M:%S").to_string();
+    let (mut out, mut bulk, mut seen) = (None::<DataFrame>, Bulk::default(), std::collections::HashSet::new());
+    for f in foods {
+        let mut f = validate(f)?;
+        if f.source.is_empty() || f.source == SOURCE_OWN || f.external_id.is_empty() || f.kind != "food" {
+            bail!(crate::tr!("hromadně jde uložit jen převzatá potravina se zdrojem a jejím id"));
+        }
+        if !seen.insert((f.source.clone(), f.external_id.clone())) {
+            continue;
+        }
+        match known.get(&(f.source.as_str(), f.external_id.as_str())) {
+            Some(id) => {
+                f.id = id.to_string();
+                bulk.updated += 1;
+            }
+            None => {
+                f.id = record_id(&f.source, &f.external_id);
+                bulk.added += 1;
+            }
+        }
+        f.updated = now.clone();
+        let row = food_row(&f)?;
+        match out.as_mut() {
+            Some(df) => {
+                df.vstack_mut(&row)?;
+            }
+            None => out = Some(row),
+        }
+    }
+    if let Some(df) = out {
+        rt.store.upsert(&FOODS, df)?;
+        audit("food-import", &format!("{} nových, {} aktualizováno", bulk.added, bulk.updated));
+    }
+    Ok(bulk)
+}
+
 pub fn delete(rt: &Runtime, id: &str) -> Result<bool> {
     Ok(rt.store.delete_ids(&FOODS, &[id.to_string()])? > 0)
 }
@@ -919,6 +968,23 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("peaka-food-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         (Runtime::new(Store::open(&dir).unwrap(), vec![]).unwrap(), dir)
+    }
+
+    #[test]
+    fn hromadne_ulozeni() {
+        let (rt, _d) = rt("bulk");
+        let f = |ext: &str, kcal: f64| Food { source: "test-db".into(), external_id: ext.into(), kind: "food".into(), name: format!("Potravina {ext}"), per100: n(kcal, 10.0, 20.0, 5.0), ..Default::default() };
+        assert_eq!(save_many(&rt, vec![f("1", 165.0), f("2", 150.0), f("2", 150.0)]).unwrap(), Bulk { added: 2, updated: 0 });
+        let id = load(&rt).unwrap().into_iter().find(|x| x.external_id == "1").unwrap().id;
+        // opakovaný import: aktualizace podle zdroje a id, stejné id potraviny
+        assert_eq!(save_many(&rt, vec![f("1", 170.0), f("3", 100.0)]).unwrap(), Bulk { added: 1, updated: 1 });
+        let all = load(&rt).unwrap();
+        assert_eq!(all.len(), 3);
+        let one = all.iter().find(|x| x.external_id == "1").unwrap();
+        assert_eq!((one.id.as_str(), one.per100.kcal), (id.as_str(), Some(170.0)));
+        // vlastní potravina bez zdroje hromadně ne
+        assert!(save_many(&rt, vec![Food { external_id: String::new(), ..f("4", 100.0) }]).is_err());
+        assert_eq!(save_many(&rt, vec![]).unwrap(), Bulk::default());
     }
 
     #[test]

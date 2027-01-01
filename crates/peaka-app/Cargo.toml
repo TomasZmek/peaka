@@ -10,7 +10,7 @@ path = "src/main.rs"
 
 # Moduly zkompilované do binárky; každý jde vypnout (`--no-default-features` = jen jádro).
 [features]
-default = ["mod-garmin-bridge", "mod-activity-map", "mod-sheet", "mod-costs", "mod-progress", "mod-readiness", "mod-race-prep", "mod-body", "mod-plan-parser", "mod-fit-import", "mod-plan-ai", "mod-ai-analysis", "mod-energy", "mod-openfoodfacts"]
+default = ["mod-garmin-bridge", "mod-activity-map", "mod-sheet", "mod-costs", "mod-progress", "mod-readiness", "mod-race-prep", "mod-body", "mod-plan-parser", "mod-fit-import", "mod-plan-ai", "mod-ai-analysis", "mod-energy", "mod-openfoodfacts", "mod-nutridatabaze"]
 mod-garmin-bridge = ["dep:peaka-mod-garmin-bridge"]
 mod-activity-map = ["dep:peaka-mod-activity-map"]
 mod-sheet = ["dep:peaka-mod-sheet"]
@@ -25,6 +25,7 @@ mod-plan-ai = ["dep:peaka-mod-plan-ai"]
 mod-ai-analysis = ["dep:peaka-mod-ai-analysis"]
 mod-energy = ["dep:peaka-mod-energy"]
 mod-openfoodfacts = ["dep:peaka-mod-openfoodfacts"]
+mod-nutridatabaze = ["dep:peaka-mod-nutridatabaze"]
 
 [dependencies]
 peaka-core.workspace = true
@@ -42,6 +43,7 @@ peaka-mod-plan-ai = { workspace = true, optional = true }
 peaka-mod-ai-analysis = { workspace = true, optional = true }
 peaka-mod-energy = { workspace = true, optional = true }
 peaka-mod-openfoodfacts = { workspace = true, optional = true }
+peaka-mod-nutridatabaze = { workspace = true, optional = true }
 axum.workspace = true
 tower = { version = "0.5", features = ["util"] }
 tokio.workspace = true
