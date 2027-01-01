@@ -41,6 +41,8 @@ Garmin Connect is only the data source and the way to your watch.
 - **Fitness:** Garmin race predictions, VO2max, pace at the same heart rate, and monthly volume.
 - **Recovery:** acute vs. chronic training load (7/28 days, TRIMP), HRV, resting heart rate and sleep
   against your own baseline.
+- **Energy:** daily calorie expenditure, Peaka's own estimate next to Garmin's (running from weight and distance,
+  BMR from body composition, Garmin's active calories trimmed), and a 7-day forecast from your training plan.
 - **Heart-rate zones** from a lactate test, with history: each activity uses the zones valid on its day.
   The lab's PDF report can be imported.
 - **Body composition** and **training costs**.
