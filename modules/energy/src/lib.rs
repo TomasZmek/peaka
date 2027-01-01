@@ -270,6 +270,8 @@ pub struct Data {
     pub averages: Averages,
     /// předpověď na příštích 7 dní podle plánu (#343)
     pub forecast: Vec<forecast::Forecast>,
+    /// očekávaný výdej za celý dnešek podle plánu a běžného dne (cíl v jídelníčku, #345)
+    pub today: forecast::Forecast,
     pub baseline: forecast::Baseline,
     /// průměr předpovědi na den
     pub forecast_avg: Option<f64>,
@@ -370,10 +372,11 @@ pub fn data(rt: &Runtime, to: NaiveDate, days: i64) -> Result<Data> {
         .map(|i| to + Duration::days(i))
         .map(|d| forecast::forecast_day(d, plans.get(&d).map_or(&[][..], |v| v), &body, &base, &acts, keep))
         .collect();
+    let today = forecast::forecast_day(to, plans.get(&to).map_or(&[][..], |v| v), &body, &base, &acts, keep);
     let totals: Vec<f64> = fc.iter().filter_map(|f| f.total).collect();
     let forecast_avg = (totals.len() == fc.len() && !totals.is_empty()).then(|| (totals.iter().sum::<f64>() / totals.len() as f64).round());
     out.drain(..(hist - days) as usize);
-    Ok(Data { averages: averages(&out), days: out, forecast: fc, baseline: base, forecast_avg, correction_pct: corr, weight_kg: body.kg(to) })
+    Ok(Data { averages: averages(&out), days: out, forecast: fc, today, baseline: base, forecast_avg, correction_pct: corr, weight_kg: body.kg(to) })
 }
 
 /// Plánované tréninky na příštích 7 dní z kalendáře jádra (km a minuty z převedeného tréninku).
@@ -384,7 +387,7 @@ pub fn planned(rt: &Runtime, today: NaiveDate) -> Result<BTreeMap<NaiveDate, Vec
     while month <= last {
         let m = peaka_core::calendar_api::build(rt, month, today)?;
         for day in m.weeks.iter().flat_map(|w| &w.days) {
-            let Some(d) = date(&day.date).filter(|d| *d > today && *d <= last) else { continue };
+            let Some(d) = date(&day.date).filter(|d| *d >= today && *d <= last) else { continue };
             if out.contains_key(&d) && !day.in_month {
                 continue;
             }
