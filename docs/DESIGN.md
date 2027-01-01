@@ -55,6 +55,7 @@ import { PageHeader, Card, Stat, Button, Badge, Field, Notice, Empty, Segmented,
 | `Notice` | upozornění v obsahu | `tone` info / ok / warn / bad / accent, `title`, snippet `actions` |
 | `Toast` | krátké potvrzení akce dole na obrazovce, s možností ji vrátit | `message`, `note`, `tone`, `action` + `onaction` (např. **Zpět**), `ondismiss`, `timeout` (výchozí 8 s, najetí myší ho zastaví) |
 | `Sheet` | spodní list: výběr, nabídka, krátký formulář; na telefonu zespodu, na desktopu dialog uprostřed | `bind:open` nebo `open` + `onclose`, `title`; zavře ho Escape, klepnutí mimo nebo stažení dolů |
+| `FileDrop` | nahrání souboru: přetažení myší (drag & drop) i kliknutí / výběr na telefonu; soubor puštěný vedle oblasti prohlížeč neotevře | `label`, `hint`, `accept`, `multiple`, `disabled`, `onfiles(files)` |
 | `Empty` | prázdný seznam, chybějící data | `title`, `icon`, text, snippet `action` |
 | `Segmented` | přepínač jedné volby (filtr, rok, režim) | `options` (`value`, `label`, ikona `icon` z Lucide nebo vlastní cesta `path`), `bind:value` nebo `onchange`, `label` |
 | `Skeleton` | načítání | `lines` nebo `width` × `height`; místo celé stránky `<Skeleton height="400px" />` |
