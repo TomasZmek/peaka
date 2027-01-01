@@ -1717,6 +1717,7 @@ dependencies = [
  "peaka-mod-energy",
  "peaka-mod-fit-import",
  "peaka-mod-garmin-bridge",
+ "peaka-mod-openfoodfacts",
  "peaka-mod-plan-ai",
  "peaka-mod-plan-parser",
  "peaka-mod-progress",
@@ -1854,6 +1855,18 @@ dependencies = [
  "chrono",
  "peaka-core",
  "polars",
+ "reqwest",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "peaka-mod-openfoodfacts"
+version = "0.29.0"
+dependencies = [
+ "anyhow",
+ "axum",
+ "peaka-core",
  "reqwest",
  "serde_json",
  "tokio",

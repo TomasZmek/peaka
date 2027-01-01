@@ -1,0 +1,15 @@
+[package]
+name = "peaka-mod-openfoodfacts"
+description = "Modul: databáze potravin Open Food Facts (hledání podle názvu a čárového kódu)."
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+peaka-core.workspace = true
+reqwest.workspace = true
+tokio.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+
+[dev-dependencies]
+axum.workspace = true
