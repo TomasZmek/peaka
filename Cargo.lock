@@ -1705,7 +1705,7 @@ dependencies = [
 
 [[package]]
 name = "peaka-app"
-version = "0.28.2"
+version = "0.29.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -1734,7 +1734,7 @@ dependencies = [
 
 [[package]]
 name = "peaka-core"
-version = "0.28.2"
+version = "0.29.0"
 dependencies = [
  "anyhow",
  "argon2",
@@ -1758,7 +1758,7 @@ dependencies = [
 
 [[package]]
 name = "peaka-mod-activity-map"
-version = "0.28.2"
+version = "0.29.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -1772,7 +1772,7 @@ dependencies = [
 
 [[package]]
 name = "peaka-mod-ai-analysis"
-version = "0.28.2"
+version = "0.29.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -1787,7 +1787,7 @@ dependencies = [
 
 [[package]]
 name = "peaka-mod-body"
-version = "0.28.2"
+version = "0.29.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -1803,7 +1803,7 @@ dependencies = [
 
 [[package]]
 name = "peaka-mod-costs"
-version = "0.28.2"
+version = "0.29.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -1817,7 +1817,7 @@ dependencies = [
 
 [[package]]
 name = "peaka-mod-energy"
-version = "0.28.2"
+version = "0.29.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -1830,7 +1830,7 @@ dependencies = [
 
 [[package]]
 name = "peaka-mod-fit-import"
-version = "0.28.2"
+version = "0.29.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -1847,7 +1847,7 @@ dependencies = [
 
 [[package]]
 name = "peaka-mod-garmin-bridge"
-version = "0.28.2"
+version = "0.29.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -1861,7 +1861,7 @@ dependencies = [
 
 [[package]]
 name = "peaka-mod-plan-ai"
-version = "0.28.2"
+version = "0.29.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -1877,7 +1877,7 @@ dependencies = [
 
 [[package]]
 name = "peaka-mod-plan-parser"
-version = "0.28.2"
+version = "0.29.0"
 dependencies = [
  "anyhow",
  "chrono",
@@ -1889,7 +1889,7 @@ dependencies = [
 
 [[package]]
 name = "peaka-mod-progress"
-version = "0.28.2"
+version = "0.29.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -1902,7 +1902,7 @@ dependencies = [
 
 [[package]]
 name = "peaka-mod-race-prep"
-version = "0.28.2"
+version = "0.29.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -1915,7 +1915,7 @@ dependencies = [
 
 [[package]]
 name = "peaka-mod-readiness"
-version = "0.28.2"
+version = "0.29.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -1928,7 +1928,7 @@ dependencies = [
 
 [[package]]
 name = "peaka-mod-sheet"
-version = "0.28.2"
+version = "0.29.0"
 dependencies = [
  "anyhow",
  "axum",
