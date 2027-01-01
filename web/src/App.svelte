@@ -25,6 +25,7 @@
   import Audit from './routes/sprava/Audit.svelte';
   import Vzhled from './routes/sprava/Vzhled.svelte';
   import Regenerace from './routes/m/Regenerace.svelte';
+  import Energie from './routes/m/Energie.svelte';
   import Vykonnost from './routes/m/Vykonnost.svelte';
   import Priprava from './routes/m/Priprava.svelte';
   import Naklady from './routes/m/Naklady.svelte';
@@ -71,6 +72,7 @@
     ['/audit', Audit],
     ['/vzhled', Vzhled],
     ['/m/readiness', Regenerace],
+    ['/m/energy', Energie],
     ['/m/progress', Vykonnost],
     ['/m/race-prep', Priprava],
     ['/m/costs', Naklady],

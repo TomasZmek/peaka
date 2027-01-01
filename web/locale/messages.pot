@@ -356,6 +356,7 @@ msgid "Garmin: {hodnota}"
 msgstr ""
 
 #: src/components/AthleteProfile.svelte
+#: src/routes/m/Energie.svelte
 msgid "podle Garminu"
 msgstr ""
 
@@ -450,6 +451,8 @@ msgstr ""
 
 #: src/components/CheckIn.svelte
 #: src/routes/Aktivita.svelte
+#: src/routes/m/Energie.svelte
+#: modules/energy/src/lib.rs
 msgid "Energie"
 msgstr ""
 
@@ -768,6 +771,7 @@ msgid "Smazat tuto položku plánu?"
 msgstr ""
 
 #: src/components/PlanDialog.svelte
+#: src/routes/m/Energie.svelte
 #: src/routes/sprava/Vzhled.svelte
 #: crates/peaka-core/src/calendar_api.rs
 msgid "Trénink"
@@ -778,6 +782,7 @@ msgid "Nový trénink"
 msgstr ""
 
 #: src/components/PlanDialog.svelte
+#: src/routes/m/Energie.svelte
 #: src/routes/m/ImportSouboru.svelte
 #: src/routes/m/PlanAi.svelte
 msgid "Den"
@@ -1102,6 +1107,7 @@ msgstr ""
 
 #: src/components/VolumeChart.svelte
 #: src/components/WeightCard.svelte
+#: src/routes/m/Energie.svelte
 msgid "Období"
 msgstr ""
 
@@ -2878,6 +2884,153 @@ msgstr ""
 
 #: src/routes/m/AiRozbor.svelte
 msgid "Starší rozbory"
+msgstr ""
+
+#: src/routes/m/Energie.svelte
+msgid "z hmotnosti bez tuku (Katch-McArdle)"
+msgstr ""
+
+#: src/routes/m/Energie.svelte
+msgid "z váhy, výšky a věku (Mifflin-St Jeor)"
+msgstr ""
+
+#: src/routes/m/Energie.svelte
+msgid "{km} km podle plánu"
+msgstr ""
+
+#: src/routes/m/Energie.svelte
+msgid "typický běh {km} km"
+msgstr ""
+
+#: src/routes/m/Energie.svelte
+msgid "{min} min podle plánu"
+msgstr ""
+
+#: src/routes/m/Energie.svelte
+msgid "obvykle {min} min"
+msgstr ""
+
+#: src/routes/m/Energie.svelte
+msgid "Garmin {kcal} kcal · {rozdil} %"
+msgstr ""
+
+#: src/routes/m/Energie.svelte
+msgid "Kolik denně spálíš: vlastní odhad Peaky vedle čísel z Garminu a výhled na příští týden podle plánu."
+msgstr ""
+
+#: src/routes/m/Energie.svelte
+msgid "14 dní"
+msgstr ""
+
+#: src/routes/m/Energie.svelte
+msgid "28 dní"
+msgstr ""
+
+#: src/routes/m/Energie.svelte
+msgid "90 dní"
+msgstr ""
+
+#: src/routes/m/Energie.svelte
+msgid "Data o výdeji se nepodařilo načíst: {chyba}"
+msgstr ""
+
+#: src/routes/m/Energie.svelte
+msgid "Zatím žádná data o výdeji"
+msgstr ""
+
+#: src/routes/m/Energie.svelte
+msgid "Výdej se počítá z denního souhrnu Garminu (kalorie a doba nošení hodinek). Objeví se po další synchronizaci."
+msgstr ""
+
+#: src/routes/m/Energie.svelte
+msgid "Průměrný výdej podle Peaky"
+msgstr ""
+
+#: src/routes/m/Energie.svelte
+msgid "kcal/den"
+msgstr ""
+
+#: src/routes/m/Energie.svelte
+msgid "Příštích 7 dní"
+msgstr ""
+
+#: src/routes/m/Energie.svelte
+msgid "podle plánu a běžného dne"
+msgstr ""
+
+#: src/routes/m/Energie.svelte
+#: modules/body/src/lib.rs
+msgid "Bazální metabolismus"
+msgstr ""
+
+#: src/routes/m/Energie.svelte
+msgid "V období není žádný den s hodinkami aspoň 20 hodin. Průměry a předpověď potřebují dny, kdy hodinky nosíš celý den včetně spánku."
+msgstr ""
+
+#: src/routes/m/Energie.svelte
+msgid "Průměr je jen z {n} dne s hodinkami celý den, bude přesnější s dalšími dny."
+msgid_plural "Průměr je jen z {n} dní s hodinkami celý den, bude přesnější s dalšími dny."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/routes/m/Energie.svelte
+msgid "Bazální + běžný pohyb + plánované tréninky"
+msgstr ""
+
+#: src/routes/m/Energie.svelte
+msgid "bez tréninku"
+msgstr ""
+
+#: src/routes/m/Energie.svelte
+msgid "trénink"
+msgstr ""
+
+#: src/routes/m/Energie.svelte
+msgid "Z čeho se výdej skládá"
+msgstr ""
+
+#: src/routes/m/Energie.svelte
+msgid "Průměr dní s hodinkami celý den"
+msgstr ""
+
+#: src/routes/m/Energie.svelte
+msgid "Bazální"
+msgstr ""
+
+#: src/routes/m/Energie.svelte
+msgid "Pohyb mimo trénink"
+msgstr ""
+
+#: src/routes/m/Energie.svelte
+msgid "Trávení jídla"
+msgstr ""
+
+#: src/routes/m/Energie.svelte
+msgid "Běžný den mimo trénink: všední {vsedni} kcal, víkend {vikend} kcal pohybu."
+msgstr ""
+
+#: src/routes/m/Energie.svelte
+msgid "Výdej po dnech"
+msgstr ""
+
+#: src/routes/m/Energie.svelte
+msgid "Odhad Peaky v kcal"
+msgstr ""
+
+#: src/routes/m/Energie.svelte
+msgid "Denní výdej podle Peaky"
+msgstr ""
+
+#: src/routes/m/Energie.svelte
+msgid "Garmin a Peaka po dnech"
+msgstr ""
+
+#: src/routes/m/Energie.svelte
+msgid "Nošení"
+msgstr ""
+
+#: src/routes/m/Energie.svelte
+msgid "Jak Peaka počítá: běh podle váhy a vzdálenosti (asi 1 kcal na kg a km) a stoupání, ostatní tréninky a pohyb z Garminu srážené o {srazka} % (hodinky je spíš nadhodnocují), bazální metabolismus ze složení těla nebo z profilu, k tomu 10 % na trávení jídla. Šedé řádky jsou dny s hodinkami méně než 20 hodin, do průměrů se nepočítají; ≈ = den bez souhrnu z Garminu, pohyb mimo trénink je z běžného dne."
 msgstr ""
 
 #: src/routes/m/ImportSouboru.svelte
@@ -5855,10 +6008,6 @@ msgid "Poměr pas/boky (WHR)"
 msgstr ""
 
 #: modules/body/src/lib.rs
-msgid "Bazální metabolismus"
-msgstr ""
-
-#: modules/body/src/lib.rs
 msgid "Celkový denní výdej"
 msgstr ""
 
@@ -6080,6 +6229,14 @@ msgstr ""
 
 #: modules/costs/src/lib.rs
 msgid "Smazat jde jen ručně zapsaný výdaj."
+msgstr ""
+
+#: modules/energy/src/lib.rs
+msgid "Denní energetický výdej: čísla z Garminu a vlastní odhad Peaky (běh podle váhy a km, BMR z tělesného složení, srážka aktivních kalorií)."
+msgstr ""
+
+#: modules/energy/src/lib.rs
+msgid "Srážka aktivních kalorií Garminu v % (hodinky je spíš nadhodnocují)"
 msgstr ""
 
 #: modules/fit-import/src/fit.rs

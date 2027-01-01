@@ -40,6 +40,8 @@ Garmin Connect slouží jen jako zdroj dat a cesta k hodinkám.
 **Analýza**
 - **Výkonnost:** predikce časů z Garminu, VO2max, tempo při stejném tepu a objem po měsících.
 - **Regenerace:** akutní a chronická zátěž (7/28 dní, TRIMP), HRV, klidový tep a spánek proti vlastnímu základu.
+- **Energie:** denní výdej kalorií, vlastní odhad Peaky vedle Garminu (běh podle váhy a vzdálenosti, BMR ze složení
+  těla, sražené aktivní kalorie Garminu) a předpověď na 7 dní podle tréninkového plánu.
 - **Tepové zóny** z laktátového testu s historií: každá aktivita se počítá podle zón platných v její den.
   Jde nahrát i PDF protokol z laboratoře.
 - **Složení těla** a **náklady na trénink**.

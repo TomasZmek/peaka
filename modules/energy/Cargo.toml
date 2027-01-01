@@ -1,0 +1,14 @@
+[package]
+name = "peaka-mod-energy"
+description = "Modul: denní energetický výdej (Garmin a vlastní odhad Peaky: běh podle váhy a km, BMR z tělesného složení)."
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+peaka-core.workspace = true
+axum.workspace = true
+chrono.workspace = true
+anyhow.workspace = true
+polars.workspace = true
+serde.workspace = true
+serde_json.workspace = true
