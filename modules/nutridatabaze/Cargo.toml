@@ -1,0 +1,14 @@
+[package]
+name = "peaka-mod-nutridatabaze"
+description = "Modul: ruční import databáze základních potravin z NutriDatabáze (CSV export)."
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+peaka-core.workspace = true
+axum.workspace = true
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+encoding_rs = "0.8"

@@ -1717,6 +1717,7 @@ dependencies = [
  "peaka-mod-energy",
  "peaka-mod-fit-import",
  "peaka-mod-garmin-bridge",
+ "peaka-mod-nutridatabaze",
  "peaka-mod-openfoodfacts",
  "peaka-mod-plan-ai",
  "peaka-mod-plan-parser",
@@ -1856,6 +1857,19 @@ dependencies = [
  "peaka-core",
  "polars",
  "reqwest",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "peaka-mod-nutridatabaze"
+version = "0.30.0"
+dependencies = [
+ "anyhow",
+ "axum",
+ "encoding_rs",
+ "peaka-core",
+ "serde",
  "serde_json",
  "tokio",
 ]
