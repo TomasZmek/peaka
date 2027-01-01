@@ -214,9 +214,16 @@ def sleep(day: str):
             "avgSleepStress": round(random.uniform(10, 25), 1)}}
 @app.get("/wellness/summary")
 def summary(day: str):
+    # kalorie a doba měření stresu (#341); občas den bez hodinek přes noc (kratší nošení)
+    bmr, active = 1850, random.randint(450, 1400)
+    worn = random.choice([86400, 86400, 86400, 54000])
+    rest, act = int(worn * 0.45), random.randint(1800, 6000)
     return {"calendarDate": day, "totalSteps": random.randint(6000, 16000), "averageStressLevel": random.randint(22, 40),
             "highStressDuration": random.randint(0, 3600), "moderateIntensityMinutes": random.randint(0, 40),
-            "vigorousIntensityMinutes": random.randint(0, 60)}
+            "vigorousIntensityMinutes": random.randint(0, 60),
+            "totalKilocalories": bmr + active, "activeKilocalories": active, "bmrKilocalories": bmr,
+            "restStressDuration": rest, "lowStressDuration": int(worn * 0.3), "activityStressDuration": act,
+            "uncategorizedStressDuration": max(0, worn - rest - int(worn * 0.3) - act)}
 @app.get("/wellness/training-status")
 def training_status(day: str):
     acute, chronic = random.randint(350, 650), random.randint(400, 600)

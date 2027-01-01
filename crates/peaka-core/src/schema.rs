@@ -140,7 +140,7 @@ pub static ACTIVITY_STREAMS: Table = Table {
 /// endurance a hill score z Garminu.
 pub static HEALTH_DAILY: Table = Table {
     name: "health_daily",
-    version: 2,
+    version: 3,
     key: &["athlete_id", "source", "date"],
     columns: &[
         i("athlete_id"),
@@ -175,6 +175,12 @@ pub static HEALTH_DAILY: Table = Table {
         // skóre vytrvalosti a kopců podle Garminu
         f("endurance_score"),
         f("hill_score"),
+        // kalorie za den podle Garminu (#341): celkové, aktivní, bazální; a jak dlouho byly hodinky
+        // nasazené (součet doby měření stresu), ať jdou poznat dny s hodinkami celý den
+        f("kcal_total"),
+        f("kcal_active"),
+        f("kcal_bmr"),
+        f("worn_s"),
     ],
 };
 

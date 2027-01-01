@@ -38,7 +38,7 @@ Odpověď je `{"data": …}`, chyba `{"error": "KÓD: popis"}` (`GARMIN_LOGIN_RE
 | `POST /workouts/{id}/schedule`, `POST /workouts/{id}/push` | n8n | naplánování, odeslání do hodinek |
 | `PUT /calendar/{id}`, `DELETE /calendar/{id}` | n8n | přesun, zrušení naplánování |
 | `GET /activities/by-date?start&end` (max 366 dní) | Peaka | `get_activities_by_date` |
-| `GET /wellness/{hrv\|rhr\|sleep\|readiness\|training-status\|max-metrics\|summary\|endurance-score\|hill-score}?day` | Peaka | denní zdraví (`summary` = kroky, stres, intenzivní minuty; skóre vytrvalosti a kopců, #247) |
+| `GET /wellness/{hrv\|rhr\|sleep\|readiness\|training-status\|max-metrics\|summary\|endurance-score\|hill-score}?day` | Peaka | denní zdraví (`summary` = kroky, stres, intenzivní minuty, kalorie celkové, aktivní a bazální a doba nošení hodinek ze součtu pásem stresu, #341; skóre vytrvalosti a kopců, #247) |
 | `GET /wellness/body-battery?start&end` (max 31 dní), `GET /race-predictions` | Peaka | |
 | `GET /running-tolerance?start&end` (max 31 dní, po dnech; #252) | Peaka | |
 | `GET /weigh-ins?start&end` (max 366 dní) | Peaka | vážení: váha Index, ruční zápis v Garmin Connect (#245) |
