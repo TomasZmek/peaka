@@ -59,6 +59,8 @@ pub struct ActAnalysis {
 }
 
 const MAX_POINTS: usize = 3;
+/// Tipů o jeden víc: odpověď na praktický problém z poznámky i rada k tréninku (#337).
+const MAX_TIPS: usize = 4;
 
 /// JSON schéma odpovědi k rozboru tréninku.
 pub fn schema_activity() -> Value {
@@ -302,16 +304,17 @@ pub fn check_activity(raw: &Value) -> Result<ActAnalysis> {
     if summary.is_empty() {
         bail!(peaka_core::tr!("model vrátil prázdný rozbor"));
     }
-    let list = |k: &str| -> Vec<String> {
-        raw.get(k).and_then(|a| a.as_array()).map(|a| a.iter().map(|x| text(Some(x), MAX_ITEM)).filter(|t| !t.is_empty()).take(MAX_POINTS).collect()).unwrap_or_default()
+    let list_n = |k: &str, n: usize| -> Vec<String> {
+        raw.get(k).and_then(|a| a.as_array()).map(|a| a.iter().map(|x| text(Some(x), MAX_ITEM)).filter(|t| !t.is_empty()).take(n).collect()).unwrap_or_default()
     };
+    let list = |k: &str| list_n(k, MAX_POINTS);
     Ok(ActAnalysis {
         status: pick(raw.get("status"), STATUS, "ok"),
         headline: text(raw.get("headline"), MAX_HEADLINE),
         summary,
         positives: list("positives"),
         concerns: list("concerns"),
-        tips: list("tips"),
+        tips: list_n("tips", MAX_TIPS),
     })
 }
 
@@ -446,6 +449,10 @@ mod tests {
         assert_eq!(a.positives, ["a", "b", "c"]);
         assert!(a.concerns.is_empty());
         assert_eq!(a.tips, ["Zkus"]);
+        let four = check_activity(&json!({"summary": "x", "tips": ["a", "b", "c", "d", "e"]})).unwrap();
+        assert_eq!(four.tips.len(), 4, "tipy až 4 (#337)");
+        let sys = request_body_activity("m", "cs", &json!({}), true)["messages"][0]["content"].as_str().unwrap().to_string();
+        assert!(sys.contains("Respond to every concrete point") && sys.contains("blister"));
         assert!(check_activity(&json!({"summary": ""})).is_err());
     }
 }
