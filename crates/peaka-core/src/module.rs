@@ -16,6 +16,8 @@ pub enum Capability {
     PlanTransformer,
     Mirror,
     View,
+    /// Databáze potravin (#344): modul umí hledat potraviny podle názvu a čárového kódu.
+    FoodSource,
 }
 
 impl fmt::Display for Capability {
@@ -28,6 +30,7 @@ impl fmt::Display for Capability {
             Capability::PlanTransformer => crate::tr!("převod plánu"),
             Capability::Mirror => crate::tr!("zrcadlo"),
             Capability::View => crate::tr!("pohled"),
+            Capability::FoodSource => crate::tr!("databáze potravin"),
         };
         f.write_str(s)
     }
@@ -185,6 +188,17 @@ pub trait Module: Send + Sync + 'static {
     /// Periodické úlohy (sync apod.); plánovač je spouští jen u zapnutého modulu.
     fn jobs(&self) -> Vec<JobSpec> {
         vec![]
+    }
+
+    /// Hledání potravin podle názvu v databázi modulu (#344, jen u `Capability::FoodSource`, zapnutého modulu).
+    /// Výsledky se do vlastní databáze uloží, až když je uživatel použije.
+    fn food_search(&self, _rt: Arc<Runtime>, _query: String) -> BoxFuture<anyhow::Result<Vec<crate::food::Food>>> {
+        Box::pin(async { Ok(vec![]) })
+    }
+
+    /// Potravina podle čárového kódu v databázi modulu (#344); `None` = modul ji nezná.
+    fn food_barcode(&self, _rt: Arc<Runtime>, _code: String) -> BoxFuture<anyhow::Result<Option<crate::food::Food>>> {
+        Box::pin(async { Ok(None) })
     }
 
     /// Reakce na interní událost (volá se jen u zapnutého modulu).
