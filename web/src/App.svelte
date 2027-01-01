@@ -33,6 +33,7 @@
   import Tabulka from './routes/m/Tabulka.svelte';
   import Telo from './routes/m/Telo.svelte';
   import ImportSouboru from './routes/m/ImportSouboru.svelte';
+  import NutriDatabaze from './routes/m/NutriDatabaze.svelte';
   import PlanAi from './routes/m/PlanAi.svelte';
   import AiRozbor from './routes/m/AiRozbor.svelte';
   import type { Component } from 'svelte';
@@ -81,6 +82,7 @@
     ['/m/sheet', Tabulka],
     ['/m/body', Telo],
     ['/m/fit-import', ImportSouboru],
+    ['/m/nutridatabaze', NutriDatabaze],
     ['/m/plan-ai', PlanAi],
     ['/m/ai-analysis', AiRozbor],
   ];

@@ -9,6 +9,7 @@
   import { num } from '../lib/format';
   import Icon from '../components/Icon.svelte';
   import BarcodeScanner from '../components/BarcodeScanner.svelte';
+  import PageLinks from '../components/PageLinks.svelte';
   import LabelReader, { type LabelResult } from '../components/LabelReader.svelte';
 
   let { me }: { me: Me } = $props();
@@ -325,7 +326,9 @@
   const s = $derived(split(day?.total ?? ({} as Nutr)));
 </script>
 
-<PageHeader title={t('Jídelníček')} subtitle={t('Co jíš, proti tomu, kolik vydáš. Hodnoty z vlastní databáze potravin a štítků.')} />
+<PageHeader title={t('Jídelníček')} subtitle={t('Co jíš, proti tomu, kolik vydáš. Hodnoty z vlastní databáze potravin a štítků.')}>
+  {#snippet actions()}<PageLinks parent="/app/jidlo" />{/snippet}
+</PageHeader>
 
 <nav class="days" aria-label={t('Den')}>
   <Button variant="ghost" icon="chevron-left" label={t('Předchozí den')} onclick={() => go(shift(date, -1))} />

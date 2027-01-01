@@ -45,7 +45,9 @@ Garmin Connect slouží jen jako zdroj dat a cesta k hodinkám.
 - **Jídelníček:** zápis na telefonu na pár klepnutí: vlastní databáze potravin s naposledy zapsanými nahoře, porce,
   uložená jídla, „jako včera“; den ukazuje kalorie a makroživiny po jídlech proti výdeji dne. Výrobky z
   [Open Food Facts](https://openfoodfacts.org) podle názvu nebo načtením čárového kódu fotoaparátem telefonu; výrobek,
-  který tam není, přečte z fotky nutriční tabulky tvůj AI model a hodnoty se navzájem zkontrolují.
+  který tam není, přečte z fotky nutriční tabulky tvůj AI model a hodnoty se navzájem zkontrolují. Základní potraviny
+  (vločky, vejce, rýže…) s ověřenými hodnotami jde naimportovat z Databáze složení potravin ČR
+  ([NutriDatabáze](https://www.nutridatabaze.cz), export CSV pro registrované uživatele).
 - **Tepové zóny** z laktátového testu s historií: každá aktivita se počítá podle zón platných v její den.
   Jde nahrát i PDF protokol z laboratoře.
 - **Složení těla** a **náklady na trénink**.

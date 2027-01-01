@@ -8,6 +8,7 @@ msgstr ""
 #: src/App.svelte
 #: src/routes/Zony.svelte
 #: src/routes/m/ImportSouboru.svelte
+#: src/routes/m/NutriDatabaze.svelte
 msgid "Načítám…"
 msgstr "Loading…"
 
@@ -3380,6 +3381,7 @@ msgid "Aktivita ze souboru .fit (z hodinek) nebo .gpx (trasa), i bez Garmin úč
 msgstr "An activity from a .fit file (from a watch) or .gpx (route), even without a Garmin account. Uploading the same file again creates no duplicate."
 
 #: src/routes/m/ImportSouboru.svelte
+#: src/routes/m/NutriDatabaze.svelte
 msgid "Import nejde načíst: {chyba}"
 msgstr "Could not load import: {chyba}"
 
@@ -3650,6 +3652,75 @@ msgstr "Costs by year"
 #: src/routes/m/Naklady.svelte
 msgid "Tabulka po kategoriích a měsících"
 msgstr "Table by category and month"
+
+#: src/routes/m/NutriDatabaze.svelte
+#: modules/nutridatabaze/src/lib.rs
+msgid "Import NutriDatabáze"
+msgstr "NutriDatabáze import"
+
+#: src/routes/m/NutriDatabaze.svelte
+msgid "Základní potraviny s ověřenými hodnotami z Databáze složení potravin ČR do tvé databáze pro Jídelníček."
+msgstr "Basic foods with verified values from the Czech Food Composition Database into your food database for the Food log."
+
+#: src/routes/m/NutriDatabaze.svelte
+msgid "Ve tvé databázi"
+msgstr "In your database"
+
+#: src/routes/m/NutriDatabaze.svelte
+msgid "{n} potravina z NutriDatabáze"
+msgid_plural "{n} potravin z NutriDatabáze"
+msgstr[0] "{n} food from NutriDatabáze"
+msgstr[1] "{n} foods from NutriDatabáze"
+
+#: src/routes/m/NutriDatabaze.svelte
+msgid "Poslední import: {kdy}"
+msgstr "Last import: {kdy}"
+
+#: src/routes/m/NutriDatabaze.svelte
+msgid "Do Jídelníčku"
+msgstr "To the Food log"
+
+#: src/routes/m/NutriDatabaze.svelte
+msgid "Zatím nic. Nahraj export níž."
+msgstr "Nothing yet. Upload the export below."
+
+#: src/routes/m/NutriDatabaze.svelte
+msgid "Nahrát export"
+msgstr "Upload export"
+
+#: src/routes/m/NutriDatabaze.svelte
+msgid "Přihlas se na nutridatabaze.cz (export dostanou jen registrovaní uživatelé)."
+msgstr "Sign in at nutridatabaze.cz (only registered users get the export)."
+
+#: src/routes/m/NutriDatabaze.svelte
+msgid "Stáhni export dat ve formátu CSV."
+msgstr "Download the data export in CSV format."
+
+#: src/routes/m/NutriDatabaze.svelte
+msgid "Nahraj soubor sem. Novější verzi můžeš nahrát kdykoli: potraviny se aktualizují, nic se nezdvojí a zápisy v deníku zůstanou, jak byly."
+msgstr "Upload the file here. You can upload a newer version at any time: foods are updated, nothing is duplicated and diary entries stay as they were."
+
+#: src/routes/m/NutriDatabaze.svelte
+msgid "Vyber soubor .csv z NutriDatabáze"
+msgstr "Choose the .csv file from NutriDatabáze"
+
+#: src/routes/m/NutriDatabaze.svelte
+msgid "Hotovo: {nove} nových, {akt} aktualizováno z {radky} řádků."
+msgstr "Done: {nove} new, {akt} updated from {radky} rows."
+
+#: src/routes/m/NutriDatabaze.svelte
+msgid "{n} řádek přeskočen:"
+msgid_plural "{n} řádků přeskočeno:"
+msgstr[0] "{n} row skipped:"
+msgstr[1] "{n} rows skipped:"
+
+#: src/routes/m/NutriDatabaze.svelte
+msgid "řádek {n}"
+msgstr "row {n}"
+
+#: src/routes/m/NutriDatabaze.svelte
+msgid "Hodnoty jsou na 100 g jedlého podílu, sacharidy jako na štítku (využitelné). Soubor se nikam neposílá a neukládá, zůstanou jen potraviny. Data patří NutriDatabázi (ÚZEI), používej je podle jejích podmínek."
+msgstr "Values are per 100 g of the edible part, carbohydrates as on the label (available). The file is not sent anywhere or stored, only the foods remain. The data belongs to NutriDatabáze (ÚZEI); use it according to its terms."
 
 #: src/routes/m/PlanAi.svelte
 msgid "Ověřuji klíč u OpenAI…"
@@ -5785,6 +5856,10 @@ msgid "potravina neexistuje"
 msgstr "food does not exist"
 
 #: crates/peaka-core/src/food.rs
+msgid "hromadně jde uložit jen převzatá potravina se zdrojem a jejím id"
+msgstr "only an imported food with a source and its id can be saved in bulk"
+
+#: crates/peaka-core/src/food.rs
 #: crates/peaka-core/src/wellness.rs
 msgid "datum ve tvaru RRRR-MM-DD"
 msgstr "date as YYYY-MM-DD"
@@ -6755,6 +6830,7 @@ msgid "Aktivita ze souboru FIT (z hodinek) nebo GPX (trasa) bez Garmin účtu: s
 msgstr "Activity from a FIT file (from the watch) or GPX (route) without a Garmin account: summary, time series and laps."
 
 #: modules/fit-import/src/lib.rs
+#: modules/nutridatabaze/src/lib.rs
 msgid "soubor je prázdný"
 msgstr "the file is empty"
 
@@ -7021,6 +7097,34 @@ msgstr "Garmin has several workouts for {datum}, check the calendar"
 #: modules/garmin-bridge/src/push.rs
 msgid "v Garminu je víc tréninků {datum} a nejde poznat, který je z plánu"
 msgstr "Garmin has several workouts on {datum} and it's unclear which one is from the plan"
+
+#: modules/nutridatabaze/src/lib.rs
+msgid "NutriDatabáze"
+msgstr "NutriDatabáze"
+
+#: modules/nutridatabaze/src/lib.rs
+msgid "Ruční import databáze základních potravin z NutriDatabáze (Databáze složení potravin ČR) do Jídelníčku ze souboru CSV."
+msgstr "Manual import of the basic food database from NutriDatabáze (Czech Food Composition Database) into the Food log from a CSV file."
+
+#: modules/nutridatabaze/src/lib.rs
+msgid "tohle není export NutriDatabáze: chybí sloupce OrigFdCd a OrigFdNm"
+msgstr "this is not a NutriDatabáze export: the OrigFdCd and OrigFdNm columns are missing"
+
+#: modules/nutridatabaze/src/lib.rs
+msgid "tohle není export NutriDatabáze: chybí sloupec ENERC (energie)"
+msgstr "this is not a NutriDatabáze export: the ENERC (energy) column is missing"
+
+#: modules/nutridatabaze/src/lib.rs
+msgid "chybí kód nebo název"
+msgstr "code or name missing"
+
+#: modules/nutridatabaze/src/lib.rs
+msgid "chybí energie"
+msgstr "energy missing"
+
+#: modules/nutridatabaze/src/lib.rs
+msgid "v souboru není žádná potravina s energií"
+msgstr "the file contains no food with energy"
 
 #: modules/openfoodfacts/src/lib.rs
 msgid "Open Food Facts"
