@@ -165,6 +165,7 @@ msgstr ""
 #: src/components/AthleteProfile.svelte
 #: src/components/CheckIn.svelte
 #: src/components/PlanDialog.svelte
+#: src/routes/Jidlo.svelte
 #: src/routes/NovaAktivita.svelte
 msgid "Uložit"
 msgstr ""
@@ -451,6 +452,7 @@ msgstr ""
 
 #: src/components/CheckIn.svelte
 #: src/routes/Aktivita.svelte
+#: src/routes/Jidlo.svelte
 #: src/routes/m/Energie.svelte
 #: modules/energy/src/lib.rs
 msgid "Energie"
@@ -782,6 +784,7 @@ msgid "Nový trénink"
 msgstr ""
 
 #: src/components/PlanDialog.svelte
+#: src/routes/Jidlo.svelte
 #: src/routes/m/Energie.svelte
 #: src/routes/m/ImportSouboru.svelte
 #: src/routes/m/PlanAi.svelte
@@ -880,6 +883,7 @@ msgstr ""
 #: src/components/PlanDialog.svelte
 #: src/components/WeightCard.svelte
 #: src/routes/Aktivita.svelte
+#: src/routes/Jidlo.svelte
 #: src/routes/Kalendar.svelte
 #: src/routes/Zavody.svelte
 #: src/routes/Zony.svelte
@@ -1612,6 +1616,255 @@ msgstr ""
 msgid "Starší"
 msgstr ""
 
+#: src/routes/Jidlo.svelte
+#: src/routes/Kalendar.svelte
+#: src/routes/Prehled.svelte
+#: crates/peaka-core/src/widget.rs
+msgid "Dnes"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Včera"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+#: crates/peaka-core/src/widget.rs
+msgid "Zítra"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Smazáno: {nazev}"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Zkopírováno ze včerejška"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Včera tu nic zapsané není"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Název jídla"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "celé jídlo"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Jídlo uloženo, najdeš ho v hledání"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Bílkoviny"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Sacharidy"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "z toho cukry"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Tuky"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "z toho nasycené"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Vláknina"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Sůl"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Zkontroluj hodnoty: {co}"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "{kcal} kcal / {porce}"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "{kcal} kcal / 100 g"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+#: crates/peaka-core/src/runtime.rs
+msgid "Jídelníček"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Co jíš, proti tomu, kolik vydáš. Hodnoty z vlastní databáze potravin a štítků."
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Předchozí den"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Další den"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Jídelníček nejde načíst: {chyba}"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Snědeno"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Výdej (předpověď)"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Výdej"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Zbývá"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Nad výdej"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Snědeno {a} z {b} kcal"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+#: src/routes/sprava/Moduly.svelte
+#: src/routes/sprava/Vzhled.svelte
+msgid "Přidat"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Uložit jako jídlo"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Jako včera"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Zapsat jídlo"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Přidat – {jidlo}"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Název, značka nebo čárový kód"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+#: src/routes/sprava/Tokeny.svelte
+msgid "Naposledy"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "jídlo"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Nic nenalezeno"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Zapiš potravinu podle štítku, příště už ji najdeš."
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Začni psát název. Co jednou zapíšeš, najdeš příště hned tady."
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Nová potravina"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Jednotka"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "gramy"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Počet"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Gramy"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Jídlo dne"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "{kcal} kcal na 100 g"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+#: src/routes/Zavody.svelte
+#: src/routes/m/Naklady.svelte
+msgid "Zapsat"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Potravina už v databázi není, zápis jde jen smazat."
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Opiš hodnoty ze štítku, na 100 g."
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+#: src/routes/Zavody.svelte
+#: src/routes/sprava/Tokeny.svelte
+#: src/routes/sprava/Vzhled.svelte
+msgid "Název"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Značka"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Čárový kód"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Balení (g)"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Porce"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "např. kelímek, plátek"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Porce (g)"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Uložit a zapsat"
+msgstr ""
+
 #: src/routes/Kalendar.svelte
 msgid "Smazat blokaci?"
 msgstr ""
@@ -1706,12 +1959,6 @@ msgstr ""
 
 #: src/routes/Kalendar.svelte
 msgid "Předchozí měsíc"
-msgstr ""
-
-#: src/routes/Kalendar.svelte
-#: src/routes/Prehled.svelte
-#: crates/peaka-core/src/widget.rs
-msgid "Dnes"
 msgstr ""
 
 #: src/routes/Kalendar.svelte
@@ -2537,12 +2784,6 @@ msgid "Zapsat závod"
 msgstr ""
 
 #: src/routes/Zavody.svelte
-#: src/routes/sprava/Tokeny.svelte
-#: src/routes/sprava/Vzhled.svelte
-msgid "Název"
-msgstr ""
-
-#: src/routes/Zavody.svelte
 msgid "např. Jarní desítka"
 msgstr ""
 
@@ -2553,11 +2794,6 @@ msgstr ""
 
 #: src/routes/Zavody.svelte
 msgid "h:mm:ss"
-msgstr ""
-
-#: src/routes/Zavody.svelte
-#: src/routes/m/Naklady.svelte
-msgid "Zapsat"
 msgstr ""
 
 #: src/routes/Zavody.svelte
@@ -4193,11 +4429,6 @@ msgid "Nový zdroj"
 msgstr ""
 
 #: src/routes/sprava/Moduly.svelte
-#: src/routes/sprava/Vzhled.svelte
-msgid "Přidat"
-msgstr ""
-
-#: src/routes/sprava/Moduly.svelte
 msgid "Pořadí uloženo."
 msgstr ""
 
@@ -4275,10 +4506,6 @@ msgstr ""
 
 #: src/routes/sprava/Tokeny.svelte
 msgid "Platí do"
-msgstr ""
-
-#: src/routes/sprava/Tokeny.svelte
-msgid "Naposledy"
 msgstr ""
 
 #: src/routes/sprava/Tokeny.svelte
@@ -5475,6 +5702,10 @@ msgid "gramy mimo rozsah"
 msgstr ""
 
 #: crates/peaka-core/src/food.rs
+msgid "vyber jiný den"
+msgstr ""
+
+#: crates/peaka-core/src/food.rs
 msgid "databáze neodpověděla včas"
 msgstr ""
 
@@ -5774,10 +6005,6 @@ msgstr ""
 
 #: crates/peaka-core/src/widget.rs
 msgid "připraveno nasucho"
-msgstr ""
-
-#: crates/peaka-core/src/widget.rs
-msgid "Zítra"
 msgstr ""
 
 #: crates/peaka-core/src/widget.rs

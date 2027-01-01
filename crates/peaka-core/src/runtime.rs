@@ -282,6 +282,7 @@ impl Runtime {
             (crate::tr!("Přehled").into(), "/".into()),
             (crate::tr!("Aktivity").into(), "/activities".into()),
             (crate::tr!("Kalendář").into(), "/kalendar".into()),
+            (crate::tr!("Jídelníček").into(), "/jidlo".into()),
             (crate::tr!("Závody").into(), "/zavody".into()),
             (crate::tr!("Zóny").into(), "/zony".into()),
         ];

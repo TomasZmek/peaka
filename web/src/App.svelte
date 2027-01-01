@@ -26,6 +26,7 @@
   import Vzhled from './routes/sprava/Vzhled.svelte';
   import Regenerace from './routes/m/Regenerace.svelte';
   import Energie from './routes/m/Energie.svelte';
+  import Jidlo from './routes/Jidlo.svelte';
   import Vykonnost from './routes/m/Vykonnost.svelte';
   import Priprava from './routes/m/Priprava.svelte';
   import Naklady from './routes/m/Naklady.svelte';
@@ -63,6 +64,7 @@
     ['/kalendar', Kalendar],
     ['/zavody', Zavody],
     ['/zavody/:id', ZavodDetail],
+    ['/jidlo', Jidlo],
     ['/zony', Zony],
     ['/moduly', Moduly],
     ['/joby', Joby],

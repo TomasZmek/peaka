@@ -165,6 +165,7 @@ msgstr "Feeling"
 #: src/components/AthleteProfile.svelte
 #: src/components/CheckIn.svelte
 #: src/components/PlanDialog.svelte
+#: src/routes/Jidlo.svelte
 #: src/routes/NovaAktivita.svelte
 msgid "Uložit"
 msgstr "Save"
@@ -451,6 +452,7 @@ msgstr "Log out"
 
 #: src/components/CheckIn.svelte
 #: src/routes/Aktivita.svelte
+#: src/routes/Jidlo.svelte
 #: src/routes/m/Energie.svelte
 #: modules/energy/src/lib.rs
 msgid "Energie"
@@ -782,6 +784,7 @@ msgid "Nový trénink"
 msgstr "New workout"
 
 #: src/components/PlanDialog.svelte
+#: src/routes/Jidlo.svelte
 #: src/routes/m/Energie.svelte
 #: src/routes/m/ImportSouboru.svelte
 #: src/routes/m/PlanAi.svelte
@@ -880,6 +883,7 @@ msgstr "Activity linked manually."
 #: src/components/PlanDialog.svelte
 #: src/components/WeightCard.svelte
 #: src/routes/Aktivita.svelte
+#: src/routes/Jidlo.svelte
 #: src/routes/Kalendar.svelte
 #: src/routes/Zavody.svelte
 #: src/routes/Zony.svelte
@@ -1612,6 +1616,255 @@ msgstr "Newer"
 msgid "Starší"
 msgstr "Older"
 
+#: src/routes/Jidlo.svelte
+#: src/routes/Kalendar.svelte
+#: src/routes/Prehled.svelte
+#: crates/peaka-core/src/widget.rs
+msgid "Dnes"
+msgstr "Today"
+
+#: src/routes/Jidlo.svelte
+msgid "Včera"
+msgstr "Yesterday"
+
+#: src/routes/Jidlo.svelte
+#: crates/peaka-core/src/widget.rs
+msgid "Zítra"
+msgstr "Tomorrow"
+
+#: src/routes/Jidlo.svelte
+msgid "Smazáno: {nazev}"
+msgstr "Deleted: {nazev}"
+
+#: src/routes/Jidlo.svelte
+msgid "Zkopírováno ze včerejška"
+msgstr "Copied from yesterday"
+
+#: src/routes/Jidlo.svelte
+msgid "Včera tu nic zapsané není"
+msgstr "Nothing was logged here yesterday"
+
+#: src/routes/Jidlo.svelte
+msgid "Název jídla"
+msgstr "Meal name"
+
+#: src/routes/Jidlo.svelte
+msgid "celé jídlo"
+msgstr "whole meal"
+
+#: src/routes/Jidlo.svelte
+msgid "Jídlo uloženo, najdeš ho v hledání"
+msgstr "Meal saved, you will find it in search"
+
+#: src/routes/Jidlo.svelte
+msgid "Bílkoviny"
+msgstr "Protein"
+
+#: src/routes/Jidlo.svelte
+msgid "Sacharidy"
+msgstr "Carbs"
+
+#: src/routes/Jidlo.svelte
+msgid "z toho cukry"
+msgstr "of which sugars"
+
+#: src/routes/Jidlo.svelte
+msgid "Tuky"
+msgstr "Fat"
+
+#: src/routes/Jidlo.svelte
+msgid "z toho nasycené"
+msgstr "of which saturates"
+
+#: src/routes/Jidlo.svelte
+msgid "Vláknina"
+msgstr "Fibre"
+
+#: src/routes/Jidlo.svelte
+msgid "Sůl"
+msgstr "Salt"
+
+#: src/routes/Jidlo.svelte
+msgid "Zkontroluj hodnoty: {co}"
+msgstr "Check the values: {co}"
+
+#: src/routes/Jidlo.svelte
+msgid "{kcal} kcal / {porce}"
+msgstr "{kcal} kcal / {porce}"
+
+#: src/routes/Jidlo.svelte
+msgid "{kcal} kcal / 100 g"
+msgstr "{kcal} kcal / 100 g"
+
+#: src/routes/Jidlo.svelte
+#: crates/peaka-core/src/runtime.rs
+msgid "Jídelníček"
+msgstr "Food log"
+
+#: src/routes/Jidlo.svelte
+msgid "Co jíš, proti tomu, kolik vydáš. Hodnoty z vlastní databáze potravin a štítků."
+msgstr "What you eat against what you burn. Values from your own food database and labels."
+
+#: src/routes/Jidlo.svelte
+msgid "Předchozí den"
+msgstr "Previous day"
+
+#: src/routes/Jidlo.svelte
+msgid "Další den"
+msgstr "Next day"
+
+#: src/routes/Jidlo.svelte
+msgid "Jídelníček nejde načíst: {chyba}"
+msgstr "The food log cannot be loaded: {chyba}"
+
+#: src/routes/Jidlo.svelte
+msgid "Snědeno"
+msgstr "Eaten"
+
+#: src/routes/Jidlo.svelte
+msgid "Výdej (předpověď)"
+msgstr "Burned (forecast)"
+
+#: src/routes/Jidlo.svelte
+msgid "Výdej"
+msgstr "Burned"
+
+#: src/routes/Jidlo.svelte
+msgid "Zbývá"
+msgstr "Left"
+
+#: src/routes/Jidlo.svelte
+msgid "Nad výdej"
+msgstr "Over"
+
+#: src/routes/Jidlo.svelte
+msgid "Snědeno {a} z {b} kcal"
+msgstr "Eaten {a} of {b} kcal"
+
+#: src/routes/Jidlo.svelte
+#: src/routes/sprava/Moduly.svelte
+#: src/routes/sprava/Vzhled.svelte
+msgid "Přidat"
+msgstr "Add"
+
+#: src/routes/Jidlo.svelte
+msgid "Uložit jako jídlo"
+msgstr "Save as meal"
+
+#: src/routes/Jidlo.svelte
+msgid "Jako včera"
+msgstr "Same as yesterday"
+
+#: src/routes/Jidlo.svelte
+msgid "Zapsat jídlo"
+msgstr "Log food"
+
+#: src/routes/Jidlo.svelte
+msgid "Přidat – {jidlo}"
+msgstr "Add – {jidlo}"
+
+#: src/routes/Jidlo.svelte
+msgid "Název, značka nebo čárový kód"
+msgstr "Name, brand or barcode"
+
+#: src/routes/Jidlo.svelte
+#: src/routes/sprava/Tokeny.svelte
+msgid "Naposledy"
+msgstr "Last used"
+
+#: src/routes/Jidlo.svelte
+msgid "jídlo"
+msgstr "meal"
+
+#: src/routes/Jidlo.svelte
+msgid "Nic nenalezeno"
+msgstr "Nothing found"
+
+#: src/routes/Jidlo.svelte
+msgid "Zapiš potravinu podle štítku, příště už ji najdeš."
+msgstr "Add the food from its label, next time you will find it."
+
+#: src/routes/Jidlo.svelte
+msgid "Začni psát název. Co jednou zapíšeš, najdeš příště hned tady."
+msgstr "Start typing a name. Whatever you log once shows up right here next time."
+
+#: src/routes/Jidlo.svelte
+msgid "Nová potravina"
+msgstr "New food"
+
+#: src/routes/Jidlo.svelte
+msgid "Jednotka"
+msgstr "Unit"
+
+#: src/routes/Jidlo.svelte
+msgid "gramy"
+msgstr "grams"
+
+#: src/routes/Jidlo.svelte
+msgid "Počet"
+msgstr "Count"
+
+#: src/routes/Jidlo.svelte
+msgid "Gramy"
+msgstr "Grams"
+
+#: src/routes/Jidlo.svelte
+msgid "Jídlo dne"
+msgstr "Meal"
+
+#: src/routes/Jidlo.svelte
+msgid "{kcal} kcal na 100 g"
+msgstr "{kcal} kcal per 100 g"
+
+#: src/routes/Jidlo.svelte
+#: src/routes/Zavody.svelte
+#: src/routes/m/Naklady.svelte
+msgid "Zapsat"
+msgstr "Add"
+
+#: src/routes/Jidlo.svelte
+msgid "Potravina už v databázi není, zápis jde jen smazat."
+msgstr "The food is no longer in the database, the entry can only be deleted."
+
+#: src/routes/Jidlo.svelte
+msgid "Opiš hodnoty ze štítku, na 100 g."
+msgstr "Copy the values from the label, per 100 g."
+
+#: src/routes/Jidlo.svelte
+#: src/routes/Zavody.svelte
+#: src/routes/sprava/Tokeny.svelte
+#: src/routes/sprava/Vzhled.svelte
+msgid "Název"
+msgstr "Name"
+
+#: src/routes/Jidlo.svelte
+msgid "Značka"
+msgstr "Brand"
+
+#: src/routes/Jidlo.svelte
+msgid "Čárový kód"
+msgstr "Barcode"
+
+#: src/routes/Jidlo.svelte
+msgid "Balení (g)"
+msgstr "Package (g)"
+
+#: src/routes/Jidlo.svelte
+msgid "Porce"
+msgstr "Portion"
+
+#: src/routes/Jidlo.svelte
+msgid "např. kelímek, plátek"
+msgstr "e.g. cup, slice"
+
+#: src/routes/Jidlo.svelte
+msgid "Porce (g)"
+msgstr "Portion (g)"
+
+#: src/routes/Jidlo.svelte
+msgid "Uložit a zapsat"
+msgstr "Save and log"
+
 #: src/routes/Kalendar.svelte
 msgid "Smazat blokaci?"
 msgstr "Delete this block?"
@@ -1707,12 +1960,6 @@ msgstr "Month"
 #: src/routes/Kalendar.svelte
 msgid "Předchozí měsíc"
 msgstr "Previous month"
-
-#: src/routes/Kalendar.svelte
-#: src/routes/Prehled.svelte
-#: crates/peaka-core/src/widget.rs
-msgid "Dnes"
-msgstr "Today"
 
 #: src/routes/Kalendar.svelte
 msgid "Další měsíc"
@@ -2537,12 +2784,6 @@ msgid "Zapsat závod"
 msgstr "Add race"
 
 #: src/routes/Zavody.svelte
-#: src/routes/sprava/Tokeny.svelte
-#: src/routes/sprava/Vzhled.svelte
-msgid "Název"
-msgstr "Name"
-
-#: src/routes/Zavody.svelte
 msgid "např. Jarní desítka"
 msgstr "e.g. Spring 10K"
 
@@ -2554,11 +2795,6 @@ msgstr "Goal time"
 #: src/routes/Zavody.svelte
 msgid "h:mm:ss"
 msgstr "h:mm:ss"
-
-#: src/routes/Zavody.svelte
-#: src/routes/m/Naklady.svelte
-msgid "Zapsat"
-msgstr "Add"
 
 #: src/routes/Zavody.svelte
 msgid "Závody z Garminu (a z tabulky) se mění jen tam. Na den, kde už závod je, Peaka druhý nepřidá."
@@ -4193,11 +4429,6 @@ msgid "Nový zdroj"
 msgstr "New source"
 
 #: src/routes/sprava/Moduly.svelte
-#: src/routes/sprava/Vzhled.svelte
-msgid "Přidat"
-msgstr "Add"
-
-#: src/routes/sprava/Moduly.svelte
 msgid "Pořadí uloženo."
 msgstr "Order saved."
 
@@ -4276,10 +4507,6 @@ msgstr "Created"
 #: src/routes/sprava/Tokeny.svelte
 msgid "Platí do"
 msgstr "Valid until"
-
-#: src/routes/sprava/Tokeny.svelte
-msgid "Naposledy"
-msgstr "Last used"
 
 #: src/routes/sprava/Tokeny.svelte
 msgid "bez omezení"
@@ -5475,6 +5702,10 @@ msgid "gramy mimo rozsah"
 msgstr "grams out of range"
 
 #: crates/peaka-core/src/food.rs
+msgid "vyber jiný den"
+msgstr "pick another day"
+
+#: crates/peaka-core/src/food.rs
 msgid "databáze neodpověděla včas"
 msgstr "the database did not respond in time"
 
@@ -5775,10 +6006,6 @@ msgstr "activity does not exist"
 #: crates/peaka-core/src/widget.rs
 msgid "připraveno nasucho"
 msgstr "ready (dry run)"
-
-#: crates/peaka-core/src/widget.rs
-msgid "Zítra"
-msgstr "Tomorrow"
 
 #: crates/peaka-core/src/widget.rs
 msgid "splněno {done} z {planned}"

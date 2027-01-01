@@ -129,6 +129,9 @@ pub struct Food {
     /// kolikrát se zapsala (řazení výsledků), jen při čtení
     #[serde(default, skip_deserializing)]
     pub uses: usize,
+    /// kdy se zapsala naposledy (den zápisu), jen při čtení
+    #[serde(default, skip_deserializing)]
+    pub last: String,
 }
 
 fn new_hex() -> String {
@@ -255,7 +258,8 @@ pub fn load(rt: &Runtime) -> Result<Vec<Food>> {
             portions: portions_of(&port[i]),
             ingredients: ingredients_of(&ingr[i]),
             updated: upd[i].clone(),
-            uses: uses.get(&id[i]).copied().unwrap_or(0),
+            uses: uses.get(&id[i]).map_or(0, |u| u.0),
+            last: uses.get(&id[i]).map(|u| u.1.clone()).unwrap_or_default(),
         })
         .collect();
     let names: HashMap<String, String> = out.iter().map(|f| (f.id.clone(), f.name.clone())).collect();
@@ -267,11 +271,16 @@ pub fn load(rt: &Runtime) -> Result<Vec<Food>> {
     Ok(out)
 }
 
-fn uses(rt: &Runtime) -> Result<HashMap<String, usize>> {
-    let mut out = HashMap::new();
+/// Potravina → (počet zápisů, poslední den a čas zápisu).
+fn uses(rt: &Runtime) -> Result<HashMap<String, (usize, String)>> {
+    let mut out: HashMap<String, (usize, String)> = HashMap::new();
     if let Some(df) = rt.store.read(&FOOD_LOG)? {
-        for id in col_str(&df, "food_id") {
-            *out.entry(id).or_insert(0) += 1;
+        for (id, when) in col_str(&df, "food_id").into_iter().zip(col_str(&df, "created")) {
+            let e = out.entry(id).or_default();
+            e.0 += 1;
+            if when > e.1 {
+                e.1 = when;
+            }
         }
     }
     Ok(out)
@@ -363,7 +372,10 @@ pub fn search(foods: &[Food], q: &str, limit: usize) -> Vec<Food> {
         })
         .collect();
     if words.is_empty() && code.is_empty() {
-        hits = foods.iter().filter(|f| f.uses > 0).collect();
+        // prázdný dotaz: naposledy zapsané (rychlé přidání)
+        let mut recent: Vec<&Food> = foods.iter().filter(|f| f.uses > 0).collect();
+        recent.sort_by(|a, b| b.last.cmp(&a.last));
+        return recent.into_iter().take(limit).cloned().collect();
     }
     hits.sort_by(|a, b| b.uses.cmp(&a.uses).then_with(|| a.name.len().cmp(&b.name.len())).then_with(|| a.name.cmp(&b.name)));
     hits.into_iter().take(limit).cloned().collect()
@@ -530,6 +542,23 @@ pub fn day(rt: &Runtime, date: NaiveDate) -> Result<DayView> {
         .collect();
     let total = meals.iter().fold(Nutrients::default(), |acc, m| acc.add(&m.n));
     Ok(DayView { date: d, meals, total })
+}
+
+/// Zkopíruje zápisy z jiného dne (celý den nebo jedno jídlo) do dne `to`; hodnoty zůstanou, jak byly zapsané.
+pub fn copy_day(rt: &Runtime, from: NaiveDate, to: NaiveDate, meal: Option<&str>) -> Result<Vec<Entry>> {
+    if from == to {
+        bail!(crate::tr!("vyber jiný den"));
+    }
+    let src = entries(rt, &from.to_string(), &from.to_string())?;
+    let out: Vec<Entry> = src
+        .into_iter()
+        .filter(|e| meal.is_none_or(|m| e.meal == m))
+        .map(|e| Entry { id: record_id(SOURCE_OWN, &new_hex()), date: to.to_string(), ..e })
+        .collect();
+    for e in &out {
+        save_entry(rt, e)?;
+    }
+    Ok(out)
 }
 
 // ---------- externí databáze (moduly) ----------
@@ -729,6 +758,21 @@ async fn update_entry(State(rt): State<Arc<Runtime>>, UrlPath(id): UrlPath<Strin
     }
 }
 
+#[derive(Deserialize)]
+struct CopyIn {
+    from: String,
+    #[serde(default)]
+    meal: String,
+}
+
+async fn copy_route(State(rt): State<Arc<Runtime>>, UrlPath(date): UrlPath<String>, Json(c): Json<CopyIn>) -> Response {
+    let res = parse_date(&date).and_then(|to| parse_date(&c.from).and_then(|from| copy_day(&rt, from, to, opt(&c.meal).as_deref())));
+    match res {
+        Ok(v) => (StatusCode::CREATED, Json(json!({ "copied": v.len() }))).into_response(),
+        Err(e) => bad(e),
+    }
+}
+
 async fn delete_entry(State(rt): State<Arc<Runtime>>, UrlPath(id): UrlPath<String>) -> Response {
     match rt.store.delete_ids(&FOOD_LOG, &[id]) {
         Ok(n) if n > 0 => StatusCode::NO_CONTENT.into_response(),
@@ -744,6 +788,7 @@ pub fn router(rt: Arc<Runtime>) -> Router {
         .route("/api/v1/jidlo/potraviny", post(create_food))
         .route("/api/v1/jidlo/potraviny/{id}", routing::get(get_food).put(update_food).delete(delete_food))
         .route("/api/v1/jidlo/den/{date}", routing::get(day_route))
+        .route("/api/v1/jidlo/den/{date}/kopirovat", post(copy_route))
         .route("/api/v1/jidlo/zapisy", post(create_entry))
         .route("/api/v1/jidlo/zapisy/{id}", put(update_entry).delete(delete_entry))
         .with_state(rt)
@@ -809,7 +854,11 @@ mod tests {
         assert_eq!(ids(search(&all, "kureci", 10)), ["b", "a"]);
         assert_eq!(ids(search(&all, "ryze", 10)), ["c"]);
         assert_eq!(ids(search(&all, "8594001123456", 10)), ["d"]);
-        assert_eq!(ids(search(&all, "", 10)), ["b", "a"], "prázdný dotaz = oblíbené");
+        let recent: Vec<Food> = all.iter().cloned().map(|mut f| {
+            f.last = if f.id == "a" { "2027-03-02T08:00:00".into() } else { "2027-03-01T08:00:00".into() };
+            f
+        }).collect();
+        assert_eq!(ids(search(&recent, "", 10)), ["a", "b"], "prázdný dotaz = naposledy zapsané");
     }
 
     #[test]
@@ -839,6 +888,12 @@ mod tests {
         save(&rt, Food { per100: n(70.0, 4.0, 6.0, 3.5), ..get(&rt, &yog.id).unwrap().unwrap() }).unwrap();
         assert_eq!(entries(&rt, "2027-03-01", "2027-03-01").unwrap()[0].n.kcal, Some(180.0));
         assert_eq!(get(&rt, &yog.id).unwrap().unwrap().uses, 1);
+        // včerejší snídaně do dneška
+        let d2 = parse_date("2027-03-02").unwrap();
+        assert_eq!(copy_day(&rt, parse_date("2027-03-01").unwrap(), d2, Some("breakfast")).unwrap().len(), 1);
+        let today = day(&rt, d2).unwrap();
+        assert_eq!((today.meals[0].entries.len(), today.total.kcal), (1, Some(180.0)));
+        assert!(copy_day(&rt, d2, d2, None).is_err());
         let _ = std::fs::remove_dir_all(dir);
     }
 
