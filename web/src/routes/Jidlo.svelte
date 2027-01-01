@@ -8,6 +8,7 @@
   import { navigate, route } from '../lib/router.svelte';
   import { num } from '../lib/format';
   import Icon from '../components/Icon.svelte';
+  import BarcodeScanner from '../components/BarcodeScanner.svelte';
 
   let { me }: { me: Me } = $props();
 
@@ -89,7 +90,7 @@
   };
 
   // ---------- přidání ----------
-  let sheet = $state<'' | 'add' | 'amount' | 'new' | 'edit'>('');
+  let sheet = $state<'' | 'add' | 'amount' | 'new' | 'edit' | 'scan'>('');
   let meal = $state('breakfast');
   let q = $state('');
   let hits = $state<Hits | null>(null);
@@ -118,6 +119,30 @@
     sheet = 'add';
     search();
   }
+  // čárový kód: vlastní databáze, jinak moduly (nalezený se uloží); nenalezený → nová potravina s kódem
+  let looking = $state(false);
+  async function byCode(code: string) {
+    looking = true;
+    try {
+      const f = await get<Food>('/api/v1/jidlo/kod/' + encodeURIComponent(code));
+      await pick(f);
+    } catch (e) {
+      if ((e as { status?: number }).status === 404) {
+        q = code;
+        openNew();
+        toast = { message: t('Výrobek s kódem {kod} se nenašel, zapiš ho podle štítku', { kod: code }) };
+      } else toast = { message: (e as Error).message, tone: 'bad' };
+    } finally {
+      looking = false;
+    }
+  }
+  function searchKey(e: KeyboardEvent) {
+    if (e.key === 'Enter' && /^\d{8,14}$/.test(q.trim())) {
+      e.preventDefault();
+      byCode(q.trim());
+    }
+  }
+
   // výchozí jídlo podle denní doby
   const mealNow = () => {
     const h = new Date().getHours();
@@ -289,8 +314,8 @@
       </div>
       {#if burn}
         <div>
-          <span class="lbl">{burn.forecast ? t('Výdej (předpověď)') : t('Výdej')}</span>
-          <b>{kcal(burn.kcal)}</b> <span class="unit">kcal</span>
+          <span class="lbl">{t('Výdej')}</span>
+          <b title={burn.forecast ? t('odhad celého dne podle plánu a běžného dne') : undefined}>{burn.forecast ? '≈ ' : ''}{kcal(burn.kcal)}</b> <span class="unit">kcal</span>
         </div>
         <div>
           {#if (day.total.kcal ?? 0) <= burn.kcal}
@@ -360,7 +385,8 @@
   <div class="search">
     <Icon name="search" size={18} />
     <!-- svelte-ignore a11y_autofocus -->
-    <input class="input" type="search" enterkeyhint="search" autocomplete="off" autofocus placeholder={t('Název, značka nebo čárový kód')} bind:value={q} oninput={search} />
+    <input class="input" type="search" enterkeyhint="search" autocomplete="off" autofocus placeholder={t('Název, značka nebo čárový kód')} bind:value={q} oninput={search} onkeydown={searchKey} />
+    <Button icon="scan-barcode" label={t('Načíst čárový kód')} onclick={() => (sheet = 'scan')} />
   </div>
   {#if hits}
     {#if !q.trim() && hits.own.length}<h4>{t('Naposledy')}</h4>{/if}
@@ -442,6 +468,13 @@
   {#if editing}
     <div class="row"><Button variant="danger" icon="trash-2" onclick={() => editing && removeEntry(editing)}>{t('Smazat')}</Button></div>
   {/if}
+</Sheet>
+
+<Sheet open={sheet === 'scan'} title={t('Čárový kód')} onclose={() => sheet === 'scan' && (sheet = '')}>
+  {#if sheet === 'scan'}
+    <BarcodeScanner ondetect={byCode} />
+  {/if}
+  {#if looking}<p class="muted" aria-live="polite">{t('Hledám výrobek…')}</p>{/if}
 </Sheet>
 
 <Sheet open={sheet === 'new'} title={t('Nová potravina')} onclose={() => sheet === 'new' && (sheet = '')}>

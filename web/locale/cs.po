@@ -393,6 +393,43 @@ msgstr ""
 msgid "JPEG, PNG nebo WebP do 5 MB. Ořízne se na čtverec a odstraní se z ní údaje o poloze a fotoaparátu. Vidí ji jen přihlášení."
 msgstr ""
 
+#: src/components/BarcodeScanner.svelte
+msgid "Fotoaparát jde použít jen přes HTTPS. Kód můžeš opsat."
+msgstr ""
+
+#: src/components/BarcodeScanner.svelte
+msgid "Přístup k fotoaparátu je zakázaný. Povol ho v prohlížeči, nebo kód opiš."
+msgstr ""
+
+#: src/components/BarcodeScanner.svelte
+msgid "Fotoaparát se nenašel. Kód můžeš opsat."
+msgstr ""
+
+#: src/components/BarcodeScanner.svelte
+msgid "Fotoaparát nejde spustit: {chyba}"
+msgstr ""
+
+#: src/components/BarcodeScanner.svelte
+msgid "Čárový kód má 8, 12, 13 nebo 14 číslic."
+msgstr ""
+
+#: src/components/BarcodeScanner.svelte
+msgid "Namiř fotoaparát na čárový kód."
+msgstr ""
+
+#: src/components/BarcodeScanner.svelte
+msgid "nebo opiš číslo pod kódem"
+msgstr ""
+
+#: src/components/BarcodeScanner.svelte
+#: src/routes/Jidlo.svelte
+msgid "Čárový kód"
+msgstr ""
+
+#: src/components/BarcodeScanner.svelte
+msgid "Hledat"
+msgstr ""
+
 #: src/components/BottomNav.svelte
 msgid "Systém"
 msgstr ""
@@ -1640,6 +1677,10 @@ msgid "Zítra"
 msgstr ""
 
 #: src/routes/Jidlo.svelte
+msgid "Výrobek s kódem {kod} se nenašel, zapiš ho podle štítku"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
 msgid "Smazáno: {nazev}"
 msgstr ""
 
@@ -1729,11 +1770,11 @@ msgid "Snědeno"
 msgstr ""
 
 #: src/routes/Jidlo.svelte
-msgid "Výdej (předpověď)"
+msgid "Výdej"
 msgstr ""
 
 #: src/routes/Jidlo.svelte
-msgid "Výdej"
+msgid "odhad celého dne podle plánu a běžného dne"
 msgstr ""
 
 #: src/routes/Jidlo.svelte
@@ -1772,6 +1813,10 @@ msgstr ""
 
 #: src/routes/Jidlo.svelte
 msgid "Název, značka nebo čárový kód"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Načíst čárový kód"
 msgstr ""
 
 #: src/routes/Jidlo.svelte
@@ -1834,6 +1879,10 @@ msgid "Potravina už v databázi není, zápis jde jen smazat."
 msgstr ""
 
 #: src/routes/Jidlo.svelte
+msgid "Hledám výrobek…"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
 msgid "Opiš hodnoty ze štítku, na 100 g."
 msgstr ""
 
@@ -1846,10 +1895,6 @@ msgstr ""
 
 #: src/routes/Jidlo.svelte
 msgid "Značka"
-msgstr ""
-
-#: src/routes/Jidlo.svelte
-msgid "Čárový kód"
 msgstr ""
 
 #: src/routes/Jidlo.svelte
@@ -6906,6 +6951,46 @@ msgstr ""
 
 #: modules/garmin-bridge/src/push.rs
 msgid "v Garminu je víc tréninků {datum} a nejde poznat, který je z plánu"
+msgstr ""
+
+#: modules/openfoodfacts/src/lib.rs
+msgid "Open Food Facts"
+msgstr ""
+
+#: modules/openfoodfacts/src/lib.rs
+msgid "Otevřená databáze potravin pro Jídelníček: hledání podle názvu a čárového kódu, bez klíče. Použité výrobky se uloží do vlastní databáze."
+msgstr ""
+
+#: modules/openfoodfacts/src/lib.rs
+msgid "Adresa Open Food Facts (např. https://cz.openfoodfacts.org pro české výrobky napřed)"
+msgstr ""
+
+#: modules/openfoodfacts/src/lib.rs
+msgid "Jazyk názvů výrobků (cs, en…)"
+msgstr ""
+
+#: modules/openfoodfacts/src/lib.rs
+msgid "porce"
+msgstr ""
+
+#: modules/openfoodfacts/src/lib.rs
+msgid "balení"
+msgstr ""
+
+#: modules/openfoodfacts/src/lib.rs
+msgid "Open Food Facts teď omezuje počet dotazů, zkus to za chvíli"
+msgstr ""
+
+#: modules/openfoodfacts/src/lib.rs
+msgid "adresa Open Food Facts musí začínat https:// nebo http://"
+msgstr ""
+
+#: modules/openfoodfacts/src/lib.rs
+msgid "jazyk jako dvě malá písmena (cs, en…)"
+msgstr ""
+
+#: modules/openfoodfacts/src/lib.rs
+msgid "Open Food Facts odpověděl {s}"
 msgstr ""
 
 #: modules/plan-ai/src/lib.rs

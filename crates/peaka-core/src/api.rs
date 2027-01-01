@@ -271,6 +271,8 @@ fn mime(path: &str) -> &'static str {
         "png" => "image/png",
         "ico" => "image/x-icon",
         "woff2" => "font/woff2",
+        // čtečka čárových kódů (#346): bez správného typu prohlížeč wasm nespustí
+        "wasm" => "application/wasm",
         "webmanifest" => "application/manifest+json",
         _ => "application/octet-stream",
     }
@@ -352,6 +354,7 @@ mod tests {
         assert_eq!(mime("assets/a.js"), "text/javascript; charset=utf-8");
         assert_eq!(mime("index.html"), "text/html; charset=utf-8");
         assert_eq!(mime("x.bin"), "application/octet-stream");
+        assert_eq!(mime("assets/zxing_reader-a.wasm"), "application/wasm");
     }
 
     #[tokio::test]

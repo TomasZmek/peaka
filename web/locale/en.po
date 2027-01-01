@@ -392,6 +392,43 @@ msgstr "Remove"
 msgid "JPEG, PNG nebo WebP do 5 MB. Ořízne se na čtverec a odstraní se z ní údaje o poloze a fotoaparátu. Vidí ji jen přihlášení."
 msgstr "JPEG, PNG or WebP up to 5 MB. It is cropped to a square and location and camera data are removed. Only signed-in users can see it."
 
+#: src/components/BarcodeScanner.svelte
+msgid "Fotoaparát jde použít jen přes HTTPS. Kód můžeš opsat."
+msgstr "The camera works only over HTTPS. You can type the code."
+
+#: src/components/BarcodeScanner.svelte
+msgid "Přístup k fotoaparátu je zakázaný. Povol ho v prohlížeči, nebo kód opiš."
+msgstr "Camera access is blocked. Allow it in the browser, or type the code."
+
+#: src/components/BarcodeScanner.svelte
+msgid "Fotoaparát se nenašel. Kód můžeš opsat."
+msgstr "No camera found. You can type the code."
+
+#: src/components/BarcodeScanner.svelte
+msgid "Fotoaparát nejde spustit: {chyba}"
+msgstr "The camera cannot start: {chyba}"
+
+#: src/components/BarcodeScanner.svelte
+msgid "Čárový kód má 8, 12, 13 nebo 14 číslic."
+msgstr "A barcode has 8, 12, 13 or 14 digits."
+
+#: src/components/BarcodeScanner.svelte
+msgid "Namiř fotoaparát na čárový kód."
+msgstr "Point the camera at the barcode."
+
+#: src/components/BarcodeScanner.svelte
+msgid "nebo opiš číslo pod kódem"
+msgstr "or type the number under the code"
+
+#: src/components/BarcodeScanner.svelte
+#: src/routes/Jidlo.svelte
+msgid "Čárový kód"
+msgstr "Barcode"
+
+#: src/components/BarcodeScanner.svelte
+msgid "Hledat"
+msgstr "Search"
+
 #: src/components/BottomNav.svelte
 msgid "Systém"
 msgstr "System"
@@ -1633,6 +1670,10 @@ msgid "Zítra"
 msgstr "Tomorrow"
 
 #: src/routes/Jidlo.svelte
+msgid "Výrobek s kódem {kod} se nenašel, zapiš ho podle štítku"
+msgstr "No product with code {kod}, add it from the label"
+
+#: src/routes/Jidlo.svelte
 msgid "Smazáno: {nazev}"
 msgstr "Deleted: {nazev}"
 
@@ -1722,12 +1763,12 @@ msgid "Snědeno"
 msgstr "Eaten"
 
 #: src/routes/Jidlo.svelte
-msgid "Výdej (předpověď)"
-msgstr "Burned (forecast)"
-
-#: src/routes/Jidlo.svelte
 msgid "Výdej"
 msgstr "Burned"
+
+#: src/routes/Jidlo.svelte
+msgid "odhad celého dne podle plánu a běžného dne"
+msgstr "whole-day estimate from the plan and a typical day"
 
 #: src/routes/Jidlo.svelte
 msgid "Zbývá"
@@ -1766,6 +1807,10 @@ msgstr "Add – {jidlo}"
 #: src/routes/Jidlo.svelte
 msgid "Název, značka nebo čárový kód"
 msgstr "Name, brand or barcode"
+
+#: src/routes/Jidlo.svelte
+msgid "Načíst čárový kód"
+msgstr "Scan barcode"
 
 #: src/routes/Jidlo.svelte
 #: src/routes/sprava/Tokeny.svelte
@@ -1827,6 +1872,10 @@ msgid "Potravina už v databázi není, zápis jde jen smazat."
 msgstr "The food is no longer in the database, the entry can only be deleted."
 
 #: src/routes/Jidlo.svelte
+msgid "Hledám výrobek…"
+msgstr "Looking up the product…"
+
+#: src/routes/Jidlo.svelte
 msgid "Opiš hodnoty ze štítku, na 100 g."
 msgstr "Copy the values from the label, per 100 g."
 
@@ -1840,10 +1889,6 @@ msgstr "Name"
 #: src/routes/Jidlo.svelte
 msgid "Značka"
 msgstr "Brand"
-
-#: src/routes/Jidlo.svelte
-msgid "Čárový kód"
-msgstr "Barcode"
 
 #: src/routes/Jidlo.svelte
 msgid "Balení (g)"
@@ -6879,6 +6924,46 @@ msgstr "Garmin has several workouts for {datum}, check the calendar"
 #: modules/garmin-bridge/src/push.rs
 msgid "v Garminu je víc tréninků {datum} a nejde poznat, který je z plánu"
 msgstr "Garmin has several workouts on {datum} and it's unclear which one is from the plan"
+
+#: modules/openfoodfacts/src/lib.rs
+msgid "Open Food Facts"
+msgstr "Open Food Facts"
+
+#: modules/openfoodfacts/src/lib.rs
+msgid "Otevřená databáze potravin pro Jídelníček: hledání podle názvu a čárového kódu, bez klíče. Použité výrobky se uloží do vlastní databáze."
+msgstr "Open food database for the Food log: search by name and barcode, no key. Products you use are saved to your own database."
+
+#: modules/openfoodfacts/src/lib.rs
+msgid "Adresa Open Food Facts (např. https://cz.openfoodfacts.org pro české výrobky napřed)"
+msgstr "Open Food Facts address (e.g. https://cz.openfoodfacts.org for Czech products first)"
+
+#: modules/openfoodfacts/src/lib.rs
+msgid "Jazyk názvů výrobků (cs, en…)"
+msgstr "Language of product names (cs, en…)"
+
+#: modules/openfoodfacts/src/lib.rs
+msgid "porce"
+msgstr "serving"
+
+#: modules/openfoodfacts/src/lib.rs
+msgid "balení"
+msgstr "package"
+
+#: modules/openfoodfacts/src/lib.rs
+msgid "Open Food Facts teď omezuje počet dotazů, zkus to za chvíli"
+msgstr "Open Food Facts is rate limiting requests, try again in a moment"
+
+#: modules/openfoodfacts/src/lib.rs
+msgid "adresa Open Food Facts musí začínat https:// nebo http://"
+msgstr "the Open Food Facts address must start with https:// or http://"
+
+#: modules/openfoodfacts/src/lib.rs
+msgid "jazyk jako dvě malá písmena (cs, en…)"
+msgstr "language as two lowercase letters (cs, en…)"
+
+#: modules/openfoodfacts/src/lib.rs
+msgid "Open Food Facts odpověděl {s}"
+msgstr "Open Food Facts answered {s}"
 
 #: modules/plan-ai/src/lib.rs
 msgid "Běhy, které lokální převod nezvládne, převede přes OpenAI. Funguje až po zadání vlastního klíče k OpenAI ve webu; do modelu jde jen text plánu."
