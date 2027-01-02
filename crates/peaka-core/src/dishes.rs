@@ -716,6 +716,80 @@ pub fn draft(foods: &[Food], t: &Template) -> Draft {
     }
 }
 
+// ---------- návrh přes AI ----------
+
+/// Surovina z návrhu modelu: popisek, dotaz do vlastní databáze (česky), anglický název pro USDA, gramy.
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
+pub struct AiPart {
+    pub label: String,
+    pub query: String,
+    pub en: String,
+    pub g: f64,
+}
+
+/// Návrh jídla od modelu (#349): jen složení, žádné hodnoty.
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
+pub struct AiDish {
+    pub name: String,
+    pub parts: Vec<AiPart>,
+    /// další varianty (velikost, příloha): gramy ke každé surovině, 0 = ve variantě není
+    #[serde(default)]
+    pub variants: Vec<DraftVariant>,
+}
+
+pub const AI_TEXT_MAX: usize = 300;
+
+fn clean(s: &str, max: usize) -> String {
+    s.split_whitespace().collect::<Vec<_>>().join(" ").chars().filter(|c| !c.is_control()).take(max).collect()
+}
+
+/// Odpověď modelu je nedůvěryhodná: ořezat texty, gramy do rozsahu, nejvýš 20 surovin a 4 varianty.
+/// Výchozí varianta „porce“ = gramy surovin.
+pub fn check_ai(d: AiDish) -> Result<AiDish> {
+    let name = clean(&d.name, 200);
+    let mut keep = vec![];
+    let mut parts = vec![];
+    for p in d.parts.into_iter().take(20) {
+        let label = clean(&p.label, 60);
+        let ok = !label.is_empty() && p.g.is_finite() && (1.0..=2000.0).contains(&p.g);
+        keep.push(ok);
+        if ok {
+            let query = clean(&p.query, 60);
+            parts.push(AiPart { query: if query.is_empty() { label.clone() } else { query }, en: clean(&p.en, 80), g: (p.g * 10.0).round() / 10.0, label });
+        }
+    }
+    if name.is_empty() || parts.is_empty() {
+        bail!(crate::tr!("model jídlo nerozložil na suroviny, zkus ho popsat jinak"));
+    }
+    let mut variants = vec![DraftVariant { name: crate::tr!("porce").to_string(), g: parts.iter().map(|p| p.g).collect() }];
+    for v in d.variants.into_iter().take(4) {
+        let vname = clean(&v.name, 60);
+        let g: Vec<f64> = v.g.iter().zip(&keep).filter(|(_, k)| **k).map(|(g, _)| if g.is_finite() { (g.clamp(0.0, 2000.0) * 10.0).round() / 10.0 } else { 0.0 }).collect();
+        let dup = variants.iter().any(|x| x.name.to_lowercase() == vname.to_lowercase());
+        if !vname.is_empty() && !dup && v.g.len() == keep.len() && g.iter().any(|x| *x > 0.0) {
+            variants.push(DraftVariant { name: vname, g });
+        }
+    }
+    Ok(AiDish { name, parts, variants })
+}
+
+/// Návrh pro editor z odpovědi modelu: kandidáti z vlastní databáze podle dotazu, jinak podle popisku.
+pub fn draft_ai(foods: &[Food], d: &AiDish) -> Draft {
+    let parts = d
+        .parts
+        .iter()
+        .map(|p| DraftPart { label: p.label.clone(), query: p.query.clone(), en: p.en.clone(), candidates: candidates(foods, &[p.query.as_str(), p.label.as_str()]) })
+        .collect();
+    Draft { template: String::new(), name: d.name.clone(), parts, variants: d.variants.clone(), saved: None }
+}
+
+fn drafter(rt: &Runtime) -> Option<Arc<dyn crate::module::Module>> {
+    rt.modules()
+        .iter()
+        .find(|m| m.manifest().capabilities.contains(&crate::module::Capability::DishDrafter) && rt.is_enabled(m.manifest().id) && m.dish_ready(rt))
+        .cloned()
+}
+
 // ---------- uložení ----------
 
 #[derive(Deserialize, Debug)]
@@ -873,7 +947,30 @@ async fn list_route(State(rt): State<Arc<Runtime>>) -> Response {
                 .map(|f| f.id.clone()),
         })
         .collect();
-    Json(json!({ "items": items })).into_response()
+    Json(json!({ "items": items, "ai": drafter(&rt).is_some() })).into_response()
+}
+
+#[derive(Deserialize)]
+struct AiIn {
+    text: String,
+}
+
+async fn ai_route(State(rt): State<Arc<Runtime>>, Json(i): Json<AiIn>) -> Response {
+    let text = clean(&i.text, AI_TEXT_MAX + 1);
+    if text.chars().count() < 3 || text.chars().count() > AI_TEXT_MAX {
+        return (StatusCode::BAD_REQUEST, Json(json!({ "error": crate::tr!("popiš jídlo 3 až 300 znaky") }))).into_response();
+    }
+    let Some(m) = drafter(&rt) else {
+        return (StatusCode::CONFLICT, Json(json!({ "error": crate::tr!("návrh receptury není k dispozici") }))).into_response();
+    };
+    let d = match m.dish_draft(rt.clone(), text).await.and_then(check_ai) {
+        Ok(d) => d,
+        Err(e) => return (StatusCode::BAD_GATEWAY, Json(json!({ "error": e.to_string() }))).into_response(),
+    };
+    match food::load(&rt) {
+        Ok(foods) => Json(draft_ai(&foods, &d)).into_response(),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, format!("{e:#}")).into_response(),
+    }
 }
 
 async fn draft_route(State(rt): State<Arc<Runtime>>, UrlPath(id): UrlPath<String>) -> Response {
@@ -907,6 +1004,7 @@ pub fn router(rt: Arc<Runtime>) -> Router {
             "/api/v1/jidlo/hotovky",
             routing::get(list_route).post(save_route),
         )
+        .route("/api/v1/jidlo/hotovky/navrh-ai", routing::post(ai_route))
         .route(
             "/api/v1/jidlo/hotovky/{id}/navrh",
             routing::get(draft_route),
@@ -1205,5 +1303,38 @@ mod tests {
         };
         let o = save_dish(&rt, own).unwrap();
         assert!(o.id.starts_with("own:") && o.source == "own");
+    }
+
+    #[test]
+    fn navrh_ai_se_zkontroluje() {
+        let p = |label: &str, q: &str, g: f64| AiPart { label: label.into(), query: q.into(), en: "x".into(), g };
+        let d = AiDish {
+            name: "  Kuřecí   nudlová polévka ".into(),
+            parts: vec![p("kuřecí maso", "kureci maso", 60.0), p("nudle", "", 40.0), p("voda", "voda", 5000.0), p("", "nic", 10.0), p("mrkev", "mrkev", 30.0)],
+            variants: vec![
+                DraftVariant { name: "velký talíř".into(), g: vec![90.0, 60.0, 0.0, 5.0, 45.0] },
+                DraftVariant { name: "porce".into(), g: vec![1.0; 5] },
+                DraftVariant { name: "špatná".into(), g: vec![1.0] },
+                DraftVariant { name: "prázdná".into(), g: vec![0.0; 5] },
+            ],
+        };
+        let c = check_ai(d).unwrap();
+        assert_eq!(c.name, "Kuřecí nudlová polévka");
+        // voda nad 2 kg a surovina bez popisku pryč, prázdný dotaz = popisek
+        assert_eq!(c.parts.iter().map(|p| (p.label.as_str(), p.query.as_str())).collect::<Vec<_>>(), [("kuřecí maso", "kureci maso"), ("nudle", "nudle"), ("mrkev", "mrkev")]);
+        assert_eq!(c.variants.len(), 2, "výchozí porce a velký talíř; duplicitní, špatná a prázdná pryč");
+        assert_eq!((c.variants[0].name.as_str(), c.variants[0].g.clone()), ("porce", vec![60.0, 40.0, 30.0]));
+        assert_eq!(c.variants[1].g, vec![90.0, 60.0, 45.0]);
+        assert!(check_ai(AiDish { name: "X".into(), parts: vec![p("voda", "voda", 0.0)], variants: vec![] }).is_err());
+        // kandidáti podle dotazu, jinak podle popisku
+        let foods = vec![
+            Food { id: "a".into(), kind: "food".into(), name: "Maso kuřecí prsní".into(), ..Default::default() },
+            Food { id: "b".into(), kind: "food".into(), name: "Nudle vaječné".into(), ..Default::default() },
+            Food { id: "r".into(), kind: "recipe".into(), name: "Nudle s mákem".into(), ..Default::default() },
+        ];
+        let dr = draft_ai(&foods, &c);
+        assert_eq!((dr.template.as_str(), dr.parts[0].candidates[0].id.as_str()), ("", "a"));
+        assert_eq!(dr.parts[1].candidates.iter().map(|f| f.id.as_str()).collect::<Vec<_>>(), ["b"], "jídla ne");
+        assert!(dr.parts[2].candidates.is_empty());
     }
 }

@@ -1718,12 +1718,32 @@ msgid "Hodnoty se počítají ze surovin v tvé databázi (nejlépe z naimportov
 msgstr ""
 
 #: src/routes/Hotovky.svelte
+msgid "Jídlo, které tu není"
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+msgid "AI navrhne suroviny a gramy jedné porce, hodnoty pak spočítá Peaka ze tvé databáze."
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+msgid "např. kuřecí nudlová polévka, velký talíř"
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+msgid "Navrhnout suroviny"
+msgstr ""
+
+#: src/routes/Hotovky.svelte
 #: src/routes/m/ImportSouboru.svelte
 msgid "uloženo"
 msgstr ""
 
 #: src/routes/Hotovky.svelte
 msgid "Zkontroluj suroviny a gramy. Co v databázi chybí, najdi hledáním."
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+msgid "Složení navrhla AI podle popisu, je to odhad. Zkontroluj suroviny i gramy."
 msgstr ""
 
 #: src/routes/Hotovky.svelte
@@ -6152,6 +6172,17 @@ msgid "brambory"
 msgstr ""
 
 #: crates/peaka-core/src/dishes.rs
+msgid "model jídlo nerozložil na suroviny, zkus ho popsat jinak"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+#: modules/ai-analysis/src/label.rs
+#: modules/openfoodfacts/src/lib.rs
+#: modules/usda/src/lib.rs
+msgid "porce"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
 msgid "jídlo potřebuje název do 200 znaků"
 msgstr ""
 
@@ -6184,10 +6215,12 @@ msgid "výchozí varianta nemá žádnou surovinu"
 msgstr ""
 
 #: crates/peaka-core/src/dishes.rs
-#: modules/ai-analysis/src/label.rs
-#: modules/openfoodfacts/src/lib.rs
-#: modules/usda/src/lib.rs
-msgid "porce"
+msgid "popiš jídlo 3 až 300 znaky"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+#: crates/peaka-core/src/module.rs
+msgid "návrh receptury není k dispozici"
 msgstr ""
 
 #: crates/peaka-core/src/dishes.rs
@@ -6539,6 +6572,10 @@ msgstr ""
 
 #: crates/peaka-core/src/module.rs
 msgid "čtení štítku"
+msgstr ""
+
+#: crates/peaka-core/src/module.rs
+msgid "návrh receptury"
 msgstr ""
 
 #: crates/peaka-core/src/module.rs

@@ -52,7 +52,8 @@ Garmin Connect is only the data source and the way to your watch.
   from [USDA FoodData Central](https://fdc.nal.usda.gov) (English names, free data.gov key) can be searched too.
   A catalog of typical Czech dishes (svíčková, goulash, schnitzel, pizza…) is built from the ingredients in your
   database, with variants (number of dumplings, side dish, size) and an estimated glycemic load from published
-  glycemic index tables.
+  glycemic index tables. A dish that is not in the catalog can be described in words; your AI model suggests the
+  ingredients and grams, and Peaka calculates the values from your database.
 - **Heart-rate zones** from a lactate test, with history: each activity uses the zones valid on its day.
   The lab's PDF report can be imported.
 - **Body composition** and **training costs**.
