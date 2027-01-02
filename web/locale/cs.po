@@ -825,6 +825,7 @@ msgid "volitelně, kvůli názvu a hmotnosti"
 msgstr ""
 
 #: src/components/LabelReader.svelte
+#: src/routes/Hotovky.svelte
 msgid "Fotku nejde načíst, zkus jinou."
 msgstr ""
 
@@ -1729,11 +1730,28 @@ msgid "Jídlo, které tu není"
 msgstr ""
 
 #: src/routes/Hotovky.svelte
-msgid "AI navrhne suroviny a gramy jedné porce, hodnoty pak spočítá Peaka ze tvé databáze."
+msgid "Vyfoť ho nebo popiš. AI navrhne suroviny a gramy jedné porce, hodnoty pak spočítá Peaka ze tvé databáze."
 msgstr ""
 
 #: src/routes/Hotovky.svelte
 msgid "např. kuřecí nudlová polévka, velký talíř"
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+msgid "Odebrat fotku"
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+msgid "Další fotka"
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+#: src/routes/Jidlo.svelte
+msgid "Vyfotit jídlo"
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+msgid "Fotky jdou jen na server modelu z AI rozboru a neukládají se. Odhad z fotky bývá mimo zhruba o třetinu, s poznámkou a kontrolou gramů je přesnější."
 msgstr ""
 
 #: src/routes/Hotovky.svelte
@@ -1750,7 +1768,23 @@ msgid "Zkontroluj suroviny a gramy. Co v databázi chybí, najdi hledáním."
 msgstr ""
 
 #: src/routes/Hotovky.svelte
-msgid "Složení navrhla AI podle popisu, je to odhad. Zkontroluj suroviny i gramy."
+msgid "Složení navrhla AI, je to odhad. Zkontroluj suroviny i gramy."
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+msgid "Vypadá to na jídlo z katalogu: {jidlo} ({varianta})."
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+msgid "Zapsat z katalogu"
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+msgid "Sestavit z katalogu"
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+msgid "Co z fotky není poznat – uprav gramy podle skutečnosti:"
 msgstr ""
 
 #: src/routes/Hotovky.svelte
@@ -1765,6 +1799,18 @@ msgstr ""
 #: src/routes/Hotovky.svelte
 #: src/routes/Jidlo.svelte
 msgid "Varianta"
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+msgid "Velikost porce"
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+msgid "Menší porce"
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+msgid "Větší porce"
 msgstr ""
 
 #: src/routes/Hotovky.svelte

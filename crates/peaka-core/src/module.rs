@@ -224,9 +224,10 @@ pub trait Module: Send + Sync + 'static {
         false
     }
 
-    /// Suroviny a gramy jedné porce jídla podle popisu („kuřecí nudlová polévka, velký talíř“). Jen návrh bez
-    /// nutričních hodnot: ty spočítá jádro ze surovin ve vlastní databázi (`dishes::check_ai`).
-    fn dish_draft(&self, _rt: Arc<Runtime>, _text: String) -> BoxFuture<anyhow::Result<crate::dishes::AiDish>> {
+    /// Suroviny a gramy jedné porce jídla podle popisu („kuřecí nudlová polévka, velký talíř“) a případně fotky
+    /// (#350). Jen návrh bez nutričních hodnot: ty spočítá jádro ze surovin ve vlastní databázi (`dishes::check_ai`).
+    /// Fotky se nikam neukládají.
+    fn dish_draft(&self, _rt: Arc<Runtime>, _ask: crate::dishes::DishAsk) -> BoxFuture<anyhow::Result<crate::dishes::AiDish>> {
         Box::pin(async { Err(anyhow::anyhow!(crate::tr!("návrh receptury není k dispozici"))) })
     }
 

@@ -220,6 +220,24 @@
     }
     sheet = food ? 'amount' : 'edit';
   }
+  // ?pridat=<id>&varianta=…: jídlo právě uložené z fotky nebo katalogu (#350) se rovnou otevře k zápisu
+  $effect(() => {
+    const sp = new URLSearchParams(route.search);
+    const id = sp.get('pridat');
+    if (!id || !day) return;
+    const v = sp.get('varianta') ?? '';
+    sp.delete('pridat');
+    sp.delete('varianta');
+    navigate('/jidlo' + (sp.size ? '?' + sp : ''), { replace: true, scroll: false });
+    get<{ food: Food }>('/api/v1/jidlo/potraviny/' + encodeURIComponent(id)).then(
+      async (r) => {
+        meal = date === today ? mealNow() : 'snack';
+        await pick(r.food);
+        if (r.food.variants?.some((x) => x.name === v)) pickVariant(v);
+      },
+      (e) => (toast = { message: (e as Error).message, tone: 'bad' }),
+    );
+  });
   let saving = $state(false);
   async function saveEntry(ev: SubmitEvent) {
     ev.preventDefault();
@@ -494,6 +512,7 @@
   <div class="new">
     <Button icon="plus" onclick={openNew}>{t('Nová potravina')}</Button>
     {#if labelAvailable}<Button icon="camera" onclick={openLabel}>{t('Vyfotit štítek')}</Button>{/if}
+    {#if labelAvailable}<Button icon="sparkles" onclick={() => navigate('/jidlo/hotovky')}>{t('Vyfotit jídlo')}</Button>{/if}
   </div>
 </Sheet>
 

@@ -10,7 +10,9 @@
   import { Badge, Button, Card, Empty, Field, Notice, PageHeader, Sheet, Skeleton, Toast } from '../lib/ui';
   import { t, ts } from '../lib/i18n.svelte';
   import { get, post, type Me } from '../lib/api';
-  import { navigate } from '../lib/router.svelte';
+  import { navigate, route } from '../lib/router.svelte';
+  import { shrinkImage } from '../lib/image';
+  import { untrack } from 'svelte';
   import { num } from '../lib/format';
   import Icon from '../components/Icon.svelte';
 
@@ -20,7 +22,16 @@
   type Food = Nutr & { id: string; source: string; external_id: string; kind: string; name: string; brand: string; gl?: number | null };
   type Item = { id: string; name: string; variants: string[]; saved: string | null };
   type Part = { label: string; query: string; en: string; candidates: Food[] };
-  type Draft = { template: string; name: string; parts: Part[]; variants: { name: string; g: number[] }[]; saved: string | null };
+  type Draft = {
+    template: string;
+    name: string;
+    parts: Part[];
+    variants: { name: string; g: number[] }[];
+    saved: string | null;
+    // jen u návrhu přes AI (#350): otázky k ověření a shoda s katalogem
+    questions?: string[];
+    matched?: { template: string; name: string; variant: string; saved: string | null } | null;
+  };
   type Hits = { own: Food[]; external: { module: string; name: string; items: Food[]; error: string | null }[] };
 
   let toast = $state<{ message: string; tone?: 'ok' | 'bad' } | null>(null);
@@ -46,7 +57,7 @@
       return;
     }
     if (id === 'ai') {
-      if (pendingAi) open(pendingAi as Draft);
+      if (pendingAi) untrack(() => open(pendingAi as Draft));
       else navigate('/jidlo/hotovky', { replace: true });
       return;
     }
@@ -57,18 +68,43 @@
     name = d.name;
     picks = d.parts.map((p) => p.candidates[0] ?? null);
     variants = d.variants.map((v) => ({ name: v.name, g: v.g.map((x) => (x ? String(x).replace('.', ',') : '0')) }));
-    active = 0;
+    // ?v=<varianta>: z fotky přiřazené ke katalogu
+    const v = new URLSearchParams(route.search).get('v');
+    active = Math.max(0, d.variants.findIndex((x) => x.name === v));
+  }
+  // rychlá oprava celé porce (odhad z fotky bývá mimo, #350)
+  function scale(k: number) {
+    const v = variants[active];
+    v.g = v.g.map((s) => {
+      const n = val(s);
+      return n ? String(Math.round(n * k)).replace('.', ',') : s;
+    });
   }
 
   // ---------- jídlo, které v katalogu není: návrh surovin přes AI ----------
   let aiText = $state('');
   let aiBusy = $state(false);
+  // fotky jídla (#350): nejvýš 2, zmenšené v prohlížeči, neukládají se
+  let photos = $state<string[]>([]);
+  async function addPhoto(e: Event) {
+    const f = (e.currentTarget as HTMLInputElement).files?.[0];
+    (e.currentTarget as HTMLInputElement).value = '';
+    if (!f) return;
+    try {
+      photos = [...photos, await shrinkImage(f)].slice(-2);
+    } catch {
+      toast = { message: t('Fotku nejde načíst, zkus jinou.'), tone: 'bad' };
+    }
+  }
+  const matched = $derived(draft?.matched ?? null);
+  const canAsk = $derived(photos.length > 0 || aiText.trim().length >= 3);
   async function askAi(ev: SubmitEvent) {
     ev.preventDefault();
-    if (aiText.trim().length < 3) return;
+    if (!canAsk) return;
     aiBusy = true;
     try {
-      pendingAi = await post<Draft>('/api/v1/jidlo/hotovky/navrh-ai', { text: aiText.trim() });
+      pendingAi = await post<Draft>('/api/v1/jidlo/hotovky/navrh-ai', { text: aiText.trim(), images: photos });
+      photos = [];
       navigate('/jidlo/hotovky/ai');
     } catch (e) {
       toast = { message: (e as Error).message, tone: 'bad' };
@@ -138,8 +174,14 @@
         parts: picks.map((f) => ({ food: f })),
         variants: variants.map((v) => ({ name: v.name.trim(), g: v.g.map(val) })),
       };
-      await post('/api/v1/jidlo/hotovky', body);
+      const saved = await post<{ id: string }>('/api/v1/jidlo/hotovky', body);
+      const fromAi = !draft.template;
       pendingAi = null;
+      if (fromAi) {
+        // jídlo z fotky nebo popisu: uloží se pro příště a rovnou se zapíše (#350)
+        navigate('/jidlo?pridat=' + encodeURIComponent(saved.id) + '&varianta=' + encodeURIComponent(variants[active].name.trim()));
+        return;
+      }
       toast = { message: t('Jídlo uloženo, najdeš ho v jídelníčku při hledání.'), tone: 'ok' };
       navigate('/jidlo/hotovky');
     } catch (e) {
@@ -199,10 +241,24 @@
     {#if aiReady && canWrite}
       <Card class="ai">
         <form onsubmit={askAi}>
-          <Field label={t('Jídlo, které tu není')} hint={t('AI navrhne suroviny a gramy jedné porce, hodnoty pak spočítá Peaka ze tvé databáze.')} wide>
+          <Field label={t('Jídlo, které tu není')} hint={t('Vyfoť ho nebo popiš. AI navrhne suroviny a gramy jedné porce, hodnoty pak spočítá Peaka ze tvé databáze.')} wide>
             <input class="input" bind:value={aiText} maxlength="300" placeholder={t('např. kuřecí nudlová polévka, velký talíř')} />
           </Field>
-          <div class="row"><Button type="submit" icon="sparkles" busy={aiBusy} disabled={aiText.trim().length < 3}>{t('Navrhnout suroviny')}</Button></div>
+          <div class="photos">
+            {#each photos as ph, i (i)}
+              <button type="button" class="ph" onclick={() => (photos = photos.filter((_, j) => j !== i))} aria-label={t('Odebrat fotku')}>
+                <img src={ph} alt="" /><span><Icon name="x" size={14} /></span>
+              </button>
+            {/each}
+            {#if photos.length < 2}
+              <label class="ph add">
+                <input type="file" accept="image/*" capture="environment" onchange={addPhoto} />
+                <Icon name="camera" size={22} /><small>{photos.length ? t('Další fotka') : t('Vyfotit jídlo')}</small>
+              </label>
+            {/if}
+          </div>
+          {#if photos.length}<p class="muted">{t('Fotky jdou jen na server modelu z AI rozboru a neukládají se. Odhad z fotky bývá mimo zhruba o třetinu, s poznámkou a kontrolou gramů je přesnější.')}</p>{/if}
+          <div class="row"><Button type="submit" icon="sparkles" busy={aiBusy} disabled={!canAsk}>{t('Navrhnout suroviny')}</Button></div>
         </form>
       </Card>
     {/if}
@@ -230,7 +286,25 @@
   {:else if !draft}
     <div aria-busy="true"><Skeleton height="420px" /></div>
   {:else}
-    {#if !draft.template}<Notice>{t('Složení navrhla AI podle popisu, je to odhad. Zkontroluj suroviny i gramy.')}</Notice>{/if}
+    {#if !draft.template}<Notice>{t('Složení navrhla AI, je to odhad. Zkontroluj suroviny i gramy.')}</Notice>{/if}
+    {#if matched}
+      <Card class="match">
+        <p>{t('Vypadá to na jídlo z katalogu: {jidlo} ({varianta}).', { jidlo: ts(matched.name), varianta: matched.variant })}</p>
+        <div class="row">
+          {#if matched.saved}
+            <Button variant="primary" icon="plus" onclick={() => navigate('/jidlo?pridat=' + encodeURIComponent(matched?.saved ?? '') + '&varianta=' + encodeURIComponent(matched?.variant ?? ''))}>{t('Zapsat z katalogu')}</Button>
+          {:else}
+            <Button icon="utensils" onclick={() => navigate('/jidlo/hotovky/' + matched?.template + '?v=' + encodeURIComponent(matched?.variant ?? ''))}>{t('Sestavit z katalogu')}</Button>
+          {/if}
+        </div>
+      </Card>
+    {/if}
+    {#if draft.questions?.length}
+      <Notice tone="warn">
+        <b>{t('Co z fotky není poznat – uprav gramy podle skutečnosti:')}</b>
+        <ul class="qs">{#each draft.questions as q (q)}<li>{q}</li>{/each}</ul>
+      </Notice>
+    {/if}
     {#if draft.saved}<Notice>{t('Jídlo už máš uložené, uložením ho přepíšeš (zápisy v jídelníčku zůstanou).')}</Notice>{/if}
     <Card>
       <Field label={t('Název jídla')} wide><input class="input" bind:value={name} maxlength="200" /></Field>
@@ -239,6 +313,10 @@
           <button type="button" role="radio" aria-checked={active === i} class={{ on: active === i }} onclick={() => (active = i)}>{v.name || '…'}</button>
         {/each}
         {#if variants.length < 8}<button type="button" onclick={addVariant}><Icon name="plus" size={16} /> {t('Varianta')}</button>{/if}
+      </div>
+      <div class="scale" role="group" aria-label={t('Velikost porce')}>
+        <Button size="sm" variant="ghost" onclick={() => scale(0.75)}>{t('Menší porce')} −25 %</Button>
+        <Button size="sm" variant="ghost" onclick={() => scale(1.25)}>{t('Větší porce')} +25 %</Button>
       </div>
       <div class="vrow">
         <Field label={t('Název varianty')}><input class="input" bind:value={variants[active].name} maxlength="60" /></Field>
@@ -341,6 +419,63 @@
   }
   :global(.ai) {
     margin-top: var(--sp-3);
+  }
+  :global(.match) p {
+    margin: 0;
+  }
+  .qs {
+    margin: var(--sp-1) 0 0;
+    padding-left: 1.2em;
+  }
+  .scale {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+    margin-bottom: var(--sp-2);
+  }
+  .photos {
+    display: flex;
+    gap: var(--sp-2);
+    margin: var(--sp-3) 0;
+  }
+  .ph {
+    position: relative;
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: var(--sp-1);
+    width: 88px;
+    height: 88px;
+    padding: 0;
+    border: 1px dashed var(--line);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    color: var(--muted);
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .ph img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .ph span {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: var(--r-full);
+    background: var(--surface);
+    color: var(--text, inherit);
+  }
+  .ph input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
   }
   .catalog {
     display: grid;
