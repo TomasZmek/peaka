@@ -49,6 +49,8 @@ Garmin Connect slouží jen jako zdroj dat a cesta k hodinkám.
   (vločky, vejce, rýže…) s ověřenými hodnotami jde naimportovat z Databáze složení potravin ČR
   ([NutriDatabáze](https://www.nutridatabaze.cz), export CSV pro registrované uživatele). Hledat jde i suroviny
   a běžná jídla z [USDA FoodData Central](https://fdc.nal.usda.gov) (názvy anglicky, bezplatný klíč z data.gov).
+  Katalog typických českých jídel (svíčková, guláš, řízek, pizza…) se sestaví ze surovin ve tvé databázi,
+  s variantami (počet knedlíků, příloha, velikost) a odhadem glykemické nálože z tabulek glykemického indexu.
 - **Tepové zóny** z laktátového testu s historií: každá aktivita se počítá podle zón platných v její den.
   Jde nahrát i PDF protokol z laboratoře.
 - **Složení těla** a **náklady na trénink**.

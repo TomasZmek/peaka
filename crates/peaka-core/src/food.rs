@@ -97,6 +97,22 @@ pub struct Ingredient {
     pub name: String,
 }
 
+/// Varianta jídla (#349): jiné složení téže porce, např. 6 knedlíků místo 4, nebo s rýží místo brambor.
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
+pub struct Variant {
+    pub name: String,
+    pub ingredients: Vec<Ingredient>,
+    /// hmotnost porce (součet surovin), jen při čtení
+    #[serde(default, skip_deserializing)]
+    pub g: f64,
+    /// hodnoty na 100 g, jen při čtení
+    #[serde(default, skip_deserializing)]
+    pub per100: Nutrients,
+    /// odhad glykemické nálože na 100 g, jen při čtení
+    #[serde(default, skip_deserializing)]
+    pub gl: Option<f64>,
+}
+
 /// Potravina nebo uložené jídlo / receptura.
 #[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
 pub struct Food {
@@ -124,6 +140,18 @@ pub struct Food {
     pub portions: Vec<Portion>,
     #[serde(default)]
     pub ingredients: Vec<Ingredient>,
+    /// varianty jídla (jen u receptury); první je výchozí složení
+    #[serde(default)]
+    pub variants: Vec<Variant>,
+    /// vlastní glykemický index (přednost před tabulkou)
+    #[serde(default)]
+    pub gi: Option<f64>,
+    /// GI použitý pro odhad: vlastní, z tabulky podle názvu, u receptury vážený; jen při čtení
+    #[serde(default, skip_deserializing)]
+    pub gi_est: Option<f64>,
+    /// odhad glykemické nálože na 100 g, jen při čtení
+    #[serde(default, skip_deserializing)]
+    pub gl: Option<f64>,
     #[serde(default)]
     pub updated: String,
     /// kolikrát se zapsala (řazení výsledků), jen při čtení
@@ -160,6 +188,9 @@ pub fn clean_barcode(s: &str) -> Result<String> {
 
 /// Kontrola potraviny před uložením: název, rozsahy hodnot na 100 g, porce.
 pub fn validate(mut f: Food) -> Result<Food> {
+    if f.gi.is_some_and(|g| !(1.0..=110.0).contains(&g)) {
+        bail!(crate::tr!("glykemický index mimo rozsah 1–110"));
+    }
     f.name = f.name.trim().to_string();
     f.brand = f.brand.trim().to_string();
     if f.name.is_empty() || f.name.chars().count() > 200 {
@@ -277,6 +308,10 @@ fn ingredients_of(s: &str) -> Vec<Ingredient> {
     serde_json::from_str(s).unwrap_or_default()
 }
 
+fn variants_of(s: &str) -> Vec<Variant> {
+    serde_json::from_str(s).unwrap_or_default()
+}
+
 /// Všechny potraviny z vlastní databáze i s počtem zápisů.
 pub fn load(rt: &Runtime) -> Result<Vec<Food>> {
     let Some(df) = rt.store.read(&FOODS)? else { return Ok(vec![]) };
@@ -285,6 +320,7 @@ pub fn load(rt: &Runtime) -> Result<Vec<Food>> {
         (s("id"), s("source"), s("external_id"), s("kind"), s("name"), s("brand"), s("barcode"), s("portions_json"), s("ingredients_json"), s("updated"));
     let nut: Vec<Vec<Option<f64>>> = NUTRIENTS.iter().map(|c| col_f64(&df, c)).collect();
     let pkg = col_f64(&df, "package_g");
+    let (gi, variants) = (col_f64(&df, "gi"), s("variants_json"));
     let uses = uses(rt)?;
     let mut out: Vec<Food> = (0..df.height())
         .map(|i| Food {
@@ -299,6 +335,10 @@ pub fn load(rt: &Runtime) -> Result<Vec<Food>> {
             package_g: pkg[i],
             portions: portions_of(&port[i]),
             ingredients: ingredients_of(&ingr[i]),
+            variants: variants.get(i).map(|v| variants_of(v)).unwrap_or_default(),
+            gi: gi.get(i).copied().flatten(),
+            gi_est: None,
+            gl: None,
             updated: upd[i].clone(),
             uses: uses.get(&id[i]).map_or(0, |u| u.0),
             last: uses.get(&id[i]).map(|u| u.1.clone()).unwrap_or_default(),
@@ -306,11 +346,48 @@ pub fn load(rt: &Runtime) -> Result<Vec<Food>> {
         .collect();
     let names: HashMap<String, String> = out.iter().map(|f| (f.id.clone(), f.name.clone())).collect();
     for f in &mut out {
-        for i in &mut f.ingredients {
+        for i in f.ingredients.iter_mut().chain(f.variants.iter_mut().flat_map(|v| v.ingredients.iter_mut())) {
             i.name = names.get(&i.food_id).cloned().unwrap_or_default();
         }
     }
+    estimate(&mut out);
     Ok(out)
+}
+
+/// Odhady při čtení (#349): GI a glykemická nálož potravin podle tabulky, receptur ze surovin, hodnoty variant.
+fn estimate(foods: &mut [Food]) {
+    for f in foods.iter_mut().filter(|f| f.kind != "recipe") {
+        f.gi_est = f.gi.or_else(|| crate::gi::lookup(&f.name).map(|c| c.gi));
+        f.gl = crate::gi::gl_food(f.per100.carbs, f.gi_est);
+    }
+    // receptura může obsahovat jinou recepturu: pár průchodů stačí
+    for _ in 0..3 {
+        let snap: HashMap<String, (Nutrients, Option<f64>)> = foods.iter().map(|f| (f.id.clone(), (f.per100, f.gl))).collect();
+        let parts = |ings: &[Ingredient]| -> Vec<(f64, Option<f64>, Option<f64>)> {
+            ings.iter().map(|i| snap.get(&i.food_id).map_or((i.g, None, None), |(n, gl)| (i.g, n.carbs, *gl))).collect()
+        };
+        for f in foods.iter_mut().filter(|f| f.kind == "recipe") {
+            if let Some(gi) = f.gi {
+                (f.gi_est, f.gl) = (Some(gi), crate::gi::gl_food(f.per100.carbs, Some(gi)));
+            } else {
+                let p = parts(&f.ingredients);
+                let (gl, gi) = crate::gi::gl_mix(&p);
+                let weight = f.package_g.filter(|g| *g > 0.0).unwrap_or_else(|| p.iter().map(|x| x.0).sum());
+                f.gl = gl.filter(|_| weight > 0.0).map(|x| crate::gi::round1(x / weight * 100.0));
+                f.gi_est = gi;
+            }
+            for v in &mut f.variants {
+                let p = parts(&v.ingredients);
+                v.g = round1(p.iter().map(|x| x.0).sum());
+                let n: Vec<(f64, Nutrients)> = v.ingredients.iter().map(|i| (i.g, snap.get(&i.food_id).map(|x| x.0).unwrap_or_default())).collect();
+                v.per100 = recipe_per100(&n, None).unwrap_or_default();
+                v.gl = match f.gi {
+                    Some(gi) => crate::gi::gl_food(v.per100.carbs, Some(gi)),
+                    None => crate::gi::gl_mix(&p).0.filter(|_| v.g > 0.0).map(|x| crate::gi::round1(x / v.g * 100.0)),
+                };
+            }
+        }
+    }
 }
 
 /// Potravina → (počet zápisů, poslední den a čas zápisu).
@@ -346,6 +423,11 @@ fn food_row(f: &Food) -> Result<DataFrame> {
         Column::new("portions_json".into(), [serde_json::to_string(&f.portions)?]),
         Column::new("ingredients_json".into(), [serde_json::to_string(&f.ingredients.iter().map(|i| json!({"food_id": i.food_id, "g": i.g})).collect::<Vec<_>>())?]),
         Column::new("updated".into(), [f.updated.as_str()]),
+        Column::new("gi".into(), [f.gi]),
+        Column::new(
+            "variants_json".into(),
+            [serde_json::to_string(&f.variants.iter().map(|v| json!({"name": v.name, "ingredients": v.ingredients.iter().map(|i| json!({"food_id": i.food_id, "g": i.g})).collect::<Vec<_>>()})).collect::<Vec<_>>())?],
+        ),
     ];
     for (c, v) in NUTRIENTS.iter().zip(f.per100.get()) {
         cols.push(Column::new((*c).into(), [v]));
@@ -372,6 +454,9 @@ pub fn save(rt: &Runtime, f: Food) -> Result<Food> {
             parts.push((i.g, food.per100));
         }
         f.per100 = recipe_per100(&parts, f.package_g)?;
+        check_variants(&f, &by_id)?;
+    } else {
+        f.variants.clear();
     }
     if f.source.is_empty() {
         f.source = SOURCE_OWN.into();
@@ -392,6 +477,32 @@ pub fn save(rt: &Runtime, f: Food) -> Result<Food> {
     rt.store.upsert(&FOODS, food_row(&f)?)?;
     audit("food-save", &f.id);
     Ok(get(rt, &f.id)?.unwrap_or(f))
+}
+
+/// Varianty receptury: nejvýš 8, neprázdné a různé názvy, suroviny z databáze v rozumných gramech.
+fn check_variants(f: &Food, by_id: &HashMap<&str, &Food>) -> Result<()> {
+    if f.variants.len() > 8 {
+        bail!(crate::tr!("jídlo může mít nejvýš 8 variant"));
+    }
+    let mut names = std::collections::HashSet::new();
+    for v in &f.variants {
+        let name = v.name.trim();
+        if name.is_empty() || name.chars().count() > 60 || !names.insert(name.to_lowercase()) {
+            bail!(crate::tr!("každá varianta potřebuje vlastní název do 60 znaků"));
+        }
+        if v.ingredients.is_empty() {
+            bail!(crate::trf!("varianta „{v}“ nemá žádnou surovinu", v = name));
+        }
+        for i in &v.ingredients {
+            if !by_id.contains_key(i.food_id.as_str()) || i.food_id == f.id {
+                bail!(crate::trf!("surovina {id} není v databázi", id = i.food_id));
+            }
+            if !(0.1..=10_000.0).contains(&i.g) {
+                bail!(crate::tr!("gramy suroviny mimo rozsah"));
+            }
+        }
+    }
+    Ok(())
 }
 
 /// Výsledek hromadného uložení.
@@ -486,6 +597,8 @@ pub struct Entry {
     pub portion: String,
     #[serde(flatten)]
     pub n: Nutrients,
+    /// odhad glykemické nálože zapsaného množství
+    pub gl: Option<f64>,
     pub note: String,
 }
 
@@ -503,6 +616,9 @@ pub struct EntryIn {
     pub portion: String,
     #[serde(default)]
     pub count: Option<f64>,
+    /// varianta jídla (#349); bez gramů a porce se zapíše celá porce varianty × počet
+    #[serde(default)]
+    pub variant: String,
     #[serde(default)]
     pub note: String,
 }
@@ -522,13 +638,19 @@ pub fn entry(e: &EntryIn, food: &Food, id: Option<String>) -> Result<Entry> {
         bail!(crate::tr!("neznámé jídlo dne"));
     }
     let count = e.count.unwrap_or(1.0);
-    let (grams, portion) = match (e.grams, opt(&e.portion)) {
-        (_, Some(p)) => {
+    let variant = match opt(&e.variant) {
+        Some(v) => Some(food.variants.iter().find(|x| x.name == v).ok_or_else(|| anyhow!(crate::trf!("varianta „{v}“ u jídla není", v = v)))?),
+        None => None,
+    };
+    let (per100, gl100) = variant.map_or((food.per100, food.gl), |v| (v.per100, v.gl));
+    let (grams, portion) = match (e.grams, opt(&e.portion), variant) {
+        (None, None, Some(v)) => (v.g * count, if count == 1.0 { v.name.clone() } else { format!("{} × {}", fmt_count(count), v.name) }),
+        (_, Some(p), _) => {
             let pg = food.portions.iter().find(|x| x.name == p).ok_or_else(|| anyhow!(crate::trf!("porce „{porce}“ u potraviny není", porce = p)))?;
             (pg.g * count, if count == 1.0 { p } else { format!("{} × {p}", fmt_count(count)) })
         }
-        (Some(g), None) => (g, String::new()),
-        (None, None) => bail!(crate::tr!("zadej gramy nebo porci")),
+        (Some(g), None, _) => (g, String::new()),
+        (None, None, None) => bail!(crate::tr!("zadej gramy nebo porci")),
     };
     if !(0.1..=10_000.0).contains(&grams) || !(0.05..=100.0).contains(&count) {
         bail!(crate::tr!("gramy mimo rozsah"));
@@ -539,10 +661,15 @@ pub fn entry(e: &EntryIn, food: &Food, id: Option<String>) -> Result<Entry> {
         time: time.to_string(),
         meal: e.meal.clone(),
         food_id: food.id.clone(),
-        name: if food.brand.is_empty() { food.name.clone() } else { format!("{} ({})", food.name, food.brand) },
+        name: match (variant, food.brand.is_empty()) {
+            (Some(v), _) => format!("{} ({})", food.name, v.name),
+            (None, true) => food.name.clone(),
+            (None, false) => format!("{} ({})", food.name, food.brand),
+        },
         grams: round1(grams),
         portion,
-        n: food.per100.for_grams(grams),
+        n: per100.for_grams(grams),
+        gl: gl100.map(|x| round1(x * grams / 100.0)),
         note: e.note.trim().chars().take(500).collect(),
     })
 }
@@ -564,6 +691,7 @@ fn entry_row(e: &Entry) -> Result<DataFrame> {
         Column::new("portion".into(), [e.portion.as_str()]),
         Column::new("note".into(), [e.note.as_str()]),
         Column::new("created".into(), [Local::now().format("%Y-%m-%dT%H:%M:%S").to_string()]),
+        Column::new("gl".into(), [e.gl]),
     ];
     for (c, v) in NUTRIENTS.iter().zip(e.n.get()) {
         cols.push(Column::new((*c).into(), [v]));
@@ -584,6 +712,7 @@ pub fn entries(rt: &Runtime, from: &str, to: &str) -> Result<Vec<Entry>> {
     let grams = col_f64(&df, "grams");
     let nut: Vec<Vec<Option<f64>>> = NUTRIENTS.iter().map(|c| col_f64(&df, c)).collect();
     let created = s("created");
+    let gl = col_f64(&df, "gl");
     let order = |m: &str| MEALS.iter().position(|(k, _)| *k == m).unwrap_or(9);
     let mut idx: Vec<usize> = (0..df.height()).filter(|&i| date[i].as_str() >= from && date[i].as_str() <= to).collect();
     idx.sort_by(|&a, &b| (&date[a], order(&meal[a]), &time[a], &created[a]).cmp(&(&date[b], order(&meal[b]), &time[b], &created[b])));
@@ -599,6 +728,7 @@ pub fn entries(rt: &Runtime, from: &str, to: &str) -> Result<Vec<Entry>> {
             grams: grams[i].unwrap_or(0.0),
             portion: portion[i].clone(),
             n: Nutrients::from_array(std::array::from_fn(|k| nut[k][i])),
+            gl: gl.get(i).copied().flatten(),
             note: note[i].clone(),
         })
         .collect())
@@ -611,6 +741,8 @@ pub struct MealSum {
     pub entries: Vec<Entry>,
     #[serde(flatten)]
     pub n: Nutrients,
+    /// součet známých odhadů glykemické nálože
+    pub gl: Option<f64>,
 }
 
 #[derive(Serialize, Debug)]
@@ -618,6 +750,12 @@ pub struct DayView {
     pub date: String,
     pub meals: Vec<MealSum>,
     pub total: Nutrients,
+    /// součet známých odhadů glykemické nálože dne
+    pub gl: Option<f64>,
+}
+
+fn gl_sum(it: impl Iterator<Item = Option<f64>>) -> Option<f64> {
+    it.flatten().fold(None, |acc: Option<f64>, x| Some(round1(acc.unwrap_or(0.0) + x)))
 }
 
 pub fn day(rt: &Runtime, date: NaiveDate) -> Result<DayView> {
@@ -628,11 +766,13 @@ pub fn day(rt: &Runtime, date: NaiveDate) -> Result<DayView> {
         .map(|(k, label)| {
             let entries: Vec<Entry> = all.iter().filter(|e| e.meal == *k).cloned().collect();
             let n = entries.iter().fold(Nutrients::default(), |acc, e| acc.add(&e.n));
-            MealSum { meal: k, label, entries, n }
+            let gl = gl_sum(entries.iter().map(|e| e.gl));
+            MealSum { meal: k, label, entries, n, gl }
         })
         .collect();
     let total = meals.iter().fold(Nutrients::default(), |acc, m| acc.add(&m.n));
-    Ok(DayView { date: d, meals, total })
+    let gl = gl_sum(meals.iter().map(|m| m.gl));
+    Ok(DayView { date: d, meals, total, gl })
 }
 
 /// Zkopíruje zápisy z jiného dne (celý den nebo jedno jídlo) do dne `to`; hodnoty zůstanou, jak byly zapsané.

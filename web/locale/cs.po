@@ -1693,6 +1693,151 @@ msgstr ""
 msgid "Starší"
 msgstr ""
 
+#: src/routes/Hotovky.svelte
+msgid "Varianta {n}"
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+msgid "Jídlo uloženo, najdeš ho v jídelníčku při hledání."
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+msgid "sacharidy {g} g"
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+#: src/routes/Jidlo.svelte
+msgid "Hotová jídla"
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+msgid "Typická česká jídla sestavená ze surovin ve tvé databázi, s variantami a odhadem glykemické nálože."
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+#: src/routes/Jidlo.svelte
+#: crates/peaka-core/src/runtime.rs
+msgid "Jídelníček"
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+msgid "Hodnoty se počítají ze surovin v tvé databázi (nejlépe z naimportované NutriDatabáze). Glykemická nálož je odhad z tabulkových hodnot glykemického indexu."
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+#: src/routes/m/ImportSouboru.svelte
+msgid "uloženo"
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+msgid "Zkontroluj suroviny a gramy. Co v databázi chybí, najdi hledáním."
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+msgid "Jídlo už máš uložené, uložením ho přepíšeš (zápisy v jídelníčku zůstanou)."
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+#: src/routes/Jidlo.svelte
+msgid "Název jídla"
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+#: src/routes/Jidlo.svelte
+msgid "Varianta"
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+msgid "Název varianty"
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+msgid "Odebrat variantu"
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+msgid "Vybrat potravinu"
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+msgid "v databázi nic není, hledej"
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+msgid "Jiná nalezená potravina"
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+msgid "Gramy – {surovina}"
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+msgid "Vynechat ze všech variant"
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+#: src/routes/Jidlo.svelte
+msgid "Porce"
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+#: src/routes/Jidlo.svelte
+msgid "Bílkoviny"
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+#: src/routes/Jidlo.svelte
+msgid "Sacharidy"
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+#: src/routes/Jidlo.svelte
+msgid "Tuky"
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+#: src/routes/Jidlo.svelte
+msgid "odhad z glykemického indexu surovin"
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+#: src/routes/Jidlo.svelte
+msgid "Glykemická nálož"
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+msgid "Vyber potravinu ke všem použitým surovinám, nebo jim dej 0 g."
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+msgid "Glykemickou nálož nejde odhadnout: hlavní zdroj sacharidů nemá tabulkový glykemický index."
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+msgid "Uložit jídlo"
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+msgid "Hledat potravinu"
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+msgid "Databáze USDA hledá anglicky:"
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+msgid "Vlastní databáze"
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+#: src/routes/Jidlo.svelte
+msgid "Nic nenalezeno"
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+msgid "Zkus jiný název, nebo potravinu založ v jídelníčku."
+msgstr ""
+
 #: src/routes/Jidlo.svelte
 #: src/routes/Kalendar.svelte
 #: src/routes/Prehled.svelte
@@ -1726,10 +1871,6 @@ msgid "Včera tu nic zapsané není"
 msgstr ""
 
 #: src/routes/Jidlo.svelte
-msgid "Název jídla"
-msgstr ""
-
-#: src/routes/Jidlo.svelte
 msgid "celé jídlo"
 msgstr ""
 
@@ -1738,19 +1879,7 @@ msgid "Jídlo uloženo, najdeš ho v hledání"
 msgstr ""
 
 #: src/routes/Jidlo.svelte
-msgid "Bílkoviny"
-msgstr ""
-
-#: src/routes/Jidlo.svelte
-msgid "Sacharidy"
-msgstr ""
-
-#: src/routes/Jidlo.svelte
 msgid "z toho cukry"
-msgstr ""
-
-#: src/routes/Jidlo.svelte
-msgid "Tuky"
 msgstr ""
 
 #: src/routes/Jidlo.svelte
@@ -1775,11 +1904,6 @@ msgstr ""
 
 #: src/routes/Jidlo.svelte
 msgid "{kcal} kcal / 100 g"
-msgstr ""
-
-#: src/routes/Jidlo.svelte
-#: crates/peaka-core/src/runtime.rs
-msgid "Jídelníček"
 msgstr ""
 
 #: src/routes/Jidlo.svelte
@@ -1823,6 +1947,10 @@ msgid "Snědeno {a} z {b} kcal"
 msgstr ""
 
 #: src/routes/Jidlo.svelte
+msgid "odhad z glykemického indexu surovin, jen u zápisů se známým odhadem"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
 #: src/routes/sprava/Moduly.svelte
 #: src/routes/sprava/Vzhled.svelte
 msgid "Přidat"
@@ -1862,10 +1990,6 @@ msgid "jídlo"
 msgstr ""
 
 #: src/routes/Jidlo.svelte
-msgid "Nic nenalezeno"
-msgstr ""
-
-#: src/routes/Jidlo.svelte
 msgid "Zapiš potravinu podle štítku, příště už ji najdeš."
 msgstr ""
 
@@ -1882,15 +2006,15 @@ msgid "Vyfotit štítek"
 msgstr ""
 
 #: src/routes/Jidlo.svelte
-msgid "Jednotka"
-msgstr ""
-
-#: src/routes/Jidlo.svelte
 msgid "gramy"
 msgstr ""
 
 #: src/routes/Jidlo.svelte
-msgid "Počet"
+msgid "Jednotka"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Počet porcí"
 msgstr ""
 
 #: src/routes/Jidlo.svelte
@@ -1903,6 +2027,10 @@ msgstr ""
 
 #: src/routes/Jidlo.svelte
 msgid "{kcal} kcal na 100 g"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "glykemická nálož ≈ {gl}"
 msgstr ""
 
 #: src/routes/Jidlo.svelte
@@ -1952,10 +2080,6 @@ msgstr ""
 
 #: src/routes/Jidlo.svelte
 msgid "Balení (g)"
-msgstr ""
-
-#: src/routes/Jidlo.svelte
-msgid "Porce"
 msgstr ""
 
 #: src/routes/Jidlo.svelte
@@ -3415,10 +3539,6 @@ msgstr ""
 
 #: src/routes/m/ImportSouboru.svelte
 msgid "už byla nahraná, aktualizováno"
-msgstr ""
-
-#: src/routes/m/ImportSouboru.svelte
-msgid "uloženo"
 msgstr ""
 
 #: src/routes/m/ImportSouboru.svelte
@@ -5809,6 +5929,302 @@ msgstr ""
 msgid "výchozí odhad"
 msgstr ""
 
+#: crates/peaka-core/src/dishes.rs
+msgid "Svíčková na smetaně s knedlíkem"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "hovězí maso"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "smetana ke šlehání"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "mrkev"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "celer"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "petržel kořen"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "cibule"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "máslo"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "hladká mouka"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "cukr"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "brusinky"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "houskový knedlík"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "Hovězí guláš s knedlíkem"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "hovězí plec"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "sádlo"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "rajčatový protlak"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "mletá paprika"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "chléb"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "Koprová omáčka s hovězím a knedlíkem"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "mléko"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "kopr"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "vejce"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "brambory vařené"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "Rajská omáčka s hovězím a knedlíkem"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "rajčata"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "Vepřo knedlo zelo"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "vepřová plec"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "zelí"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "bramborový knedlík"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "Vepřový řízek s přílohou"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "vepřová kýta"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "strouhanka"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "olej (vsáknutý)"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "majonéza"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "okurka sterilovaná"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "hranolky"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "Smažený sýr s přílohou a tatarkou"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "eidam"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "tatarská omáčka"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "Pizza margherita (32 cm)"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "olivový olej"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "rajčata (omáčka)"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "mozzarella"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "Hovězí burger"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "hovězí mleté"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "bulka"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "sýr čedar"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "slanina"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "rajče"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "salát"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "burger omáčka"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "Špagety po boloňsku"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "špagety (suché)"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "parmazán"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "Kuřecí prsa s rýží"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "kuřecí prsa"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "olej"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "rýže (suchá)"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "Palačinky s džemem"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "džem"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "moučkový cukr"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "Bramboráky"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "brambory"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "jídlo potřebuje název do 200 znaků"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "jídlo potřebuje 1 až 30 surovin"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "jídlo potřebuje 1 až 8 variant"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "gramy variant neodpovídají surovinám"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "neznámé jídlo z katalogu"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "vyber potravinu ke všem použitým surovinám"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "surovina musí být potravina, ne jídlo"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+msgid "výchozí varianta nemá žádnou surovinu"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+#: modules/ai-analysis/src/label.rs
+#: modules/openfoodfacts/src/lib.rs
+#: modules/usda/src/lib.rs
+msgid "porce"
+msgstr ""
+
+#: crates/peaka-core/src/dishes.rs
+#: crates/peaka-core/src/food.rs
+msgid "surovina {id} není v databázi"
+msgstr ""
+
 #: crates/peaka-core/src/easy_pace.rs
 msgid "bez dat z běhů, 6:00/km"
 msgstr ""
@@ -5839,6 +6255,10 @@ msgstr ""
 
 #: crates/peaka-core/src/food.rs
 msgid "čárový kód má mít 8, 12, 13 nebo 14 číslic"
+msgstr ""
+
+#: crates/peaka-core/src/food.rs
+msgid "glykemický index mimo rozsah 1–110"
 msgstr ""
 
 #: crates/peaka-core/src/food.rs
@@ -5891,6 +6311,14 @@ msgstr ""
 
 #: crates/peaka-core/src/food.rs
 msgid "potravina neexistuje"
+msgstr ""
+
+#: crates/peaka-core/src/food.rs
+msgid "jídlo může mít nejvýš 8 variant"
+msgstr ""
+
+#: crates/peaka-core/src/food.rs
+msgid "každá varianta potřebuje vlastní název do 60 znaků"
 msgstr ""
 
 #: crates/peaka-core/src/food.rs
@@ -5960,7 +6388,11 @@ msgid "porce „{porce}“: gramy mimo rozsah"
 msgstr ""
 
 #: crates/peaka-core/src/food.rs
-msgid "surovina {id} není v databázi"
+msgid "varianta „{v}“ nemá žádnou surovinu"
+msgstr ""
+
+#: crates/peaka-core/src/food.rs
+msgid "varianta „{v}“ u jídla není"
 msgstr ""
 
 #: crates/peaka-core/src/food.rs
@@ -6439,12 +6871,6 @@ msgstr ""
 
 #: modules/ai-analysis/src/label.rs
 msgid "na fotce se štítek nepodařilo přečíst"
-msgstr ""
-
-#: modules/ai-analysis/src/label.rs
-#: modules/openfoodfacts/src/lib.rs
-#: modules/usda/src/lib.rs
-msgid "porce"
 msgstr ""
 
 #: modules/ai-analysis/src/lib.rs
