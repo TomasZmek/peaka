@@ -53,7 +53,8 @@ Garmin Connect slouží jen jako zdroj dat a cesta k hodinkám.
   Katalog typických českých jídel (svíčková, guláš, řízek, pizza…) se sestaví ze surovin ve tvé databázi,
   s variantami (počet knedlíků, příloha, velikost) a odhadem glykemické nálože z tabulek glykemického indexu.
   Jídlo, které v katalogu není, stačí vyfotit nebo popsat: suroviny a gramy navrhne tvůj AI model (zeptá se
-  na skryté tuky jako olej nebo omáčku, pozná jídlo z katalogu), hodnoty spočítá Peaka ze tvé databáze.
+  na skryté tuky jako olej nebo omáčku, pozná jídlo z katalogu) i s odhadem hodnot každé suroviny; Peaka vezme
+  potravinu ze tvé databáze, když sedí, jinak zkontrolovaný odhad AI (označený), takže nic nedohledáváš ručně.
 - **Tepové zóny** z laktátového testu s historií: každá aktivita se počítá podle zón platných v její den.
   Jde nahrát i PDF protokol z laboratoře.
 - **Složení těla** a **náklady na trénink**.
