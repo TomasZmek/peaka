@@ -370,6 +370,27 @@ async def llm_chat(request: Request):
     import json
     body = await request.json()
     content = body["messages"][1]["content"]
+    if "receptura" in json.dumps(body.get("response_format") or {}) or "Dish:" in json.dumps(content)[:20]:
+        # návrh receptury (#349) a fotka jídla (#350): smyšlené složení bez nutričních hodnot; s fotkou i otázky
+        # na skryté tuky, „svíčková“ v popisu = shoda s katalogem
+        text = content if isinstance(content, str) else content[0]["text"]
+        note = text.split("\n")[0].removeprefix("Dish:").strip()
+        photo = isinstance(content, list)
+        if "svíčková" in note.lower():
+            out = {"name": "Svíčková na smetaně", "catalog": "svickova", "variant": "6 knedlíků",
+                   "parts": [{"label": "hovězí maso", "query": "maso hovezi", "en": "beef, round", "g": 120},
+                             {"label": "houskový knedlík", "query": "knedlik houskovy", "en": "bread, white", "g": 240}],
+                   "variants": [], "questions": ["Kolik bylo omáčky?"] if photo else []}
+        else:
+            out = {"name": "Jídlo z fotky" if note == "(photo only)" else note.capitalize()[:80], "catalog": "", "variant": "",
+                   "parts": [{"label": "kuřecí maso", "query": "kureci maso", "en": "chicken, breast, raw", "g": 80},
+                             {"label": "nudle", "query": "nudle", "en": "noodles, egg, cooked", "g": 60},
+                             {"label": "mrkev", "query": "mrkev", "en": "carrots, raw", "g": 40},
+                             {"label": "celer", "query": "celer", "en": "celeriac, raw", "g": 20}]
+                            + ([{"label": "olej", "query": "olej", "en": "oil, canola", "g": 10}] if photo else []),
+                   "variants": [{"name": "velký talíř", "g": [120, 90, 60, 30] + ([15] if photo else [])}],
+                   "questions": ["Bylo maso smažené? Kolik oleje?", "Byla v polévce smetana?"] if photo else []}
+        return {"choices": [{"message": {"role": "assistant", "content": json.dumps(out, ensure_ascii=False)}}]}
     if isinstance(content, list):
         # štítek přes AI (#347): fotky přijdou jako image_url; vrátí smyšlený štítek se záměrným rozporem
         # (cukry nad sacharidy), ať je vidět zvýraznění k ruční kontrole

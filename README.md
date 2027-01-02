@@ -48,7 +48,13 @@ Garmin Connect is only the data source and the way to your watch.
   [Open Food Facts](https://openfoodfacts.org) by name or by scanning the barcode with the phone camera; a product
   that is not there can be read from a photo of its nutrition label by your AI model, with the values cross-checked.
   Basic foods (oats, eggs, rice…) with verified values can be imported from the Czech Food Composition Database
-  ([NutriDatabáze](https://www.nutridatabaze.cz), CSV export for registered users).
+  ([NutriDatabáze](https://www.nutridatabaze.cz), CSV export for registered users). Ingredients and common dishes
+  from [USDA FoodData Central](https://fdc.nal.usda.gov) (English names, free data.gov key) can be searched too.
+  A catalog of typical Czech dishes (svíčková, goulash, schnitzel, pizza…) is built from the ingredients in your
+  database, with variants (number of dumplings, side dish, size) and an estimated glycemic load from published
+  glycemic index tables. A dish that is not in the catalog can be photographed or described; your AI model suggests the
+  ingredients and grams (asking about hidden fats like oil or sauce, matching catalog dishes), and Peaka calculates
+  the values from your database.
 - **Heart-rate zones** from a lactate test, with history: each activity uses the zones valid on its day.
   The lab's PDF report can be imported.
 - **Body composition** and **training costs**.

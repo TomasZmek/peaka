@@ -20,6 +20,8 @@ pub enum Capability {
     FoodSource,
     /// čte nutriční hodnoty z fotky štítku (#347)
     LabelReader,
+    /// navrhne suroviny a gramy jídla podle popisu (#349)
+    DishDrafter,
 }
 
 impl fmt::Display for Capability {
@@ -34,6 +36,7 @@ impl fmt::Display for Capability {
             Capability::View => crate::tr!("pohled"),
             Capability::FoodSource => crate::tr!("databáze potravin"),
             Capability::LabelReader => crate::tr!("čtení štítku"),
+            Capability::DishDrafter => crate::tr!("návrh receptury"),
         };
         f.write_str(s)
     }
@@ -214,6 +217,18 @@ pub trait Module: Send + Sync + 'static {
     /// nikam neukládají; výsledek je jen návrh, který uživatel zkontroluje.
     fn food_label(&self, _rt: Arc<Runtime>, _images: Vec<String>) -> BoxFuture<anyhow::Result<crate::food::LabelRead>> {
         Box::pin(async { Err(anyhow::anyhow!(crate::tr!("čtení štítku není k dispozici"))) })
+    }
+
+    /// Jestli modul teď umí navrhnout recepturu pro přihlášeného uživatele (#349, `Capability::DishDrafter`).
+    fn dish_ready(&self, _rt: &Runtime) -> bool {
+        false
+    }
+
+    /// Suroviny a gramy jedné porce jídla podle popisu („kuřecí nudlová polévka, velký talíř“) a případně fotky
+    /// (#350). Jen návrh bez nutričních hodnot: ty spočítá jádro ze surovin ve vlastní databázi (`dishes::check_ai`).
+    /// Fotky se nikam neukládají.
+    fn dish_draft(&self, _rt: Arc<Runtime>, _ask: crate::dishes::DishAsk) -> BoxFuture<anyhow::Result<crate::dishes::AiDish>> {
+        Box::pin(async { Err(anyhow::anyhow!(crate::tr!("návrh receptury není k dispozici"))) })
     }
 
     /// Reakce na interní událost (volá se jen u zapnutého modulu).

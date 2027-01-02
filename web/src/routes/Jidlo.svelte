@@ -16,6 +16,7 @@
 
   type Nutr = { kcal: number | null; protein: number | null; carbs: number | null; sugar: number | null; fat: number | null; sat_fat: number | null; fiber: number | null; salt: number | null };
   type Portion = { name: string; g: number };
+  type Variant = { name: string; g: number; per100: Nutr; gl: number | null };
   type Food = Nutr & {
     id: string;
     source: string;
@@ -27,11 +28,13 @@
     package_g: number | null;
     portions: Portion[];
     ingredients: { food_id: string; g: number; name: string }[];
+    variants?: Variant[];
+    gl?: number | null;
     uses: number;
   };
-  type Entry = Nutr & { id: string; date: string; time: string; meal: string; food_id: string; name: string; grams: number; portion: string; note: string };
-  type Meal = Nutr & { meal: string; label: string; entries: Entry[] };
-  type Day = { date: string; meals: Meal[]; total: Nutr };
+  type Entry = Nutr & { id: string; date: string; time: string; meal: string; food_id: string; name: string; grams: number; portion: string; note: string; gl: number | null };
+  type Meal = Nutr & { meal: string; label: string; entries: Entry[]; gl: number | null };
+  type Day = { date: string; meals: Meal[]; total: Nutr; gl: number | null };
   type Hits = { own: Food[]; external: { module: string; name: string; items: Food[]; error: string | null }[] };
   type Energy = { days: { date: string; total: number | null }[]; forecast: { date: string; total: number | null }[]; today?: { date: string; total: number | null } };
 
@@ -155,18 +158,29 @@
   let food = $state<Food | null>(null);
   let portion = $state('');
   let amount = $state('');
+  // varianta jídla z katalogu hotovek (#349): 6 knedlíků místo 4 apod.
+  let variant = $state('');
   let editing = $state<Entry | null>(null);
+  const chosen = $derived(food?.variants?.find((v) => v.name === variant) ?? null);
   const grams = $derived.by(() => {
     const a = Number(String(amount).replace(',', '.'));
     if (!food || !isFinite(a) || a <= 0) return 0;
+    if (chosen) return chosen.g * a;
     const p = food.portions.find((x) => x.name === portion);
     return p ? p.g * a : a;
   });
   const preview = $derived.by(() => {
     if (!food) return null;
     const k = grams / 100;
-    return { kcal: (food.kcal ?? 0) * k, protein: (food.protein ?? 0) * k, carbs: (food.carbs ?? 0) * k, fat: (food.fat ?? 0) * k };
+    const n: Nutr = chosen ? chosen.per100 : food;
+    const gl = chosen ? chosen.gl : food.gl;
+    return { kcal: (n.kcal ?? 0) * k, protein: (n.protein ?? 0) * k, carbs: (n.carbs ?? 0) * k, fat: (n.fat ?? 0) * k, gl: gl == null ? null : gl * k };
   });
+  function pickVariant(name: string) {
+    variant = name;
+    portion = '';
+    amount = '1';
+  }
   async function pick(f: Food) {
     if (!f.id) {
       // výsledek z externí databáze se uloží do vlastní, až když se použije
@@ -182,6 +196,8 @@
     const first = f.portions[0];
     portion = first ? first.name : '';
     amount = first ? '1' : '100';
+    variant = f.variants?.[0]?.name ?? '';
+    if (variant) portion = '';
     sheet = 'amount';
   }
   async function editEntry(e: Entry) {
@@ -194,14 +210,43 @@
     meal = e.meal;
     portion = '';
     amount = String(e.grams).replace('.', ',');
+    variant = '';
+    // zápis varianty: „6 knedlíků“ nebo „2 × 6 knedlíků“
+    const m = /^(?:([\d,]+) × )?(.+)$/.exec(e.portion);
+    const v = m && food?.variants?.find((x) => x.name === m[2]);
+    if (v) {
+      variant = v.name;
+      amount = m[1] ?? '1';
+    }
     sheet = food ? 'amount' : 'edit';
   }
+  // ?pridat=<id>&varianta=…: jídlo právě uložené z fotky nebo katalogu (#350) se rovnou otevře k zápisu
+  $effect(() => {
+    const sp = new URLSearchParams(route.search);
+    const id = sp.get('pridat');
+    if (!id || !day) return;
+    const v = sp.get('varianta') ?? '';
+    sp.delete('pridat');
+    sp.delete('varianta');
+    navigate('/jidlo' + (sp.size ? '?' + sp : ''), { replace: true, scroll: false });
+    get<{ food: Food }>('/api/v1/jidlo/potraviny/' + encodeURIComponent(id)).then(
+      async (r) => {
+        meal = date === today ? mealNow() : 'snack';
+        await pick(r.food);
+        if (r.food.variants?.some((x) => x.name === v)) pickVariant(v);
+      },
+      (e) => (toast = { message: (e as Error).message, tone: 'bad' }),
+    );
+  });
   let saving = $state(false);
   async function saveEntry(ev: SubmitEvent) {
     ev.preventDefault();
     if (!food || grams <= 0) return;
     saving = true;
-    const body = { date: editing?.date ?? date, time: editing?.time ?? '', meal, food_id: food.id, grams: portion ? undefined : grams, portion, count: portion ? Number(String(amount).replace(',', '.')) : undefined };
+    const count = Number(String(amount).replace(',', '.'));
+    const body = chosen
+      ? { date: editing?.date ?? date, time: editing?.time ?? '', meal, food_id: food.id, variant: chosen.name, count }
+      : { date: editing?.date ?? date, time: editing?.time ?? '', meal, food_id: food.id, grams: portion ? undefined : grams, portion, count: portion ? count : undefined };
     try {
       if (editing) await put('/api/v1/jidlo/zapisy/' + encodeURIComponent(editing.id), body);
       else await post('/api/v1/jidlo/zapisy', body);
@@ -327,7 +372,10 @@
 </script>
 
 <PageHeader title={t('Jídelníček')} subtitle={t('Co jíš, proti tomu, kolik vydáš. Hodnoty z vlastní databáze potravin a štítků.')}>
-  {#snippet actions()}<PageLinks parent="/app/jidlo" />{/snippet}
+  {#snippet actions()}
+    <Button icon="utensils" onclick={() => navigate('/jidlo/hotovky')}>{t('Hotová jídla')}</Button>
+    <PageLinks parent="/app/jidlo" />
+  {/snippet}
 </PageHeader>
 
 <nav class="days" aria-label={t('Den')}>
@@ -375,6 +423,9 @@
       <div><dt><i class="dot c"></i>{t('Sacharidy')}</dt><dd>{g(day.total.carbs)} g <small>{num(s.c)} %</small></dd></div>
       <div><dt><i class="dot f"></i>{t('Tuky')}</dt><dd>{g(day.total.fat)} g <small>{num(s.f)} %</small></dd></div>
       <div><dt>{t('Vláknina')}</dt><dd>{g(day.total.fiber)} g</dd></div>
+      {#if day.gl != null}
+        <div><dt title={t('odhad z glykemického indexu surovin, jen u zápisů se známým odhadem')}>{t('Glykemická nálož')}</dt><dd>≈ {num(day.gl)}</dd></div>
+      {/if}
     </dl>
     {#if (day.total.kcal ?? 0) > 0}
       <div class="bar" aria-hidden="true"><span class="p" style:flex={s.p}></span><span class="c" style:flex={s.c}></span><span class="f" style:flex={s.f}></span></div>
@@ -461,13 +512,21 @@
   <div class="new">
     <Button icon="plus" onclick={openNew}>{t('Nová potravina')}</Button>
     {#if labelAvailable}<Button icon="camera" onclick={openLabel}>{t('Vyfotit štítek')}</Button>{/if}
+    {#if labelAvailable}<Button icon="sparkles" onclick={() => navigate('/jidlo/hotovky')}>{t('Vyfotit jídlo')}</Button>{/if}
   </div>
 </Sheet>
 
 <Sheet open={sheet === 'amount'} title={food ? label(food) : ''} onclose={() => sheet === 'amount' && (sheet = '')}>
   {#if food}
     <form onsubmit={saveEntry} class="amount">
-      {#if food.portions.length}
+      {#if food.variants?.length}
+        <div class="chips" role="radiogroup" aria-label={t('Varianta')}>
+          {#each food.variants as v (v.name)}
+            <button type="button" role="radio" aria-checked={variant === v.name} class={{ on: variant === v.name }} onclick={() => pickVariant(v.name)}>{v.name} <small>{num(v.g)} g</small></button>
+          {/each}
+          <button type="button" role="radio" aria-checked={variant === ''} class={{ on: variant === '' }} onclick={() => ((variant = ''), (amount = String(Math.round(grams) || 100)))}>{t('gramy')}</button>
+        </div>
+      {:else if food.portions.length}
         <div class="chips" role="radiogroup" aria-label={t('Jednotka')}>
           {#each food.portions as p (p.name)}
             <button type="button" role="radio" aria-checked={portion === p.name} class={{ on: portion === p.name }} onclick={() => ((portion = p.name), (amount = '1'))}>{p.name} <small>{num(p.g)} g</small></button>
@@ -475,7 +534,7 @@
           <button type="button" role="radio" aria-checked={portion === ''} class={{ on: portion === '' }} onclick={() => ((portion = ''), (amount = String(Math.round(grams) || 100)))}>{t('gramy')}</button>
         </div>
       {/if}
-      <Field label={portion ? t('Počet') : t('Gramy')}>
+      <Field label={portion || chosen ? t('Počet porcí') : t('Gramy')}>
         <input class="input qty" inputmode="decimal" bind:value={amount} required />
       </Field>
       <Field label={t('Jídlo dne')}>
@@ -490,7 +549,10 @@
           <div><dt>{t('Sacharidy')}</dt><dd>{g(preview.carbs)} g</dd></div>
           <div><dt>{t('Tuky')}</dt><dd>{g(preview.fat)} g</dd></div>
         </dl>
-        <p class="muted">{portion ? num(grams) + ' g · ' : ''}{t('{kcal} kcal na 100 g', { kcal: kcal(food.kcal) })}</p>
+        <p class="muted">
+          {portion || chosen ? num(grams) + ' g · ' : ''}{t('{kcal} kcal na 100 g', { kcal: kcal(chosen ? chosen.per100.kcal : food.kcal) })}
+          {#if preview.gl != null}· <span title={t('odhad z glykemického indexu surovin')}>{t('glykemická nálož ≈ {gl}', { gl: num(preview.gl) })}</span>{/if}
+        </p>
       {/if}
       <div class="row">
         {#if editing}

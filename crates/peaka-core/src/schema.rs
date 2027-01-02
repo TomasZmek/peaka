@@ -446,7 +446,7 @@ pub static JOB_RUNS: Table = Table {
 /// potravina převzala; `external_id` = id v té databázi. `portions_json` = obvyklé porce `[{name, g}]`.
 pub static FOODS: Table = Table {
     name: "foods",
-    version: 1,
+    version: 2,
     key: &["athlete_id", "id"],
     columns: &[
         t("id"),
@@ -469,6 +469,9 @@ pub static FOODS: Table = Table {
         t("portions_json"),
         t("ingredients_json"),
         t("updated"),
+        // v2 (#349): vlastní glykemický index a varianty jídla `[{name, ingredients: [{food_id, g}]}]`
+        f("gi"),
+        t("variants_json"),
     ],
 };
 
@@ -477,7 +480,7 @@ pub static FOODS: Table = Table {
 /// nepřepsala historii.
 pub static FOOD_LOG: Table = Table {
     name: "food_log",
-    version: 1,
+    version: 2,
     key: &["athlete_id", "id"],
     columns: &[
         t("id"),
@@ -499,6 +502,8 @@ pub static FOOD_LOG: Table = Table {
         f("salt"),
         t("note"),
         t("created"),
+        // v2 (#349): odhad glykemické nálože zapsaného množství
+        f("gl"),
     ],
 };
 

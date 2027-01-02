@@ -33,7 +33,7 @@ Staré obrazy `runlab-core` a `runlab-garmin` na ghcr.io zůstanou, jen se už n
 
 | Proměnná | Příklad | Význam |
 |---|---|---|
-| `PEAKA_VERSION` | `v0.30.2` | verze obrazů; aktualizace = změnit a znovu nasadit |
+| `PEAKA_VERSION` | `v0.31.0` | verze obrazů; aktualizace = změnit a znovu nasadit |
 | `GARMIN_API_KEY` | (tajné) | klíč mostu, aspoň 32 znaků, **stejný jako v n8n** |
 | `GARMIN_TOKENS_DIR` | `/volume1/docker/garmin-connect/tokens` | složka s Garmin tokenem |
 | `GARMINTOKENS` | `/data/tokens` | cesta k tokenu v kontejneru, měň jen podle starého kontejneru |
@@ -50,6 +50,7 @@ Staré obrazy `runlab-core` a `runlab-garmin` na ghcr.io zůstanou, jen se už n
 | `MAP_PROVIDER` | `osm` | mapy trasy: `osm`, nebo `seznam` (Mapy.com) |
 | `MAPY_API_KEY` | (prázdné) | API klíč Mapy.com pro `MAP_PROVIDER=seznam` (jen v `.env`, nikam necommitovat) |
 | `MAPY_MAPSET` | `outdoor` | sada Mapy.com: `outdoor`, `basic`, `winter`, `aerial` |
+| `USDA_API_KEY` | (prázdné) | klíč api.data.gov pro databázi potravin USDA (zdarma na fdc.nal.usda.gov/api-key-signup; jen v `.env`, nikam necommitovat); modul zapni v Moduly |
 
 ### Přechod z n8n na odesílání z Peaky (#106)
 1. Nech `GARMIN_PUSH=nasucho` a v Moduly → joby spusť „Tréninky z plánu do hodinek“. Zpráva jobu i detail
@@ -126,7 +127,7 @@ a n8n zůstávají beze změny, nový most se jen přidá.
 
    ```yaml
      garmin-connect-2:
-       image: ghcr.io/tomaszmek/peaka-garmin:${PEAKA_VERSION:-v0.30.2}
+       image: ghcr.io/tomaszmek/peaka-garmin:${PEAKA_VERSION:-v0.31.0}
        container_name: garmin-connect-2
        restart: unless-stopped
        environment:

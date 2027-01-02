@@ -27,6 +27,7 @@
   import Regenerace from './routes/m/Regenerace.svelte';
   import Energie from './routes/m/Energie.svelte';
   import Jidlo from './routes/Jidlo.svelte';
+  import Hotovky from './routes/Hotovky.svelte';
   import Vykonnost from './routes/m/Vykonnost.svelte';
   import Priprava from './routes/m/Priprava.svelte';
   import Naklady from './routes/m/Naklady.svelte';
@@ -66,6 +67,8 @@
     ['/zavody', Zavody],
     ['/zavody/:id', ZavodDetail],
     ['/jidlo', Jidlo],
+    ['/jidlo/hotovky', Hotovky],
+    ['/jidlo/hotovky/:id', Hotovky],
     ['/zony', Zony],
     ['/moduly', Moduly],
     ['/joby', Joby],

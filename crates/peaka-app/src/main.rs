@@ -58,6 +58,8 @@ fn modules() -> Result<Vec<Arc<dyn Module>>> {
     m.push(Arc::new(peaka_mod_openfoodfacts::OpenFoodFacts::new()?));
     #[cfg(feature = "mod-nutridatabaze")]
     m.push(Arc::new(peaka_mod_nutridatabaze::NutriDatabaze));
+    #[cfg(feature = "mod-usda")]
+    m.push(Arc::new(peaka_mod_usda::Usda::new()?));
     Ok(m)
 }
 

@@ -3,7 +3,7 @@ resolver = "2"
 members = ["crates/*", "modules/*"]
 
 [workspace.package]
-version = "0.30.2"
+version = "0.31.0"
 edition = "2021"
 
 [workspace.dependencies]
@@ -23,6 +23,7 @@ peaka-mod-plan-parser = { path = "modules/plan-parser" }
 peaka-mod-energy = { path = "modules/energy" }
 peaka-mod-openfoodfacts = { path = "modules/openfoodfacts" }
 peaka-mod-nutridatabaze = { path = "modules/nutridatabaze" }
+peaka-mod-usda = { path = "modules/usda" }
 axum = "0.8"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "sync", "fs"] }
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
