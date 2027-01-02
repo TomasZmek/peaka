@@ -512,11 +512,11 @@ impl Module for AiAnalysis {
         self.label_ready(rt)
     }
 
-    fn dish_draft(&self, rt: Arc<Runtime>, text: String) -> peaka_core::jobs::BoxFuture<Result<peaka_core::dishes::AiDish>> {
+    fn dish_draft(&self, rt: Arc<Runtime>, ask: peaka_core::dishes::DishAsk) -> peaka_core::jobs::BoxFuture<Result<peaka_core::dishes::AiDish>> {
         let conf = auth::current().and_then(|u| conf_of(&rt, &u.name).ok().flatten().map(|c| (user_key(&rt, &u.name, &c.base), c)));
         Box::pin(async move {
             let Some((key, c)) = conf else { anyhow::bail!(peaka_core::tr!("nastav server modelu v AI rozboru")) };
-            recipe::draft(&llm::client(), &c.base, key.as_deref(), &c.model, &text).await.map_err(|e| anyhow::anyhow!(e.message))
+            recipe::draft(&llm::client(), &c.base, key.as_deref(), &c.model, &c.lang, &ask).await.map_err(|e| anyhow::anyhow!(e.message))
         })
     }
 

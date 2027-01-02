@@ -735,6 +735,34 @@ pub struct AiDish {
     /// další varianty (velikost, příloha): gramy ke každé surovině, 0 = ve variantě není
     #[serde(default)]
     pub variants: Vec<DraftVariant>,
+    /// otázky k ověření, hlavně na skryté tuky (olej, máslo, omáčka) u fotky (#350)
+    #[serde(default)]
+    pub questions: Vec<String>,
+    /// jídlo z katalogu, kterému fotka nebo popis odpovídá (id šablony), a nejbližší varianta (#350)
+    #[serde(default)]
+    pub catalog: String,
+    #[serde(default)]
+    pub variant: String,
+}
+
+/// Jídlo z katalogu pro model: id, název a varianty (#350).
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct CatalogHint {
+    pub id: String,
+    pub name: String,
+    pub variants: Vec<String>,
+}
+
+/// Dotaz na návrh: popis, nejvýš 2 fotky (`data:image/…;base64,…`, neukládají se) a katalog k přiřazení.
+#[derive(Clone, Debug, Default)]
+pub struct DishAsk {
+    pub text: String,
+    pub images: Vec<String>,
+    pub catalog: Vec<CatalogHint>,
+}
+
+pub fn catalog_hints() -> Vec<CatalogHint> {
+    CATALOG.iter().map(|t| CatalogHint { id: t.id.into(), name: t.name.into(), variants: t.variants.iter().map(|v| v.0.to_string()).collect() }).collect()
 }
 
 pub const AI_TEXT_MAX: usize = 300;
@@ -770,7 +798,23 @@ pub fn check_ai(d: AiDish) -> Result<AiDish> {
             variants.push(DraftVariant { name: vname, g });
         }
     }
-    Ok(AiDish { name, parts, variants })
+    let questions = d.questions.iter().map(|q| clean(q, 160)).filter(|q| !q.is_empty()).take(3).collect();
+    // přiřazení ke katalogu jen na existující šablonu a variantu
+    let (catalog, variant) = match template(d.catalog.trim()) {
+        Some(t) => (t.id.to_string(), t.variants.iter().find(|v| v.0 == d.variant.trim()).map_or(t.variants[0].0, |v| v.0).to_string()),
+        None => (String::new(), String::new()),
+    };
+    Ok(AiDish { name, parts, variants, questions, catalog, variant })
+}
+
+/// Odpověď na návrh přes AI: návrh pro editor, otázky k ověření a případná shoda s katalogem.
+#[derive(Serialize, Debug)]
+pub struct AiDraft {
+    #[serde(flatten)]
+    pub draft: Draft,
+    pub questions: Vec<String>,
+    /// `{template, name, variant, saved}` když jídlo odpovídá šabloně katalogu
+    pub matched: Option<serde_json::Value>,
 }
 
 /// Návrh pro editor z odpovědi modelu: kandidáti z vlastní databáze podle dotazu, jinak podle popisku.
@@ -781,6 +825,14 @@ pub fn draft_ai(foods: &[Food], d: &AiDish) -> Draft {
         .map(|p| DraftPart { label: p.label.clone(), query: p.query.clone(), en: p.en.clone(), candidates: candidates(foods, &[p.query.as_str(), p.label.as_str()]) })
         .collect();
     Draft { template: String::new(), name: d.name.clone(), parts, variants: d.variants.clone(), saved: None }
+}
+
+pub fn ai_draft(foods: &[Food], d: &AiDish) -> AiDraft {
+    let matched = template(&d.catalog).map(|t| {
+        let saved = foods.iter().find(|f| f.source == SOURCE_CATALOG && f.external_id == t.id).map(|f| f.id.clone());
+        json!({ "template": t.id, "name": t.name, "variant": d.variant, "saved": saved })
+    });
+    AiDraft { draft: draft_ai(foods, d), questions: d.questions.clone(), matched }
 }
 
 fn drafter(rt: &Runtime) -> Option<Arc<dyn crate::module::Module>> {
@@ -952,23 +1004,35 @@ async fn list_route(State(rt): State<Arc<Runtime>>) -> Response {
 
 #[derive(Deserialize)]
 struct AiIn {
+    #[serde(default)]
     text: String,
+    /// fotky jídla (#350), nejvýš 2
+    #[serde(default)]
+    images: Vec<String>,
 }
 
 async fn ai_route(State(rt): State<Arc<Runtime>>, Json(i): Json<AiIn>) -> Response {
     let text = clean(&i.text, AI_TEXT_MAX + 1);
-    if text.chars().count() < 3 || text.chars().count() > AI_TEXT_MAX {
+    let n = text.chars().count();
+    // s fotkou stačí i prázdná poznámka
+    if n > AI_TEXT_MAX || (i.images.is_empty() && n < 3) {
         return (StatusCode::BAD_REQUEST, Json(json!({ "error": crate::tr!("popiš jídlo 3 až 300 znaky") }))).into_response();
+    }
+    if !i.images.is_empty() {
+        if let Err(e) = food::check_images(&i.images) {
+            return (StatusCode::BAD_REQUEST, Json(json!({ "error": e.to_string() }))).into_response();
+        }
     }
     let Some(m) = drafter(&rt) else {
         return (StatusCode::CONFLICT, Json(json!({ "error": crate::tr!("návrh receptury není k dispozici") }))).into_response();
     };
-    let d = match m.dish_draft(rt.clone(), text).await.and_then(check_ai) {
+    let ask = DishAsk { text, images: i.images, catalog: catalog_hints() };
+    let d = match m.dish_draft(rt.clone(), ask).await.and_then(check_ai) {
         Ok(d) => d,
         Err(e) => return (StatusCode::BAD_GATEWAY, Json(json!({ "error": e.to_string() }))).into_response(),
     };
     match food::load(&rt) {
-        Ok(foods) => Json(draft_ai(&foods, &d)).into_response(),
+        Ok(foods) => Json(ai_draft(&foods, &d)).into_response(),
         Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, format!("{e:#}")).into_response(),
     }
 }
@@ -1004,7 +1068,10 @@ pub fn router(rt: Arc<Runtime>) -> Router {
             "/api/v1/jidlo/hotovky",
             routing::get(list_route).post(save_route),
         )
-        .route("/api/v1/jidlo/hotovky/navrh-ai", routing::post(ai_route))
+        .route(
+            "/api/v1/jidlo/hotovky/navrh-ai",
+            routing::post(ai_route).layer(axum::extract::DefaultBodyLimit::max(food::LABEL_MAX_IMAGES * food::LABEL_MAX_IMAGE + 4096)),
+        )
         .route(
             "/api/v1/jidlo/hotovky/{id}/navrh",
             routing::get(draft_route),
@@ -1317,6 +1384,7 @@ mod tests {
                 DraftVariant { name: "špatná".into(), g: vec![1.0] },
                 DraftVariant { name: "prázdná".into(), g: vec![0.0; 5] },
             ],
+            ..Default::default()
         };
         let c = check_ai(d).unwrap();
         assert_eq!(c.name, "Kuřecí nudlová polévka");
@@ -1325,7 +1393,15 @@ mod tests {
         assert_eq!(c.variants.len(), 2, "výchozí porce a velký talíř; duplicitní, špatná a prázdná pryč");
         assert_eq!((c.variants[0].name.as_str(), c.variants[0].g.clone()), ("porce", vec![60.0, 40.0, 30.0]));
         assert_eq!(c.variants[1].g, vec![90.0, 60.0, 45.0]);
-        assert!(check_ai(AiDish { name: "X".into(), parts: vec![p("voda", "voda", 0.0)], variants: vec![] }).is_err());
+        assert!(check_ai(AiDish { name: "X".into(), parts: vec![p("voda", "voda", 0.0)], ..Default::default() }).is_err());
+        // otázky a katalog: jen existující šablona, neznámá varianta = první
+        let q = |catalog: &str, variant: &str| {
+            check_ai(AiDish { name: "Svíčková".into(), parts: vec![p("maso", "maso", 100.0)], questions: vec!["  Kolik omáčky? ".into(), "".into(), "a".into(), "b".into(), "c".into()], catalog: catalog.into(), variant: variant.into(), ..Default::default() }).unwrap()
+        };
+        let c1 = q("svickova", "6 knedlíků");
+        assert_eq!((c1.questions.len(), c1.questions[0].as_str(), c1.catalog.as_str(), c1.variant.as_str()), (3, "Kolik omáčky?", "svickova", "6 knedlíků"));
+        assert_eq!(q("svickova", "12 knedlíků").variant, "4 knedlíky");
+        assert_eq!((q("nic", "x").catalog.as_str(), q("nic", "x").variant.as_str()), ("", ""));
         // kandidáti podle dotazu, jinak podle popisku
         let foods = vec![
             Food { id: "a".into(), kind: "food".into(), name: "Maso kuřecí prsní".into(), ..Default::default() },

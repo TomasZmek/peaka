@@ -823,6 +823,7 @@ msgid "volitelně, kvůli názvu a hmotnosti"
 msgstr "optional, for the name and weight"
 
 #: src/components/LabelReader.svelte
+#: src/routes/Hotovky.svelte
 msgid "Fotku nejde načíst, zkus jinou."
 msgstr "The photo cannot be loaded, try another one."
 
@@ -1722,12 +1723,29 @@ msgid "Jídlo, které tu není"
 msgstr "A dish that is not listed"
 
 #: src/routes/Hotovky.svelte
-msgid "AI navrhne suroviny a gramy jedné porce, hodnoty pak spočítá Peaka ze tvé databáze."
-msgstr "AI suggests the ingredients and grams of one portion, Peaka then calculates the values from your database."
+msgid "Vyfoť ho nebo popiš. AI navrhne suroviny a gramy jedné porce, hodnoty pak spočítá Peaka ze tvé databáze."
+msgstr "Take a photo or describe it. AI suggests the ingredients and grams of one portion, Peaka then calculates the values from your database."
 
 #: src/routes/Hotovky.svelte
 msgid "např. kuřecí nudlová polévka, velký talíř"
 msgstr "e.g. chicken noodle soup, large bowl"
+
+#: src/routes/Hotovky.svelte
+msgid "Odebrat fotku"
+msgstr "Remove photo"
+
+#: src/routes/Hotovky.svelte
+msgid "Další fotka"
+msgstr "Another photo"
+
+#: src/routes/Hotovky.svelte
+#: src/routes/Jidlo.svelte
+msgid "Vyfotit jídlo"
+msgstr "Photo of a meal"
+
+#: src/routes/Hotovky.svelte
+msgid "Fotky jdou jen na server modelu z AI rozboru a neukládají se. Odhad z fotky bývá mimo zhruba o třetinu, s poznámkou a kontrolou gramů je přesnější."
+msgstr "Photos go only to the model server from AI analysis and are not stored. Estimates from a photo are typically off by about a third; a note and checking the grams make them more accurate."
 
 #: src/routes/Hotovky.svelte
 msgid "Navrhnout suroviny"
@@ -1743,8 +1761,24 @@ msgid "Zkontroluj suroviny a gramy. Co v databázi chybí, najdi hledáním."
 msgstr "Check the ingredients and grams. Search for whatever is missing from your database."
 
 #: src/routes/Hotovky.svelte
-msgid "Složení navrhla AI podle popisu, je to odhad. Zkontroluj suroviny i gramy."
-msgstr "AI suggested the ingredients from your description; it is an estimate. Check the ingredients and grams."
+msgid "Složení navrhla AI, je to odhad. Zkontroluj suroviny i gramy."
+msgstr "AI suggested the ingredients; it is an estimate. Check the ingredients and grams."
+
+#: src/routes/Hotovky.svelte
+msgid "Vypadá to na jídlo z katalogu: {jidlo} ({varianta})."
+msgstr "This looks like a catalog dish: {jidlo} ({varianta})."
+
+#: src/routes/Hotovky.svelte
+msgid "Zapsat z katalogu"
+msgstr "Log from catalog"
+
+#: src/routes/Hotovky.svelte
+msgid "Sestavit z katalogu"
+msgstr "Build from catalog"
+
+#: src/routes/Hotovky.svelte
+msgid "Co z fotky není poznat – uprav gramy podle skutečnosti:"
+msgstr "What the photo cannot show – adjust the grams to reality:"
 
 #: src/routes/Hotovky.svelte
 msgid "Jídlo už máš uložené, uložením ho přepíšeš (zápisy v jídelníčku zůstanou)."
@@ -1759,6 +1793,18 @@ msgstr "Meal name"
 #: src/routes/Jidlo.svelte
 msgid "Varianta"
 msgstr "Variant"
+
+#: src/routes/Hotovky.svelte
+msgid "Velikost porce"
+msgstr "Portion size"
+
+#: src/routes/Hotovky.svelte
+msgid "Menší porce"
+msgstr "Smaller portion"
+
+#: src/routes/Hotovky.svelte
+msgid "Větší porce"
+msgstr "Larger portion"
 
 #: src/routes/Hotovky.svelte
 msgid "Název varianty"

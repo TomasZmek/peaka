@@ -4,6 +4,7 @@
   // z AI rozboru a Peaka je neukládá.
   import { t } from '../lib/i18n.svelte';
   import { post } from '../lib/api';
+  import { shrinkImage } from '../lib/image';
   import { Button, Notice } from '../lib/ui';
   import Icon from './Icon.svelte';
 
@@ -18,22 +19,12 @@
   let busy = $state(false);
   let error = $state('');
 
-  async function shrink(file: File): Promise<string> {
-    const img = await createImageBitmap(file);
-    const k = Math.min(1, 1600 / Math.max(img.width, img.height));
-    const c = document.createElement('canvas');
-    c.width = Math.round(img.width * k);
-    c.height = Math.round(img.height * k);
-    c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
-    img.close();
-    return c.toDataURL('image/jpeg', 0.85);
-  }
   async function choose(key: string, e: Event) {
     const f = (e.currentTarget as HTMLInputElement).files?.[0];
     if (!f) return;
     error = '';
     try {
-      photos = { ...photos, [key]: await shrink(f) };
+      photos = { ...photos, [key]: await shrinkImage(f) };
     } catch {
       error = t('Fotku nejde načíst, zkus jinou.');
     }
