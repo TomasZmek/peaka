@@ -36,6 +36,9 @@
   type Meal = Nutr & { meal: string; label: string; entries: Entry[]; gl: number | null };
   type Day = { date: string; meals: Meal[]; total: Nutr; gl: number | null };
   type Hits = { own: Food[]; external: { module: string; name: string; items: Food[]; error: string | null }[] };
+  type MealTarget = { meal: string; pct: number; kcal: number; protein: number; carbs: number; fat: number };
+  type Target = { kcal: number; protein: number; carbs: number; fat: number; protein_gkg: number; carbs_gkg: number; adjust_pct: number; meals: MealTarget[] };
+  type Goal = { date: string; goal: string | null; split: number[]; burn: number | null; forecast: boolean; minutes: number; load: string; weight_kg: number | null; needs_weight: boolean; target: Target | null };
   type Energy = { days: { date: string; total: number | null }[]; forecast: { date: string; total: number | null }[]; today?: { date: string; total: number | null } };
 
   const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -83,19 +86,75 @@
     return null;
   });
 
+  // cíl a doporučený příjem dne (#352) z modulu Energie
+  let goal = $state<Goal | null>(null);
+  async function loadGoal() {
+    try {
+      goal = await get<Goal>('/m/energy/cil?date=' + date);
+    } catch {
+      goal = null;
+    }
+  }
+  $effect(() => {
+    void date;
+    loadGoal();
+  });
+  const target = $derived(goal?.target ?? null);
+  const GOALS = $derived([
+    { value: 'maintain', label: t('Udržet váhu'), hint: t('Příjem = výdej dne.') },
+    { value: 'lose_mild', label: t('Mírně hubnout'), hint: t('O 10 % méně než výdej, v den dlouhého tréninku o 5 %.') },
+    { value: 'lose', label: t('Hubnout'), hint: t('O 20 % méně než výdej, v den dlouhého tréninku o 10 %. Víc bílkovin, aby zůstaly svaly.') },
+    { value: 'gain', label: t('Nabírat svaly'), hint: t('O 10 % víc než výdej a víc bílkovin.') },
+  ]);
+  const goalLabel = (v: string | null | undefined) => GOALS.find((x) => x.value === v)?.label ?? '';
+  const LOADS: Record<string, string> = $derived({
+    rest: t('klidový den'),
+    light: t('lehký trénink'),
+    moderate: t('zhruba hodina tréninku'),
+    high: t('delší trénink'),
+    very_high: t('dlouhý trénink'),
+    extreme: t('velmi dlouhý trénink'),
+  });
+  let gForm = $state({ goal: '', split: [25, 35, 30, 10] });
+  const splitSum = $derived(gForm.split.reduce((a, b) => a + (Number(b) || 0), 0));
+  function openGoal() {
+    gForm = { goal: goal?.goal ?? '', split: [...(goal?.split ?? [25, 35, 30, 10])] };
+    sheet = 'goal';
+  }
+  async function saveGoal(e: SubmitEvent) {
+    e.preventDefault();
+    try {
+      await put('/m/energy/cil', { goal: gForm.goal, split: gForm.split.map((x) => Number(x) || 0) });
+      sheet = '';
+      await loadGoal();
+      toast = { message: t('Cíl uložen'), tone: 'ok' };
+    } catch (err) {
+      toast = { message: (err as Error).message, tone: 'bad' };
+    }
+  }
+  let kgIn = $state<number | null>(null);
+  async function saveWeight(e: SubmitEvent) {
+    e.preventDefault();
+    try {
+      await put('/m/energy/cil', { kg: Number(kgIn) });
+      kgIn = null;
+      await loadGoal();
+      toast = { message: t('Váha uložena'), tone: 'ok' };
+    } catch (err) {
+      toast = { message: (err as Error).message, tone: 'bad' };
+    }
+  }
+  // zbývá / přes a naplnění pruhu
+  const left = (eaten: number | null | undefined, goal: number) => goal - (eaten ?? 0);
+  const fill = (eaten: number | null | undefined, goal: number) => Math.min(100, ((eaten ?? 0) / Math.max(1, goal)) * 100) + '%';
+  const mealTarget = (m: string) => target?.meals.find((x) => x.meal === m) ?? null;
+
   const kcal = (v: number | null | undefined) => num(v ?? 0);
-  const g = (v: number | null | undefined) => num(v ?? 0, (v ?? 0) < 10 ? 1 : 0);
-  // podíl makroživin na energii
-  const split = (n: Nutr) => {
-    const p = (n.protein ?? 0) * 4,
-      c = (n.carbs ?? 0) * 4,
-      f = (n.fat ?? 0) * 9;
-    const s = p + c + f || 1;
-    return { p: (p / s) * 100, c: (c / s) * 100, f: (f / s) * 100 };
-  };
+  const g = (v: number | null | undefined) => num(v ?? 0, v && v < 10 ? 1 : 0);
+
 
   // ---------- přidání ----------
-  let sheet = $state<'' | 'add' | 'amount' | 'new' | 'edit' | 'scan' | 'label'>('');
+  let sheet = $state<'' | 'add' | 'amount' | 'new' | 'edit' | 'scan' | 'label' | 'goal'>('');
   let meal = $state('breakfast');
   let q = $state('');
   let hits = $state<Hits | null>(null);
@@ -368,7 +427,6 @@
   const per = (f: Food) => (f.portions[0] && f.kind === 'recipe' ? t('{kcal} kcal / {porce}', { kcal: kcal(((f.kcal ?? 0) * f.portions[0].g) / 100), porce: f.portions[0].name }) : t('{kcal} kcal / 100 g', { kcal: kcal(f.kcal) }));
   const amountLabel = (e: Entry) => (e.portion ? `${e.portion} · ${num(e.grams)} g` : `${num(e.grams)} g`);
   const canWrite = $derived(me.can.food);
-  const s = $derived(split(day?.total ?? ({} as Nutr)));
 </script>
 
 <PageHeader title={t('Jídelníček')} subtitle={t('Co jíš, proti tomu, kolik vydáš. Hodnoty z vlastní databáze potravin a štítků.')}>
@@ -377,6 +435,63 @@
     <PageLinks parent="/app/jidlo" />
   {/snippet}
 </PageHeader>
+
+{#snippet macroRow(cls: string, name: string, eaten: number | null, goal: number)}
+  <div class="mrow">
+    <span class="mname"><i class={['dot', cls]}></i>{name}</span>
+    <span class="mval"><b>{g(eaten)}</b> / {num(goal)} g</span>
+    <span class={['mleft', { over: left(eaten, goal) < 0 && cls !== 'p' }]}>
+      {left(eaten, goal) >= 0 ? t('zbývá {g} g', { g: num(left(eaten, goal)) }) : t('přes o {g} g', { g: num(-left(eaten, goal)) })}
+    </span>
+    <span class="meter thin" aria-hidden="true"><span class={cls} style:width={fill(eaten, goal)}></span></span>
+  </div>
+{/snippet}
+
+{#snippet mealGoal(m: Meal, mt: MealTarget)}
+  <div class="mgoal">
+    <span class="meter thin" aria-hidden="true"><span class={{ over: (m.kcal ?? 0) > mt.kcal * 1.1 }} style:width={fill(m.kcal, mt.kcal)}></span></span>
+    <span class="mmac">
+      <span title={t('Bílkoviny')}><i class="dot p"></i>{g(m.protein)}/{num(mt.protein)} g</span>
+      <span title={t('Sacharidy')}><i class="dot c"></i>{g(m.carbs)}/{num(mt.carbs)} g</span>
+      <span title={t('Tuky')}><i class="dot f"></i>{g(m.fat)}/{num(mt.fat)} g</span>
+    </span>
+  </div>
+{/snippet}
+
+{#snippet goalSum(tg: Target)}
+  <Card class="sum">
+    <div class="head">
+      <div>
+        <span class="lbl">{date === today ? t('Zbývá na dnes') : t('Zbývá z cíle dne')}</span>
+        {#if left(day?.total.kcal, tg.kcal) >= 0}
+          <b class="hero">{kcal(left(day?.total.kcal, tg.kcal))}</b> <span class="unit">kcal</span>
+        {:else}
+          <b class="hero over">+{kcal(-left(day?.total.kcal, tg.kcal))}</b> <span class="unit">{t('kcal přes cíl')}</span>
+        {/if}
+        <span class="sub">{t('snědeno {a} z {b} kcal', { a: kcal(day?.total.kcal), b: kcal(tg.kcal) })}</span>
+      </div>
+      {#if canWrite}
+        <Button size="sm" variant="ghost" icon="flag" onclick={openGoal}>{goalLabel(goal?.goal)}</Button>
+      {/if}
+    </div>
+    <div class="meter" role="img" aria-label={t('Snědeno {a} z {b} kcal', { a: kcal(day?.total.kcal), b: kcal(tg.kcal) })}>
+      <span class={{ over: (day?.total.kcal ?? 0) > tg.kcal }} style:width={fill(day?.total.kcal, tg.kcal)}></span>
+    </div>
+    <div class="mrows">
+      {@render macroRow('p', t('Bílkoviny'), day?.total.protein ?? null, tg.protein)}
+      {@render macroRow('c', t('Sacharidy'), day?.total.carbs ?? null, tg.carbs)}
+      {@render macroRow('f', t('Tuky'), day?.total.fat ?? null, tg.fat)}
+    </div>
+    <p class="why">
+      {goal?.forecast ? t('Výdej ≈ {k} kcal', { k: kcal(goal?.burn) }) : t('Výdej {k} kcal', { k: kcal(goal?.burn) })}{tg.adjust_pct ? ` ${tg.adjust_pct > 0 ? '+' : '−'} ${num(Math.abs(tg.adjust_pct))} %` : ''}
+      · {LOADS[goal?.load ?? 'rest']}{goal?.minutes ? ` (${num(goal.minutes)} min)` : ''}
+      · {t('sacharidy {c} g/kg, bílkoviny {p} g/kg ({kg} kg)', { c: num(tg.carbs_gkg, 1), p: num(tg.protein_gkg, 1), kg: num(goal?.weight_kg ?? 0, 1) })}
+    </p>
+    <p class="extra">
+      {t('Vláknina {g} g', { g: g(day?.total.fiber) })}{#if day?.gl != null}{' · '}<span title={t('odhad z glykemického indexu surovin, jen u zápisů se známým odhadem')}>{t('glykemická nálož ≈ {n}', { n: num(day.gl) })}</span>{/if}
+    </p>
+  </Card>
+{/snippet}
 
 <nav class="days" aria-label={t('Den')}>
   <Button variant="ghost" icon="chevron-left" label={t('Předchozí den')} onclick={() => go(shift(date, -1))} />
@@ -390,58 +505,75 @@
 {:else if !day}
   <div aria-busy="true"><Skeleton height="320px" /></div>
 {:else}
-  <Card class="sum">
-    <div class="big">
-      <div>
-        <span class="lbl">{t('Snědeno')}</span>
-        <b>{kcal(day.total.kcal)}</b> <span class="unit">kcal</span>
-      </div>
-      {#if burn}
-        <div>
-          <span class="lbl">{t('Výdej')}</span>
-          <b title={burn.forecast ? t('odhad celého dne podle plánu a běžného dne') : undefined}>{burn.forecast ? '≈ ' : ''}{kcal(burn.kcal)}</b> <span class="unit">kcal</span>
-        </div>
-        <div>
-          {#if (day.total.kcal ?? 0) <= burn.kcal}
-            <span class="lbl">{t('Zbývá')}</span>
-            <b>{kcal(burn.kcal - (day.total.kcal ?? 0))}</b>
-          {:else}
-            <span class="lbl">{t('Nad výdej')}</span>
-            <b class="over">{kcal((day.total.kcal ?? 0) - burn.kcal)}</b>
+  {#if target}
+    {@render goalSum(target)}
+  {:else}
+    <Card class="sum">
+      {#if goal?.needs_weight}
+        <form class="pick-goal" onsubmit={saveWeight}>
+          <div>
+            <b>{t('Doplň svou váhu')}</b>
+            <p>{t('Bílkoviny a sacharidy se počítají na kilo váhy, bez ní Peaka cíle nespočítá. Uloží se jako dnešní vážení.')}</p>
+          </div>
+          {#if canWrite}
+            <div class="kg">
+              <input class="input" type="number" inputmode="decimal" min="25" max="250" step="0.1" required bind:value={kgIn} aria-label={t('Váha v kg')} placeholder="kg" />
+              <Button type="submit" variant="primary" icon="check">{t('Uložit váhu')}</Button>
+            </div>
           {/if}
-          <span class="unit">kcal</span>
+        </form>
+      {:else if goal && !goal.goal && canWrite}
+        <div class="pick-goal">
+          <div>
+            <b>{t('Jaký máš cíl?')}</b>
+            <p>{t('Podle cíle a dnešního tréninku Peaka spočítá, kolik kcal, bílkovin, sacharidů a tuků ti na den a na jednotlivá jídla zbývá.')}</p>
+          </div>
+          <Button variant="primary" icon="flag" onclick={openGoal}>{t('Vybrat cíl')}</Button>
         </div>
       {/if}
-    </div>
-    {#if burn}
-      <div class="meter" role="img" aria-label={t('Snědeno {a} z {b} kcal', { a: kcal(day.total.kcal), b: kcal(burn.kcal) })}>
-        <span style:width={Math.min(100, ((day.total.kcal ?? 0) / Math.max(1, burn.kcal)) * 100) + '%'}></span>
+      <div class="big">
+        <div>
+          <span class="lbl">{t('Snědeno')}</span>
+          <b>{kcal(day.total.kcal)}</b> <span class="unit">kcal</span>
+        </div>
+        {#if burn}
+          <div>
+            <span class="lbl">{t('Výdej')}</span>
+            <b title={burn.forecast ? t('odhad celého dne podle plánu a běžného dne') : undefined}>{burn.forecast ? '≈ ' : ''}{kcal(burn.kcal)}</b> <span class="unit">kcal</span>
+          </div>
+        {/if}
       </div>
-    {/if}
-    <dl class="macros">
-      <div><dt><i class="dot p"></i>{t('Bílkoviny')}</dt><dd>{g(day.total.protein)} g <small>{num(s.p)} %</small></dd></div>
-      <div><dt><i class="dot c"></i>{t('Sacharidy')}</dt><dd>{g(day.total.carbs)} g <small>{num(s.c)} %</small></dd></div>
-      <div><dt><i class="dot f"></i>{t('Tuky')}</dt><dd>{g(day.total.fat)} g <small>{num(s.f)} %</small></dd></div>
-      <div><dt>{t('Vláknina')}</dt><dd>{g(day.total.fiber)} g</dd></div>
-      {#if day.gl != null}
-        <div><dt title={t('odhad z glykemického indexu surovin, jen u zápisů se známým odhadem')}>{t('Glykemická nálož')}</dt><dd>≈ {num(day.gl)}</dd></div>
+      <dl class="macros">
+        <div><dt><i class="dot p"></i>{t('Bílkoviny')}</dt><dd>{g(day.total.protein)} g</dd></div>
+        <div><dt><i class="dot c"></i>{t('Sacharidy')}</dt><dd>{g(day.total.carbs)} g</dd></div>
+        <div><dt><i class="dot f"></i>{t('Tuky')}</dt><dd>{g(day.total.fat)} g</dd></div>
+        <div><dt>{t('Vláknina')}</dt><dd>{g(day.total.fiber)} g</dd></div>
+      </dl>
+      {#if goal?.goal && !goal.burn}
+        <p class="note">{t('Výdej dne zatím není známý, cíle se spočítají, až bude (modul Energie).')}</p>
       {/if}
-    </dl>
-    {#if (day.total.kcal ?? 0) > 0}
-      <div class="bar" aria-hidden="true"><span class="p" style:flex={s.p}></span><span class="c" style:flex={s.c}></span><span class="f" style:flex={s.f}></span></div>
-    {/if}
-  </Card>
+    </Card>
+  {/if}
 
   <div class="meals">
     {#each day.meals as m (m.meal)}
       <Card flush>
         <header class="mh">
           <h3>{ts(m.label)}</h3>
-          <span class="mk">{m.entries.length ? kcal(m.kcal) + ' kcal' : ''}</span>
+          <span class="mk">
+            {#if mealTarget(m.meal)}
+              <b>{kcal(m.kcal)}</b> / {kcal(mealTarget(m.meal)?.kcal)} kcal
+            {:else}
+              {m.entries.length ? kcal(m.kcal) + ' kcal' : ''}
+            {/if}
+          </span>
           {#if canWrite}
             <Button size="sm" icon="plus" onclick={() => openAdd(m.meal)}>{t('Přidat')}</Button>
           {/if}
         </header>
+        {#if mealTarget(m.meal)}
+          {@render mealGoal(m, mealTarget(m.meal)!)}
+        {/if}
         {#if m.entries.length}
           <ul class="entries">
             {#each m.entries as e (e.id)}
@@ -582,6 +714,36 @@
   {#if sheet === 'label'}<LabelReader barcode={nf.barcode} onresult={labelRead} />{/if}
 </Sheet>
 
+<Sheet open={sheet === 'goal'} title={t('Cíl jídelníčku')} onclose={() => sheet === 'goal' && (sheet = '')}>
+  <form onsubmit={saveGoal} class="goalf">
+    <div class="goals" role="radiogroup" aria-label={t('Cíl')}>
+      {#each GOALS as o (o.value)}
+        <label class={['gopt', { on: gForm.goal === o.value }]}>
+          <input type="radio" name="goal" value={o.value} bind:group={gForm.goal} />
+          <b>{o.label}</b>
+          <small>{o.hint}</small>
+        </label>
+      {/each}
+    </div>
+    <p class="note">{t('Sacharidy se řídí dnešním tréninkem (klidový den 3,5 g/kg, hodina tréninku 6 g/kg, dlouhý trénink 8–9 g/kg), tuky dostanou zbytek, aspoň 20 % energie. Váha z posledního vážení.')}</p>
+    <fieldset class="split">
+      <legend>{t('Rozdělení dne do jídel (%)')}</legend>
+      {#each day?.meals ?? [] as m, i (m.meal)}
+        <Field label={ts(m.label)}><input class="input" type="number" inputmode="numeric" min="0" max="100" step="1" bind:value={gForm.split[i]} /></Field>
+      {/each}
+    </fieldset>
+    {#if Math.round(splitSum) !== 100}
+      <Notice tone="warn">{t('Rozdělení dává {n} %, musí 100 %.', { n: num(splitSum) })}</Notice>
+    {/if}
+    <div class="actions">
+      {#if goal?.goal}
+        <Button variant="ghost" onclick={() => (gForm.goal = '')}>{t('Bez cíle')}</Button>
+      {/if}
+      <Button type="submit" variant="primary" icon="check" disabled={Math.round(splitSum) !== 100}>{t('Uložit cíl')}</Button>
+    </div>
+  </form>
+</Sheet>
+
 <Sheet open={sheet === 'new'} title={t('Nová potravina')} onclose={() => sheet === 'new' && (sheet = '')}>
   <form onsubmit={createFood} class="nf">
     {#if fromLabel}
@@ -660,9 +822,6 @@
       display: none;
     }
   }
-  .big .over {
-    color: var(--warn);
-  }
   .lbl {
     display: block;
     color: var(--muted);
@@ -685,6 +844,181 @@
     background: var(--accent);
     border-radius: var(--r-full);
   }
+  .meter span.over {
+    background: var(--warn);
+  }
+  .meter.thin {
+    height: 6px;
+    margin: 0;
+  }
+  .meter .p {
+    background: var(--cat-1);
+  }
+  .meter .c {
+    background: var(--cat-2);
+  }
+  .meter .f {
+    background: var(--cat-3);
+  }
+  .head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--sp-3);
+  }
+  .hero {
+    font-size: var(--fs-3xl);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+  }
+  .hero.over,
+  .mleft.over {
+    color: var(--warn);
+  }
+  .sub {
+    display: block;
+    color: var(--muted);
+    font-size: var(--fs-sm);
+    font-variant-numeric: tabular-nums;
+  }
+  .mrows {
+    display: grid;
+    gap: var(--sp-3) var(--sp-6);
+    margin-top: var(--sp-4);
+  }
+  @media (min-width: 720px) {
+    .mrows {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .mrow {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px var(--sp-3);
+    align-items: baseline;
+  }
+  .mrow .meter {
+    grid-column: 1 / -1;
+  }
+  .mname {
+    font-weight: 600;
+  }
+  .mval {
+    color: var(--muted);
+    font-size: var(--fs-sm);
+    font-variant-numeric: tabular-nums;
+  }
+  .mval b {
+    color: var(--text);
+    font-size: var(--fs-base);
+  }
+  .mleft {
+    grid-column: 1 / -1;
+    order: 3;
+    color: var(--muted);
+    font-size: var(--fs-sm);
+    font-variant-numeric: tabular-nums;
+  }
+  .mrow .meter {
+    order: 2;
+  }
+  .why,
+  .extra,
+  .note {
+    margin: var(--sp-3) 0 0;
+    color: var(--muted);
+    font-size: var(--fs-sm);
+  }
+  .extra {
+    margin-top: var(--sp-1);
+  }
+  .pick-goal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-3);
+    padding-bottom: var(--sp-4);
+    margin-bottom: var(--sp-4);
+    border-bottom: 1px solid var(--line);
+  }
+  .kg {
+    display: flex;
+    gap: var(--sp-2);
+  }
+  .kg input {
+    width: 7rem;
+  }
+  .pick-goal p {
+    margin: var(--sp-1) 0 0;
+    color: var(--muted);
+    font-size: var(--fs-sm);
+    max-width: 52ch;
+  }
+  .mgoal {
+    display: grid;
+    gap: var(--sp-2);
+    padding: 0 var(--sp-4) var(--sp-3);
+  }
+  .mmac {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-1) var(--sp-4);
+    color: var(--muted);
+    font-size: var(--fs-xs);
+    font-variant-numeric: tabular-nums;
+  }
+  .mk b {
+    color: var(--text);
+  }
+  .goalf {
+    display: grid;
+    gap: var(--sp-4);
+  }
+  .goals {
+    display: grid;
+    gap: var(--sp-2);
+  }
+  .gopt {
+    display: grid;
+    gap: 2px;
+    padding: var(--sp-3);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-md);
+    cursor: pointer;
+  }
+  .gopt.on {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .gopt input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .gopt:has(input:focus-visible) {
+    box-shadow: var(--focus);
+  }
+  .gopt small {
+    color: var(--muted);
+  }
+  .split {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--sp-2);
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+  .split legend {
+    margin-bottom: var(--sp-2);
+    font-weight: 600;
+  }
+  .actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--sp-2);
+  }
   .macros {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -699,12 +1033,6 @@
     margin: 0;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
-  }
-  .macros small {
-    display: block;
-    color: var(--muted);
-    font-weight: 400;
-    font-size: var(--fs-xs);
   }
   .dot {
     display: inline-block;
@@ -721,14 +1049,6 @@
   }
   .f {
     background: var(--cat-3);
-  }
-  .bar {
-    display: flex;
-    gap: 2px;
-    height: 6px;
-  }
-  .bar span {
-    border-radius: 3px;
   }
   .meals {
     display: grid;

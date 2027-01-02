@@ -41,14 +41,32 @@ static MANIFEST: Manifest = Manifest {
     description: peaka_core::tr!("Denní energetický výdej: čísla z Garminu a vlastní odhad Peaky (běh podle váhy a km, BMR z tělesného složení, srážka aktivních kalorií)."),
     version: 1,
     capabilities: &[Capability::View],
-    config: &[ConfigField {
-        key: "active_correction",
-        label: peaka_core::tr!("Srážka aktivních kalorií Garminu v % (hodinky je spíš nadhodnocují)"),
-        env: "ENERGY_ACTIVE_CORRECTION",
-        secret: false,
-        required: false,
-        default: Some("15"),
-    }],
+    config: &[
+        ConfigField {
+            key: "active_correction",
+            label: peaka_core::tr!("Srážka aktivních kalorií Garminu v % (hodinky je spíš nadhodnocují)"),
+            env: "ENERGY_ACTIVE_CORRECTION",
+            secret: false,
+            required: false,
+            default: Some("15"),
+        },
+        ConfigField {
+            key: "goal",
+            label: peaka_core::tr!("Cíl jídelníčku: maintain (udržet), lose_mild (mírně hubnout), lose (hubnout), gain (nabírat svaly); volí se v Jídelníčku"),
+            env: "ENERGY_GOAL",
+            secret: false,
+            required: false,
+            default: None,
+        },
+        ConfigField {
+            key: "meal_split",
+            label: peaka_core::tr!("Rozdělení dne do jídel v % (snídaně, oběd, večeře, svačiny)"),
+            env: "ENERGY_MEAL_SPLIT",
+            secret: false,
+            required: false,
+            default: Some("25,35,30,10"),
+        },
+    ],
     permissions: &["energy:read"],
     nav: &[NavEntry { label: peaka_core::tr!("Energie"), path: "", place: NavPlace::Analysis, icon: "flame" }],
     default_enabled: true,
@@ -69,6 +87,7 @@ pub const BASELINE_DAYS: i64 = 28;
 pub const FORECAST_DAYS: i64 = 7;
 
 pub mod forecast;
+pub mod goal;
 
 fn date(s: &str) -> Option<NaiveDate> {
     NaiveDate::parse_from_str(s.get(..10)?, "%Y-%m-%d").ok()
@@ -420,6 +439,72 @@ async fn data_route(State(rt): State<Arc<Runtime>>, Query(q): Query<Q>) -> Respo
     }
 }
 
+#[derive(Deserialize)]
+struct GoalQ {
+    date: Option<String>,
+}
+
+async fn goal_get(State(rt): State<Arc<Runtime>>, Query(q): Query<GoalQ>) -> Response {
+    let today = Local::now().date_naive();
+    let d = match q.date.as_deref() {
+        None => today,
+        Some(s) => match date(s) {
+            Some(d) => d,
+            None => return (StatusCode::BAD_REQUEST, peaka_core::tr!("neplatné datum")).into_response(),
+        },
+    };
+    match goal::build(&rt, d, today) {
+        Ok(g) => Json(g).into_response(),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, format!("{e:#}")).into_response(),
+    }
+}
+
+#[derive(Deserialize)]
+struct GoalIn {
+    /// `maintain` | `lose_mild` | `lose` | `gain`, prázdné = zrušit cíl
+    goal: Option<String>,
+    /// čtyři podíly v % (snídaně, oběd, večeře, svačiny)
+    split: Option<[f64; 4]>,
+    /// chybějící váha zadaná přímo v Jídelníčku: dnešní ruční vážení
+    kg: Option<f64>,
+}
+
+async fn goal_put(State(rt): State<Arc<Runtime>>, Json(inp): Json<GoalIn>) -> Response {
+    if !peaka_core::auth::may("food:write") {
+        return (StatusCode::FORBIDDEN, peaka_core::tr!("chybí oprávnění k zápisu jídelníčku")).into_response();
+    }
+    let mut v = BTreeMap::new();
+    if let Some(g) = inp.goal.as_deref().map(str::trim) {
+        if !g.is_empty() && !goal::GOALS.contains(&g) {
+            return (StatusCode::BAD_REQUEST, peaka_core::tr!("neznámý cíl")).into_response();
+        }
+        v.insert("goal".to_string(), g.to_string());
+    }
+    if let Some(s) = inp.split {
+        let sum: f64 = s.iter().sum();
+        if s.iter().any(|x| !(0.0..=100.0).contains(x)) || (sum - 100.0).abs() > 0.5 {
+            return (StatusCode::BAD_REQUEST, peaka_core::tr!("rozdělení jídel musí dát dohromady 100 %")).into_response();
+        }
+        v.insert("meal_split".to_string(), s.iter().map(|x| x.round().to_string()).collect::<Vec<_>>().join(","));
+    }
+    if let Some(kg) = inp.kg {
+        let now = Local::now();
+        let row = peaka_core::weight::manual_row(&now.date_naive().to_string(), &now.format("%H:%M").to_string(), kg).and_then(|r| rt.store.upsert(&peaka_core::schema::WEIGHT, r));
+        if let Err(e) = row {
+            return (StatusCode::BAD_REQUEST, format!("{e:#}")).into_response();
+        }
+    }
+    if !v.is_empty() {
+        if let Err(e) = rt.set_config(ID, &v) {
+            return (StatusCode::INTERNAL_SERVER_ERROR, format!("{e:#}")).into_response();
+        }
+    }
+    match goal::build(&rt, Local::now().date_naive(), Local::now().date_naive()) {
+        Ok(g) => Json(g).into_response(),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, format!("{e:#}")).into_response(),
+    }
+}
+
 pub struct Energy;
 
 impl Module for Energy {
@@ -428,7 +513,7 @@ impl Module for Energy {
     }
 
     fn router(&self, rt: Arc<Runtime>) -> Option<Router> {
-        Some(Router::new().route("/data", get(data_route)).with_state(rt))
+        Some(Router::new().route("/data", get(data_route)).route("/cil", get(goal_get).put(goal_put)).with_state(rt))
     }
 }
 

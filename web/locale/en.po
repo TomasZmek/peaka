@@ -971,6 +971,7 @@ msgid "Start"
 msgstr "Start"
 
 #: src/components/RouteMap.svelte
+#: src/routes/Jidlo.svelte
 msgid "Cíl"
 msgstr "Finish"
 
@@ -1860,7 +1861,6 @@ msgid "odhad z glykemického indexu surovin"
 msgstr "estimate from the ingredients' glycemic index"
 
 #: src/routes/Hotovky.svelte
-#: src/routes/Jidlo.svelte
 msgid "Glykemická nálož"
 msgstr "Glycemic load"
 
@@ -1912,6 +1912,70 @@ msgstr "Yesterday"
 #: crates/peaka-core/src/widget.rs
 msgid "Zítra"
 msgstr "Tomorrow"
+
+#: src/routes/Jidlo.svelte
+msgid "Udržet váhu"
+msgstr "Maintain weight"
+
+#: src/routes/Jidlo.svelte
+msgid "Příjem = výdej dne."
+msgstr "Intake = the day's expenditure."
+
+#: src/routes/Jidlo.svelte
+msgid "Mírně hubnout"
+msgstr "Lose weight slowly"
+
+#: src/routes/Jidlo.svelte
+msgid "O 10 % méně než výdej, v den dlouhého tréninku o 5 %."
+msgstr "10 % below expenditure, 5 % on a long training day."
+
+#: src/routes/Jidlo.svelte
+msgid "Hubnout"
+msgstr "Lose weight"
+
+#: src/routes/Jidlo.svelte
+msgid "O 20 % méně než výdej, v den dlouhého tréninku o 10 %. Víc bílkovin, aby zůstaly svaly."
+msgstr "20 % below expenditure, 10 % on a long training day. More protein to keep muscle."
+
+#: src/routes/Jidlo.svelte
+msgid "Nabírat svaly"
+msgstr "Build muscle"
+
+#: src/routes/Jidlo.svelte
+msgid "O 10 % víc než výdej a víc bílkovin."
+msgstr "10 % above expenditure and more protein."
+
+#: src/routes/Jidlo.svelte
+msgid "klidový den"
+msgstr "rest day"
+
+#: src/routes/Jidlo.svelte
+msgid "lehký trénink"
+msgstr "light training"
+
+#: src/routes/Jidlo.svelte
+msgid "zhruba hodina tréninku"
+msgstr "about an hour of training"
+
+#: src/routes/Jidlo.svelte
+msgid "delší trénink"
+msgstr "longer training"
+
+#: src/routes/Jidlo.svelte
+msgid "dlouhý trénink"
+msgstr "long training"
+
+#: src/routes/Jidlo.svelte
+msgid "velmi dlouhý trénink"
+msgstr "very long training"
+
+#: src/routes/Jidlo.svelte
+msgid "Cíl uložen"
+msgstr "Goal saved"
+
+#: src/routes/Jidlo.svelte
+msgid "Váha uložena"
+msgstr "Weight saved"
 
 #: src/routes/Jidlo.svelte
 msgid "Výrobek s kódem {kod} se nenašel, zapiš ho podle štítku"
@@ -1970,6 +2034,58 @@ msgid "Co jíš, proti tomu, kolik vydáš. Hodnoty z vlastní databáze potravi
 msgstr "What you eat against what you burn. Values from your own food database and labels."
 
 #: src/routes/Jidlo.svelte
+msgid "zbývá {g} g"
+msgstr "{g} g left"
+
+#: src/routes/Jidlo.svelte
+msgid "přes o {g} g"
+msgstr "{g} g over"
+
+#: src/routes/Jidlo.svelte
+msgid "Zbývá na dnes"
+msgstr "Left for today"
+
+#: src/routes/Jidlo.svelte
+msgid "Zbývá z cíle dne"
+msgstr "Left of the day's goal"
+
+#: src/routes/Jidlo.svelte
+msgid "kcal přes cíl"
+msgstr "kcal over the goal"
+
+#: src/routes/Jidlo.svelte
+msgid "snědeno {a} z {b} kcal"
+msgstr "eaten {a} of {b} kcal"
+
+#: src/routes/Jidlo.svelte
+msgid "Snědeno {a} z {b} kcal"
+msgstr "Eaten {a} of {b} kcal"
+
+#: src/routes/Jidlo.svelte
+msgid "Výdej ≈ {k} kcal"
+msgstr "Expenditure ≈ {k} kcal"
+
+#: src/routes/Jidlo.svelte
+msgid "Výdej {k} kcal"
+msgstr "Expenditure {k} kcal"
+
+#: src/routes/Jidlo.svelte
+msgid "sacharidy {c} g/kg, bílkoviny {p} g/kg ({kg} kg)"
+msgstr "carbs {c} g/kg, protein {p} g/kg ({kg} kg)"
+
+#: src/routes/Jidlo.svelte
+msgid "Vláknina {g} g"
+msgstr "Fibre {g} g"
+
+#: src/routes/Jidlo.svelte
+msgid "odhad z glykemického indexu surovin, jen u zápisů se známým odhadem"
+msgstr "estimate from the ingredients' glycemic index, only entries with a known estimate"
+
+#: src/routes/Jidlo.svelte
+msgid "glykemická nálož ≈ {n}"
+msgstr "glycemic load ≈ {n}"
+
+#: src/routes/Jidlo.svelte
 msgid "Předchozí den"
 msgstr "Previous day"
 
@@ -1980,6 +2096,34 @@ msgstr "Next day"
 #: src/routes/Jidlo.svelte
 msgid "Jídelníček nejde načíst: {chyba}"
 msgstr "The food log cannot be loaded: {chyba}"
+
+#: src/routes/Jidlo.svelte
+msgid "Doplň svou váhu"
+msgstr "Add your weight"
+
+#: src/routes/Jidlo.svelte
+msgid "Bílkoviny a sacharidy se počítají na kilo váhy, bez ní Peaka cíle nespočítá. Uloží se jako dnešní vážení."
+msgstr "Protein and carbs are calculated per kilo of body weight; without it Peaka cannot work out your goals. It is saved as today's weigh-in."
+
+#: src/routes/Jidlo.svelte
+msgid "Váha v kg"
+msgstr "Weight in kg"
+
+#: src/routes/Jidlo.svelte
+msgid "Uložit váhu"
+msgstr "Save weight"
+
+#: src/routes/Jidlo.svelte
+msgid "Jaký máš cíl?"
+msgstr "What is your goal?"
+
+#: src/routes/Jidlo.svelte
+msgid "Podle cíle a dnešního tréninku Peaka spočítá, kolik kcal, bílkovin, sacharidů a tuků ti na den a na jednotlivá jídla zbývá."
+msgstr "From your goal and today's training Peaka works out how many kcal, protein, carbs and fat you have left for the day and for each meal."
+
+#: src/routes/Jidlo.svelte
+msgid "Vybrat cíl"
+msgstr "Choose a goal"
 
 #: src/routes/Jidlo.svelte
 msgid "Snědeno"
@@ -1994,20 +2138,8 @@ msgid "odhad celého dne podle plánu a běžného dne"
 msgstr "whole-day estimate from the plan and a typical day"
 
 #: src/routes/Jidlo.svelte
-msgid "Zbývá"
-msgstr "Left"
-
-#: src/routes/Jidlo.svelte
-msgid "Nad výdej"
-msgstr "Over"
-
-#: src/routes/Jidlo.svelte
-msgid "Snědeno {a} z {b} kcal"
-msgstr "Eaten {a} of {b} kcal"
-
-#: src/routes/Jidlo.svelte
-msgid "odhad z glykemického indexu surovin, jen u zápisů se známým odhadem"
-msgstr "estimate from the ingredients' glycemic index, only entries with a known estimate"
+msgid "Výdej dne zatím není známý, cíle se spočítají, až bude (modul Energie)."
+msgstr "The day's expenditure is not known yet; goals will be calculated once it is (Energy module)."
 
 #: src/routes/Jidlo.svelte
 #: src/routes/sprava/Moduly.svelte
@@ -2109,6 +2241,30 @@ msgstr "Looking up the product…"
 #: src/routes/Jidlo.svelte
 msgid "Štítek přes AI"
 msgstr "Label via AI"
+
+#: src/routes/Jidlo.svelte
+msgid "Cíl jídelníčku"
+msgstr "Food log goal"
+
+#: src/routes/Jidlo.svelte
+msgid "Sacharidy se řídí dnešním tréninkem (klidový den 3,5 g/kg, hodina tréninku 6 g/kg, dlouhý trénink 8–9 g/kg), tuky dostanou zbytek, aspoň 20 % energie. Váha z posledního vážení."
+msgstr "Carbs follow today's training (rest day 3.5 g/kg, an hour of training 6 g/kg, long training 8–9 g/kg), fat gets the rest, at least 20 % of energy. Weight from your latest weigh-in."
+
+#: src/routes/Jidlo.svelte
+msgid "Rozdělení dne do jídel (%)"
+msgstr "Split of the day into meals (%)"
+
+#: src/routes/Jidlo.svelte
+msgid "Rozdělení dává {n} %, musí 100 %."
+msgstr "The split adds up to {n} %, it must be 100 %."
+
+#: src/routes/Jidlo.svelte
+msgid "Bez cíle"
+msgstr "No goal"
+
+#: src/routes/Jidlo.svelte
+msgid "Uložit cíl"
+msgstr "Save goal"
 
 #: src/routes/Jidlo.svelte
 msgid "Přečteno ze štítku. Zkontroluj zvýrazněné hodnoty:"
@@ -7322,6 +7478,30 @@ msgstr "Daily energy expenditure: Garmin numbers and Peaka's own estimate (runni
 #: modules/energy/src/lib.rs
 msgid "Srážka aktivních kalorií Garminu v % (hodinky je spíš nadhodnocují)"
 msgstr "Reduce Garmin active calories by % (watches tend to overestimate them)"
+
+#: modules/energy/src/lib.rs
+msgid "Cíl jídelníčku: maintain (udržet), lose_mild (mírně hubnout), lose (hubnout), gain (nabírat svaly); volí se v Jídelníčku"
+msgstr "Food log goal: maintain, lose_mild, lose, gain (build muscle); chosen in the Food log"
+
+#: modules/energy/src/lib.rs
+msgid "Rozdělení dne do jídel v % (snídaně, oběd, večeře, svačiny)"
+msgstr "Split of the day into meals in % (breakfast, lunch, dinner, snacks)"
+
+#: modules/energy/src/lib.rs
+msgid "neplatné datum"
+msgstr "invalid date"
+
+#: modules/energy/src/lib.rs
+msgid "chybí oprávnění k zápisu jídelníčku"
+msgstr "missing permission to write the food log"
+
+#: modules/energy/src/lib.rs
+msgid "neznámý cíl"
+msgstr "unknown goal"
+
+#: modules/energy/src/lib.rs
+msgid "rozdělení jídel musí dát dohromady 100 %"
+msgstr "the meal split must add up to 100 %"
 
 #: modules/fit-import/src/fit.rs
 msgid "FIT nemá čas začátku (session ani záznamy)"
