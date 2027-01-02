@@ -21,7 +21,8 @@
   type Nutr = { kcal: number | null; protein: number | null; carbs: number | null; fat: number | null };
   type Food = Nutr & { id: string; source: string; external_id: string; kind: string; name: string; brand: string; gl?: number | null };
   type Item = { id: string; name: string; variants: string[]; saved: string | null };
-  type Part = { label: string; query: string; en: string; candidates: Food[] };
+  // ai, prefer_ai: odhad hodnot suroviny od modelu a jeho předvýběr (#390)
+  type Part = { label: string; query: string; en: string; candidates: Food[]; ai?: Food; prefer_ai?: boolean };
   type Draft = {
     template: string;
     name: string;
@@ -66,7 +67,7 @@
   function open(d: Draft) {
     draft = d;
     name = d.name;
-    picks = d.parts.map((p) => p.candidates[0] ?? null);
+    picks = d.parts.map((p) => (p.prefer_ai && p.ai ? p.ai : (p.candidates[0] ?? p.ai ?? null)));
     variants = d.variants.map((v) => ({ name: v.name, g: v.g.map((x) => (x ? String(x).replace('.', ',') : '0')) }));
     // ?v=<varianta>: z fotky přiřazené ke katalogu
     const v = new URLSearchParams(route.search).get('v');
@@ -118,6 +119,10 @@
     return isFinite(n) && n > 0 ? n : 0;
   };
   const label = (f: Food) => (f.brand ? `${f.name} (${f.brand})` : f.name);
+  // surovina s odhadem AI (#390) nemá id, dokud se neuloží
+  const key = (f: Food) => f.id || `${f.source}:${f.external_id}`;
+  const options = (p: Part) => (p.ai ? [...p.candidates, p.ai] : p.candidates);
+  const anyAi = $derived(picks.some((f) => f?.source === 'ai'));
   // součty aktivní varianty; glykemická nálož jen když suroviny se známým odhadem pokrývají ≥ 70 % sacharidů
   const sum = $derived.by(() => {
     const v = variants[active];
@@ -305,6 +310,9 @@
         <ul class="qs">{#each draft.questions as q (q)}<li>{q}</li>{/each}</ul>
       </Notice>
     {/if}
+    {#if anyAi}
+      <Notice>{t('Suroviny označené „odhad AI“ mají hodnoty odhadnuté modelem. Když najdeš potravinu v databázi nebo ze štítku, bude to přesnější.')}</Notice>
+    {/if}
     {#if draft.saved}<Notice>{t('Jídlo už máš uložené, uložením ho přepíšeš (zápisy v jídelníčku zůstanou).')}</Notice>{/if}
     <Card>
       <Field label={t('Název jídla')} wide><input class="input" bind:value={name} maxlength="200" /></Field>
@@ -331,13 +339,15 @@
             <div class="pl">
               <b>{ts(p.label)}</b>
               {#if picks[i]}
-                <button type="button" class="pick" onclick={() => openSearch(i)}>{label(picks[i])}<small>{per(picks[i])}</small></button>
+                <button type="button" class="pick" onclick={() => openSearch(i)}
+                  >{label(picks[i])}{#if picks[i].source === 'ai'}<Badge tone="accent">{t('odhad AI')}</Badge>{/if}<small>{per(picks[i])}</small></button
+                >
               {:else}
                 <button type="button" class={['pick', { miss: val(variants[active].g[i]) > 0 }]} onclick={() => openSearch(i)}>{t('Vybrat potravinu')}<small>{t('v databázi nic není, hledej')}</small></button>
               {/if}
-              {#if p.candidates.length > 1}
-                <select class="input alt" aria-label={t('Jiná nalezená potravina')} value={picks[i]?.id ?? ''} onchange={(e) => (picks[i] = p.candidates.find((c) => c.id === (e.currentTarget as HTMLSelectElement).value) ?? picks[i])}>
-                  {#each p.candidates as c (c.id)}<option value={c.id}>{label(c)}</option>{/each}
+              {#if options(p).length > 1}
+                <select class="input alt" aria-label={t('Jiná nalezená potravina')} value={picks[i] ? key(picks[i]) : ''} onchange={(e) => (picks[i] = options(p).find((c) => key(c) === (e.currentTarget as HTMLSelectElement).value) ?? picks[i])}>
+                  {#each options(p) as c (key(c))}<option value={key(c)}>{c.source === 'ai' ? t('Odhad AI: {n}', { n: label(c) }) : label(c)}</option>{/each}
                 </select>
               {/if}
             </div>
@@ -376,6 +386,15 @@
     <Icon name="search" size={18} />
     <input class="input" type="search" enterkeyhint="search" autocomplete="off" bind:value={q} oninput={search} aria-label={t('Hledat potravinu')} />
   </div>
+  {#if draft && pickFor >= 0 && draft.parts[pickFor].ai}
+    <ul class="hits">
+      <li>
+        <button type="button" onclick={() => choose(draft!.parts[pickFor].ai!)}
+          ><span class="en">{t('Odhad AI: {n}', { n: ts(draft.parts[pickFor].label) })}<small>{per(draft.parts[pickFor].ai!)}</small></span><Icon name="sparkles" size={18} /></button
+        >
+      </li>
+    </ul>
+  {/if}
   {#if draft && pickFor >= 0}
     <p class="muted">
       {t('Databáze USDA hledá anglicky:')}
@@ -571,6 +590,10 @@
     font: inherit;
     text-align: left;
     cursor: pointer;
+  }
+  .pick :global(.badge) {
+    margin-left: var(--sp-2);
+    vertical-align: middle;
   }
   .pick.miss {
     color: var(--bad);

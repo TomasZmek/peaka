@@ -1,10 +1,12 @@
 //! Návrh receptury přes AI (#349): z popisu jídla („kuřecí nudlová polévka, velký talíř“) suroviny a gramy
 //! jedné porce pro katalog hotových jídel.
 //!
-//! Model vrací jen složení, žádné nutriční hodnoty: ty spočítá jádro ze surovin ve vlastní databázi, aby
-//! čísla nebyla vymyšlená. Odpověď je nedůvěryhodná, kontroluje ji jádro (`dishes::check_ai`).
+//! Model vrací složení a ke každé surovině odhad hodnot na 100 g (#390): surovinu, kterou vlastní databáze nemá
+//! (nebo má jen nesedící), pak uživatel nemusí dohledávat ručně. Odpověď je nedůvěryhodná, kontroluje ji jádro
+//! (`dishes::check_ai`, `dishes::ai_per100`).
 use crate::llm::{self, CallError};
 use peaka_core::dishes::{AiDish, AiPart, DishAsk, DraftVariant};
+use peaka_core::food::Nutrients;
 use serde_json::{json, Value};
 
 const PROMPT: &str = "You help log meals in a Czech food diary. For the dish the user describes, list the typical ingredients of ONE portion \
@@ -13,9 +15,11 @@ as served in a Czech restaurant or home, with weights in grams: raw weight for m
 At most 15 ingredients; leave out salt, spices, herbs under 5 g and water. \
 name: short Czech name of the dish. For each ingredient: label = short generic Czech name (e.g. \"hovězí maso\", \"mouka pšeničná hladká\"), \
 query = 1 to 3 Czech words to search a Czech food composition database (no brands, no diacritics needed), \
-en = English name as in the USDA FoodData Central database (e.g. \"beef, chuck, raw\"), g = grams in the portion. \
+en = English name as in the USDA FoodData Central database (e.g. \"beef, chuck, raw\"), g = grams in the portion, \
+per100 = your best estimate of the ingredient's nutrition per 100 g in the state it is weighed (kcal, protein, carbs, fat, fiber in grams), \
+as in a food composition table for this kind of product (e.g. pizza dough, BBQ sauce, mozzarella); kcal must match 4*protein + 4*carbs + 9*fat + 2*fiber. \
 variants: up to 3 common variants of the same dish (portion size, a different side dish), each with grams for every ingredient in the same order \
-(0 = not used); do not repeat the described dish itself. Never return calories or other nutrition values.";
+(0 = not used); do not repeat the described dish itself.";
 
 // fotka jídla (#350): odhad z fotky je nejistý (chyba kolem 35 %, skryté tuky se podhodnocují), proto otázky
 const PHOTO: &str = "Photos of the meal are attached. Identify the dish and estimate the weight of each visible ingredient from the photo (a dinner plate is about 26 cm wide). Always list hidden fats as separate ingredients with your best estimate: oil absorbed when frying, butter, cream, dressing, sauce, fat in minced meat. questions: up to 3 short questions in the user's language for the user to confirm what the photo cannot show, above all hidden fats and the real size (e.g. \"Bylo maso smažené? Kolik oleje?\", \"Je pod přílohou omáčka?\"). Without photos return questions only if something important is unclear.";
@@ -24,6 +28,7 @@ const CATALOG: &str = "catalog: if the dish is one of the catalog dishes below, 
 
 pub fn schema() -> Value {
     let s = || json!({"type": "string"});
+    let n = || json!({"type": "number"});
     json!({
         "type": "object",
         "additionalProperties": false,
@@ -34,8 +39,11 @@ pub fn schema() -> Value {
             "catalog": s(),
             "variant": s(),
             "parts": {"type": "array", "items": {
-                "type": "object", "additionalProperties": false, "required": ["label", "query", "en", "g"],
-                "properties": {"label": s(), "query": s(), "en": s(), "g": {"type": "number"}},
+                "type": "object", "additionalProperties": false, "required": ["label", "query", "en", "g", "per100"],
+                "properties": {"label": s(), "query": s(), "en": s(), "g": n(), "per100": {
+                    "type": "object", "additionalProperties": false, "required": ["kcal", "protein", "carbs", "fat", "fiber"],
+                    "properties": {"kcal": n(), "protein": n(), "carbs": n(), "fat": n(), "fiber": n()},
+                }},
             }},
             "variants": {"type": "array", "items": {
                 "type": "object", "additionalProperties": false, "required": ["name", "g"],
@@ -94,12 +102,19 @@ fn text(v: &Value, k: &str) -> String {
     v.get(k).and_then(Value::as_str).unwrap_or_default().to_string()
 }
 
+/// Odhad hodnot suroviny (čísla i jako text); chybějící hodnota = None, rozsahy zkontroluje jádro.
+fn per100(v: Option<&Value>) -> Option<Nutrients> {
+    let v = v?.as_object()?;
+    let get = |k: &str| v.get(k).filter(|x| !x.is_null()).map(num);
+    Some(Nutrients { kcal: get("kcal"), protein: get("protein"), carbs: get("carbs"), fat: get("fat"), fiber: get("fiber"), ..Default::default() })
+}
+
 /// Odpověď modelu → návrh (čísla jako číslo i text; zbytek zkontroluje jádro).
 pub fn parse(v: &Value) -> AiDish {
     let arr = |k: &str| v.get(k).and_then(Value::as_array).cloned().unwrap_or_default();
     AiDish {
         name: text(v, "name"),
-        parts: arr("parts").iter().map(|p| AiPart { label: text(p, "label"), query: text(p, "query"), en: text(p, "en"), g: p.get("g").map(num).unwrap_or(0.0) }).collect(),
+        parts: arr("parts").iter().map(|p| AiPart { label: text(p, "label"), query: text(p, "query"), en: text(p, "en"), g: p.get("g").map(num).unwrap_or(0.0), per100: per100(p.get("per100")) }).collect(),
         variants: arr("variants")
             .iter()
             .map(|x| DraftVariant { name: text(x, "name"), g: x.get("g").and_then(Value::as_array).map(|a| a.iter().map(num).collect()).unwrap_or_default() })
@@ -124,10 +139,14 @@ mod tests {
     #[test]
     fn odpoved_a_telo() {
         let v = json!({"name": "Kuřecí polévka", "parts": [{"label": "kuřecí maso", "query": "kureci maso", "en": "chicken, raw", "g": 60},
-            {"label": "nudle", "query": "nudle", "en": "noodles", "g": "40,5"}], "variants": [{"name": "velký talíř", "g": [90, "60"]}]});
+            {"label": "nudle", "query": "nudle", "en": "noodles", "g": "40,5", "per100": {"kcal": "138,5", "protein": 4.5, "carbs": 25, "fat": 2.1, "fiber": null}}], "variants": [{"name": "velký talíř", "g": [90, "60"]}]});
         let d = parse(&v);
         assert_eq!((d.name.as_str(), d.parts[1].g, d.variants[0].g.clone()), ("Kuřecí polévka", 40.5, vec![90.0, 60.0]));
         assert!(parse(&json!({"foo": 1})).parts.is_empty());
+        assert!(d.parts[0].per100.is_none());
+        let n = d.parts[1].per100.unwrap();
+        assert_eq!((n.kcal, n.carbs, n.fiber), (Some(138.5), Some(25.0), None));
+        assert!(request_body("gpt-4.1-mini", "cs", &DishAsk { text: "x".into(), images: vec![], catalog: vec![] }, true)["response_format"]["json_schema"]["schema"]["properties"]["parts"]["items"]["required"].as_array().unwrap().contains(&json!("per100")));
         let ask = DishAsk { text: "guláš".into(), images: vec![], catalog: peaka_core::dishes::catalog_hints() };
         let b = request_body("gpt-4.1-mini", "cs", &ask, true);
         let u = b["messages"][1]["content"].as_str().unwrap();
