@@ -6413,6 +6413,7 @@ msgstr "the label could not be read from the photo"
 
 #: modules/ai-analysis/src/label.rs
 #: modules/openfoodfacts/src/lib.rs
+#: modules/usda/src/lib.rs
 msgid "porce"
 msgstr "serving"
 
@@ -7721,6 +7722,58 @@ msgstr "body must be JSON {sheets} or {valueRanges}: {e}"
 #: modules/sheet/src/lib.rs
 msgid "z tabulky: plán {plan}, závody {races}, blokace {blocks}, platby {expenses}"
 msgstr "from the sheet: plan {plan}, races {races}, blocks {blocks}, payments {expenses}"
+
+#: modules/usda/src/lib.rs
+msgid "USDA FoodData Central"
+msgstr "USDA FoodData Central"
+
+#: modules/usda/src/lib.rs
+msgid "Databáze surovin a běžných jídel ministerstva zemědělství USA pro Jídelníček, názvy anglicky (hledej např. oats, chicken breast). Potřebuje bezplatný klíč z api.data.gov."
+msgstr "Ingredients and common dishes from the U.S. Department of Agriculture for the Food log, names in English (search e.g. oats, chicken breast). Needs a free key from api.data.gov."
+
+#: modules/usda/src/lib.rs
+msgid "API klíč data.gov (zdarma na fdc.nal.usda.gov/api-key-signup)"
+msgstr "data.gov API key (free at fdc.nal.usda.gov/api-key-signup)"
+
+#: modules/usda/src/lib.rs
+msgid "Druhy dat oddělené čárkou (Foundation, SR Legacy, Survey (FNDDS), Branded)"
+msgstr "Data types separated by commas (Foundation, SR Legacy, Survey (FNDDS), Branded)"
+
+#: modules/usda/src/lib.rs
+msgid "Adresa API FoodData Central"
+msgstr "FoodData Central API address"
+
+#: modules/usda/src/lib.rs
+msgid "USDA neodpověděla včas"
+msgstr "USDA did not answer in time"
+
+#: modules/usda/src/lib.rs
+msgid "USDA odmítla API klíč, zkontroluj ho v nastavení modulu"
+msgstr "USDA rejected the API key, check it in the module settings"
+
+#: modules/usda/src/lib.rs
+msgid "vyčerpán hodinový limit dotazů na USDA, zkus to později"
+msgstr "the hourly USDA request limit is used up, try again later"
+
+#: modules/usda/src/lib.rs
+msgid "chybí API klíč data.gov (zdarma na fdc.nal.usda.gov/api-key-signup)"
+msgstr "data.gov API key missing (free at fdc.nal.usda.gov/api-key-signup)"
+
+#: modules/usda/src/lib.rs
+msgid "API klíč data.gov vypadá jinak (písmena a číslice)"
+msgstr "the data.gov API key looks different (letters and digits)"
+
+#: modules/usda/src/lib.rs
+msgid "adresa API musí začínat https:// nebo http://"
+msgstr "the API address must start with https:// or http://"
+
+#: modules/usda/src/lib.rs
+msgid "neznámý druh dat; povolené: Foundation, SR Legacy, Survey (FNDDS), Branded, Experimental"
+msgstr "unknown data type; allowed: Foundation, SR Legacy, Survey (FNDDS), Branded, Experimental"
+
+#: modules/usda/src/lib.rs
+msgid "USDA odpověděla {s}"
+msgstr "USDA answered {s}"
 
 #: src/routes/ZavodDetail.svelte
 #: src/routes/Zavody.svelte

@@ -6413,6 +6413,7 @@ msgstr ""
 
 #: modules/ai-analysis/src/label.rs
 #: modules/openfoodfacts/src/lib.rs
+#: modules/usda/src/lib.rs
 msgid "porce"
 msgstr ""
 
@@ -7720,6 +7721,58 @@ msgstr ""
 
 #: modules/sheet/src/lib.rs
 msgid "z tabulky: plán {plan}, závody {races}, blokace {blocks}, platby {expenses}"
+msgstr ""
+
+#: modules/usda/src/lib.rs
+msgid "USDA FoodData Central"
+msgstr ""
+
+#: modules/usda/src/lib.rs
+msgid "Databáze surovin a běžných jídel ministerstva zemědělství USA pro Jídelníček, názvy anglicky (hledej např. oats, chicken breast). Potřebuje bezplatný klíč z api.data.gov."
+msgstr ""
+
+#: modules/usda/src/lib.rs
+msgid "API klíč data.gov (zdarma na fdc.nal.usda.gov/api-key-signup)"
+msgstr ""
+
+#: modules/usda/src/lib.rs
+msgid "Druhy dat oddělené čárkou (Foundation, SR Legacy, Survey (FNDDS), Branded)"
+msgstr ""
+
+#: modules/usda/src/lib.rs
+msgid "Adresa API FoodData Central"
+msgstr ""
+
+#: modules/usda/src/lib.rs
+msgid "USDA neodpověděla včas"
+msgstr ""
+
+#: modules/usda/src/lib.rs
+msgid "USDA odmítla API klíč, zkontroluj ho v nastavení modulu"
+msgstr ""
+
+#: modules/usda/src/lib.rs
+msgid "vyčerpán hodinový limit dotazů na USDA, zkus to později"
+msgstr ""
+
+#: modules/usda/src/lib.rs
+msgid "chybí API klíč data.gov (zdarma na fdc.nal.usda.gov/api-key-signup)"
+msgstr ""
+
+#: modules/usda/src/lib.rs
+msgid "API klíč data.gov vypadá jinak (písmena a číslice)"
+msgstr ""
+
+#: modules/usda/src/lib.rs
+msgid "adresa API musí začínat https:// nebo http://"
+msgstr ""
+
+#: modules/usda/src/lib.rs
+msgid "neznámý druh dat; povolené: Foundation, SR Legacy, Survey (FNDDS), Branded, Experimental"
+msgstr ""
+
+#: modules/usda/src/lib.rs
+msgid "USDA odpověděla {s}"
 msgstr ""
 
 #: src/routes/ZavodDetail.svelte

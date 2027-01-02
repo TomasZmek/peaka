@@ -48,7 +48,8 @@ Garmin Connect is only the data source and the way to your watch.
   [Open Food Facts](https://openfoodfacts.org) by name or by scanning the barcode with the phone camera; a product
   that is not there can be read from a photo of its nutrition label by your AI model, with the values cross-checked.
   Basic foods (oats, eggs, rice…) with verified values can be imported from the Czech Food Composition Database
-  ([NutriDatabáze](https://www.nutridatabaze.cz), CSV export for registered users).
+  ([NutriDatabáze](https://www.nutridatabaze.cz), CSV export for registered users). Ingredients and common dishes
+  from [USDA FoodData Central](https://fdc.nal.usda.gov) (English names, free data.gov key) can be searched too.
 - **Heart-rate zones** from a lactate test, with history: each activity uses the zones valid on its day.
   The lab's PDF report can be imported.
 - **Body composition** and **training costs**.
