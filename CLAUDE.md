@@ -24,6 +24,7 @@ PEAKA_DATA=/tmp/Peaka GARMIN_URL=http://127.0.0.1:8000 GARMIN_API_KEY=$(printf '
 ```
 Mock vrací vymyšlené aktivity a zdraví (`MOCK_DEMO=1` = realistická ukázková data). Nové endpointy mostu doplňovat i do mocku.
 Open Food Facts bez sítě: `(cd dev && uvicorn mock_off:app --port 8001)` a `OFF_URL=http://127.0.0.1:8001` (hledání přes Search-a-licious navíc `OFF_SEARCH_URL=http://127.0.0.1:8001`).
+USDA FoodData Central bez sítě: `(cd dev && uvicorn mock_usda:app --port 8002)`, `USDA_URL=http://127.0.0.1:8002` a libovolný `USDA_API_KEY` (aspoň 8 znaků).
 Snímky do README: `dev/screenshots.sh` (jen vymyšlená data).
 README je anglicky (`README.md`), česká verze `docs/README.cs.md`, technický popis `docs/TECHNICAL.md`; měnit obě verze README zároveň.
 Webová aplikace: `(cd web && npm ci && npm run build)` před `cargo run` (servíruje se z `web/dist` pod `/app`),

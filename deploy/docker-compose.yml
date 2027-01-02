@@ -70,6 +70,8 @@ services:
       MAPY_MAPSET: ${MAPY_MAPSET:-outdoor}
       # databáze potravin Open Food Facts (Jídelníček), např. https://cz.openfoodfacts.org
       OFF_URL: ${OFF_URL:-https://world.openfoodfacts.org}
+      # databáze potravin USDA FoodData Central (modul usda, zapnout v Moduly): bezplatný klíč api.data.gov
+      USDA_API_KEY: ${USDA_API_KEY:-}
       TZ: ${TZ:-Europe/Prague}
     volumes:
       - ${PEAKA_DATA_DIR:-${RUNLAB_DATA_DIR:?nastav PEAKA_DATA_DIR (složka pro data Peaky)}}:/data

@@ -1,0 +1,15 @@
+[package]
+name = "peaka-mod-usda"
+description = "Modul: databáze potravin USDA FoodData Central (suroviny a jídla, anglicky)."
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+peaka-core.workspace = true
+reqwest.workspace = true
+tokio.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+
+[dev-dependencies]
+axum.workspace = true

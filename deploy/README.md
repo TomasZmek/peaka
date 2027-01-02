@@ -50,6 +50,7 @@ Staré obrazy `runlab-core` a `runlab-garmin` na ghcr.io zůstanou, jen se už n
 | `MAP_PROVIDER` | `osm` | mapy trasy: `osm`, nebo `seznam` (Mapy.com) |
 | `MAPY_API_KEY` | (prázdné) | API klíč Mapy.com pro `MAP_PROVIDER=seznam` (jen v `.env`, nikam necommitovat) |
 | `MAPY_MAPSET` | `outdoor` | sada Mapy.com: `outdoor`, `basic`, `winter`, `aerial` |
+| `USDA_API_KEY` | (prázdné) | klíč api.data.gov pro databázi potravin USDA (zdarma na fdc.nal.usda.gov/api-key-signup; jen v `.env`, nikam necommitovat); modul zapni v Moduly |
 
 ### Přechod z n8n na odesílání z Peaky (#106)
 1. Nech `GARMIN_PUSH=nasucho` a v Moduly → joby spusť „Tréninky z plánu do hodinek“. Zpráva jobu i detail
