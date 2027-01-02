@@ -50,6 +50,9 @@ Garmin Connect is only the data source and the way to your watch.
   Basic foods (oats, eggs, rice…) with verified values can be imported from the Czech Food Composition Database
   ([NutriDatabáze](https://www.nutridatabaze.cz), CSV export for registered users). Ingredients and common dishes
   from [USDA FoodData Central](https://fdc.nal.usda.gov) (English names, free data.gov key) can be searched too.
+  A catalog of typical Czech dishes (svíčková, goulash, schnitzel, pizza…) is built from the ingredients in your
+  database, with variants (number of dumplings, side dish, size) and an estimated glycemic load from published
+  glycemic index tables.
 - **Heart-rate zones** from a lactate test, with history: each activity uses the zones valid on its day.
   The lab's PDF report can be imported.
 - **Body composition** and **training costs**.
