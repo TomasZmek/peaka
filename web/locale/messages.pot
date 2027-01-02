@@ -971,6 +971,7 @@ msgid "Start"
 msgstr ""
 
 #: src/components/RouteMap.svelte
+#: src/routes/Jidlo.svelte
 msgid "Cíl"
 msgstr ""
 
@@ -1860,7 +1861,6 @@ msgid "odhad z glykemického indexu surovin"
 msgstr ""
 
 #: src/routes/Hotovky.svelte
-#: src/routes/Jidlo.svelte
 msgid "Glykemická nálož"
 msgstr ""
 
@@ -1911,6 +1911,66 @@ msgstr ""
 #: src/routes/Jidlo.svelte
 #: crates/peaka-core/src/widget.rs
 msgid "Zítra"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Udržet váhu"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Příjem = výdej dne."
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Mírně hubnout"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "O 10 % méně než výdej, v den dlouhého tréninku o 5 %."
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Hubnout"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "O 20 % méně než výdej, v den dlouhého tréninku o 10 %. Víc bílkovin, aby zůstaly svaly."
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Nabírat svaly"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "O 10 % víc než výdej a víc bílkovin."
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "klidový den"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "lehký trénink"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "zhruba hodina tréninku"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "delší trénink"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "dlouhý trénink"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "velmi dlouhý trénink"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Cíl uložen"
 msgstr ""
 
 #: src/routes/Jidlo.svelte
@@ -1970,6 +2030,62 @@ msgid "Co jíš, proti tomu, kolik vydáš. Hodnoty z vlastní databáze potravi
 msgstr ""
 
 #: src/routes/Jidlo.svelte
+msgid "zbývá {g} g"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "přes o {g} g"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Zbývá na dnes"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Zbývá z cíle dne"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "kcal přes cíl"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "snědeno {a} z {b} kcal"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Snědeno {a} z {b} kcal"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Výdej ≈ {k} kcal"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Výdej {k} kcal"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "sacharidy {c} g/kg, bílkoviny {p} g/kg"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Bez váhy jde jen poměr z kcal. Zvaž se (Složení těla) a cíle se spočítají podle tréninku v g na kg."
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Vláknina {g} g"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "odhad z glykemického indexu surovin, jen u zápisů se známým odhadem"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "glykemická nálož ≈ {n}"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
 msgid "Předchozí den"
 msgstr ""
 
@@ -1979,6 +2095,18 @@ msgstr ""
 
 #: src/routes/Jidlo.svelte
 msgid "Jídelníček nejde načíst: {chyba}"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Jaký máš cíl?"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Podle cíle a dnešního tréninku Peaka spočítá, kolik kcal, bílkovin, sacharidů a tuků ti na den a na jednotlivá jídla zbývá."
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Vybrat cíl"
 msgstr ""
 
 #: src/routes/Jidlo.svelte
@@ -1994,19 +2122,7 @@ msgid "odhad celého dne podle plánu a běžného dne"
 msgstr ""
 
 #: src/routes/Jidlo.svelte
-msgid "Zbývá"
-msgstr ""
-
-#: src/routes/Jidlo.svelte
-msgid "Nad výdej"
-msgstr ""
-
-#: src/routes/Jidlo.svelte
-msgid "Snědeno {a} z {b} kcal"
-msgstr ""
-
-#: src/routes/Jidlo.svelte
-msgid "odhad z glykemického indexu surovin, jen u zápisů se známým odhadem"
+msgid "Výdej dne zatím není známý, cíle se spočítají, až bude (modul Energie)."
 msgstr ""
 
 #: src/routes/Jidlo.svelte
@@ -2108,6 +2224,30 @@ msgstr ""
 
 #: src/routes/Jidlo.svelte
 msgid "Štítek přes AI"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Cíl jídelníčku"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Sacharidy se řídí dnešním tréninkem (klidový den 3,5 g/kg, hodina tréninku 6 g/kg, dlouhý trénink 8–9 g/kg), tuky dostanou zbytek, aspoň 20 % energie. Váha z modulu Tělo."
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Rozdělení dne do jídel (%)"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Rozdělení dává {n} %, musí 100 %."
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Bez cíle"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Uložit cíl"
 msgstr ""
 
 #: src/routes/Jidlo.svelte
@@ -7321,6 +7461,30 @@ msgstr ""
 
 #: modules/energy/src/lib.rs
 msgid "Srážka aktivních kalorií Garminu v % (hodinky je spíš nadhodnocují)"
+msgstr ""
+
+#: modules/energy/src/lib.rs
+msgid "Cíl jídelníčku: maintain (udržet), lose_mild (mírně hubnout), lose (hubnout), gain (nabírat svaly); volí se v Jídelníčku"
+msgstr ""
+
+#: modules/energy/src/lib.rs
+msgid "Rozdělení dne do jídel v % (snídaně, oběd, večeře, svačiny)"
+msgstr ""
+
+#: modules/energy/src/lib.rs
+msgid "neplatné datum"
+msgstr ""
+
+#: modules/energy/src/lib.rs
+msgid "chybí oprávnění k zápisu jídelníčku"
+msgstr ""
+
+#: modules/energy/src/lib.rs
+msgid "neznámý cíl"
+msgstr ""
+
+#: modules/energy/src/lib.rs
+msgid "rozdělení jídel musí dát dohromady 100 %"
 msgstr ""
 
 #: modules/fit-import/src/fit.rs
