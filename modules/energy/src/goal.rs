@@ -7,7 +7,7 @@
 //!   klid 3–5, do hodiny 5–7, 1–3 h 6–10 g/kg; bereme střed pásma.
 //! - Bílkoviny 1,7 g/kg, při hubnutí a nabírání 2,0 g/kg (zachování a stavba svalů).
 //! - Tuky zbytek energie, aspoň 20 % kcal; když se nevejdou, ubere se sacharidů.
-//! - Bez váhy: jen poměr z kcal (20 % bílkoviny, 50 % sacharidy, 30 % tuky).
+//! - Bez váhy se cíle nepočítají (`needs_weight`), web si o váhu řekne.
 //! - Jídla: pevné rozdělení dne z nastavení (výchozí snídaně 25 %, oběd 35 %, večeře 30 %, svačiny 10 %).
 use crate::{activities, data, forecast::PlanKcal, Data, ID};
 use anyhow::Result;
@@ -87,9 +87,9 @@ pub struct Target {
     pub protein: f64,
     pub carbs: f64,
     pub fat: f64,
-    /// g na kg váhy (bez váhy null)
-    pub protein_gkg: Option<f64>,
-    pub carbs_gkg: Option<f64>,
+    /// g na kg váhy
+    pub protein_gkg: f64,
+    pub carbs_gkg: f64,
     /// úprava proti výdeji v % (−20 … +10)
     pub adjust_pct: f64,
     pub meals: Vec<MealTarget>,
@@ -104,25 +104,18 @@ fn r1(v: f64) -> f64 {
 }
 
 /// Cíle dne z výdeje, cíle, minut tréninku a váhy.
-pub fn target(burn: f64, goal: &str, minutes: f64, kg: Option<f64>, split: [f64; 4]) -> Target {
+pub fn target(burn: f64, goal: &str, minutes: f64, kg: f64, split: [f64; 4]) -> Target {
     let adj = adjust(goal, minutes);
     let kcal = burn * (1.0 + adj);
-    let (protein, carbs, fat, pg, cg) = match kg.filter(|k| (30.0..=250.0).contains(k)) {
-        Some(kg) => {
-            let pg = protein_gkg(goal);
-            let cg = carbs_gkg(minutes).1;
-            let p = kg * pg;
-            let mut c = kg * cg;
-            let mut f = (kcal - 4.0 * p - 4.0 * c) / 9.0;
-            let fmin = kcal * FAT_MIN / 9.0;
-            if f < fmin {
-                f = fmin;
-                c = ((kcal - 4.0 * p - 9.0 * f) / 4.0).max(0.0);
-            }
-            (p, c, f, Some(pg), Some(r1(c / kg)))
-        }
-        None => (kcal * 0.20 / 4.0, kcal * 0.50 / 4.0, kcal * 0.30 / 9.0, None, None),
-    };
+    let pg = protein_gkg(goal);
+    let protein = kg * pg;
+    let mut carbs = kg * carbs_gkg(minutes).1;
+    let mut fat = (kcal - 4.0 * protein - 4.0 * carbs) / 9.0;
+    let fmin = kcal * FAT_MIN / 9.0;
+    if fat < fmin {
+        fat = fmin;
+        carbs = ((kcal - 4.0 * protein - 9.0 * fat) / 4.0).max(0.0);
+    }
     let meals = MEALS
         .iter()
         .zip(split)
@@ -131,7 +124,7 @@ pub fn target(burn: f64, goal: &str, minutes: f64, kg: Option<f64>, split: [f64;
             MealTarget { meal: m, pct: r0(pct), kcal: r0(kcal * k), protein: r0(protein * k), carbs: r0(carbs * k), fat: r0(fat * k) }
         })
         .collect();
-    Target { kcal: r0(kcal), protein: r0(protein), carbs: r0(carbs), fat: r0(fat), protein_gkg: pg, carbs_gkg: cg, adjust_pct: r0(adj * 100.0), meals }
+    Target { kcal: r0(kcal), protein: r0(protein), carbs: r0(carbs), fat: r0(fat), protein_gkg: pg, carbs_gkg: r1(carbs / kg), adjust_pct: r0(adj * 100.0), meals }
 }
 
 /// Minuty plánovaného tréninku: zadané minuty, jinak km obvyklým tempem.
@@ -153,6 +146,8 @@ pub struct DayGoal {
     pub minutes: f64,
     pub load: &'static str,
     pub weight_kg: Option<f64>,
+    /// cíl je zvolený, ale váha chybí: web nabídne její zadání
+    pub needs_weight: bool,
     pub target: Option<Target>,
 }
 
@@ -187,9 +182,13 @@ pub fn build(rt: &Runtime, date: NaiveDate, today: NaiveDate) -> Result<DayGoal>
     let pace = d.baseline.run_pace.unwrap_or(360.0);
     let done: f64 = if date <= today { activities(rt, date, date)?.iter().map(|a| a.dur_s / 60.0).sum() } else { 0.0 };
     let minutes = (done + plans.iter().map(|p| plan_min(p, pace)).sum::<f64>()).round();
-    let kg = crate::body(rt)?.kg(date);
-    let target = goal.as_deref().zip(burn).map(|(g, b)| target(b, g, minutes, kg, sp));
-    Ok(DayGoal { date: date.to_string(), goal, split: sp.map(r0), burn, forecast, minutes, load: carbs_gkg(minutes).0, weight_kg: kg.map(r1), target })
+    let kg = crate::body(rt)?.kg(date).filter(|k| (25.0..=250.0).contains(k));
+    let needs_weight = goal.is_some() && kg.is_none();
+    let target = match (goal.as_deref(), burn, kg) {
+        (Some(g), Some(b), Some(kg)) => Some(target(b, g, minutes, kg, sp)),
+        _ => None,
+    };
+    Ok(DayGoal { date: date.to_string(), goal, split: sp.map(r0), burn, forecast, minutes, load: carbs_gkg(minutes).0, weight_kg: kg.map(r1), needs_weight, target })
 }
 
 #[cfg(test)]
@@ -221,19 +220,19 @@ mod tests {
     #[test]
     fn cile_dne() {
         // udržet, 70 kg, hodina běhu, výdej 3000: B 119, S 420, T zbytek
-        let t = target(3000.0, "maintain", 60.0, Some(70.0), DEFAULT_SPLIT);
+        let t = target(3000.0, "maintain", 60.0, 70.0, DEFAULT_SPLIT);
         assert_eq!((t.kcal, t.protein, t.carbs), (3000.0, 119.0, 420.0));
         assert_eq!(t.fat, ((3000.0 - 4.0 * 119.0 - 4.0 * 420.0) / 9.0f64).round());
         assert_eq!(t.meals[0], MealTarget { meal: "breakfast", pct: 25.0, kcal: 750.0, protein: 30.0, carbs: 105.0, fat: ((3000.0 - 4.0 * 119.0 - 4.0 * 420.0) / 9.0 * 0.25f64).round() });
         assert_eq!(t.meals.iter().map(|m| m.kcal).sum::<f64>(), 3000.0);
         // hubnout v klidový den: 2000 kcal, tuky by vyšly pod 20 % → aspoň 20 %, sacharidů méně
-        let l = target(2500.0, "lose", 0.0, Some(80.0), DEFAULT_SPLIT);
+        let l = target(2500.0, "lose", 0.0, 80.0, DEFAULT_SPLIT);
         assert_eq!((l.kcal, l.protein, l.adjust_pct), (2000.0, 160.0, -20.0));
         assert_eq!(l.fat, (2000.0 * 0.2 / 9.0f64).round());
         assert!(l.carbs < 80.0 * 3.5, "{l:?}");
         assert_eq!(l.carbs, ((2000.0 - 640.0 - 400.0) / 4.0f64).round());
-        // bez váhy: poměr z kcal
-        let n = target(2000.0, "gain", 0.0, None, DEFAULT_SPLIT);
-        assert_eq!((n.kcal, n.protein, n.carbs, n.fat, n.protein_gkg), (2200.0, 110.0, 275.0, 73.0, None));
+        // nabírat: +10 %, bílkoviny 2 g/kg
+        let n = target(2000.0, "gain", 0.0, 70.0, DEFAULT_SPLIT);
+        assert_eq!((n.kcal, n.protein, n.protein_gkg, n.carbs_gkg), (2200.0, 140.0, 2.0, 3.5));
     }
 }

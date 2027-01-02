@@ -1974,6 +1974,10 @@ msgid "Cíl uložen"
 msgstr "Goal saved"
 
 #: src/routes/Jidlo.svelte
+msgid "Váha uložena"
+msgstr "Weight saved"
+
+#: src/routes/Jidlo.svelte
 msgid "Výrobek s kódem {kod} se nenašel, zapiš ho podle štítku"
 msgstr "No product with code {kod}, add it from the label"
 
@@ -2066,12 +2070,8 @@ msgid "Výdej {k} kcal"
 msgstr "Expenditure {k} kcal"
 
 #: src/routes/Jidlo.svelte
-msgid "sacharidy {c} g/kg, bílkoviny {p} g/kg"
-msgstr "carbs {c} g/kg, protein {p} g/kg"
-
-#: src/routes/Jidlo.svelte
-msgid "Bez váhy jde jen poměr z kcal. Zvaž se (Složení těla) a cíle se spočítají podle tréninku v g na kg."
-msgstr "Without your weight only a split of kcal is possible. Weigh yourself (Body composition) and the goals follow your training in g per kg."
+msgid "sacharidy {c} g/kg, bílkoviny {p} g/kg ({kg} kg)"
+msgstr "carbs {c} g/kg, protein {p} g/kg ({kg} kg)"
 
 #: src/routes/Jidlo.svelte
 msgid "Vláknina {g} g"
@@ -2096,6 +2096,22 @@ msgstr "Next day"
 #: src/routes/Jidlo.svelte
 msgid "Jídelníček nejde načíst: {chyba}"
 msgstr "The food log cannot be loaded: {chyba}"
+
+#: src/routes/Jidlo.svelte
+msgid "Doplň svou váhu"
+msgstr "Add your weight"
+
+#: src/routes/Jidlo.svelte
+msgid "Bílkoviny a sacharidy se počítají na kilo váhy, bez ní Peaka cíle nespočítá. Uloží se jako dnešní vážení."
+msgstr "Protein and carbs are calculated per kilo of body weight; without it Peaka cannot work out your goals. It is saved as today's weigh-in."
+
+#: src/routes/Jidlo.svelte
+msgid "Váha v kg"
+msgstr "Weight in kg"
+
+#: src/routes/Jidlo.svelte
+msgid "Uložit váhu"
+msgstr "Save weight"
 
 #: src/routes/Jidlo.svelte
 msgid "Jaký máš cíl?"
@@ -2231,8 +2247,8 @@ msgid "Cíl jídelníčku"
 msgstr "Food log goal"
 
 #: src/routes/Jidlo.svelte
-msgid "Sacharidy se řídí dnešním tréninkem (klidový den 3,5 g/kg, hodina tréninku 6 g/kg, dlouhý trénink 8–9 g/kg), tuky dostanou zbytek, aspoň 20 % energie. Váha z modulu Tělo."
-msgstr "Carbs follow today's training (rest day 3.5 g/kg, an hour of training 6 g/kg, long training 8–9 g/kg), fat gets the rest, at least 20 % of energy. Weight from the Body module."
+msgid "Sacharidy se řídí dnešním tréninkem (klidový den 3,5 g/kg, hodina tréninku 6 g/kg, dlouhý trénink 8–9 g/kg), tuky dostanou zbytek, aspoň 20 % energie. Váha z posledního vážení."
+msgstr "Carbs follow today's training (rest day 3.5 g/kg, an hour of training 6 g/kg, long training 8–9 g/kg), fat gets the rest, at least 20 % of energy. Weight from your latest weigh-in."
 
 #: src/routes/Jidlo.svelte
 msgid "Rozdělení dne do jídel (%)"

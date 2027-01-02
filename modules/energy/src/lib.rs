@@ -465,6 +465,8 @@ struct GoalIn {
     goal: Option<String>,
     /// čtyři podíly v % (snídaně, oběd, večeře, svačiny)
     split: Option<[f64; 4]>,
+    /// chybějící váha zadaná přímo v Jídelníčku: dnešní ruční vážení
+    kg: Option<f64>,
 }
 
 async fn goal_put(State(rt): State<Arc<Runtime>>, Json(inp): Json<GoalIn>) -> Response {
@@ -485,8 +487,17 @@ async fn goal_put(State(rt): State<Arc<Runtime>>, Json(inp): Json<GoalIn>) -> Re
         }
         v.insert("meal_split".to_string(), s.iter().map(|x| x.round().to_string()).collect::<Vec<_>>().join(","));
     }
-    if let Err(e) = rt.set_config(ID, &v) {
-        return (StatusCode::INTERNAL_SERVER_ERROR, format!("{e:#}")).into_response();
+    if let Some(kg) = inp.kg {
+        let now = Local::now();
+        let row = peaka_core::weight::manual_row(&now.date_naive().to_string(), &now.format("%H:%M").to_string(), kg).and_then(|r| rt.store.upsert(&peaka_core::schema::WEIGHT, r));
+        if let Err(e) = row {
+            return (StatusCode::BAD_REQUEST, format!("{e:#}")).into_response();
+        }
+    }
+    if !v.is_empty() {
+        if let Err(e) = rt.set_config(ID, &v) {
+            return (StatusCode::INTERNAL_SERVER_ERROR, format!("{e:#}")).into_response();
+        }
     }
     match goal::build(&rt, Local::now().date_naive(), Local::now().date_naive()) {
         Ok(g) => Json(g).into_response(),

@@ -1981,6 +1981,10 @@ msgid "Cíl uložen"
 msgstr ""
 
 #: src/routes/Jidlo.svelte
+msgid "Váha uložena"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
 msgid "Výrobek s kódem {kod} se nenašel, zapiš ho podle štítku"
 msgstr ""
 
@@ -2073,11 +2077,7 @@ msgid "Výdej {k} kcal"
 msgstr ""
 
 #: src/routes/Jidlo.svelte
-msgid "sacharidy {c} g/kg, bílkoviny {p} g/kg"
-msgstr ""
-
-#: src/routes/Jidlo.svelte
-msgid "Bez váhy jde jen poměr z kcal. Zvaž se (Složení těla) a cíle se spočítají podle tréninku v g na kg."
+msgid "sacharidy {c} g/kg, bílkoviny {p} g/kg ({kg} kg)"
 msgstr ""
 
 #: src/routes/Jidlo.svelte
@@ -2102,6 +2102,22 @@ msgstr ""
 
 #: src/routes/Jidlo.svelte
 msgid "Jídelníček nejde načíst: {chyba}"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Doplň svou váhu"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Bílkoviny a sacharidy se počítají na kilo váhy, bez ní Peaka cíle nespočítá. Uloží se jako dnešní vážení."
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Váha v kg"
+msgstr ""
+
+#: src/routes/Jidlo.svelte
+msgid "Uložit váhu"
 msgstr ""
 
 #: src/routes/Jidlo.svelte
@@ -2238,7 +2254,7 @@ msgid "Cíl jídelníčku"
 msgstr ""
 
 #: src/routes/Jidlo.svelte
-msgid "Sacharidy se řídí dnešním tréninkem (klidový den 3,5 g/kg, hodina tréninku 6 g/kg, dlouhý trénink 8–9 g/kg), tuky dostanou zbytek, aspoň 20 % energie. Váha z modulu Tělo."
+msgid "Sacharidy se řídí dnešním tréninkem (klidový den 3,5 g/kg, hodina tréninku 6 g/kg, dlouhý trénink 8–9 g/kg), tuky dostanou zbytek, aspoň 20 % energie. Váha z posledního vážení."
 msgstr ""
 
 #: src/routes/Jidlo.svelte

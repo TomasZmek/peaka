@@ -37,8 +37,8 @@
   type Day = { date: string; meals: Meal[]; total: Nutr; gl: number | null };
   type Hits = { own: Food[]; external: { module: string; name: string; items: Food[]; error: string | null }[] };
   type MealTarget = { meal: string; pct: number; kcal: number; protein: number; carbs: number; fat: number };
-  type Target = { kcal: number; protein: number; carbs: number; fat: number; protein_gkg: number | null; carbs_gkg: number | null; adjust_pct: number; meals: MealTarget[] };
-  type Goal = { date: string; goal: string | null; split: number[]; burn: number | null; forecast: boolean; minutes: number; load: string; weight_kg: number | null; target: Target | null };
+  type Target = { kcal: number; protein: number; carbs: number; fat: number; protein_gkg: number; carbs_gkg: number; adjust_pct: number; meals: MealTarget[] };
+  type Goal = { date: string; goal: string | null; split: number[]; burn: number | null; forecast: boolean; minutes: number; load: string; weight_kg: number | null; needs_weight: boolean; target: Target | null };
   type Energy = { days: { date: string; total: number | null }[]; forecast: { date: string; total: number | null }[]; today?: { date: string; total: number | null } };
 
   const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -128,6 +128,18 @@
       sheet = '';
       await loadGoal();
       toast = { message: t('Cíl uložen'), tone: 'ok' };
+    } catch (err) {
+      toast = { message: (err as Error).message, tone: 'bad' };
+    }
+  }
+  let kgIn = $state<number | null>(null);
+  async function saveWeight(e: SubmitEvent) {
+    e.preventDefault();
+    try {
+      await put('/m/energy/cil', { kg: Number(kgIn) });
+      kgIn = null;
+      await loadGoal();
+      toast = { message: t('Váha uložena'), tone: 'ok' };
     } catch (err) {
       toast = { message: (err as Error).message, tone: 'bad' };
     }
@@ -473,11 +485,8 @@
     <p class="why">
       {goal?.forecast ? t('Výdej ≈ {k} kcal', { k: kcal(goal?.burn) }) : t('Výdej {k} kcal', { k: kcal(goal?.burn) })}{tg.adjust_pct ? ` ${tg.adjust_pct > 0 ? '+' : '−'} ${num(Math.abs(tg.adjust_pct))} %` : ''}
       · {LOADS[goal?.load ?? 'rest']}{goal?.minutes ? ` (${num(goal.minutes)} min)` : ''}
-      {#if tg.carbs_gkg != null}· {t('sacharidy {c} g/kg, bílkoviny {p} g/kg', { c: num(tg.carbs_gkg, 1), p: num(tg.protein_gkg ?? 0, 1) })}{/if}
+      · {t('sacharidy {c} g/kg, bílkoviny {p} g/kg ({kg} kg)', { c: num(tg.carbs_gkg, 1), p: num(tg.protein_gkg, 1), kg: num(goal?.weight_kg ?? 0, 1) })}
     </p>
-    {#if tg.carbs_gkg == null}
-      <p class="why">{t('Bez váhy jde jen poměr z kcal. Zvaž se (Složení těla) a cíle se spočítají podle tréninku v g na kg.')}</p>
-    {/if}
     <p class="extra">
       {t('Vláknina {g} g', { g: g(day?.total.fiber) })}{#if day?.gl != null}{' · '}<span title={t('odhad z glykemického indexu surovin, jen u zápisů se známým odhadem')}>{t('glykemická nálož ≈ {n}', { n: num(day.gl) })}</span>{/if}
     </p>
@@ -500,7 +509,20 @@
     {@render goalSum(target)}
   {:else}
     <Card class="sum">
-      {#if goal && !goal.goal && canWrite}
+      {#if goal?.needs_weight}
+        <form class="pick-goal" onsubmit={saveWeight}>
+          <div>
+            <b>{t('Doplň svou váhu')}</b>
+            <p>{t('Bílkoviny a sacharidy se počítají na kilo váhy, bez ní Peaka cíle nespočítá. Uloží se jako dnešní vážení.')}</p>
+          </div>
+          {#if canWrite}
+            <div class="kg">
+              <input class="input" type="number" inputmode="decimal" min="25" max="250" step="0.1" required bind:value={kgIn} aria-label={t('Váha v kg')} placeholder="kg" />
+              <Button type="submit" variant="primary" icon="check">{t('Uložit váhu')}</Button>
+            </div>
+          {/if}
+        </form>
+      {:else if goal && !goal.goal && canWrite}
         <div class="pick-goal">
           <div>
             <b>{t('Jaký máš cíl?')}</b>
@@ -703,7 +725,7 @@
         </label>
       {/each}
     </div>
-    <p class="note">{t('Sacharidy se řídí dnešním tréninkem (klidový den 3,5 g/kg, hodina tréninku 6 g/kg, dlouhý trénink 8–9 g/kg), tuky dostanou zbytek, aspoň 20 % energie. Váha z modulu Tělo.')}</p>
+    <p class="note">{t('Sacharidy se řídí dnešním tréninkem (klidový den 3,5 g/kg, hodina tréninku 6 g/kg, dlouhý trénink 8–9 g/kg), tuky dostanou zbytek, aspoň 20 % energie. Váha z posledního vážení.')}</p>
     <fieldset class="split">
       <legend>{t('Rozdělení dne do jídel (%)')}</legend>
       {#each day?.meals ?? [] as m, i (m.meal)}
@@ -919,6 +941,13 @@
     padding-bottom: var(--sp-4);
     margin-bottom: var(--sp-4);
     border-bottom: 1px solid var(--line);
+  }
+  .kg {
+    display: flex;
+    gap: var(--sp-2);
+  }
+  .kg input {
+    width: 7rem;
   }
   .pick-goal p {
     margin: var(--sp-1) 0 0;
