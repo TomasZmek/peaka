@@ -378,6 +378,16 @@ async def llm_chat(request: Request):
                "serving_g": 45, "energy_kj": 1590, "energy_kcal": 380, "protein": 30, "carbs": 35, "sugar": 38 if images else 0,
                "fat": 12, "sat_fat": 6, "fiber": 6, "salt": 0.4, "sodium_g": None}
         return {"choices": [{"message": {"role": "assistant", "content": json.dumps(out, ensure_ascii=False)}}]}
+    fmt = body.get("response_format") or {}
+    if "receptura" in json.dumps(fmt) or "Dish:" in content[:5]:
+        # návrh receptury (#349): smyšlené složení podle popisu, bez nutričních hodnot
+        out = {"name": content.removeprefix("Dish:").strip().capitalize()[:80] or "Jídlo",
+               "parts": [{"label": "kuřecí maso", "query": "kureci maso", "en": "chicken, breast, raw", "g": 80},
+                         {"label": "nudle", "query": "nudle", "en": "noodles, egg, cooked", "g": 60},
+                         {"label": "mrkev", "query": "mrkev", "en": "carrots, raw", "g": 40},
+                         {"label": "celer", "query": "celer", "en": "celeriac, raw", "g": 20}],
+               "variants": [{"name": "velký talíř", "g": [120, 90, 60, 30]}]}
+        return {"choices": [{"message": {"role": "assistant", "content": json.dumps(out, ensure_ascii=False)}}]}
     s = json.loads(content)
     weeks = s.get("weekly") or [{}]
     km = weeks[-2].get("run_km", 0) if len(weeks) > 1 else 0

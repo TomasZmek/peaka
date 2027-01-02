@@ -1,3 +1,8 @@
+<script lang="ts" module>
+  // návrh přes AI čeká mezi seznamem a editorem (/jidlo/hotovky/ai), po obnovení stránky se zahodí
+  let pendingAi: unknown = null;
+</script>
+
 <script lang="ts">
   // Katalog hotových jídel (#349): svíčková, guláš, řízek… sestavené ze surovin ve vlastní databázi,
   // s variantami (počet knedlíků, příloha, velikost) a odhadem glykemické nálože. Hodnoty počítá Peaka
@@ -21,6 +26,7 @@
   let toast = $state<{ message: string; tone?: 'ok' | 'bad' } | null>(null);
   let error = $state('');
   let items = $state<Item[] | null>(null);
+  let aiReady = $state(false);
   let draft = $state<Draft | null>(null);
   // editor: vybraná potravina ke každé surovině, názvy a gramy variant (řetězce kvůli desetinné čárce)
   let picks = $state<(Food | null)[]>([]);
@@ -33,23 +39,43 @@
     error = '';
     if (!id) {
       draft = null;
-      get<{ items: Item[] }>('/api/v1/jidlo/hotovky').then(
-        (d) => (items = d.items),
+      get<{ items: Item[]; ai: boolean }>('/api/v1/jidlo/hotovky').then(
+        (d) => ((items = d.items), (aiReady = d.ai)),
         (e) => (error = e.message),
       );
       return;
     }
-    get<Draft>('/api/v1/jidlo/hotovky/' + encodeURIComponent(id) + '/navrh').then(
-      (d) => {
-        draft = d;
-        name = d.name;
-        picks = d.parts.map((p) => p.candidates[0] ?? null);
-        variants = d.variants.map((v) => ({ name: v.name, g: v.g.map((x) => (x ? String(x).replace('.', ',') : '0')) }));
-        active = 0;
-      },
-      (e) => (error = e.message),
-    );
+    if (id === 'ai') {
+      if (pendingAi) open(pendingAi as Draft);
+      else navigate('/jidlo/hotovky', { replace: true });
+      return;
+    }
+    get<Draft>('/api/v1/jidlo/hotovky/' + encodeURIComponent(id) + '/navrh').then(open, (e) => (error = e.message));
   });
+  function open(d: Draft) {
+    draft = d;
+    name = d.name;
+    picks = d.parts.map((p) => p.candidates[0] ?? null);
+    variants = d.variants.map((v) => ({ name: v.name, g: v.g.map((x) => (x ? String(x).replace('.', ',') : '0')) }));
+    active = 0;
+  }
+
+  // ---------- jídlo, které v katalogu není: návrh surovin přes AI ----------
+  let aiText = $state('');
+  let aiBusy = $state(false);
+  async function askAi(ev: SubmitEvent) {
+    ev.preventDefault();
+    if (aiText.trim().length < 3) return;
+    aiBusy = true;
+    try {
+      pendingAi = await post<Draft>('/api/v1/jidlo/hotovky/navrh-ai', { text: aiText.trim() });
+      navigate('/jidlo/hotovky/ai');
+    } catch (e) {
+      toast = { message: (e as Error).message, tone: 'bad' };
+    } finally {
+      aiBusy = false;
+    }
+  }
 
   const val = (s: string) => {
     const n = Number(String(s).replace(',', '.'));
@@ -113,6 +139,7 @@
         variants: variants.map((v) => ({ name: v.name.trim(), g: v.g.map(val) })),
       };
       await post('/api/v1/jidlo/hotovky', body);
+      pendingAi = null;
       toast = { message: t('Jídlo uloženo, najdeš ho v jídelníčku při hledání.'), tone: 'ok' };
       navigate('/jidlo/hotovky');
     } catch (e) {
@@ -169,6 +196,16 @@
     <div aria-busy="true"><Skeleton height="320px" /></div>
   {:else}
     <Notice>{t('Hodnoty se počítají ze surovin v tvé databázi (nejlépe z naimportované NutriDatabáze). Glykemická nálož je odhad z tabulkových hodnot glykemického indexu.')}</Notice>
+    {#if aiReady && canWrite}
+      <Card class="ai">
+        <form onsubmit={askAi}>
+          <Field label={t('Jídlo, které tu není')} hint={t('AI navrhne suroviny a gramy jedné porce, hodnoty pak spočítá Peaka ze tvé databáze.')} wide>
+            <input class="input" bind:value={aiText} maxlength="300" placeholder={t('např. kuřecí nudlová polévka, velký talíř')} />
+          </Field>
+          <div class="row"><Button type="submit" icon="sparkles" busy={aiBusy} disabled={aiText.trim().length < 3}>{t('Navrhnout suroviny')}</Button></div>
+        </form>
+      </Card>
+    {/if}
     <ul class="catalog">
       {#each items as it (it.id)}
         <li>
@@ -185,7 +222,7 @@
     </ul>
   {/if}
 {:else}
-  <PageHeader title={draft ? ts(draft.name) : t('Hotová jídla')} subtitle={t('Zkontroluj suroviny a gramy. Co v databázi chybí, najdi hledáním.')}>
+  <PageHeader title={draft ? (draft.template ? ts(draft.name) : draft.name) : t('Hotová jídla')} subtitle={t('Zkontroluj suroviny a gramy. Co v databázi chybí, najdi hledáním.')}>
     {#snippet actions()}<Button icon="arrow-left" onclick={() => navigate('/jidlo/hotovky')}>{t('Hotová jídla')}</Button>{/snippet}
   </PageHeader>
   {#if error}
@@ -193,6 +230,7 @@
   {:else if !draft}
     <div aria-busy="true"><Skeleton height="420px" /></div>
   {:else}
+    {#if !draft.template}<Notice>{t('Složení navrhla AI podle popisu, je to odhad. Zkontroluj suroviny i gramy.')}</Notice>{/if}
     {#if draft.saved}<Notice>{t('Jídlo už máš uložené, uložením ho přepíšeš (zápisy v jídelníčku zůstanou).')}</Notice>{/if}
     <Card>
       <Field label={t('Název jídla')} wide><input class="input" bind:value={name} maxlength="200" /></Field>
@@ -300,6 +338,9 @@
     list-style: none;
     margin: 0;
     padding: 0;
+  }
+  :global(.ai) {
+    margin-top: var(--sp-3);
   }
   .catalog {
     display: grid;

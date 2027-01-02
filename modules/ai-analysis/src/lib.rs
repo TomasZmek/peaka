@@ -10,6 +10,7 @@
 pub mod activity;
 pub mod label;
 pub mod llm;
+pub mod recipe;
 pub mod summary;
 
 use anyhow::Result;
@@ -52,7 +53,7 @@ static MANIFEST: Manifest = Manifest {
     name: peaka_core::tr!("AI rozbor tréninku"),
     description: peaka_core::tr!("Jednou týdně (nebo na tlačítko) pošle jazykovému modelu souhrn posledních týdnů a ukáže rozbor, rizika a doporučení k plánu. Funguje až po zadání vlastního serveru modelu (OpenAI, nebo lokální Ollama); do modelu jdou jen čísla, žádné jméno ani poloha."),
     version: 1,
-    capabilities: &[Capability::View, Capability::LabelReader],
+    capabilities: &[Capability::View, Capability::LabelReader, Capability::DishDrafter],
     config: &[],
     permissions: &["ai-analysis:read", "ai-analysis:write"],
     nav: &[NavEntry { label: peaka_core::tr!("AI rozbor"), path: "", place: NavPlace::Analysis, icon: "sparkles" }],
@@ -504,6 +505,18 @@ impl Module for AiAnalysis {
         Box::pin(async move {
             let Some((key, c)) = conf else { anyhow::bail!(peaka_core::tr!("nastav server modelu v AI rozboru")) };
             label::read(&llm::client(), &c.base, key.as_deref(), &c.model, &images).await.map_err(|e| anyhow::anyhow!(e.message))
+        })
+    }
+
+    fn dish_ready(&self, rt: &Runtime) -> bool {
+        self.label_ready(rt)
+    }
+
+    fn dish_draft(&self, rt: Arc<Runtime>, text: String) -> peaka_core::jobs::BoxFuture<Result<peaka_core::dishes::AiDish>> {
+        let conf = auth::current().and_then(|u| conf_of(&rt, &u.name).ok().flatten().map(|c| (user_key(&rt, &u.name, &c.base), c)));
+        Box::pin(async move {
+            let Some((key, c)) = conf else { anyhow::bail!(peaka_core::tr!("nastav server modelu v AI rozboru")) };
+            recipe::draft(&llm::client(), &c.base, key.as_deref(), &c.model, &text).await.map_err(|e| anyhow::anyhow!(e.message))
         })
     }
 
