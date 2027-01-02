@@ -8,7 +8,7 @@
 //! Varianty (počet knedlíků, příloha, velikost) mění gramy surovin; uložené jídlo je receptura
 //! (`kind = recipe`, `source = catalog`, `external_id` = id šablony), takže se příště jen zapíše.
 use crate::{
-    food::{self, Food, Ingredient, Portion, Variant},
+    food::{self, Food, Ingredient, Nutrients, Portion, Variant},
     runtime::Runtime,
 };
 use anyhow::{anyhow, bail, Result};
@@ -23,6 +23,8 @@ use serde_json::json;
 use std::sync::Arc;
 
 pub const SOURCE_CATALOG: &str = "catalog";
+/// surovina s hodnotami odhadnutými modelem u jídla z fotky nebo popisu (#390)
+pub const SOURCE_AI: &str = "ai";
 
 /// Surovina šablony: dotazy do vlastní databáze (zkouší se postupně, všechna slova bez diakritiky),
 /// anglický název pro hledání v USDA a popisek.
@@ -652,6 +654,12 @@ pub struct DraftPart {
     pub en: String,
     /// kandidáti z vlastní databáze, nejlepší první; prázdné = uživatel musí najít sám
     pub candidates: Vec<Food>,
+    /// jen u návrhu přes AI (#390): surovina s odhadem hodnot od modelu, neuložená
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub ai: Option<Food>,
+    /// předvybrat odhad AI: v databázi nic není, nebo nejlepší shoda energií odhadu vůbec neodpovídá
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub prefer_ai: bool,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
@@ -694,6 +702,8 @@ pub fn draft(foods: &[Food], t: &Template) -> Draft {
             query: p.cs.first().copied().unwrap_or(p.label).to_string(),
             en: p.en.to_string(),
             candidates: candidates(foods, p.cs),
+            ai: None,
+            prefer_ai: false,
         })
         .collect();
     let saved = foods
@@ -725,9 +735,12 @@ pub struct AiPart {
     pub query: String,
     pub en: String,
     pub g: f64,
+    /// odhad hodnot suroviny na 100 g od modelu (#390); po kontrole jen kcal, bílkoviny, sacharidy, tuky, vláknina
+    #[serde(default)]
+    pub per100: Option<Nutrients>,
 }
 
-/// Návrh jídla od modelu (#349): jen složení, žádné hodnoty.
+/// Návrh jídla od modelu (#349): složení a odhad hodnot surovin (#390).
 #[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
 pub struct AiDish {
     pub name: String,
@@ -783,7 +796,7 @@ pub fn check_ai(d: AiDish) -> Result<AiDish> {
         keep.push(ok);
         if ok {
             let query = clean(&p.query, 60);
-            parts.push(AiPart { query: if query.is_empty() { label.clone() } else { query }, en: clean(&p.en, 80), g: (p.g * 10.0).round() / 10.0, label });
+            parts.push(AiPart { query: if query.is_empty() { label.clone() } else { query }, en: clean(&p.en, 80), g: (p.g * 10.0).round() / 10.0, per100: p.per100.and_then(ai_per100), label });
         }
     }
     if name.is_empty() || parts.is_empty() {
@@ -807,6 +820,38 @@ pub fn check_ai(d: AiDish) -> Result<AiDish> {
     Ok(AiDish { name, parts, variants, questions, catalog, variant })
 }
 
+/// Odhad hodnot suroviny od modelu (#390): jen úplný (kcal, bílkoviny, sacharidy, tuky), v rozsazích
+/// na 100 g a s energií, která sedí na makroživiny; jinak žádný (surovinu pak uživatel najde v databázi).
+pub fn ai_per100(n: Nutrients) -> Option<Nutrients> {
+    let r = |v: Option<f64>, max: f64| v.filter(|x| x.is_finite() && (0.0..=max).contains(x)).map(|x| (x * 10.0).round() / 10.0);
+    let out = Nutrients {
+        kcal: Some(r(n.kcal, 900.0)?),
+        protein: Some(r(n.protein, 100.0)?),
+        carbs: Some(r(n.carbs, 100.0)?),
+        fat: Some(r(n.fat, 100.0)?),
+        fiber: r(n.fiber, 100.0),
+        ..Default::default()
+    };
+    food::check(&out).is_empty().then_some(out)
+}
+
+/// Neuložená surovina z odhadu AI; id ve zdroji `ai` z názvu a hodnot, takže stejný odhad se nezdvojí
+/// a jiný odhad stejné suroviny nepřepíše hodnoty v už uložených jídlech.
+pub fn ai_food(label: &str, n: &Nutrients) -> Food {
+    use sha2::{Digest, Sha256};
+    let key = format!("{}|{:?}", label.to_lowercase(), n.get());
+    let id: String = Sha256::digest(key.as_bytes()).iter().take(8).map(|b| format!("{b:02x}")).collect();
+    Food { source: SOURCE_AI.into(), external_id: id, kind: "food".into(), name: label.to_string(), per100: *n, ..Default::default() }
+}
+
+/// Shoda z databáze je pro surovinu nepoužitelná, když se energií liší od odhadu AI o víc než 35 % (a 40 kcal).
+fn far_off(f: &Food, ai: &Nutrients) -> bool {
+    match (f.per100.kcal, ai.kcal) {
+        (Some(a), Some(b)) => (a - b).abs() > (0.35 * a.max(b)).max(40.0),
+        _ => true,
+    }
+}
+
 /// Odpověď na návrh přes AI: návrh pro editor, otázky k ověření a případná shoda s katalogem.
 #[derive(Serialize, Debug)]
 pub struct AiDraft {
@@ -817,12 +862,17 @@ pub struct AiDraft {
     pub matched: Option<serde_json::Value>,
 }
 
-/// Návrh pro editor z odpovědi modelu: kandidáti z vlastní databáze podle dotazu, jinak podle popisku.
+/// Návrh pro editor z odpovědi modelu: kandidáti z vlastní databáze podle dotazu, jinak podle popisku, a odhad AI.
 pub fn draft_ai(foods: &[Food], d: &AiDish) -> Draft {
     let parts = d
         .parts
         .iter()
-        .map(|p| DraftPart { label: p.label.clone(), query: p.query.clone(), en: p.en.clone(), candidates: candidates(foods, &[p.query.as_str(), p.label.as_str()]) })
+        .map(|p| {
+            let candidates = candidates(foods, &[p.query.as_str(), p.label.as_str()]);
+            let ai = p.per100.as_ref().map(|n| ai_food(&p.label, n));
+            let prefer_ai = p.per100.as_ref().is_some_and(|n| candidates.first().is_none_or(|c| far_off(c, n)));
+            DraftPart { label: p.label.clone(), query: p.query.clone(), en: p.en.clone(), candidates, ai, prefer_ai }
+        })
         .collect();
     Draft { template: String::new(), name: d.name.clone(), parts, variants: d.variants.clone(), saved: None }
 }
@@ -1374,7 +1424,7 @@ mod tests {
 
     #[test]
     fn navrh_ai_se_zkontroluje() {
-        let p = |label: &str, q: &str, g: f64| AiPart { label: label.into(), query: q.into(), en: "x".into(), g };
+        let p = |label: &str, q: &str, g: f64| AiPart { label: label.into(), query: q.into(), en: "x".into(), g, per100: None };
         let d = AiDish {
             name: "  Kuřecí   nudlová polévka ".into(),
             parts: vec![p("kuřecí maso", "kureci maso", 60.0), p("nudle", "", 40.0), p("voda", "voda", 5000.0), p("", "nic", 10.0), p("mrkev", "mrkev", 30.0)],
@@ -1412,5 +1462,33 @@ mod tests {
         assert_eq!((dr.template.as_str(), dr.parts[0].candidates[0].id.as_str()), ("", "a"));
         assert_eq!(dr.parts[1].candidates.iter().map(|f| f.id.as_str()).collect::<Vec<_>>(), ["b"], "jídla ne");
         assert!(dr.parts[2].candidates.is_empty());
+        assert!(dr.parts.iter().all(|p| p.ai.is_none() && !p.prefer_ai), "bez odhadu AI nic");
+    }
+
+    #[test]
+    fn odhad_hodnot_od_ai() {
+        let n = |k: f64, p: f64, c: f64, f: f64| Nutrients { kcal: Some(k), protein: Some(p), carbs: Some(c), fat: Some(f), sugar: Some(3.0), ..Default::default() };
+        // pizza těsto: 4·9 + 4·48 + 9·4 = 264
+        let ok = ai_per100(n(265.04, 9.0, 48.0, 4.0)).unwrap();
+        assert_eq!((ok.kcal, ok.sugar), (Some(265.0), None), "zaokrouhlí, cukry se neberou");
+        assert!(ai_per100(n(500.0, 9.0, 48.0, 4.0)).is_none(), "energie nesedí");
+        assert!(ai_per100(n(950.0, 0.0, 0.0, 105.0)).is_none(), "mimo rozsah");
+        assert!(ai_per100(Nutrients { kcal: Some(100.0), ..Default::default() }).is_none(), "neúplné");
+        assert!(ai_per100(n(f64::NAN, 1.0, 1.0, 1.0)).is_none());
+        let a = ai_food("BBQ omáčka", &ok);
+        assert_eq!((a.source.as_str(), a.kind.as_str(), a.name.as_str(), a.external_id.len()), ("ai", "food", "BBQ omáčka", 16));
+        assert_eq!(a.external_id, ai_food("bbq omáčka", &ok).external_id, "stejný odhad = stejné id");
+        assert_ne!(a.external_id, ai_food("BBQ omáčka", &n(120.0, 1.0, 29.0, 0.0)).external_id);
+        // předvýběr: databáze nic nemá, nebo shoda energií vůbec nesedí
+        let part = |label: &str, per100: Option<Nutrients>| AiPart { label: label.into(), query: label.into(), en: String::new(), g: 100.0, per100 };
+        let foods = vec![
+            Food { id: "m".into(), kind: "food".into(), name: "Mozzarella".into(), per100: n(280.0, 22.0, 2.0, 20.0), ..Default::default() },
+            Food { id: "o".into(), kind: "food".into(), name: "Omáčka sojová".into(), per100: n(60.0, 8.0, 6.0, 0.0), ..Default::default() },
+        ];
+        let d = AiDish { name: "Pizza".into(), parts: vec![part("mozzarella", Some(n(255.0, 18.0, 3.0, 19.0))), part("omáčka", ai_per100(n(120.0, 1.0, 29.0, 0.0))), part("těsto", Some(ok)), part("olivy", None)], ..Default::default() };
+        let dr = draft_ai(&foods, &d);
+        assert_eq!(dr.parts.iter().map(|p| (p.ai.is_some(), p.prefer_ai)).collect::<Vec<_>>(), [(true, false), (true, true), (true, true), (false, false)]);
+        let j = serde_json::to_value(&dr.parts[3]).unwrap();
+        assert!(j.get("ai").is_none() && j.get("prefer_ai").is_none());
     }
 }

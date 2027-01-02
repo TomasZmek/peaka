@@ -1782,6 +1782,10 @@ msgid "Co z fotky není poznat – uprav gramy podle skutečnosti:"
 msgstr "What the photo cannot show – adjust the grams to reality:"
 
 #: src/routes/Hotovky.svelte
+msgid "Suroviny označené „odhad AI“ mají hodnoty odhadnuté modelem. Když najdeš potravinu v databázi nebo ze štítku, bude to přesnější."
+msgstr "Ingredients marked “AI estimate” have values estimated by the model. A food from the database or from a label is more accurate."
+
+#: src/routes/Hotovky.svelte
 msgid "Jídlo už máš uložené, uložením ho přepíšeš (zápisy v jídelníčku zůstanou)."
 msgstr "You already saved this dish; saving overwrites it (food diary entries stay)."
 
@@ -1816,6 +1820,10 @@ msgid "Odebrat variantu"
 msgstr "Remove variant"
 
 #: src/routes/Hotovky.svelte
+msgid "odhad AI"
+msgstr "AI estimate"
+
+#: src/routes/Hotovky.svelte
 msgid "Vybrat potravinu"
 msgstr "Choose a food"
 
@@ -1826,6 +1834,10 @@ msgstr "nothing in your database, search"
 #: src/routes/Hotovky.svelte
 msgid "Jiná nalezená potravina"
 msgstr "Other matching food"
+
+#: src/routes/Hotovky.svelte
+msgid "Odhad AI: {n}"
+msgstr "AI estimate: {n}"
 
 #: src/routes/Hotovky.svelte
 msgid "Gramy – {surovina}"

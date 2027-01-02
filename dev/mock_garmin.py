@@ -371,12 +371,22 @@ async def llm_chat(request: Request):
     body = await request.json()
     content = body["messages"][1]["content"]
     if "receptura" in json.dumps(body.get("response_format") or {}) or "Dish:" in json.dumps(content)[:20]:
-        # návrh receptury (#349) a fotka jídla (#350): smyšlené složení bez nutričních hodnot; s fotkou i otázky
-        # na skryté tuky, „svíčková“ v popisu = shoda s katalogem
+        # návrh receptury (#349) a fotka jídla (#350): smyšlené složení a odhad hodnot surovin na 100 g (#390);
+        # s fotkou i otázky na skryté tuky, „svíčková“ v popisu = shoda s katalogem, „pizza“ = suroviny, které databáze nemá
         text = content if isinstance(content, str) else content[0]["text"]
         note = text.split("\n")[0].removeprefix("Dish:").strip()
         photo = isinstance(content, list)
-        if "svíčková" in note.lower():
+        def n(kcal, p, c, f, fib=0):
+            return {"kcal": kcal, "protein": p, "carbs": c, "fat": f, "fiber": fib}
+        if "pizza" in note.lower():
+            out = {"name": "Pizza s BBQ omáčkou", "catalog": "", "variant": "",
+                   "parts": [{"label": "pizza těsto", "query": "testo pizza", "en": "pizza crust", "g": 250, "per100": n(265, 8, 50, 3.5, 2)},
+                             {"label": "rajčatový základ", "query": "rajcatova omacka", "en": "tomato sauce", "g": 80, "per100": n(40, 1.5, 7, 0.5, 1.5)},
+                             {"label": "BBQ omáčka", "query": "bbq omacka", "en": "barbecue sauce", "g": 40, "per100": n(172, 1, 40, 0.6, 0.5)},
+                             {"label": "mozzarella", "query": "mozzarella", "en": "cheese, mozzarella", "g": 120, "per100": n(280, 22, 2, 20.5)},
+                             {"label": "uzená slanina", "query": "slanina", "en": "bacon", "g": 50, "per100": n(900, 12, 1, 38)}],
+                   "variants": [], "questions": ["Kolik bylo sýra?"] if photo else []}
+        elif "svíčková" in note.lower():
             out = {"name": "Svíčková na smetaně", "catalog": "svickova", "variant": "6 knedlíků",
                    "parts": [{"label": "hovězí maso", "query": "maso hovezi", "en": "beef, round", "g": 120},
                              {"label": "houskový knedlík", "query": "knedlik houskovy", "en": "bread, white", "g": 240}],

@@ -1782,6 +1782,10 @@ msgid "Co z fotky není poznat – uprav gramy podle skutečnosti:"
 msgstr ""
 
 #: src/routes/Hotovky.svelte
+msgid "Suroviny označené „odhad AI“ mají hodnoty odhadnuté modelem. Když najdeš potravinu v databázi nebo ze štítku, bude to přesnější."
+msgstr ""
+
+#: src/routes/Hotovky.svelte
 msgid "Jídlo už máš uložené, uložením ho přepíšeš (zápisy v jídelníčku zůstanou)."
 msgstr ""
 
@@ -1816,6 +1820,10 @@ msgid "Odebrat variantu"
 msgstr ""
 
 #: src/routes/Hotovky.svelte
+msgid "odhad AI"
+msgstr ""
+
+#: src/routes/Hotovky.svelte
 msgid "Vybrat potravinu"
 msgstr ""
 
@@ -1825,6 +1833,10 @@ msgstr ""
 
 #: src/routes/Hotovky.svelte
 msgid "Jiná nalezená potravina"
+msgstr ""
+
+#: src/routes/Hotovky.svelte
+msgid "Odhad AI: {n}"
 msgstr ""
 
 #: src/routes/Hotovky.svelte
