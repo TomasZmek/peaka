@@ -582,6 +582,16 @@ select.input {
   background-repeat: no-repeat;
   background-position: right 10px center;
 }
+/* iPhone přiblíží stránku po klepnutí do pole s písmem pod 16 px a už ji neoddálí (#383);
+   na dotykových zařízeních proto pole aspoň 16 px (!important kvůli stylům komponent). Ne maximum-scale: zakázalo by přiblížení prsty. */
+@media (pointer: coarse) {
+  .input,
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='file']),
+  select,
+  textarea {
+    font-size: max(16px, 1em) !important;
+  }
+}
 .input::placeholder {
   color: var(--faint);
 }
